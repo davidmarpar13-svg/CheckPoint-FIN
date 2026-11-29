@@ -3864,15 +3864,28 @@ button:active:not(:disabled),
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#faf8f5">
 <link rel="manifest" href="./manifest.json">
-<style id="fixSafeAreaApkYNetlify">
+<style id="fixCheckpointApkV2">
   :root {
     --apk-bottom-safe: env(safe-area-inset-bottom, 0px);
-  }
-  html.es-apk-webview {
-    --apk-bottom-safe: max(env(safe-area-inset-bottom, 0px), 52px);
+    --apk-bottom-safe-input: var(--apk-bottom-safe);
   }
 
-  /* Subir los botones de inicio/login/registro manteniendo el fondo hasta el borde */
+  html.es-apk-webview {
+    --apk-bottom-safe: max(env(safe-area-inset-bottom, 0px), 54px);
+    --apk-bottom-safe-input: var(--apk-bottom-safe);
+  }
+
+  /* Cuando se abre el teclado virtual, quitar el relleno extra del input */
+  html.es-apk-webview.apk-kb-open {
+    --apk-bottom-safe-input: 0px;
+  }
+
+  /* Bloquear pull-to-refresh del navegador a nivel CSS */
+  html, body {
+    overscroll-behavior-y: contain !important;
+  }
+
+  /* 1. ZONA SEGURA INFERIOR: inicio, barra principal y barras de respuesta/comunidad */
   html.es-apk-webview #initialPanel,
   html.es-apk-webview #loginPanel,
   html.es-apk-webview #registerPanel {
@@ -3880,7 +3893,6 @@ button:active:not(:disabled),
     box-sizing: border-box !important;
   }
 
-  /* Subir la barra inferior de 5 iconos por encima de los botones de Android */
   html.es-apk-webview #globalBottomNav {
     height: auto !important;
     min-height: calc(58px + var(--apk-bottom-safe)) !important;
@@ -3888,7 +3900,13 @@ button:active:not(:disabled),
     box-sizing: border-box !important;
   }
 
-  /* Evitar que el último elemento del scroll quede tapado */
+  /* Barras inferiores de Comunidad, respuestas y modales detectadas automáticamente */
+  html.es-apk-webview .apk-safe-bottom-bar {
+    height: auto !important;
+    padding-bottom: calc(10px + var(--apk-bottom-safe-input)) !important;
+    box-sizing: border-box !important;
+  }
+
   html.es-apk-webview #dashboardPanel .dashboard-scroll,
   html.es-apk-webview #explorePanel,
   html.es-apk-webview #activityPanel:not(.hidden),
@@ -3897,43 +3915,358 @@ button:active:not(:disabled),
     padding-bottom: calc(96px + var(--apk-bottom-safe)) !important;
   }
 
-  /* Ocultar el sello flotante de Netlify si se inyecta en el DOM */
-  a[href*="netlify.com"][style*="fixed"],
-  a[href*="utm_source=netlify"],
-  [id*="netlify-badge"],
-  [class*="netlify-badge"] {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+  /* 2. FLUIDEZ 60FPS EN CARRUSELES HORIZONTALES */
+  .apk-smooth-carousel {
+    scroll-behavior: auto !important;
+    scroll-snap-type: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior-x: contain !important;
+    will-change: scroll-position;
+  }
+
+  .apk-smooth-carousel > * {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* 3. INDICADOR DE ACTUALIZACIÓN SUAVE (PULL-TO-REFRESH PROPIO) */
+  #cpPtrPill {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translate(-50%, -70px);
+    z-index: 999999;
+    background: rgba(25, 25, 28, 0.9);
+    color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    pointer-events: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0;
+  }
+  #cpPtrPill.visible {
+    opacity: 1;
+  }
+
+  /* 4. AVISO DISCRETO AL PULSAR ATRÁS EN HOME */
+  #cpBackToast {
+    position: fixed;
+    bottom: calc(78px + var(--apk-bottom-safe));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999999;
+    background: rgba(25, 25, 28, 0.92);
+    color: #fff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  #cpBackToast.show {
+    opacity: 1;
   }
 </style>
-<script>
-  (function detectarApkYLimpiarSello() {
-    var ua = navigator.userAgent || '';
-    var esAndroid = /Android/i.test(ua);
-    var esApk = /;\s*wv\)|Version\/\d+\.\d+\s+Chrome\//i.test(ua) ||
-      (document.referrer && document.referrer.indexOf('android-app://') === 0) ||
-      (esAndroid && window.screen && (window.screen.height - window.innerHeight) < 110);
-    if (esApk) {
-      document.documentElement.classList.add('es-apk-webview');
-    }
 
-    function limpiarNetlify() {
-      var nodos = document.querySelectorAll('a, div, aside, iframe');
-      for (var i = 0; i < nodos.length; i++) {
-        var el = nodos[i];
-        var txt = (el.textContent || '').trim();
-        var href = (el.getAttribute && el.getAttribute('href')) || '';
-        if ((txt === 'Powered by Netlify' && el.children.length <= 2) || /netlify\.com.*badge|utm_medium=badge/i.test(href)) {
-          el.style.setProperty('display', 'none', 'important');
+<script>
+(function iniciarParcheCheckpointApkV2() {
+  var ua = navigator.userAgent || '';
+  var esAndroid = /Android/i.test(ua);
+  var esApk = /;\s*wv\)|Version\/\d+\.\d+\s+Chrome\//i.test(ua) ||
+    (document.referrer && document.referrer.indexOf('android-app://') === 0) ||
+    (esAndroid && window.screen && (window.screen.height - window.innerHeight) < 120);
+
+  if (esApk) {
+    document.documentElement.classList.add('es-apk-webview');
+  }
+
+  /* =========================================================
+     1. SUBIR BARRAS INFERIORES DE COMUNIDAD / RESPUESTAS
+     ========================================================= */
+  function marcarBarrasInferioresYCarruseles() {
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+
+    // Detectar barras con caja de texto abajo (ej. "Escribe una respuesta...")
+    var inputs = document.querySelectorAll('input[type="text"], input:not([type]), textarea');
+    for (var i = 0; i < inputs.length; i++) {
+      var inp = inputs[i];
+      var rect = inp.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      if (rect.bottom >= vh - 95) {
+        var contenedor = inp.closest('form, footer, [class*="bar"], [class*="input"], [class*="reply"], [class*="composer"], [class*="footer"], [id*="reply"], [id*="respuesta"]') || inp.parentElement;
+        if (contenedor && contenedor !== document.body) {
+          contenedor.classList.add('apk-safe-bottom-bar');
         }
       }
     }
-    document.addEventListener('DOMContentLoaded', limpiarNetlify);
-    setTimeout(limpiarNetlify, 800);
-    setTimeout(limpiarNetlify, 2500);
-  })();
+
+    // Detectar cualquier otra barra fija pegada al borde inferior (excepto #globalBottomNav)
+    var todos = document.querySelectorAll('div, footer, nav, form, section');
+    for (var j = 0; j < todos.length; j++) {
+      var el = todos[j];
+      if (el.id === 'globalBottomNav' || el.id === 'cpBackToast' || el.id === 'cpPtrPill') continue;
+      if (el.classList.contains('apk-safe-bottom-bar')) continue;
+      var cs = window.getComputedStyle(el);
+      if (cs.position === 'fixed' || cs.position === 'sticky') {
+        var r = el.getBoundingClientRect();
+        if (r.width > window.innerWidth * 0.6 && r.height > 30 && r.height < 130 && r.bottom >= vh - 12) {
+          el.classList.add('apk-safe-bottom-bar');
+        }
+      }
+      // Marcar carruseles horizontales para quitar snap/smooth y darles fluidez
+      if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 24) {
+        if (!el.classList.contains('apk-smooth-carousel')) {
+          el.classList.add('apk-smooth-carousel');
+        }
+      }
+    }
+  }
+
+  // Ocultar el padding extra cuando el usuario abre el teclado para escribir
+  document.addEventListener('focusin', function(e) {
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) {
+      document.documentElement.classList.add('apk-kb-open');
+    }
+  });
+  document.addEventListener('focusout', function() {
+    setTimeout(function() {
+      var act = document.activeElement;
+      if (!act || !/^(INPUT|TEXTAREA)$/.test(act.tagName)) {
+        document.documentElement.classList.remove('apk-kb-open');
+      }
+    }, 150);
+  });
+
+  /* =========================================================
+     2. BOTÓN ATRÁS DE ANDROID: NAVEGAR DENTRO DE LA APP
+     ========================================================= */
+  var salirHasta = 0;
+  var guardiaActiva = false;
+
+  function armarGuardiaHistorial() {
+    try {
+      if (!guardiaActiva) {
+        history.pushState({ cpGuard: true }, '', location.href);
+        guardiaActiva = true;
+      }
+    } catch (e) {}
+  }
+
+  function mostrarToastAtras() {
+    var toast = document.getElementById('cpBackToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'cpBackToast';
+      toast.textContent = 'Pulsa atrás otra vez para salir';
+      document.body.appendChild(toast);
+    }
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function() { toast.classList.remove('show'); }, 1800);
+  }
+
+  function buscarBotonAtrasVisible() {
+    var candidatos = document.querySelectorAll('button, [role="button"], a, [onclick]');
+    var mejor = null;
+    var mejorScore = -1;
+
+    for (var i = 0; i < candidatos.length; i++) {
+      var btn = candidatos[i];
+      if (btn.closest('#globalBottomNav')) continue;
+      var r = btn.getBoundingClientRect();
+      if (r.width < 16 || r.height < 16 || r.top < 0 || r.left < 0) continue;
+
+      var cs = window.getComputedStyle(btn);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.2) continue;
+
+      // Verificar que realmente está en la capa superior visible (no tapado por otro panel)
+      var cx = Math.min(window.innerWidth - 2, Math.max(2, r.left + r.width / 2));
+      var cy = Math.min(window.innerHeight - 2, Math.max(2, r.top + r.height / 2));
+      var topEl = document.elementFromPoint(cx, cy);
+      if (!topEl || (topEl !== btn && !btn.contains(topEl) && !topEl.contains(btn))) continue;
+
+      var txt = (btn.textContent || '').trim().toLowerCase();
+      var meta = ((btn.id || '') + ' ' + (btn.className || '') + ' ' + (btn.getAttribute('aria-label') || '') + ' ' + (btn.getAttribute('onclick') || '')).toLowerCase();
+
+      // Excluir botón de menú hamburguesa o botones de tres puntos
+      if (/menu|more_vert|more_horiz|hamburger|drawer/.test(txt + ' ' + meta)) continue;
+
+      var esAtras = /arrow_back|chevron_left|west|←|volver|atras|back|cerrar|close|cancel/.test(txt + ' ' + meta);
+      var enEsquinaSupIzq = (r.top <= 125 && r.left <= 90 && r.width <= 85 && r.height <= 85);
+
+      if (esAtras || enEsquinaSupIzq) {
+        // Priorizar modales/capas superiores y botones en la esquina superior izquierda
+        var score = (esAtras ? 20 : 10) + (enEsquinaSupIzq ? 15 : 0) + (i * 0.001);
+        if (score > mejorScore) {
+          mejorScore = score;
+          mejor = btn;
+        }
+      }
+    }
+    return mejor;
+  }
+
+  window.addEventListener('popstate', function() {
+    guardiaActiva = false;
+
+    // A) Si hay un hilo, comunidad, ficha de juego o modal abierto, pulsar su botón Atrás/Cerrar
+    var btnAtras = buscarBotonAtrasVisible();
+    if (btnAtras) {
+      btnAtras.click();
+      setTimeout(armarGuardiaHistorial, 40);
+      return;
+    }
+
+    // B) Si estamos en otra pestaña inferior que no es Inicio, volver al primer icono (Inicio)
+    var nav = document.getElementById('globalBottomNav');
+    if (nav) {
+      var homeBtn = nav.querySelector('button, [role="button"], a');
+      var dash = document.getElementById('dashboardPanel');
+      var dashVisible = dash && !dash.classList.contains('hidden') && window.getComputedStyle(dash).display !== 'none';
+      if (homeBtn && !dashVisible) {
+        homeBtn.click();
+        setTimeout(armarGuardiaHistorial, 40);
+        return;
+      }
+    }
+
+    // C) Ya estamos en Inicio: doble pulsación para salir sin cierres accidentales
+    var ahora = Date.now();
+    if (ahora < salirHasta) {
+      history.back(); // Deja salir de la app
+    } else {
+      salirHasta = ahora + 2000;
+      mostrarToastAtras();
+      setTimeout(armarGuardiaHistorial, 40);
+    }
+  });
+
+  // Armar historial tras el primer toque real (necesario en WebView moderno)
+  ['pointerdown', 'click'].forEach(function(ev) {
+    window.addEventListener(ev, function() {
+      armarGuardiaHistorial();
+    }, { passive: true });
+  });
+
+  /* =========================================================
+     3. AISLAR GESTOS HORIZONTALES EN CARRUSELES + PULL-TO-REFRESH SUAVE
+     ========================================================= */
+  var touchStartX = 0, touchStartY = 0;
+  var enCarrusel = false;
+  var ptrActivo = false;
+  var ptrDistancia = 0;
+
+  function obtenerScrollVertical(nodo) {
+    var cur = nodo;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      var cs = window.getComputedStyle(cur);
+      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && cur.scrollHeight > cur.clientHeight + 4) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
+  function actualizarPildoraPtr(dist, texto) {
+    var pill = document.getElementById('cpPtrPill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = 'cpPtrPill';
+      document.body.appendChild(pill);
+    }
+    if (dist <= 0 && !texto) {
+      pill.classList.remove('visible');
+      pill.style.transform = 'translate(-50%, -70px)';
+      return;
+    }
+    pill.textContent = texto || (dist >= 78 ? 'Suelta para actualizar sección' : 'Desliza para actualizar');
+    pill.classList.add('visible');
+    var y = Math.min(44, Math.max(0, dist * 0.45));
+    pill.style.transform = 'translate(-50%, ' + y + 'px)';
+  }
+
+  function refrescarSeccionActual() {
+    actualizarPildoraPtr(80, 'Actualizando...');
+    // Re-disparar la sub-pestaña o pestaña activa sin recargar toda la app
+    var subActiva = document.querySelector('.active[onclick], .tab-btn.active, [aria-selected="true"]');
+    var navActivo = document.querySelector('#globalBottomNav .active, #globalBottomNav button[aria-current="page"]');
+    try {
+      if (subActiva && !subActiva.closest('#globalBottomNav')) {
+        subActiva.click();
+      } else if (navActivo) {
+        navActivo.click();
+      }
+      window.dispatchEvent(new CustomEvent('checkpoint:soft-refresh'));
+    } catch (e) {}
+    setTimeout(function() { actualizarPildoraPtr(0, ''); }, 750);
+  }
+
+  document.addEventListener('touchstart', function(e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    enCarrusel = Boolean(e.target && e.target.closest('.apk-smooth-carousel'));
+    ptrDistancia = 0;
+
+    // Solo permitir pull-to-refresh si NO tocamos un carrusel y el scroll actual está ARRIBA DEL TODO (<= 1px)
+    var scroller = obtenerScrollVertical(e.target);
+    ptrActivo = !enCarrusel && scroller && scroller.scrollTop <= 1;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function(e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    var dx = e.touches[0].clientX - touchStartX;
+    var dy = e.touches[0].clientY - touchStartY;
+
+    // Si el dedo desliza horizontalmente sobre un carrusel, evitar que otros listeners roben el gesto
+    if (enCarrusel && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
+      e.stopPropagation();
+      ptrActivo = false;
+      return;
+    }
+
+    if (ptrActivo) {
+      if (dy > 14 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+        ptrDistancia = dy;
+        actualizarPildoraPtr(dy);
+      } else if (dy < 0) {
+        ptrActivo = false;
+        actualizarPildoraPtr(0, '');
+      }
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function() {
+    if (ptrActivo && ptrDistancia >= 78) {
+      refrescarSeccionActual();
+    } else if (ptrDistancia > 0) {
+      actualizarPildoraPtr(0, '');
+    }
+    ptrActivo = false;
+    ptrDistancia = 0;
+    enCarrusel = false;
+  }, { passive: true });
+
+  // Ejecutar detección inicial y al abrir hilos/pantallas nuevas
+  var timerObs = null;
+  document.addEventListener('DOMContentLoaded', function() {
+    armarGuardiaHistorial();
+    marcarBarrasInferioresYCarruseles();
+    var obs = new MutationObserver(function() {
+      clearTimeout(timerObs);
+      timerObs = setTimeout(marcarBarrasInferioresYCarruseles, 120);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  });
+})();
 </script>
 </head>
 <body>
