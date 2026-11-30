@@ -4838,6 +4838,406 @@ button:active:not(:disabled),
   });
 })();
 </script>
+<style id="cpUgcModerationStyle">
+  #cpUgcReportModal {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+  }
+  #cpUgcReportModal.open { display: flex; }
+  .cp-ugc-card {
+    width: 100%;
+    max-width: 380px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    color: #111827;
+    box-sizing: border-box;
+  }
+  .cp-ugc-motivo {
+    width: 100%;
+    text-align: left;
+    padding: 10px 13px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    color: #1f2937;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cp-ugc-motivo.selected {
+    border-color: #e11d48;
+    background: #fff1f2;
+    color: #be123c;
+  }
+  #cpUgcToast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    z-index: 2147483647;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    color: #111827;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    white-space: nowrap;
+  }
+  #cpUgcToast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+
+<script id="cpUgcModerationScript">
+(function iniciarModeracionUgcCheckpoint() {
+  window.usuariosBloqueadosSet = window.usuariosBloqueadosSet || new Set();
+  var _ctxReporte = null;
+  var _motivoSeleccionado = '';
+
+  function getFb() {
+    return window._cpFirebaseUgc || {};
+  }
+
+  function getMiUid() {
+    var fb = getFb();
+    if (fb.auth && fb.auth.currentUser && fb.auth.currentUser.uid) {
+      return String(fb.auth.currentUser.uid).trim();
+    }
+    if (typeof window.obtenerDatosMiUsuarioActual === 'function') {
+      var yo = window.obtenerDatosMiUsuarioActual();
+      if (yo && yo.uid && yo.uid !== 'anon') return String(yo.uid).trim();
+    }
+    return '';
+  }
+
+  function mostrarAvisoUgc(msg) {
+    var t = document.getElementById('cpUgcToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'cpUgcToast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function() { t.classList.remove('show'); }, 2600);
+  }
+
+  /* =========================================================
+     1. CARGAR Y GUARDAR USUARIOS BLOQUEADOS (FIRESTORE + LOCAL)
+     ========================================================= */
+  window.cargarUsuariosBloqueadosUgc = async function() {
+    var uid = getMiUid();
+    if (!uid) return;
+    try {
+      var raw = localStorage.getItem('cp_blocked_users_' + uid);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) window.usuariosBloqueadosSet = new Set(arr.map(String));
+      }
+    } catch (e) {}
+
+    var fb = getFb();
+    if (fb.db && fb.doc && fb.getDoc) {
+      try {
+        var snap = await fb.getDoc(fb.doc(fb.db, 'users', uid));
+        if (snap && snap.exists()) {
+          var data = snap.data() || {};
+          if (Array.isArray(data.blockedUsers)) {
+            window.usuariosBloqueadosSet = new Set(data.blockedUsers.map(String));
+            try { localStorage.setItem('cp_blocked_users_' + uid, JSON.stringify(Array.from(window.usuariosBloqueadosSet))); } catch (err) {}
+          }
+        }
+      } catch (e) {}
+    }
+    window.aplicarFiltroBloqueadosEnDOM();
+  };
+
+  window.toggleBloquearUsuarioUgc = async function(targetUid, targetNombre) {
+    var miUid = getMiUid();
+    var uidObj = String(targetUid || '').trim();
+    if (!miUid || !uidObj || uidObj === miUid) return;
+
+    var yaBloqueado = window.usuariosBloqueadosSet.has(uidObj);
+    if (!yaBloqueado) {
+      var ok = confirm('¿Bloquear a ' + (targetNombre || 'este usuario') + '? Dejarás de ver sus reseñas, temas y comentarios.');
+      if (!ok) return;
+      window.usuariosBloqueadosSet.add(uidObj);
+    } else {
+      window.usuariosBloqueadosSet.delete(uidObj);
+    }
+
+    var lista = Array.from(window.usuariosBloqueadosSet);
+    try { localStorage.setItem('cp_blocked_users_' + miUid, JSON.stringify(lista)); } catch (e) {}
+
+    var fb = getFb();
+    if (fb.db && fb.doc && fb.setDoc) {
+      try {
+        await fb.setDoc(fb.doc(fb.db, 'users', miUid), { blockedUsers: lista }, { merge: true });
+      } catch (e) {}
+    }
+
+    mostrarAvisoUgc(yaBloqueado ? 'Usuario desbloqueado' : 'Usuario bloqueado y contenido ocultado');
+    window.aplicarFiltroBloqueadosEnDOM();
+
+    if (!yaBloqueado) {
+      if (typeof window.cerrarPerfilPublicoUsuarioV19 === 'function') window.cerrarPerfilPublicoUsuarioV19();
+      if (typeof window.cerrarModalDetalleResenaV13 === 'function') window.cerrarModalDetalleResenaV13();
+      if (typeof window.cerrarModalVistaTemaV47 === 'function') window.cerrarModalVistaTemaV47();
+    }
+  };
+
+  /* =========================================================
+     2. MODAL DE REPORTE UGC (GUARDADO EN FIRESTORE: reportes_ugc)
+     ========================================================= */
+  function asegurarModalReporte() {
+    var m = document.getElementById('cpUgcReportModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'cpUgcReportModal';
+    m.innerHTML =
+      '<div class="cp-ugc-card">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
+          '<h3 id="cpUgcReportTitle" style="margin:0;font-family:\'Cinzel\',serif;font-size:1rem;font-weight:800;color:#111827;">REPORTAR CONTENIDO</h3>' +
+          '<button type="button" onclick="window.cerrarModalReporteUgc()" style="width:32px;height:32px;border-radius:50%;border:none;background:#f3f4f6;color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-rounded" style="font-size:18px;">close</span></button>' +
+        '</div>' +
+        '<p style="margin:0 0 12px 0;font-size:0.8rem;color:#6b7280;line-height:1.4;">Selecciona el motivo del reporte. Revisaremos el contenido conforme a las normas de la comunidad.</p>' +
+        '<div id="cpUgcMotivosList">' +
+          '<button type="button" class="cp-ugc-motivo" data-motivo="Acoso o discurso de odio"><span>Acoso, insultos o discurso de odio</span></button>' +
+          '<button type="button" class="cp-ugc-motivo" data-motivo="Spam o publicidad"><span>Spam, enlaces maliciosos o publicidad</span></button>' +
+          '<button type="button" class="cp-ugc-motivo" data-motivo="Contenido sexual o violento"><span>Contenido sexual explícito o violencia</span></button>' +
+          '<button type="button" class="cp-ugc-motivo" data-motivo="Seguridad infantil / ilegal"><span>Seguridad infantil o contenido ilegal</span></button>' +
+          '<button type="button" class="cp-ugc-motivo" data-motivo="Otro"><span>Otro motivo</span></button>' +
+        '</div>' +
+        '<textarea id="cpUgcReportDetalles" placeholder="Detalles opcionales..." style="width:100%;min-height:68px;margin-top:4px;padding:10px 12px;border-radius:12px;border:1px solid #e5e7eb;background:#f9fafb;font-family:\'Outfit\',sans-serif;font-size:0.82rem;box-sizing:border-box;resize:none;outline:none;"></textarea>' +
+        '<button type="button" id="cpUgcBtnEnviar" onclick="window.enviarReporteUgc()" style="width:100%;height:42px;margin-top:12px;border-radius:999px;border:none;background:#111827;color:#ffffff;font-family:\'Outfit\',sans-serif;font-size:0.84rem;font-weight:800;cursor:pointer;">ENVIAR REPORTE</button>' +
+      '</div>';
+
+    m.addEventListener('click', function(e) {
+      if (e.target === m) window.cerrarModalReporteUgc();
+      var btnM = e.target.closest('.cp-ugc-motivo');
+      if (btnM) {
+        m.querySelectorAll('.cp-ugc-motivo').forEach(function(b) { b.classList.remove('selected'); });
+        btnM.classList.add('selected');
+        _motivoSeleccionado = btnM.getAttribute('data-motivo') || '';
+      }
+    });
+    document.body.appendChild(m);
+    return m;
+  }
+
+  window.abrirModalReporteUgc = function(ctx) {
+    _ctxReporte = ctx || {};
+    _motivoSeleccionado = '';
+    var m = asegurarModalReporte();
+    m.querySelectorAll('.cp-ugc-motivo').forEach(function(b) { b.classList.remove('selected'); });
+    var ta = document.getElementById('cpUgcReportDetalles');
+    if (ta) ta.value = '';
+    var tit = document.getElementById('cpUgcReportTitle');
+    if (tit) tit.textContent = 'REPORTAR ' + String(_ctxReporte.tipo || 'CONTENIDO').toUpperCase();
+    m.classList.add('open');
+  };
+
+  window.cerrarModalReporteUgc = function() {
+    var m = document.getElementById('cpUgcReportModal');
+    if (m) m.classList.remove('open');
+  };
+
+  window.enviarReporteUgc = async function() {
+    if (!_motivoSeleccionado) {
+      mostrarAvisoUgc('Selecciona un motivo primero');
+      return;
+    }
+    var miUid = getMiUid();
+    var btn = document.getElementById('cpUgcBtnEnviar');
+    var detalles = (document.getElementById('cpUgcReportDetalles') || {}).value || '';
+    if (btn) { btn.disabled = true; btn.textContent = 'ENVIANDO...'; }
+
+    var idRep = 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    var payload = {
+      id: idRep,
+      tipo: (_ctxReporte && _ctxReporte.tipo) || 'contenido',
+      objetoId: String((_ctxReporte && _ctxReporte.objetoId) || ''),
+      autorUid: String((_ctxReporte && _ctxReporte.autorUid) || ''),
+      autorNombre: String((_ctxReporte && _ctxReporte.autorNombre) || ''),
+      reportadoPorUid: miUid || 'anon',
+      motivo: _motivoSeleccionado,
+      detalles: detalles.trim().slice(0, 500),
+      estado: 'pendiente',
+      fecha: Date.now()
+    };
+
+    var fb = getFb();
+    if (fb.db && fb.doc && fb.setDoc) {
+      try {
+        await fb.setDoc(fb.doc(fb.db, 'reportes_ugc', idRep), payload);
+      } catch (err) {
+        console.warn('Error guardando reporte UGC:', err);
+      }
+    }
+
+    if (btn) { btn.disabled = false; btn.textContent = 'ENVIAR REPORTE'; }
+    window.cerrarModalReporteUgc();
+    mostrarAvisoUgc('Reporte enviado. Gracias por ayudar a mantener segura la comunidad.');
+  };
+
+  /* =========================================================
+     3. INYECCIÓN AUTOMÁTICA EN PERFILES, RESEÑAS Y TEMAS
+     ========================================================= */
+  function inyectarOpcionesEnPerfilPublico() {
+    var modal = document.getElementById('modalPerfilPublicoUsuarioV19');
+    if (!modal || modal.style.display === 'none') return;
+    var uidVisitado = String(window._uidPerfilPublicoAbiertoV19 || '').trim();
+    if (!uidVisitado || uidVisitado === getMiUid()) return;
+
+    var banner = modal.querySelector('div[style*="height: 145px"]');
+    if (!banner || banner.querySelector('#cpBtnMenuUgcPerfil')) return;
+
+    var datosU = (window._datosCachePerfilPublicoV19 && window._datosCachePerfilPublicoV19.usuario) || {};
+    var nombreU = datosU.nombre || 'Usuario';
+
+    var btn = document.createElement('button');
+    btn.id = 'cpBtnMenuUgcPerfil';
+    btn.type = 'button';
+    btn.style.cssText = 'position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(0,0,0,0.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:6;';
+    btn.innerHTML = '<span class="material-symbols-rounded" style="font-size:20px;">more_vert</span>';
+    btn.onclick = function(ev) {
+      ev.stopPropagation();
+      var viejo = document.getElementById('cpMenuFlotanteUgcPerfil');
+      if (viejo) { viejo.remove(); return; }
+      var bloqueado = window.usuariosBloqueadosSet.has(uidVisitado);
+      var menu = document.createElement('div');
+      menu.id = 'cpMenuFlotanteUgcPerfil';
+      menu.style.cssText = 'position:fixed;top:56px;right:14px;background:#fff;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,0.2);border:1px solid #f1f5f9;padding:6px;z-index:2147483647;min-width:175px;font-family:"Outfit",sans-serif;';
+      menu.innerHTML =
+        '<button type="button" id="cpOptRepPerfil" style="display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;background:transparent;color:#1f2937;font-size:0.84rem;font-weight:700;cursor:pointer;border-radius:10px;"><span class="material-symbols-rounded" style="font-size:18px;color:#f59e0b;">flag</span><span>Reportar usuario</span></button>' +
+        '<button type="button" id="cpOptBlkPerfil" style="display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;border-top:1px solid #f1f5f9;margin-top:4px;background:transparent;color:#dc2626;font-size:0.84rem;font-weight:800;cursor:pointer;border-radius:10px;"><span class="material-symbols-rounded" style="font-size:18px;">block</span><span>' + (bloqueado ? 'Desbloquear usuario' : 'Bloquear usuario') + '</span></button>';
+      document.body.appendChild(menu);
+      menu.querySelector('#cpOptRepPerfil').onclick = function() {
+        menu.remove();
+        window.abrirModalReporteUgc({ tipo: 'usuario', objetoId: uidVisitado, autorUid: uidVisitado, autorNombre: nombreU });
+      };
+      menu.querySelector('#cpOptBlkPerfil').onclick = function() {
+        menu.remove();
+        window.toggleBloquearUsuarioUgc(uidVisitado, nombreU);
+      };
+    };
+    banner.appendChild(btn);
+  }
+
+  function inyectarOpcionesEnMenusFlotantes() {
+    // A) Menú de 3 puntos de Reseña ajena
+    var menuRes = document.getElementById('menuFlotanteBorrarResenaV15');
+    if (menuRes && !menuRes.querySelector('#cpOptRepResena') && !menuRes.querySelector('#btnConfirmarBorrarResenaV18')) {
+      var btnRepR = document.createElement('button');
+      btnRepR.id = 'cpOptRepResena';
+      btnRepR.type = 'button';
+      btnRepR.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;border-top:1px solid #f1f5f9;margin-top:4px;background:transparent;color:#dc2626;font-family:"Outfit",sans-serif;font-size:0.84rem;font-weight:800;cursor:pointer;border-radius:10px;';
+      btnRepR.innerHTML = '<span class="material-symbols-rounded" style="font-size:18px;">flag</span><span>Reportar reseña</span>';
+      btnRepR.onclick = function() {
+        menuRes.remove();
+        window.abrirModalReporteUgc({
+          tipo: 'reseña',
+          objetoId: window._ultimoIdJuegoResenaAbierta || '',
+          autorUid: '',
+          autorNombre: ''
+        });
+      };
+      menuRes.appendChild(btnRepR);
+    }
+
+    // B) Menú de 3 puntos de Tema ajeno
+    var menuTema = document.getElementById('menuFlotanteOpcionesTemaV48');
+    if (menuTema && !menuTema.querySelector('#cpOptRepTema') && !menuTema.querySelector('#btnDelTemaV48')) {
+      var btnRepT = document.createElement('button');
+      btnRepT.id = 'cpOptRepTema';
+      btnRepT.type = 'button';
+      btnRepT.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:none;border-top:1px solid #f1f5f9;margin-top:4px;background:transparent;color:#dc2626;font-family:"Outfit",sans-serif;font-size:0.86rem;font-weight:800;cursor:pointer;border-radius:12px;text-align:left;';
+      btnRepT.innerHTML = '<span class="material-symbols-rounded" style="font-size:19px;">flag</span><span>Reportar tema</span>';
+      btnRepT.onclick = function() {
+        menuTema.remove();
+        window.abrirModalReporteUgc({
+          tipo: 'tema',
+          objetoId: window._idTemaAbiertoActual || '',
+          autorUid: '',
+          autorNombre: ''
+        });
+      };
+      menuTema.appendChild(btnRepT);
+    }
+  }
+
+  /* =========================================================
+     4. OCULTAR CONTENIDO DE USUARIOS BLOQUEADOS EN TODA LA APP
+     ========================================================= */
+  window.aplicarFiltroBloqueadosEnDOM = function() {
+    if (!window.usuariosBloqueadosSet || window.usuariosBloqueadosSet.size === 0) return;
+    var bloqueados = window.usuariosBloqueadosSet;
+
+    // Ocultar reseñas de bloqueados en ficha de juego
+    document.querySelectorAll('.item-resena-linea-v13[onclick]').forEach(function(card) {
+      var oc = card.getAttribute('onclick') || '';
+      bloqueados.forEach(function(uidB) {
+        if (uidB && oc.indexOf(uidB) !== -1) card.style.display = 'none';
+      });
+    });
+
+    // Ocultar usuarios bloqueados en buscador y listas de seguidores
+    document.querySelectorAll('[onclick*="abrirPerfilPublicoDeOtroUsuarioV19"]').forEach(function(card) {
+      var oc = card.getAttribute('onclick') || '';
+      bloqueados.forEach(function(uidB) {
+        if (uidB && oc.indexOf(uidB) !== -1) card.style.display = 'none';
+      });
+    });
+  };
+
+  document.addEventListener('click', function(e) {
+    var mP = document.getElementById('cpMenuFlotanteUgcPerfil');
+    if (mP && !mP.contains(e.target) && !e.target.closest('#cpBtnMenuUgcPerfil')) mP.remove();
+  }, true);
+
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(window.cargarUsuariosBloqueadosUgc, 1800);
+    setTimeout(window.cargarUsuariosBloqueadosUgc, 4200);
+
+    var obs = new MutationObserver(function() {
+      inyectarOpcionesEnPerfilPublico();
+      inyectarOpcionesEnMenusFlotantes();
+      window.aplicarFiltroBloqueadosEnDOM();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 <link rel="manifest" href="./manifest.json">
 <script>
   if ('serviceWorker' in navigator) {
@@ -6616,6 +7016,7 @@ button:active:not(:disabled),
   const auth = getAuth(app);
   const db = initializeFirestore(app, { experimentalForceLongPolling: true });
   const storage = getStorage(app);
+  window._cpFirebaseUgc = { auth, db, doc, setDoc, getDoc, updateDoc, arrayUnion, arrayRemove };
         const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwGc-ScS9kJxOGVC7j8LqToPfxrVBftxmv6-knKXXN5ZDdR3XnqRiEqrFKmZlbGJ40CgA/exec";
 
         window.switchPanel = (panelId) => {
@@ -6991,6 +7392,9 @@ onAuthStateChanged(auth, (user) => {
                             logrosDestacadosRPG: [null, null, null, null, null],
                             logrosDesbloqueadosVistos: []
                         },
+                        termsAccepted: true,
+                        termsAcceptedAt: Date.now(),
+                        blockedUsers: [],
                         fechaCreacion: new Date()
                     });
 
