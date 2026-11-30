@@ -3820,14 +3820,14 @@ button:active:not(:disabled),
     </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#faf8f5">
-<style id="fixCheckpointApkV3">
+<style id="fixCheckpointApkV4">
   :root {
     --apk-bottom-safe: env(safe-area-inset-bottom, 0px);
     --apk-bottom-safe-input: var(--apk-bottom-safe);
   }
 
   html.es-apk-webview {
-    --apk-bottom-safe: max(env(safe-area-inset-bottom, 0px), 56px);
+    --apk-bottom-safe: max(env(safe-area-inset-bottom, 0px), 50px);
     --apk-bottom-safe-input: var(--apk-bottom-safe);
   }
 
@@ -3839,11 +3839,11 @@ button:active:not(:disabled),
     overscroll-behavior-y: contain !important;
   }
 
-  /* 1. ZONA SEGURA INFERIOR: inicio, barra de 5 iconos y barras de Comunidad/respuestas */
+  /* 1. ZONA SEGURA INFERIOR (solo en los contenedores exactos, sin tocar inputs) */
   html.es-apk-webview #initialPanel,
   html.es-apk-webview #loginPanel,
   html.es-apk-webview #registerPanel {
-    padding-bottom: calc(24px + var(--apk-bottom-safe)) !important;
+    padding-bottom: calc(20px + var(--apk-bottom-safe)) !important;
     box-sizing: border-box !important;
   }
 
@@ -3854,11 +3854,12 @@ button:active:not(:disabled),
     box-sizing: border-box !important;
   }
 
-  html.es-apk-webview .apk-safe-bottom-bar,
+  /* Barra de comentarios de Comunidad: justo encima de los 3 botones de Android */
   html.es-apk-webview .hilo-reply-bar {
     height: auto !important;
     max-height: none !important;
-    padding-bottom: calc(12px + var(--apk-bottom-safe-input)) !important;
+    padding-top: 10px !important;
+    padding-bottom: calc(10px + var(--apk-bottom-safe-input)) !important;
     box-sizing: border-box !important;
   }
 
@@ -3928,7 +3929,7 @@ button:active:not(:disabled),
 </style>
 
 <script>
-(function iniciarParcheCheckpointApkV3() {
+(function iniciarParcheCheckpointApkV4() {
   /* =========================================================
      1. ACTIVACIÓN SEGURA DEL MODO ANDROID
      ========================================================= */
@@ -3945,52 +3946,16 @@ button:active:not(:disabled),
   window.addEventListener('resize', activarModoApk);
 
   /* =========================================================
-     2. SUBIR BARRAS DE COMUNIDAD / RESPUESTAS Y CARRUSELES
+     2. SOLO CARRUSELES HORIZONTALES Y DETECCIÓN DE TECLADO
      ========================================================= */
-  function marcarBarrasInferioresYCarruseles() {
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    if (!vh) return;
-
-    // A) Cualquier caja de texto pegada abajo (fixed, sticky o flex)
-    var inputs = document.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, [contenteditable="true"]');
-    for (var i = 0; i < inputs.length; i++) {
-      var inp = inputs[i];
-      var r = inp.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) continue;
-      if (r.bottom >= vh - 110) {
-        var barra = inp.parentElement;
-        var cur = barra;
-        while (cur && cur !== document.body && cur !== document.documentElement) {
-          var cr = cur.getBoundingClientRect();
-          if (cr.height > 0 && cr.height <= 130 && cr.bottom >= vh - 24) {
-            barra = cur;
-            cur = cur.parentElement;
-          } else {
-            break;
-          }
-        }
-        if (barra && barra !== document.body && barra.id !== 'globalBottomNav') {
-          barra.classList.add('apk-safe-bottom-bar');
-        }
-      }
-    }
-
-    // B) Otras barras fijas pegadas al borde inferior y carruseles horizontales
-    var todos = document.querySelectorAll('div, footer, nav, form, section');
+  function marcarCarruseles() {
+    var todos = document.querySelectorAll('div, section, ul');
     for (var j = 0; j < todos.length; j++) {
       var el = todos[j];
-      if (el.id === 'globalBottomNav' || el.id === 'cpBackToast' || el.id === 'cpPtrPill') continue;
+      if (el.classList.contains('apk-smooth-carousel')) continue;
       var cs = window.getComputedStyle(el);
-      if (!el.classList.contains('apk-safe-bottom-bar') && (cs.position === 'fixed' || cs.position === 'sticky')) {
-        var er = el.getBoundingClientRect();
-        if (er.width > window.innerWidth * 0.5 && er.height > 28 && er.height <= 135 && er.bottom >= vh - 16) {
-          el.classList.add('apk-safe-bottom-bar');
-        }
-      }
       if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 24) {
-        if (!el.classList.contains('apk-smooth-carousel')) {
-          el.classList.add('apk-smooth-carousel');
-        }
+        el.classList.add('apk-smooth-carousel');
       }
     }
   }
@@ -4010,9 +3975,9 @@ button:active:not(:disabled),
   });
 
   /* =========================================================
-     3. BOTÓN ATRÁS DE ANDROID COMPATIBLE CON WEBVIEW MODERNO
+     3. BOTÓN ATRÁS CON PARÁMETRO ?cp= (NO SOLO #HASH)
      ========================================================= */
-  var baseUrl = location.href.split('#')[0];
+  var baseUrl = location.href.split('#')[0].split('?')[0];
   var cpSeq = 0;
   var cpDepth = 0;
   var ultimoPush = 0;
@@ -4049,95 +4014,76 @@ button:active:not(:disabled),
       if (/arrow_back|chevron_left|west|←|volver|atras|back|cerrar|close/.test(txt + ' ' + meta)) {
         return true;
       }
-      var r = cur.getBoundingClientRect ? cur.getBoundingClientRect() : null;
-      if (r && r.top >= 0 && r.top <= 68 && r.left >= 0 && r.left <= 68 && r.width <= 64 && r.height <= 64) {
-        return true;
-      }
       cur = cur.parentElement;
     }
     return false;
   }
 
-  // Registrar una entrada real en el historial de WebView en cada toque del usuario
+  function registrarPasoHistorial() {
+    var ahora = Date.now();
+    if (ahora - ultimoPush < 280) return;
+    ultimoPush = ahora;
+    try {
+      cpSeq++;
+      cpDepth++;
+      history.pushState({ cp: cpSeq }, '', baseUrl + '?cp=' + cpSeq);
+    } catch (err) {}
+  }
+
   document.addEventListener('click', function(e) {
     if (!e.isTrusted) return;
-
-    setTimeout(marcarBarrasInferioresYCarruseles, 140);
-    setTimeout(marcarBarrasInferioresYCarruseles, 420);
-
+    setTimeout(marcarCarruseles, 200);
     var t = e.target;
     if (!t) return;
     if (t.closest && t.closest('input, textarea, [contenteditable="true"]')) return;
     if (esElementoAtrasOCerrar(t)) return;
-
-    var ahora = Date.now();
-    if (ahora - ultimoPush < 300) return;
-    ultimoPush = ahora;
-
-    try {
-      cpSeq++;
-      cpDepth++;
-      history.pushState({ cp: cpSeq }, '', baseUrl + '#cp-' + cpSeq);
-    } catch (err) {}
+    registrarPasoHistorial();
   }, true);
 
-  function subirAClicable(el) {
-    if (!el || el === document.body) return null;
-    var clicable = el.closest && el.closest('button, a, [role="button"], [onclick], [class*="back"], [id*="back"], [class*="close"], [id*="close"]');
-    return clicable || el;
+  function estaVisibleEnTop(btn) {
+    if (!btn) return false;
+    var r = btn.getBoundingClientRect();
+    if (r.width < 14 || r.height < 14 || r.top < 0 || r.left < 0) return false;
+    var cs = window.getComputedStyle(btn);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.2) return false;
+    var cx = Math.min(window.innerWidth - 2, Math.max(2, r.left + r.width / 2));
+    var cy = Math.min(window.innerHeight - 2, Math.max(2, r.top + r.height / 2));
+    var topEl = document.elementFromPoint(cx, cy);
+    return Boolean(topEl && (topEl === btn || btn.contains(topEl) || topEl.contains(btn)));
   }
 
   function buscarBotonAtrasVisible() {
-    var candidatos = document.querySelectorAll('button, [role="button"], a, [onclick], [class*="back"], [id*="back"], [class*="close"], [id*="close"], .modal-close');
+    // 1. Selectores directos de tus pantallas abiertas (ficha de juego, hilos, modales)
+    var directos = document.querySelectorAll(
+      '#vistaHiloComunidad button, #comunidadJuegoOverlay button, #sagaJuegoOverlay button, ' +
+      '#vistaLecturaResenaOverlay button, #paginaLecturaResenaOverlay button, ' +
+      '#gameDetailScreen .btn-atras-ficha-glass, #gameDetailScreen .btn-back-game, ' +
+      '.modal-overlay:not(.hidden) button, [class*="back"], [id*="back"], [class*="atras"], [class*="close"]'
+    );
     var mejor = null;
     var mejorScore = -1;
 
-    for (var i = 0; i < candidatos.length; i++) {
-      var btn = candidatos[i];
+    for (var i = 0; i < directos.length; i++) {
+      var btn = directos[i];
       if (btn.closest('#globalBottomNav')) continue;
+      if (!estaVisibleEnTop(btn)) continue;
+
       var r = btn.getBoundingClientRect();
-      if (r.width < 14 || r.height < 14 || r.top < 0 || r.left < 0) continue;
-
-      var cs = window.getComputedStyle(btn);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.2) continue;
-
-      var cx = Math.min(window.innerWidth - 2, Math.max(2, r.left + r.width / 2));
-      var cy = Math.min(window.innerHeight - 2, Math.max(2, r.top + r.height / 2));
-      var topEl = document.elementFromPoint(cx, cy);
-      if (!topEl || (topEl !== btn && !btn.contains(topEl) && !topEl.contains(btn))) continue;
-
       var txt = (btn.textContent || '').trim().toLowerCase();
       var meta = textoMeta(btn);
-      if (/juegos|reseñas|listas|temas|menu|more_vert|more_horiz|hamburger|drawer|options/.test(txt + ' ' + meta)) continue;
+      if (/juegos|reseñas|listas|temas|menu|more_vert|more_horiz|hamburger|drawer|enviar|compartir|editar/.test(txt + ' ' + meta)) continue;
 
       var esAtras = /arrow_back|chevron_left|west|←|‹|×|✕|volver|atras|back|cerrar|close|cancel/.test(txt + ' ' + meta);
-      var enEsquinaSupIzq = (r.top <= 68 && r.left <= 68 && r.width <= 64 && r.height <= 64);
-
+      var enEsquinaSupIzq = (r.top <= 80 && r.left <= 80 && r.width <= 72 && r.height <= 72);
       if (esAtras || enEsquinaSupIzq) {
-        var score = (esAtras ? 20 : 10) + (enEsquinaSupIzq ? 18 : 0) + (i * 0.001);
+        var score = (esAtras ? 20 : 10) + (enEsquinaSupIzq ? 20 : 0) + (i * 0.001);
         if (score > mejorScore) {
           mejorScore = score;
           mejor = btn;
         }
       }
     }
-
-    if (mejor) return mejor;
-
-    // Respaldo: detectar la flecha ← arriba a la izquierda aunque sea un <div> o <svg>
-    var puntos = [[28, 28], [32, 42]];
-    for (var p = 0; p < puntos.length; p++) {
-      var hit = document.elementFromPoint(puntos[p][0], puntos[p][1]);
-      if (!hit || hit === document.body || hit === document.documentElement) continue;
-      var objetivo = subirAClicable(hit);
-      if (!objetivo || objetivo.closest('#globalBottomNav')) continue;
-      var hr = objetivo.getBoundingClientRect();
-      var htxt = ((objetivo.textContent || '') + ' ' + textoMeta(objetivo)).toLowerCase();
-      if (hr.width <= 72 && hr.height <= 72 && hr.left <= 68 && hr.top <= 68 && !/juegos|menu|hamburger|drawer/.test(htxt)) {
-        return objetivo;
-      }
-    }
-    return null;
+    return mejor;
   }
 
   window.addEventListener('popstate', function() {
@@ -4147,15 +4093,12 @@ button:active:not(:disabled),
     }
     if (cpDepth > 0) cpDepth--;
 
-    // A) Si hay un hilo, ficha de juego o modal abierto, pulsar su flecha/cerrar
     var btnAtras = buscarBotonAtrasVisible();
     if (btnAtras) {
       btnAtras.click();
-      setTimeout(marcarBarrasInferioresYCarruseles, 150);
       return;
     }
 
-    // B) Si estamos en otra pestaña inferior que no es Inicio, volver a Inicio
     var nav = document.getElementById('globalBottomNav');
     if (nav) {
       var homeBtn = nav.querySelector('button, [role="button"], a');
@@ -4167,7 +4110,6 @@ button:active:not(:disabled),
       }
     }
 
-    // C) Ya estamos en Inicio: avisar y dejar lista la salida en el siguiente toque
     mostrarToastAtras();
     if (cpDepth > 0) {
       var pasos = cpDepth;
@@ -4276,15 +4218,22 @@ button:active:not(:disabled),
 
   var timerObs = null;
   document.addEventListener('DOMContentLoaded', function() {
-    marcarBarrasInferioresYCarruseles();
-    setTimeout(marcarBarrasInferioresYCarruseles, 500);
+    marcarCarruseles();
     var obs = new MutationObserver(function() {
       clearTimeout(timerObs);
-      timerObs = setTimeout(marcarBarrasInferioresYCarruseles, 100);
+      timerObs = setTimeout(marcarCarruseles, 150);
     });
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    obs.observe(document.body, { childList: true, subtree: true });
   });
 })();
+</script>
+<link rel="manifest" href="./manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    });
+  }
 </script>
 </head>
 <body>
