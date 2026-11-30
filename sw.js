@@ -7,7 +7,7 @@ self.addEventListener('activate', function(event) {
 });
 
 self.addEventListener('fetch', function(event) {
-  if (event.request.method !== 'GET') return;
+  if (event.request.mode !== 'navigate') return;
   event.respondWith(
     fetch(event.request).catch(function() {
       return new Response('Sin conexión a internet. Comprueba tu red e inténtalo de nuevo.', {
