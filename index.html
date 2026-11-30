@@ -4241,18 +4241,19 @@ button:active:not(:disabled),
   });
 })();
 </script>
-<style id="fixCheckpointUiPolishV1">
+<style id="fixCheckpointUiPolishV2">
   /* =========================================================
-     1. FRANJA INFERIOR EN BLANCO ROTO (#F9F7F1) COMO EL FONDO
+     1. FRANJA INFERIOR: MISMO COLOR DEL FONDO, SIN LÍNEA GRIS, MUY POCO TRANSPARENTE
      ========================================================= */
   #globalBottomNav,
   .bottom-nav.glass-panel {
-    background: rgba(249, 247, 241, 0.92) !important;
-    background-color: rgba(249, 247, 241, 0.92) !important;
-    backdrop-filter: blur(22px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
-    border-top: 1px solid rgba(43, 29, 20, 0.07) !important;
-    box-shadow: 0 -4px 18px rgba(43, 29, 20, 0.04) !important;
+    background: rgba(252, 250, 247, 0.90) !important;
+    background-color: rgba(252, 250, 247, 0.90) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: none !important;
+    border-top: none !important;
+    box-shadow: none !important;
   }
 
   /* =========================================================
@@ -4313,12 +4314,12 @@ button:active:not(:disabled),
   }
 
   /* =========================================================
-     4. PANTALLA DE CARGA INMEDIATA (CERO DESTELLO LOGIN) + ZOOM
+     4. PANTALLA DE CARGA ÚNICA (UN SOLO COLOR) + ZOOM HACIA DENTRO
      ========================================================= */
   html.cp-booting,
   html.cp-booting body {
-    background: #F9F7F1 !important;
-    background-color: #F9F7F1 !important;
+    background: #fcfaf7 !important;
+    background-color: #fcfaf7 !important;
     overflow: hidden !important;
   }
 
@@ -4334,7 +4335,8 @@ button:active:not(:disabled),
     position: fixed !important;
     inset: 0 !important;
     z-index: 2147483647 !important;
-    background: #F9F7F1 !important;
+    background: #fcfaf7 !important;
+    background-color: #fcfaf7 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4386,7 +4388,6 @@ button:active:not(:disabled),
     100% { left: 100%; }
   }
 
-  /* Transición zoom hacia dentro ("meterse en la pantalla") */
   #cpBootSplash.cp-splash-zoom-out {
     transform: scale(1.28) !important;
     opacity: 0 !important;
@@ -4417,15 +4418,53 @@ button:active:not(:disabled),
 </style>
 
 <script>
-(function iniciarPulidoUiCheckpointV1() {
+(function iniciarPulidoUiCheckpointV2() {
   var root = document.documentElement;
   root.classList.add('cp-booting');
 
   /* =========================================================
-     1. SPLASH INMEDIATO + ENTRADA CON ZOOM SIN FLASH DE LOGIN
+     1. IGUALAR COLOR EXACTO DE LA BARRA INFERIOR AL FONDO REAL
+     ========================================================= */
+  function sincronizarColorBarraInferior() {
+    var nav = document.getElementById('globalBottomNav');
+    if (!nav) return;
+    var candidatos = [
+      document.querySelector('#dashboardPanel .dashboard-scroll'),
+      document.getElementById('dashboardPanel'),
+      document.getElementById('explorePanel'),
+      document.getElementById('notificationsPanel')
+    ];
+    for (var i = 0; i < candidatos.length; i++) {
+      var el = candidatos[i];
+      if (!el) continue;
+      var bg = window.getComputedStyle(el).backgroundColor;
+      var m = bg && bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (m) {
+        var r = parseInt(m[1], 10);
+        var g = parseInt(m[2], 10);
+        var b = parseInt(m[3], 10);
+        if (r > 210 && g > 210 && b > 210) {
+          var rgba = 'rgba(' + r + ', ' + g + ', ' + b + ', 0.90)';
+          nav.style.setProperty('background', rgba, 'important');
+          nav.style.setProperty('background-color', rgba, 'important');
+          nav.style.setProperty('border-top', 'none', 'important');
+          nav.style.setProperty('box-shadow', 'none', 'important');
+          var splash = document.getElementById('cpBootSplash');
+          if (splash) {
+            splash.style.setProperty('background', 'rgb(' + r + ', ' + g + ', ' + b + ')', 'important');
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  /* =========================================================
+     2. PANTALLA DE CARGA UNIFICADA (SIN CAMBIO DE COLOR) + ZOOM
      ========================================================= */
   var yaRevelado = false;
   var vioSplashAntiguo = false;
+  var inicioMs = Date.now();
 
   function crearSplashInmediato() {
     if (yaRevelado || !document.body || document.getElementById('cpBootSplash')) return;
@@ -4439,15 +4478,52 @@ button:active:not(:disabled),
     document.body.prepend(splash);
   }
 
-  function revelarAppConZoom() {
+  function obtenerSplashAntiguo() {
+    if (!document.body) return null;
+    var nodos = document.body.children;
+    for (var i = 0; i < nodos.length; i++) {
+      var el = nodos[i];
+      if (!el || el.id === 'cpBootSplash' || el.classList.contains('app-wrapper') || el.id === 'globalBottomNav') continue;
+      var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
+      var cs = window.getComputedStyle(el);
+      var porNombre = /splash|preloader|boot/.test(idCls);
+      var porOverlay = cs.position === 'fixed' &&
+        (parseInt(cs.zIndex, 10) || 0) >= 9999 &&
+        (el.textContent || '').toUpperCase().indexOf('CHECKPOINT') !== -1 &&
+        el.getBoundingClientRect().height >= window.innerHeight * 0.65;
+      if (porNombre || porOverlay) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function splashAntiguoSigueVisible() {
+    var el = obtenerSplashAntiguo();
+    if (!el) return false;
+    // Dejar el splash antiguo siempre por debajo y del mismo color para que nunca haya saltos
+    el.style.setProperty('z-index', '2147483640', 'important');
+    el.style.setProperty('background', '#fcfaf7', 'important');
+    el.style.setProperty('background-color', '#fcfaf7', 'important');
+    var cs = window.getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.08;
+  }
+
+  function revelarAppConZoom(forzarOcultarAntiguo) {
     if (yaRevelado) return;
     yaRevelado = true;
+
+    if (forzarOcultarAntiguo) {
+      var oldSplash = obtenerSplashAntiguo();
+      if (oldSplash) oldSplash.style.setProperty('display', 'none', 'important');
+    }
+
+    sincronizarColorBarraInferior();
 
     var splash = document.getElementById('cpBootSplash');
     root.classList.remove('cp-booting');
     root.classList.add('cp-zoom-entering');
 
-    // Forzar reflow para que la entrada arranque desde scale(0.93)
     void root.offsetWidth;
 
     if (splash) splash.classList.add('cp-splash-zoom-out');
@@ -4458,48 +4534,37 @@ button:active:not(:disabled),
     setTimeout(function() {
       root.classList.remove('cp-zoom-entering', 'cp-zoom-active');
       if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+      sincronizarColorBarraInferior();
     }, 580);
-  }
-
-  function detectarSplashAntiguoVisible() {
-    if (!document.body) return false;
-    var nodos = document.body.children;
-    for (var i = 0; i < nodos.length; i++) {
-      var el = nodos[i];
-      if (!el || el.id === 'cpBootSplash' || el.classList.contains('app-wrapper') || el.id === 'globalBottomNav') continue;
-      var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
-      if (/splash|preloader|boot/.test(idCls)) {
-        var cs = window.getComputedStyle(el);
-        if (cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1) {
-          return true;
-        }
-      }
-    }
-    return false;
   }
 
   function comprobarSiAppLista() {
     if (yaRevelado || !document.body) return;
 
-    // A) Usuario ya logueado: en cuanto #dashboardPanel se hace visible
-    var dash = document.getElementById('dashboardPanel');
-    if (dash && !dash.classList.contains('hidden')) {
-      var csDash = window.getComputedStyle(dash);
-      if (csDash.display !== 'none' && csDash.visibility !== 'hidden') {
-        setTimeout(revelarAppConZoom, 180);
-        return;
-      }
+    var antiguoActivo = splashAntiguoSigueVisible();
+    if (antiguoActivo) {
+      vioSplashAntiguo = true;
+      return; // Esperar a que termine la carga real antes de hacer el zoom
     }
 
-    // B) Usuario sin sesión: esperar a que termine el splash propio de Firebase Auth
-    if (detectarSplashAntiguoVisible()) {
-      vioSplashAntiguo = true;
-    } else if (vioSplashAntiguo) {
-      setTimeout(revelarAppConZoom, 150);
+    var dash = document.getElementById('dashboardPanel');
+    var dashListo = dash && !dash.classList.contains('hidden') &&
+      window.getComputedStyle(dash).display !== 'none';
+
+    if (dashListo) {
+      setTimeout(function() { revelarAppConZoom(false); }, 120);
+      return;
+    }
+
+    var login = document.getElementById('initialPanel');
+    var loginListo = login && !login.classList.contains('hidden') &&
+      window.getComputedStyle(login).display !== 'none';
+
+    if (loginListo && (vioSplashAntiguo || Date.now() - inicioMs > 1800)) {
+      setTimeout(function() { revelarAppConZoom(false); }, 120);
     }
   }
 
-  // Inyectar splash en el instante exacto en que aparece <body>
   var bodyWaiter = new MutationObserver(function() {
     if (document.body) {
       crearSplashInmediato();
@@ -4516,14 +4581,14 @@ button:active:not(:disabled),
     comprobarSiAppLista();
   }, 80);
 
-  // Tope de seguridad por si no hay sesión o la red tarda demasiado
+  // Tope de seguridad para que nunca se quede atascado en móvil
   setTimeout(function() {
     clearInterval(bootCheck);
-    revelarAppConZoom();
-  }, 4500);
+    revelarAppConZoom(true);
+  }, 7500);
 
   /* =========================================================
-     2. NOTIFICACIÓN DE XP EN GLASS BLANCO MODERNO
+     3. NOTIFICACIÓN DE XP EN GLASS BLANCO MODERNO
      ========================================================= */
   function estilizarToastXp(raiz) {
     if (!raiz || raiz.nodeType !== 1) return;
@@ -4568,7 +4633,7 @@ button:active:not(:disabled),
   }
 
   /* =========================================================
-     3. EVITAR PARPADEO Y SALTOS AL CANJEAR MISIONES
+     4. EVITAR PARPADEO Y SALTOS AL CANJEAR MISIONES
      ========================================================= */
   var claimTimer = null;
 
@@ -4612,7 +4677,6 @@ button:active:not(:disabled),
     root.classList.add('cp-claiming-mission');
     clearTimeout(claimTimer);
 
-    // Mantener posición de scroll si Firebase redibuja la lista en los siguientes instantes
     if (scroller) {
       [50, 150, 350, 700].forEach(function(ms) {
         setTimeout(function() {
@@ -4630,6 +4694,7 @@ button:active:not(:disabled),
 
   document.addEventListener('DOMContentLoaded', function() {
     crearSplashInmediato();
+    sincronizarColorBarraInferior();
     comprobarSiAppLista();
 
     var obs = new MutationObserver(function(muts) {
