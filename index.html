@@ -81,7 +81,7 @@ body, html {
 
         #authBackground {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: url('https://firebasestorage.googleapis.com/v0/b/checkpoint-85fae.firebasestorage.app/o/Logo%20de%20la%20app%2Ficon-512.png?alt=media&token=7e9b9f72-7d29-4385-b167-5d0c7ad8a116') no-repeat center center;
+            background: url('https://firebasestorage.googleapis.com/v0/b/checkpoint-85fae.firebasestorage.app/o/Logo%20de%20la%20app%2Ficon-512.png?alt=media&token=b27e01eb-0b9c-4e31-8c18-a5c9e25360e5') no-repeat center center;
             background-size: cover; z-index: 0; pointer-events: none; transition: opacity 0.5s ease;
         }
 
@@ -4751,6 +4751,90 @@ button:active:not(:disabled),
       attributes: true,
       attributeFilter: ['style', 'class']
     });
+  });
+})();
+</script>
+<style id="fixCheckpointNoZoomNoScrollV1">
+  /* 1. BLOQUEAR ZOOM (PELLIZCO Y DOBLE TOQUE) MANTENIENDO SCROLL NORMAL */
+  html, body, .app-wrapper {
+    touch-action: pan-x pan-y !important;
+    -ms-touch-action: pan-x pan-y !important;
+  }
+
+  /* Mantener tacto libre solo si usas un recortador de foto (avatar/banner) */
+  .cropper-container, .cropper-container * {
+    touch-action: none !important;
+  }
+
+  /* 2. OCULTAR BARRA DE SCROLL EN TODA LA APP (CHROME, TWA Y CONTENEDORES) */
+  html, body, * {
+    scrollbar-width: none !important;
+    scrollbar-color: transparent transparent !important;
+    -ms-overflow-style: none !important;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0px !important;
+    height: 0px !important;
+    background: transparent !important;
+    -webkit-appearance: none !important;
+  }
+
+  html::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-track,
+  html::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-thumb,
+  *::-webkit-scrollbar-thumb {
+    display: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+</style>
+
+<script>
+(function bloquearZoomYScrollbarsCheckpoint() {
+  // Asegurar que el viewport fija la escala 1:1
+  var vp = document.querySelector('meta[name="viewport"]');
+  if (vp) {
+    vp.setAttribute(
+      'content',
+      'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover'
+    );
+  }
+
+  // Bloquear gestos de pellizco con 2 o más dedos (salvo en recortadores de imagen)
+  function evitarPellizco(e) {
+    if (e.touches && e.touches.length > 1) {
+      if (e.target && e.target.closest && e.target.closest('.cropper-container')) return;
+      e.preventDefault();
+    }
+  }
+  document.addEventListener('touchstart', evitarPellizco, { passive: false });
+  document.addEventListener('touchmove', evitarPellizco, { passive: false });
+
+  // Bloquear gestos de zoom de WebKit y Ctrl + rueda en ordenador
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(ev) {
+    document.addEventListener(ev, function(e) { e.preventDefault(); }, { passive: false });
+  });
+  document.addEventListener('wheel', function(e) {
+    if (e.ctrlKey) e.preventDefault();
+  }, { passive: false });
+
+  // Mover el <style> al final de <body> para que gane a cualquier estilo inyectado después
+  function priorizarReglas() {
+    var st = document.getElementById('fixCheckpointNoZoomNoScrollV1');
+    if (st && document.body && document.body.lastElementChild !== st) {
+      document.body.appendChild(st);
+    }
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    priorizarReglas();
+    setTimeout(priorizarReglas, 1200);
   });
 })();
 </script>
