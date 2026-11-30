@@ -4241,7 +4241,8 @@ button:active:not(:disabled),
   });
 })();
 </script>
-<style id="fixCheckpointUiPolishV2">
+<link rel="preload" as="image" href="https://firebasestorage.googleapis.com/v0/b/checkpoint-85fae.firebasestorage.app/o/Logo%20de%20la%20app%2Ficon-512.png?alt=media&token=2c8f2e9c-e0ce-43df-9094-a7e3e06cb79c">
+<style id="fixCheckpointUiPolishV3">
   /* =========================================================
      1. FRANJA INFERIOR: MISMO COLOR DEL FONDO, SIN LÍNEA GRIS, MUY POCO TRANSPARENTE
      ========================================================= */
@@ -4314,7 +4315,7 @@ button:active:not(:disabled),
   }
 
   /* =========================================================
-     4. PANTALLA DE CARGA ÚNICA (UN SOLO COLOR) + ZOOM HACIA DENTRO
+     4. PANTALLA DE CARGA CON LOGO ANIMADO + ZOOM HACIA LA APP
      ========================================================= */
   html.cp-booting,
   html.cp-booting body {
@@ -4341,62 +4342,91 @@ button:active:not(:disabled),
     align-items: center !important;
     justify-content: center !important;
     opacity: 1;
-    transform: scale(1);
-    transform-origin: center center;
-    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease !important;
-    will-change: transform, opacity;
+    transition: opacity 0.44s ease 0.08s !important;
+    will-change: opacity;
   }
 
-  #cpBootSplash .cp-boot-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-
-  #cpBootSplash .cp-boot-logo {
-    font-family: 'Cinzel', serif;
-    font-size: 1.55rem;
-    font-weight: 800;
-    letter-spacing: 5px;
-    color: #1c1917;
-    user-select: none;
-  }
-
-  #cpBootSplash .cp-boot-bar {
-    width: 112px;
-    height: 3px;
-    border-radius: 999px;
-    background: rgba(28, 25, 23, 0.08);
-    overflow: hidden;
+  #cpBootSplash .cp-boot-logo-wrap {
     position: relative;
+    width: 118px;
+    height: 118px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0px);
+    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease, filter 0.45s ease !important;
+    will-change: transform, opacity, filter;
   }
 
-  #cpBootSplash .cp-boot-bar span {
+  #cpBootSplash .cp-boot-ring {
     position: absolute;
-    top: 0;
-    left: -45%;
-    width: 45%;
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, transparent, #e0578a, transparent);
-    animation: cpBootSlide 1.15s ease-in-out infinite;
+    inset: -8px;
+    border-radius: 34px;
+    border: 2px solid rgba(224, 87, 138, 0.24);
+    pointer-events: none;
+    animation: cpLogoRipple 1.85s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
   }
 
-  @keyframes cpBootSlide {
-    0%   { left: -45%; }
-    100% { left: 100%; }
+  #cpBootSplash .cp-boot-logo-img {
+    width: 108px;
+    height: 108px;
+    object-fit: contain;
+    border-radius: 26px;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    animation: cpLogoBreathe 1.85s ease-in-out infinite;
+    will-change: transform, filter;
   }
 
+  @keyframes cpLogoBreathe {
+    0%, 100% {
+      transform: scale(0.95) translateY(0px);
+      filter: drop-shadow(0 8px 18px rgba(43, 29, 20, 0.10));
+    }
+    50% {
+      transform: scale(1.05) translateY(-6px);
+      filter: drop-shadow(0 16px 26px rgba(224, 87, 138, 0.22));
+    }
+  }
+
+  @keyframes cpLogoRipple {
+    0% {
+      transform: scale(0.92);
+      opacity: 0.55;
+    }
+    70%, 100% {
+      transform: scale(1.26);
+      opacity: 0;
+    }
+  }
+
+  /* Transición zoom hacia dentro ("te metes en la app") */
   #cpBootSplash.cp-splash-zoom-out {
-    transform: scale(1.28) !important;
     opacity: 0 !important;
     pointer-events: none !important;
   }
 
+  #cpBootSplash.cp-splash-zoom-out .cp-boot-logo-wrap {
+    transform: scale(2.7) !important;
+    opacity: 0 !important;
+    filter: blur(4px) !important;
+  }
+
+  #cpBootSplash.cp-splash-zoom-out .cp-boot-logo-img,
+  #cpBootSplash.cp-splash-zoom-out .cp-boot-ring {
+    animation: none !important;
+  }
+
+  #cpBootSplash.cp-splash-zoom-out .cp-boot-ring {
+    opacity: 0 !important;
+  }
+
   html.cp-zoom-entering .app-wrapper {
-    transform: scale(0.93);
-    opacity: 0.25;
+    transform: scale(0.91);
+    opacity: 0.15;
     transform-origin: center center;
     will-change: transform, opacity;
   }
@@ -4404,7 +4434,7 @@ button:active:not(:disabled),
   html.cp-zoom-entering.cp-zoom-active .app-wrapper {
     transform: scale(1);
     opacity: 1;
-    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+    transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.44s ease;
   }
 
   html.cp-zoom-entering #globalBottomNav {
@@ -4413,12 +4443,13 @@ button:active:not(:disabled),
 
   html.cp-zoom-entering.cp-zoom-active #globalBottomNav {
     opacity: 1;
-    transition: opacity 0.38s ease 0.1s;
+    transition: opacity 0.40s ease 0.12s;
   }
 </style>
 
 <script>
-(function iniciarPulidoUiCheckpointV2() {
+(function iniciarPulidoUiCheckpointV3() {
+  var LOGO_URL = 'https://firebasestorage.googleapis.com/v0/b/checkpoint-85fae.firebasestorage.app/o/Logo%20de%20la%20app%2Ficon-512.png?alt=media&token=2c8f2e9c-e0ce-43df-9094-a7e3e06cb79c';
   var root = document.documentElement;
   root.classList.add('cp-booting');
 
@@ -4460,20 +4491,21 @@ button:active:not(:disabled),
   }
 
   /* =========================================================
-     2. PANTALLA DE CARGA UNIFICADA (SIN CAMBIO DE COLOR) + ZOOM
+     2. PANTALLA DE CARGA CON LOGO ANIMADO + ZOOM HACIA DENTRO
      ========================================================= */
   var yaRevelado = false;
   var vioSplashAntiguo = false;
   var inicioMs = Date.now();
+  var MIN_SPLASH_MS = 650;
 
   function crearSplashInmediato() {
     if (yaRevelado || !document.body || document.getElementById('cpBootSplash')) return;
     var splash = document.createElement('div');
     splash.id = 'cpBootSplash';
     splash.innerHTML =
-      '<div class="cp-boot-inner">' +
-        '<div class="cp-boot-logo">CHECKPOINT</div>' +
-        '<div class="cp-boot-bar"><span></span></div>' +
+      '<div class="cp-boot-logo-wrap">' +
+        '<div class="cp-boot-ring"></div>' +
+        '<img class="cp-boot-logo-img" src="' + LOGO_URL + '" alt="CHECKPOINT" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.src=\'./icon-512.png\';">' +
       '</div>';
     document.body.prepend(splash);
   }
@@ -4501,7 +4533,6 @@ button:active:not(:disabled),
   function splashAntiguoSigueVisible() {
     var el = obtenerSplashAntiguo();
     if (!el) return false;
-    // Dejar el splash antiguo siempre por debajo y del mismo color para que nunca haya saltos
     el.style.setProperty('z-index', '2147483640', 'important');
     el.style.setProperty('background', '#fcfaf7', 'important');
     el.style.setProperty('background-color', '#fcfaf7', 'important');
@@ -4509,10 +4540,7 @@ button:active:not(:disabled),
     return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.08;
   }
 
-  function revelarAppConZoom(forzarOcultarAntiguo) {
-    if (yaRevelado) return;
-    yaRevelado = true;
-
+  function ejecutarZoomEntrada(forzarOcultarAntiguo) {
     if (forzarOcultarAntiguo) {
       var oldSplash = obtenerSplashAntiguo();
       if (oldSplash) oldSplash.style.setProperty('display', 'none', 'important');
@@ -4535,7 +4563,16 @@ button:active:not(:disabled),
       root.classList.remove('cp-zoom-entering', 'cp-zoom-active');
       if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
       sincronizarColorBarraInferior();
-    }, 580);
+    }, 620);
+  }
+
+  function revelarAppConZoom(forzarOcultarAntiguo) {
+    if (yaRevelado) return;
+    yaRevelado = true;
+    var restante = Math.max(0, MIN_SPLASH_MS - (Date.now() - inicioMs));
+    setTimeout(function() {
+      ejecutarZoomEntrada(forzarOcultarAntiguo);
+    }, restante);
   }
 
   function comprobarSiAppLista() {
@@ -4544,7 +4581,7 @@ button:active:not(:disabled),
     var antiguoActivo = splashAntiguoSigueVisible();
     if (antiguoActivo) {
       vioSplashAntiguo = true;
-      return; // Esperar a que termine la carga real antes de hacer el zoom
+      return;
     }
 
     var dash = document.getElementById('dashboardPanel');
@@ -4552,7 +4589,7 @@ button:active:not(:disabled),
       window.getComputedStyle(dash).display !== 'none';
 
     if (dashListo) {
-      setTimeout(function() { revelarAppConZoom(false); }, 120);
+      setTimeout(function() { revelarAppConZoom(false); }, 100);
       return;
     }
 
@@ -4561,7 +4598,7 @@ button:active:not(:disabled),
       window.getComputedStyle(login).display !== 'none';
 
     if (loginListo && (vioSplashAntiguo || Date.now() - inicioMs > 1800)) {
-      setTimeout(function() { revelarAppConZoom(false); }, 120);
+      setTimeout(function() { revelarAppConZoom(false); }, 100);
     }
   }
 
@@ -4581,7 +4618,6 @@ button:active:not(:disabled),
     comprobarSiAppLista();
   }, 80);
 
-  // Tope de seguridad para que nunca se quede atascado en móvil
   setTimeout(function() {
     clearInterval(bootCheck);
     revelarAppConZoom(true);
