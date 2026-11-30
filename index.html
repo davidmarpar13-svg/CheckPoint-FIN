@@ -3827,7 +3827,7 @@ button:active:not(:disabled),
   }
 
   html.es-apk-webview {
-    --apk-bottom-safe: max(env(safe-area-inset-bottom, 0px), 50px);
+    --apk-bottom-safe: env(safe-area-inset-bottom, 0px);
     --apk-bottom-safe-input: var(--apk-bottom-safe);
   }
 
@@ -3836,10 +3836,24 @@ button:active:not(:disabled),
   }
 
   html, body {
+    height: 100dvh !important;
     overscroll-behavior-y: contain !important;
   }
 
-  /* 1. ZONA SEGURA INFERIOR (solo en los contenedores exactos, sin tocar inputs) */
+  .app-wrapper {
+    min-height: 100dvh !important;
+  }
+
+  /* Bloquear scroll vertical en la pantalla inicial para que encaje a pantalla completa */
+  html:has(#initialPanel:not(.hidden)),
+  body:has(#initialPanel:not(.hidden)),
+  .app-wrapper:has(#initialPanel:not(.hidden)) {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  /* 1. ZONA SEGURA INFERIOR */
   html.es-apk-webview #initialPanel,
   html.es-apk-webview #loginPanel,
   html.es-apk-webview #registerPanel {
