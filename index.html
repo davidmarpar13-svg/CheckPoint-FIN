@@ -4241,6 +4241,418 @@ button:active:not(:disabled),
   });
 })();
 </script>
+<style id="fixCheckpointUiPolishV1">
+  /* =========================================================
+     1. FRANJA INFERIOR EN BLANCO ROTO (#F9F7F1) COMO EL FONDO
+     ========================================================= */
+  #globalBottomNav,
+  .bottom-nav.glass-panel {
+    background: rgba(249, 247, 241, 0.92) !important;
+    background-color: rgba(249, 247, 241, 0.92) !important;
+    backdrop-filter: blur(22px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+    border-top: 1px solid rgba(43, 29, 20, 0.07) !important;
+    box-shadow: 0 -4px 18px rgba(43, 29, 20, 0.04) !important;
+  }
+
+  /* =========================================================
+     2. NOTIFICACIÓN DE EXPERIENCIA: GLASS BLANCO, ROSA SOLO EN XP
+     ========================================================= */
+  .cp-xp-toast-modern {
+    background: rgba(255, 255, 255, 0.84) !important;
+    background-image: none !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.96) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 12px 32px rgba(43, 29, 20, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+    color: #1c1917 !important;
+  }
+
+  .cp-xp-toast-modern::before,
+  .cp-xp-toast-modern::after {
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .cp-xp-badge-modern {
+    background: rgba(244, 114, 182, 0.10) !important;
+    background-image: none !important;
+    border: 1px solid rgba(244, 114, 182, 0.26) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    color: #e0578a !important;
+  }
+
+  .cp-xp-badge-modern * {
+    background: transparent !important;
+    color: #e0578a !important;
+    text-shadow: none !important;
+  }
+
+  .cp-xp-kicker-modern {
+    color: #8c7b70 !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.7px !important;
+    text-shadow: none !important;
+  }
+
+  .cp-xp-desc-modern {
+    color: #1c1917 !important;
+    font-weight: 600 !important;
+    text-shadow: none !important;
+  }
+
+  /* =========================================================
+     3. CERO PARPADEO AL CANJEAR MISIONES
+     ========================================================= */
+  html.cp-claiming-mission .cp-missions-stable,
+  html.cp-claiming-mission .cp-missions-stable *:not(canvas):not(.cp-xp-toast-modern):not(.cp-xp-toast-modern *) {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* =========================================================
+     4. PANTALLA DE CARGA INMEDIATA (CERO DESTELLO LOGIN) + ZOOM
+     ========================================================= */
+  html.cp-booting,
+  html.cp-booting body {
+    background: #F9F7F1 !important;
+    background-color: #F9F7F1 !important;
+    overflow: hidden !important;
+  }
+
+  html.cp-booting #authBackground,
+  html.cp-booting #authOverlay,
+  html.cp-booting .app-wrapper,
+  html.cp-booting #globalBottomNav {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
+  #cpBootSplash {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    background: #F9F7F1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    opacity: 1;
+    transform: scale(1);
+    transform-origin: center center;
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease !important;
+    will-change: transform, opacity;
+  }
+
+  #cpBootSplash .cp-boot-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  #cpBootSplash .cp-boot-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: 5px;
+    color: #1c1917;
+    user-select: none;
+  }
+
+  #cpBootSplash .cp-boot-bar {
+    width: 112px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(28, 25, 23, 0.08);
+    overflow: hidden;
+    position: relative;
+  }
+
+  #cpBootSplash .cp-boot-bar span {
+    position: absolute;
+    top: 0;
+    left: -45%;
+    width: 45%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #e0578a, transparent);
+    animation: cpBootSlide 1.15s ease-in-out infinite;
+  }
+
+  @keyframes cpBootSlide {
+    0%   { left: -45%; }
+    100% { left: 100%; }
+  }
+
+  /* Transición zoom hacia dentro ("meterse en la pantalla") */
+  #cpBootSplash.cp-splash-zoom-out {
+    transform: scale(1.28) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  html.cp-zoom-entering .app-wrapper {
+    transform: scale(0.93);
+    opacity: 0.25;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+
+  html.cp-zoom-entering.cp-zoom-active .app-wrapper {
+    transform: scale(1);
+    opacity: 1;
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+  }
+
+  html.cp-zoom-entering #globalBottomNav {
+    opacity: 0;
+  }
+
+  html.cp-zoom-entering.cp-zoom-active #globalBottomNav {
+    opacity: 1;
+    transition: opacity 0.38s ease 0.1s;
+  }
+</style>
+
+<script>
+(function iniciarPulidoUiCheckpointV1() {
+  var root = document.documentElement;
+  root.classList.add('cp-booting');
+
+  /* =========================================================
+     1. SPLASH INMEDIATO + ENTRADA CON ZOOM SIN FLASH DE LOGIN
+     ========================================================= */
+  var yaRevelado = false;
+  var vioSplashAntiguo = false;
+
+  function crearSplashInmediato() {
+    if (yaRevelado || !document.body || document.getElementById('cpBootSplash')) return;
+    var splash = document.createElement('div');
+    splash.id = 'cpBootSplash';
+    splash.innerHTML =
+      '<div class="cp-boot-inner">' +
+        '<div class="cp-boot-logo">CHECKPOINT</div>' +
+        '<div class="cp-boot-bar"><span></span></div>' +
+      '</div>';
+    document.body.prepend(splash);
+  }
+
+  function revelarAppConZoom() {
+    if (yaRevelado) return;
+    yaRevelado = true;
+
+    var splash = document.getElementById('cpBootSplash');
+    root.classList.remove('cp-booting');
+    root.classList.add('cp-zoom-entering');
+
+    // Forzar reflow para que la entrada arranque desde scale(0.93)
+    void root.offsetWidth;
+
+    if (splash) splash.classList.add('cp-splash-zoom-out');
+    requestAnimationFrame(function() {
+      root.classList.add('cp-zoom-active');
+    });
+
+    setTimeout(function() {
+      root.classList.remove('cp-zoom-entering', 'cp-zoom-active');
+      if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+    }, 580);
+  }
+
+  function detectarSplashAntiguoVisible() {
+    if (!document.body) return false;
+    var nodos = document.body.children;
+    for (var i = 0; i < nodos.length; i++) {
+      var el = nodos[i];
+      if (!el || el.id === 'cpBootSplash' || el.classList.contains('app-wrapper') || el.id === 'globalBottomNav') continue;
+      var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
+      if (/splash|preloader|boot/.test(idCls)) {
+        var cs = window.getComputedStyle(el);
+        if (cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.1) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function comprobarSiAppLista() {
+    if (yaRevelado || !document.body) return;
+
+    // A) Usuario ya logueado: en cuanto #dashboardPanel se hace visible
+    var dash = document.getElementById('dashboardPanel');
+    if (dash && !dash.classList.contains('hidden')) {
+      var csDash = window.getComputedStyle(dash);
+      if (csDash.display !== 'none' && csDash.visibility !== 'hidden') {
+        setTimeout(revelarAppConZoom, 180);
+        return;
+      }
+    }
+
+    // B) Usuario sin sesión: esperar a que termine el splash propio de Firebase Auth
+    if (detectarSplashAntiguoVisible()) {
+      vioSplashAntiguo = true;
+    } else if (vioSplashAntiguo) {
+      setTimeout(revelarAppConZoom, 150);
+    }
+  }
+
+  // Inyectar splash en el instante exacto en que aparece <body>
+  var bodyWaiter = new MutationObserver(function() {
+    if (document.body) {
+      crearSplashInmediato();
+      bodyWaiter.disconnect();
+    }
+  });
+  bodyWaiter.observe(root, { childList: true });
+
+  var bootCheck = setInterval(function() {
+    if (yaRevelado) {
+      clearInterval(bootCheck);
+      return;
+    }
+    comprobarSiAppLista();
+  }, 80);
+
+  // Tope de seguridad por si no hay sesión o la red tarda demasiado
+  setTimeout(function() {
+    clearInterval(bootCheck);
+    revelarAppConZoom();
+  }, 4500);
+
+  /* =========================================================
+     2. NOTIFICACIÓN DE XP EN GLASS BLANCO MODERNO
+     ========================================================= */
+  function estilizarToastXp(raiz) {
+    if (!raiz || raiz.nodeType !== 1) return;
+    var candidatos = [raiz];
+    if (raiz.querySelectorAll) {
+      var hijos = raiz.querySelectorAll('div, aside, section');
+      for (var i = 0; i < hijos.length; i++) candidatos.push(hijos[i]);
+    }
+
+    for (var j = 0; j < candidatos.length; j++) {
+      var el = candidatos[j];
+      if (!el || el.id === 'cpBootSplash' || el.classList.contains('cp-xp-toast-modern')) continue;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt || txt.length > 260) continue;
+      if (!/EXPERIENCIA DE (CLASE|RECONOCIMIENTO)/i.test(txt)) continue;
+
+      var cs = window.getComputedStyle(el);
+      if (cs.position !== 'fixed') continue;
+      var r = el.getBoundingClientRect();
+      if (r.height > 175 || r.width < 150) continue;
+
+      el.classList.add('cp-xp-toast-modern');
+
+      var internos = el.querySelectorAll('div, span, p, strong');
+      for (var k = 0; k < internos.length; k++) {
+        var sub = internos[k];
+        var st = (sub.textContent || '').replace(/\s+/g, ' ').trim();
+        if (/^\+\d+\s*XP$/i.test(st)) {
+          var padre = sub.parentElement;
+          if (padre && padre !== el && /^\+\d+\s*XP$/i.test((padre.textContent || '').replace(/\s+/g, ' ').trim())) {
+            padre.classList.add('cp-xp-badge-modern');
+          } else {
+            sub.classList.add('cp-xp-badge-modern');
+          }
+        } else if (/^EXPERIENCIA DE (CLASE|RECONOCIMIENTO)$/i.test(st)) {
+          sub.classList.add('cp-xp-kicker-modern');
+        } else if (st.length > 8 && !/EXPERIENCIA DE/i.test(st) && !/^\+\d+\s*XP$/i.test(st) && sub.children.length === 0) {
+          sub.classList.add('cp-xp-desc-modern');
+        }
+      }
+    }
+  }
+
+  /* =========================================================
+     3. EVITAR PARPADEO Y SALTOS AL CANJEAR MISIONES
+     ========================================================= */
+  var claimTimer = null;
+
+  function buscarContenedorMisiones(el) {
+    var cur = el;
+    var mejor = null;
+    while (cur && cur !== document.body && cur !== root) {
+      var txt = (cur.textContent || '');
+      if (txt.indexOf('TABLÓN DE MISIONES') !== -1 || txt.indexOf('CONTRATOS DEL DÍA') !== -1) {
+        mejor = cur;
+      }
+      cur = cur.parentElement;
+    }
+    return mejor;
+  }
+
+  function buscarScrollerMisiones(el) {
+    var cur = el;
+    while (cur && cur !== document.body && cur !== root) {
+      var cs = window.getComputedStyle(cur);
+      if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && cur.scrollHeight > cur.clientHeight + 4) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button, [role="button"], [onclick]') : null;
+    if (!btn) return;
+    var txtBtn = (btn.textContent || '').trim();
+    if (!/reclamar/i.test(txtBtn)) return;
+
+    var panelMisiones = buscarContenedorMisiones(btn);
+    if (panelMisiones) panelMisiones.classList.add('cp-missions-stable');
+
+    var scroller = buscarScrollerMisiones(btn);
+    var scrollGuardado = scroller ? scroller.scrollTop : 0;
+
+    root.classList.add('cp-claiming-mission');
+    clearTimeout(claimTimer);
+
+    // Mantener posición de scroll si Firebase redibuja la lista en los siguientes instantes
+    if (scroller) {
+      [50, 150, 350, 700].forEach(function(ms) {
+        setTimeout(function() {
+          if (scroller && Math.abs(scroller.scrollTop - scrollGuardado) > 20) {
+            scroller.scrollTop = scrollGuardado;
+          }
+        }, ms);
+      });
+    }
+
+    claimTimer = setTimeout(function() {
+      root.classList.remove('cp-claiming-mission');
+    }, 2400);
+  }, true);
+
+  document.addEventListener('DOMContentLoaded', function() {
+    crearSplashInmediato();
+    comprobarSiAppLista();
+
+    var obs = new MutationObserver(function(muts) {
+      comprobarSiAppLista();
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          estilizarToastXp(added[j]);
+        }
+        if (muts[i].type === 'attributes' && muts[i].target) {
+          estilizarToastXp(muts[i].target);
+        }
+      }
+    });
+    obs.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style', 'class']
+    });
+  });
+})();
+</script>
 <link rel="manifest" href="./manifest.json">
 <script>
   if ('serviceWorker' in navigator) {
