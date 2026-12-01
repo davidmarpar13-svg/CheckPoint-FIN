@@ -5583,6 +5583,1227 @@ button:active:not(:disabled),
     background-repeat: no-repeat !important;
   }
 </style>
+<style id="cpDarkModeStyle">
+  /* Interruptor visual en Ajustes */
+  .cp-dark-switch {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: #d6d3d1;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    box-sizing: border-box;
+    transition: background 0.22s ease;
+    flex-shrink: 0;
+  }
+  .cp-dark-knob {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    transform: translateX(0);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  html.cp-dark-mode .cp-dark-switch {
+    background: #f472b6 !important;
+  }
+  html.cp-dark-mode .cp-dark-knob {
+    transform: translateX(18px);
+  }
+
+  /* =========================================================
+     TRANSICIÓN SUAVE DE PÁGINAS (SIN TOCAR LOS BOTONES INFERIORES)
+     ========================================================= */
+  @keyframes cpPageTransitionIn {
+    0% {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .cp-page-enter {
+    animation: cpPageTransitionIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* =========================================================
+     MODO OSCURO GLOBAL — GRIS GRAFITO (#25262E / TARJETAS #31333E)
+     ========================================================= */
+  html.cp-dark-mode,
+  html.cp-dark-mode:root body,
+  html.cp-dark-mode:root body .app-wrapper,
+  html.cp-dark-mode:root body #dashboardPanel,
+  html.cp-dark-mode:root body #dashboardPanel .dashboard-scroll,
+  html.cp-dark-mode:root body #profilePanel,
+  html.cp-dark-mode:root body #searchPanel,
+  html.cp-dark-mode:root body #explorePanel,
+  html.cp-dark-mode:root body #activityPanel,
+  html.cp-dark-mode:root body #notificationsPanel,
+  html.cp-dark-mode:root body #cpBootSplash,
+  html.cp-dark-mode:root body #sagaJuegoOverlay,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay,
+  html.cp-dark-mode:root body #vistaHiloComunidad,
+  html.cp-dark-mode:root body #paginaLecturaMiResenaPropia,
+  html.cp-dark-mode:root body #vistaLecturaResenaOverlay,
+  html.cp-dark-mode:root body #paginaLecturaResenaOverlay,
+  html.cp-dark-mode:root body #modalVistaTemaCheckpointV5,
+  html.cp-dark-mode:root body #modalVistaTemaCheckpointV5 > div,
+  html.cp-dark-mode:root body #modalVistaListaCheckpointV47,
+  html.cp-dark-mode:root body #modalVistaListaCheckpointV47 > div,
+  html.cp-dark-mode:root body #modalPerfilPublicoUsuarioV19,
+  html.cp-dark-mode:root body #modalPerfilPublicoUsuarioV19 > div,
+  html.cp-dark-mode:root body #modalSeguidoresYSiguiendoV20,
+  html.cp-dark-mode:root body #modalSeguidoresYSiguiendoV20 > div,
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13,
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 > div,
+  html.cp-dark-mode:root body #modalLogrosUsuarioVisitadoV645,
+  html.cp-dark-mode:root body .caja-modal-resena-glass {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    color: #f4f4f6 !important;
+  }
+
+  /* Evitar que botones sin color definido hereden negro del navegador */
+  html.cp-dark-mode:root body button:not(#gameDetailScreen *, #initialPanel *, #loginPanel *, #registerPanel *, .cp-dm-ignore *, #globalBottomNav *) {
+    color: #f4f4f6;
+  }
+
+  /* Títulos de sección en paneles principales */
+  html.cp-dark-mode:root body #dashboardPanel h1,
+  html.cp-dark-mode:root body #dashboardPanel h2,
+  html.cp-dark-mode:root body #dashboardPanel h3,
+  html.cp-dark-mode:root body #dashboardPanel .section-title,
+  html.cp-dark-mode:root body #explorePanel .section-title,
+  html.cp-dark-mode:root body #explorePanel .parati-titulo-principal,
+  html.cp-dark-mode:root body #activityPanel h1,
+  html.cp-dark-mode:root body #activityPanel h2,
+  html.cp-dark-mode:root body #activityPanel h3,
+  html.cp-dark-mode:root body #notificationsPanel h1,
+  html.cp-dark-mode:root body #notificationsPanel h2,
+  html.cp-dark-mode:root body #notificationsPanel h3 {
+    color: #f4f4f6 !important;
+  }
+
+  /* Barra inferior en modo oscuro (solo colores, sin tocar layout ni botones) */
+  html.cp-dark-mode:root body #globalBottomNav {
+    background: rgba(37, 38, 46, 0.96) !important;
+    background-color: rgba(37, 38, 46, 0.96) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.3) !important;
+  }
+  html.cp-dark-mode:root body #globalBottomNav .nav-item,
+  html.cp-dark-mode:root body #globalBottomNav button {
+    color: #9da2b0 !important;
+  }
+  html.cp-dark-mode:root body #globalBottomNav .nav-item.active,
+  html.cp-dark-mode:root body #globalBottomNav .nav-item.active .material-symbols-rounded,
+  html.cp-dark-mode:root body #globalBottomNav .nav-item.active svg {
+    color: #f9a8d4 !important;
+  }
+
+  /* Ajustes, menús flotantes y modales */
+  html.cp-dark-mode:root body #sideMenuBox,
+  html.cp-dark-mode:root body #customAlertBox,
+  html.cp-dark-mode:root body #logoutModalBox,
+  html.cp-dark-mode:root body #usernameModalBox,
+  html.cp-dark-mode:root body #emailModalBox,
+  html.cp-dark-mode:root body #deleteAccountModalBox,
+  html.cp-dark-mode:root body .caja-modal-tema,
+  html.cp-dark-mode:root body .cp-ugc-card,
+  html.cp-dark-mode:root body .dropdown-opciones-tema,
+  html.cp-dark-mode:root body .menu-estrellas-resenas,
+  html.cp-dark-mode:root body #cpMenuFlotanteUgcPerfil,
+  html.cp-dark-mode:root body #cpMenuFlotanteUgcComentario,
+  html.cp-dark-mode:root body #menuFlotanteOpcionesTemaV48,
+  html.cp-dark-mode:root body #menuFlotanteOpcionesListaV48,
+  html.cp-dark-mode:root body #menuFlotanteBorrarResenaV15 {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    color: #f4f4f6 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  html.cp-dark-mode:root body #sideMenuBox > div:first-child {
+    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  html.cp-dark-mode:root body #sideMenuBox > div:first-child > div,
+  html.cp-dark-mode:root body #sideMenuBox > div:first-child button {
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #sideMenuBox > div:last-child {
+    border-top-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  html.cp-dark-mode:root body #sideMenuBox .menu-section-title {
+    color: #a6abb9 !important;
+  }
+  html.cp-dark-mode:root body #sideMenuBox .menu-item {
+    color: #f4f4f6 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  html.cp-dark-mode:root body #sideMenuBox .menu-item:active,
+  html.cp-dark-mode:root body #sideMenuBox .menu-item:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+
+  /* Botón "Borrar cuenta" en modo oscuro */
+  html.cp-dark-mode:root body button[onclick*="openDeleteAccountModal"] {
+    background: rgba(220, 38, 38, 0.16) !important;
+    background-color: rgba(220, 38, 38, 0.16) !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+    color: #fca5a5 !important;
+  }
+  html.cp-dark-mode:root body button[onclick*="openDeleteAccountModal"] .material-symbols-rounded {
+    color: #fca5a5 !important;
+  }
+
+  /* Inputs y áreas de texto (respeta inputs transparentes como el buscador de Explorar) */
+  html.cp-dark-mode:root body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea):not(#gameDetailScreen *, #initialPanel *, #loginPanel *, #registerPanel *, .cp-dm-ignore *, [style*="background: transparent" i], [style*="background:transparent" i], [style*="background: none" i]) {
+    background: #353744 !important;
+    background-color: #353744 !important;
+    color: #f4f4f6 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  html.cp-dark-mode:root body :is(input, textarea):not(#gameDetailScreen *, #initialPanel *, #loginPanel *, #registerPanel *, .cp-dm-ignore *) {
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body input::placeholder,
+  html.cp-dark-mode:root body textarea::placeholder {
+    color: #9da2b0 !important;
+  }
+
+  /* Borde del avatar en Perfil integrado con el fondo grafito */
+  html.cp-dark-mode:root body #profilePanel [style*="border-radius: 50%"][style*="border: 4px"],
+  html.cp-dark-mode:root body #modalPerfilPublicoUsuarioV19 [style*="border-radius: 50%"][style*="border: 4px"] {
+    border-color: #25262e !important;
+    background-color: #25262e !important;
+  }
+
+  /* Clases auxiliares (pestañas activas en BLANCO #ffffff) */
+  html.cp-dark-mode:root body .cp-dm-base {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    background-image: none !important;
+  }
+  html.cp-dark-mode:root body .cp-dm-card {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  html.cp-dark-mode:root body .cp-dm-border {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  html.cp-dark-mode:root body .cp-dm-underline {
+    border-bottom-color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body .cp-dm-bar-accent {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body .cp-dm-txt {
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body .cp-dm-txt-muted {
+    color: #b4b8c5 !important;
+  }
+  html.cp-dark-mode:root body .cp-dm-invert-icon {
+    filter: brightness(0) invert(1) !important;
+  }
+  html.cp-dark-mode:root body #cpUgcToast {
+    background: rgba(49, 51, 62, 0.96) !important;
+    color: #f4f4f6 !important;
+    border-color: rgba(255, 255, 255, 0.13) !important;
+  }
+</style>
+
+<script id="cpDarkModeScript">
+(function iniciarTemaOscuroCompletoV11() {
+  var STORAGE_KEY = 'checkpoint_dark_mode_v1';
+  var BASE_HEX = '#25262e';
+  var CARD_HEX = '#31333e';
+  var TXT_MAIN = '#f4f4f6';
+  var TXT_MUTED = '#b4b8c5';
+  var TAB_WHITE = '#ffffff';
+
+  var EXCLUIDOS_DOM = '.cp-dm-ignore, #gameDetailScreen, #authBackground, #authOverlay, #initialPanel, #loginPanel, #registerPanel, #heroText, #topLogo, #termsModal, #playerCardOverlay, #playerCardModal, #playerCardPopup, #modalTarjetaJugadorPublicoV20, #playerCardActions, #pcReviewFilled, #pcReviewEmpty, #pcGamesFilled, #pcGamesEmpty, #profileBanner, .hype-card, .grid-card, .saga-cover-box, .tema-banner-top, .hilo-tema-banner, .cp-dark-switch, .cp-dark-knob';
+  var EXCLUIR_SEL = /cp-dm-ignore|gameDetail|gd-|authBackground|authOverlay|initialPanel|loginPanel|registerPanel|hero-section|main-headline|sub-headline|top-logo|playerCardOverlay|playerCardModal|playerCardPopup|playerCardActions|modalTarjetaJugador|pcReview|pcGames|profileBanner|hype-card|grid-card|saga-cover|tema-banner|hilo-tema-banner|cp-dark-|cpUgc|btn-guardar-resena|btnAcceptTerms|btnCloseTerms|termsModal/i;
+  var PANEL_SEL = /panel|wrapper|scroll|body|html|overlay|screen|vista|pagina|container|content|drawer|header|topbar|top-bar|nav|feed|actividad|activity|explore|search|notif|parati|busc|menu/i;
+  var CONTENEDORES_BLINDADOS = ['.app-wrapper', '#dashboardPanel', '#activityPanel', '#explorePanel', '#searchPanel', '#notificationsPanel', '#profilePanel', '#globalBottomNav'];
+  var PANELES_TRANSICION = { dashboardPanel: 1, activityPanel: 1, explorePanel: 1, searchPanel: 1, notificationsPanel: 1, profilePanel: 1 };
+
+  var compiladoCount = -1;
+  var origMap = new WeakMap();
+  var checkedComputed = new WeakSet();
+  var panelesObservados = new WeakSet();
+  var touchedBg = new Set();
+  var touchedTxt = new Set();
+  var touchedBdr = new Set();
+  var touchedSvg = new Set();
+  var touchedVars = new Set();
+  var touchedClasses = new Set();
+  var colaRaf = new Set();
+  var rafId = null;
+  var aplicando = false;
+  var obsPaneles = null;
+  var ultimoPanelAnimado = '';
+
+  /* =========================================================
+     1. TRANSICIÓN SUAVE SOLO AL CAMBIAR DE PÁGINA
+     ========================================================= */
+  function animarEntradaPagina(panelEl) {
+    if (!panelEl || !panelEl.id || !PANELES_TRANSICION[panelEl.id] || panelEl.id === ultimoPanelAnimado) return;
+    ultimoPanelAnimado = panelEl.id;
+    panelEl.classList.remove('cp-page-enter');
+    void panelEl.offsetWidth;
+    panelEl.classList.add('cp-page-enter');
+    clearTimeout(panelEl._cpPageAnimTimer);
+    panelEl._cpPageAnimTimer = setTimeout(function() {
+      panelEl.classList.remove('cp-page-enter');
+    }, 250);
+  }
+
+  /* =========================================================
+     2. BLINDAJE DE LA TARJETA DE JUGADOR
+     ========================================================= */
+  function esContenedorPrincipal(el) {
+    if (!el || el === document.body || el === document.documentElement) return true;
+    if (el.classList && el.classList.contains('app-wrapper')) return true;
+    return Boolean(el.id && (PANELES_TRANSICION[el.id] || el.id === 'globalBottomNav'));
+  }
+
+  function marcarOverlayDesdeHijo(hijo) {
+    if (!hijo || hijo.nodeType !== 1) return;
+    var cur = hijo;
+    var candidato = null;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      if (esContenedorPrincipal(cur)) break;
+      if (cur.parentElement === document.body) { candidato = cur; break; }
+      if (cur.style && cur.style.position === 'fixed') candidato = cur;
+      cur = cur.parentElement;
+    }
+    if (candidato && !esContenedorPrincipal(candidato)) {
+      candidato.classList.add('cp-dm-ignore');
+    }
+  }
+
+  function marcarTarjetasJugador(raiz) {
+    if (!raiz || raiz.nodeType !== 1) return false;
+    if (raiz.classList && raiz.classList.contains('cp-dm-ignore')) return true;
+
+    if (!esContenedorPrincipal(raiz) && raiz.tagName !== 'BUTTON') {
+      var idStr = raiz.id || '';
+      var clsStr = typeof raiz.className === 'string' ? raiz.className : '';
+      if (/playerCard|tarjetaJugador|tarjetaPerfil/i.test(idStr) || /player-card|tarjeta-jugador/i.test(clsStr)) {
+        raiz.classList.add('cp-dm-ignore');
+        return true;
+      }
+    }
+
+    if (raiz.querySelectorAll) {
+      var marcadores = raiz.querySelectorAll('#playerCardActions, #pcReviewFilled, #pcGamesFilled, [onclick*="closePlayerCard"], [onclick*="CerrarTarjeta"], [id*="playerCard" i]:not(button), [id*="tarjetaJugador" i]:not(button)');
+      for (var i = 0; i < marcadores.length; i++) {
+        marcarOverlayDesdeHijo(marcadores[i]);
+      }
+    }
+    return Boolean(raiz.closest && raiz.closest('.cp-dm-ignore'));
+  }
+
+  /* =========================================================
+     3. UTILIDADES DE COLOR (CON CONTROL ANTI-BUCLE)
+     ========================================================= */
+  function parseColor(str) {
+    if (!str) return null;
+    var s = String(str).trim().toLowerCase();
+    if (s === 'transparent' || s === 'none' || s === 'inherit' || s === 'initial' || s === 'currentcolor') return null;
+    if (s === 'white') return { r: 255, g: 255, b: 255, a: 1 };
+    if (s === 'black') return { r: 0, g: 0, b: 0, a: 1 };
+
+    var hm = s.match(/^#([0-9a-f]{3,8})$/);
+    if (hm) {
+      var h = hm[1];
+      if (h.length === 3) {
+        return { r: parseInt(h[0] + h[0], 16), g: parseInt(h[1] + h[1], 16), b: parseInt(h[2] + h[2], 16), a: 1 };
+      }
+      if (h.length === 6 || h.length === 8) {
+        return {
+          r: parseInt(h.slice(0, 2), 16),
+          g: parseInt(h.slice(2, 4), 16),
+          b: parseInt(h.slice(4, 6), 16),
+          a: h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1
+        };
+      }
+    }
+
+    var rm = s.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)/);
+    if (rm) {
+      return {
+        r: parseFloat(rm[1]),
+        g: parseFloat(rm[2]),
+        b: parseFloat(rm[3]),
+        a: rm[4] === undefined ? 1 : parseFloat(rm[4])
+      };
+    }
+    return null;
+  }
+
+  function lum(c) { return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b; }
+  function diff(c) { return Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b); }
+  function esClaroNeutro(c) { return Boolean(c && c.a >= 0.4 && lum(c) >= 180 && diff(c) <= 45); }
+  function esOscuroNeutro(c) { return Boolean(c && c.a >= 0.35 && lum(c) <= 145 && diff(c) <= 50); }
+  function esClaroColoreado(c) { return Boolean(c && c.a >= 0.5 && lum(c) >= 150 && diff(c) > 45); }
+  function esBordeClaroASustituir(bc) {
+    if (!bc) return false;
+    return (bc.a >= 0.25 && lum(bc) >= 185 && diff(bc) <= 35) || (bc.a > 0.02 && bc.a <= 0.18 && lum(bc) < 40);
+  }
+
+  function esGradienteClaro(bgImg) {
+    if (!bgImg || bgImg === 'none' || bgImg.indexOf('url(') !== -1 || !/gradient\(/i.test(bgImg)) return false;
+    var matches = bgImg.match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}\b|\bwhite\b/gi);
+    if (!matches || !matches.length) return false;
+    var hayClaro = false;
+    for (var i = 0; i < matches.length; i++) {
+      var c = parseColor(matches[i]);
+      if (!c) continue;
+      if (c.a >= 0.45 && !esClaroNeutro(c)) return false;
+      if (esClaroNeutro(c)) hayClaro = true;
+    }
+    return hayClaro;
+  }
+
+  function getOrig(el) {
+    var o = origMap.get(el);
+    if (!o) { o = {}; origMap.set(el, o); }
+    return o;
+  }
+
+  function guardarBgOrig(el) {
+    if (touchedBg.has(el)) return;
+    var o = getOrig(el);
+    o.bg = el.style.getPropertyValue('background');
+    o.bgP = el.style.getPropertyPriority('background');
+    o.bgc = el.style.getPropertyValue('background-color');
+    o.bgcP = el.style.getPropertyPriority('background-color');
+    o.bgi = el.style.getPropertyValue('background-image');
+    o.bgiP = el.style.getPropertyPriority('background-image');
+    touchedBg.add(el);
+  }
+
+  function forzarBg(el, color, quitarGradiente) {
+    guardarBgOrig(el);
+    el.style.setProperty('background', color, 'important');
+    el.style.setProperty('background-color', color, 'important');
+    if (quitarGradiente) el.style.setProperty('background-image', 'none', 'important');
+  }
+
+  function forzarTxt(el, color) {
+    if (!touchedTxt.has(el)) {
+      var o = getOrig(el);
+      o.col = el.style.getPropertyValue('color');
+      o.colP = el.style.getPropertyPriority('color');
+      touchedTxt.add(el);
+    }
+    el.style.setProperty('color', color, 'important');
+  }
+
+  function forzarBorde(el, prop, color) {
+    if (!touchedBdr.has(el)) {
+      getOrig(el).bdrs = {};
+      touchedBdr.add(el);
+    }
+    var ob = getOrig(el).bdrs;
+    if (!(prop in ob)) {
+      ob[prop] = [el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)];
+    }
+    el.style.setProperty(prop, color, 'important');
+  }
+
+  function forzarSvgProp(el, prop, color) {
+    if (!touchedSvg.has(el)) {
+      getOrig(el).svg = {};
+      touchedSvg.add(el);
+    }
+    var os = getOrig(el).svg;
+    if (!(prop in os)) {
+      os[prop] = [el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)];
+    }
+    el.style.setProperty(prop, color, 'important');
+  }
+
+  function addDmClass(el, cls) {
+    el.classList.add(cls);
+    touchedClasses.add(el);
+  }
+
+  function blindarContenedorPrincipal(el) {
+    if (!el || !document.documentElement.classList.contains('cp-dark-mode')) return;
+    var st = el.style;
+    var curC = parseColor(st.getPropertyValue('background-color'));
+    var curP = st.getPropertyPriority('background-color');
+    var yaEsBase = Boolean(curC && curC.r === 37 && curC.g === 38 && curC.b === 46 && curP === 'important');
+
+    if (el.id === 'globalBottomNav') {
+      if (!yaEsBase) {
+        guardarBgOrig(el);
+        st.setProperty('background', 'rgba(37, 38, 46, 0.96)', 'important');
+        st.setProperty('background-color', 'rgba(37, 38, 46, 0.96)', 'important');
+      }
+      return;
+    }
+
+    var curBgi = (st.getPropertyValue('background-image') || '').trim().toLowerCase();
+    if (!yaEsBase || (curBgi && curBgi !== 'none')) {
+      guardarBgOrig(el);
+      st.setProperty('background', BASE_HEX, 'important');
+      st.setProperty('background-color', BASE_HEX, 'important');
+      st.setProperty('background-image', 'none', 'important');
+    }
+
+    for (var i = 0; i < st.length; i++) {
+      var prop = st[i];
+      if (prop && prop.indexOf('--bg') === 0) {
+        var val = st.getPropertyValue(prop);
+        var c = parseColor(val);
+        if (esClaroNeutro(c)) {
+          if (!touchedVars.has(el)) {
+            getOrig(el).vars = {};
+            touchedVars.add(el);
+          }
+          var ov = getOrig(el).vars;
+          if (!(prop in ov)) ov[prop] = [val, st.getPropertyPriority(prop)];
+          st.setProperty(prop, BASE_HEX, 'important');
+        }
+      }
+    }
+  }
+
+  function registrarEscudoPaneles() {
+    if (!document.body) return;
+    if (!obsPaneles) {
+      obsPaneles = new MutationObserver(function(muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var t = muts[i].target;
+          if (!t || t.nodeType !== 1) continue;
+
+          if (muts[i].attributeName === 'class' && PANELES_TRANSICION[t.id] && !t.classList.contains('hidden')) {
+            animarEntradaPagina(t);
+          }
+
+          if (!document.documentElement.classList.contains('cp-dark-mode')) continue;
+          blindarContenedorPrincipal(t);
+          if (muts[i].attributeName === 'class' && t.id !== 'globalBottomNav' && !t.classList.contains('hidden')) {
+            corregirInlineEn(t);
+            encolarParaFrame(t);
+            setTimeout(function(pRef) {
+              return function() { reevaluarTabsEn(pRef); };
+            }(t), 30);
+          }
+        }
+      });
+    }
+
+    CONTENEDORES_BLINDADOS.forEach(function(sel) {
+      document.querySelectorAll(sel).forEach(function(el) {
+        if (!panelesObservados.has(el)) {
+          panelesObservados.add(el);
+          obsPaneles.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+        }
+        if (document.documentElement.classList.contains('cp-dark-mode')) {
+          blindarContenedorPrincipal(el);
+        }
+      });
+    });
+  }
+
+  function elegirColorSuperficie(el, bgCol) {
+    var idCls = (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '');
+    if (PANEL_SEL.test(idCls)) return BASE_HEX;
+    var tag = el.tagName;
+    if (tag === 'HEADER' || tag === 'NAV' || tag === 'MAIN' || tag === 'SECTION') return BASE_HEX;
+    if (el.parentElement === document.body) return BASE_HEX;
+    var br = parseFloat(el.style.borderRadius || '0') || 0;
+    if (br === 0 && bgCol && lum(bgCol) < 254) return BASE_HEX;
+    if (br === 0 && (el.style.width === '100%' || el.style.minHeight || el.style.height === '100%')) return BASE_HEX;
+    return CARD_HEX;
+  }
+
+  function tieneFondoPastelPropio(el) {
+    var cur = el;
+    for (var depth = 0; cur && cur !== document.body && depth < 3; depth++, cur = cur.parentElement) {
+      var cInline = parseColor(cur.style && cur.style.backgroundColor);
+      if (esClaroColoreado(cInline)) return true;
+    }
+    return false;
+  }
+
+  /* CORREGIR ICONOS SVG OSCUROS (Quiz ?, Hamburguesa ☰, iconos de cajón, etc.) */
+  function corregirIconoSvg(el) {
+    if (!el || el.closest(EXCLUIDOS_DOM) || el.closest('#globalBottomNav')) return;
+    if (tieneFondoPastelPropio(el)) return;
+
+    var cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return;
+
+    var stCol = parseColor(cs.stroke);
+    if (esOscuroNeutro(stCol)) {
+      forzarSvgProp(el, 'stroke', lum(stCol) < 105 ? TXT_MAIN : TXT_MUTED);
+    }
+
+    var flCol = parseColor(cs.fill);
+    if (esOscuroNeutro(flCol)) {
+      forzarSvgProp(el, 'fill', lum(flCol) < 105 ? TXT_MAIN : TXT_MUTED);
+    }
+  }
+
+  function corregirUnElementoInline(el) {
+    if (!el || el.nodeType !== 1 || !document.documentElement.classList.contains('cp-dark-mode')) return;
+    if (el.closest && el.closest(EXCLUIDOS_DOM)) return;
+
+    var st = el.style;
+    var bgImg = st.backgroundImage || '';
+    var tieneFoto = bgImg.indexOf('url(') !== -1;
+
+    if (!tieneFoto) {
+      var gradClaro = esGradienteClaro(bgImg);
+      var bgCol = parseColor(st.backgroundColor);
+      if (gradClaro || esClaroNeutro(bgCol)) {
+        forzarBg(el, elegirColorSuperficie(el, bgCol), gradClaro);
+      } else if (bgCol && bgCol.a >= 0.65 && lum(bgCol) < 100 && diff(bgCol) <= 40) {
+        var hInline = parseFloat(st.height || '0');
+        if (hInline > 0 && hInline <= 6) {
+          forzarBg(el, TAB_WHITE, true);
+        }
+      }
+    }
+
+    if (!el.closest('#globalBottomNav') && !tieneFondoPastelPropio(el)) {
+      var txtCol = parseColor(st.color);
+      if (esOscuroNeutro(txtCol)) {
+        forzarTxt(el, lum(txtCol) < 95 ? TXT_MAIN : TXT_MUTED);
+      }
+    }
+
+    var bBot = parseColor(st.borderBottomColor);
+    var bBotW = parseFloat(st.borderBottomWidth || '0');
+    if (bBot && bBotW >= 1.5 && bBot.a >= 0.55 && lum(bBot) < 100 && diff(bBot) <= 40) {
+      forzarBorde(el, 'border-bottom-color', TAB_WHITE);
+    } else {
+      ['border-color', 'border-top-color', 'border-bottom-color', 'border-left-color', 'border-right-color'].forEach(function(prop) {
+        var bc = parseColor(st.getPropertyValue(prop));
+        if (esBordeClaroASustituir(bc)) {
+          forzarBorde(el, prop, 'rgba(255, 255, 255, 0.1)');
+        }
+      });
+    }
+  }
+
+  function corregirInlineEn(raiz) {
+    if (!raiz || raiz.nodeType !== 1 || !document.documentElement.classList.contains('cp-dark-mode')) return;
+    if (marcarTarjetasJugador(raiz)) return;
+    if (raiz.closest && raiz.closest(EXCLUIDOS_DOM)) return;
+
+    if (raiz.hasAttribute && raiz.hasAttribute('style')) corregirUnElementoInline(raiz);
+    var conStyle = raiz.querySelectorAll ? raiz.querySelectorAll('[style]') : [];
+    for (var i = 0; i < conStyle.length; i++) {
+      corregirUnElementoInline(conStyle[i]);
+    }
+  }
+
+  /* REEVALUADOR RÁPIDO DE PESTAÑAS ACTIVAS (resuelve JUEGOS / NUEVAS / AMIGOS en <0.5ms) */
+  function reevaluarUnaPestana(el) {
+    if (!el || el.nodeType !== 1 || el.closest(EXCLUIDOS_DOM) || el.closest('#globalBottomNav')) return;
+
+    // Si habíamos forzado texto/borde antes, restaurar temporalmente para leer el estado real actual
+    if (touchedTxt.has(el) && el.style.getPropertyPriority('color') === 'important') {
+      var cCur = (el.style.getPropertyValue('color') || '').replace(/\s+/g, '').toLowerCase();
+      if (cCur === 'rgb(244,244,246)' || cCur === 'rgb(180,184,197)' || cCur === TXT_MAIN || cCur === TXT_MUTED) {
+        var oT = origMap.get(el) || {};
+        el.style.removeProperty('color');
+        if (oT.col) el.style.setProperty('color', oT.col, oT.colP || '');
+        touchedTxt.delete(el);
+      }
+    }
+    if (touchedBdr.has(el) && el.style.getPropertyPriority('border-bottom-color') === 'important') {
+      var bCur = (el.style.getPropertyValue('border-bottom-color') || '').replace(/\s+/g, '').toLowerCase();
+      if (bCur === 'rgb(255,255,255)' || bCur === TAB_WHITE) {
+        var oB = origMap.get(el);
+        if (oB && oB.bdrs && oB.bdrs['border-bottom-color']) {
+          el.style.removeProperty('border-bottom-color');
+          if (oB.bdrs['border-bottom-color'][0]) {
+            el.style.setProperty('border-bottom-color', oB.bdrs['border-bottom-color'][0], oB.bdrs['border-bottom-color'][1] || '');
+          }
+          delete oB.bdrs['border-bottom-color'];
+        }
+      }
+    }
+    el.classList.remove('cp-dm-txt', 'cp-dm-txt-muted', 'cp-dm-underline', 'cp-dm-bar-accent');
+
+    var cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return;
+
+    // Barras finas oscuras -> blanco
+    var bgC = parseColor(cs.backgroundColor);
+    if (bgC && bgC.a >= 0.6 && lum(bgC) < 105 && diff(bgC) <= 45) {
+      var r = el.getBoundingClientRect();
+      if (r.height > 0 && r.height <= 6 && r.width >= 10) {
+        forzarBg(el, TAB_WHITE, true);
+      }
+    }
+
+    // Texto oscuro -> blanco (activo) o gris claro (inactivo)
+    if (!tieneFondoPastelPropio(el)) {
+      var col = parseColor(cs.color);
+      if (esOscuroNeutro(col)) {
+        var sobrePastel = false;
+        var cur = el;
+        for (var d = 0; cur && cur !== document.body && d < 3; d++, cur = cur.parentElement) {
+          var cBg = parseColor(window.getComputedStyle(cur).backgroundColor);
+          if (esClaroColoreado(cBg)) { sobrePastel = true; break; }
+        }
+        if (!sobrePastel) {
+          forzarTxt(el, lum(col) < 95 ? TXT_MAIN : TXT_MUTED);
+        }
+      }
+    }
+
+    // Borde inferior oscuro -> blanco
+    if (parseFloat(cs.borderBottomWidth || '0') >= 1.5) {
+      var bBot = parseColor(cs.borderBottomColor);
+      if (bBot && bBot.a >= 0.5 && lum(bBot) < 110 && diff(bBot) <= 45) {
+        forzarBorde(el, 'border-bottom-color', TAB_WHITE);
+      }
+    }
+  }
+
+  function reevaluarTabsEn(raiz) {
+    if (!raiz || !document.documentElement.classList.contains('cp-dark-mode') || aplicando) return;
+    if (raiz.closest && raiz.closest(EXCLUIDOS_DOM)) return;
+    aplicando = true;
+    try {
+      var tabs = raiz.querySelectorAll('button, [role="tab"], [onclick], [class*="tab" i], [class*="pestana" i], [class*="filtro" i], [class*="cat" i], [class*="subnav" i], [class*="indicador" i]');
+      for (var i = 0; i < tabs.length; i++) {
+        var el = tabs[i];
+        reevaluarUnaPestana(el);
+        var hijos = el.querySelectorAll('span, div, p, b, strong');
+        for (var j = 0; j < hijos.length; j++) {
+          reevaluarUnaPestana(hijos[j]);
+        }
+        var svgs = el.querySelectorAll('svg, path, rect, circle, line, polyline, polygon');
+        for (var k = 0; k < svgs.length; k++) {
+          corregirIconoSvg(svgs[k]);
+        }
+      }
+    } finally {
+      aplicando = false;
+    }
+  }
+
+  function corregirVisibleLigero(raiz) {
+    if (!raiz || raiz.nodeType !== 1 || !document.documentElement.classList.contains('cp-dark-mode') || aplicando) return;
+    if (marcarTarjetasJugador(raiz)) return;
+    if (raiz.closest && raiz.closest(EXCLUIDOS_DOM)) return;
+    aplicando = true;
+    try {
+      corregirInlineEn(raiz);
+
+      var nodos = [];
+      if (raiz !== document.body) nodos.push(raiz);
+      var sub = raiz.querySelectorAll('div, section, header, nav, main, footer, article, button, a, h1, h2, h3, h4, h5, p, span, label, b, strong');
+      for (var k = 0; k < sub.length; k++) nodos.push(sub[k]);
+
+      for (var i = 0; i < nodos.length; i++) {
+        var el = nodos[i];
+        if (checkedComputed.has(el)) continue;
+        if (el.closest(EXCLUIDOS_DOM)) { checkedComputed.add(el); continue; }
+
+        var cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+
+        checkedComputed.add(el);
+
+        var bgImg = cs.backgroundImage || '';
+        var tieneFoto = bgImg.indexOf('url(') !== -1;
+
+        if (!tieneFoto) {
+          var gradClaro = esGradienteClaro(bgImg);
+          var bgCol = parseColor(cs.backgroundColor);
+          if (gradClaro || esClaroNeutro(bgCol)) {
+            var esBase = elegirColorSuperficie(el, bgCol) === BASE_HEX || parseFloat(cs.borderRadius || '0') === 0;
+            addDmClass(el, esBase ? 'cp-dm-base' : 'cp-dm-card');
+            var bgTras = parseColor(window.getComputedStyle(el).backgroundColor);
+            if (gradClaro || esClaroNeutro(bgTras)) {
+              forzarBg(el, esBase ? BASE_HEX : CARD_HEX, gradClaro);
+            }
+          } else if (bgCol && bgCol.a >= 0.6 && lum(bgCol) < 105 && diff(bgCol) <= 45) {
+            var rBar = el.getBoundingClientRect();
+            if (rBar.height > 0 && rBar.height <= 6 && rBar.width >= 10) {
+              forzarBg(el, TAB_WHITE, true);
+            }
+          }
+        }
+
+        if (!el.closest('#globalBottomNav') && !tieneFondoPastelPropio(el)) {
+          var col = parseColor(cs.color);
+          if (esOscuroNeutro(col)) {
+            var sobrePastel = false;
+            var cur = el;
+            for (var d = 0; cur && cur !== document.body && d < 3; d++, cur = cur.parentElement) {
+              var cBg = parseColor(window.getComputedStyle(cur).backgroundColor);
+              if (esClaroColoreado(cBg)) { sobrePastel = true; break; }
+            }
+            if (!sobrePastel) {
+              var l = lum(col);
+              addDmClass(el, l < 95 ? 'cp-dm-txt' : 'cp-dm-txt-muted');
+              var colTras = parseColor(window.getComputedStyle(el).color);
+              if (esOscuroNeutro(colTras)) {
+                forzarTxt(el, l < 95 ? TXT_MAIN : TXT_MUTED);
+              }
+            }
+          }
+        }
+
+        if (parseFloat(cs.borderBottomWidth || '0') >= 1.5) {
+          var bBot = parseColor(cs.borderBottomColor);
+          if (bBot && bBot.a >= 0.5 && lum(bBot) < 110 && diff(bBot) <= 45) {
+            addDmClass(el, 'cp-dm-underline');
+            var bTras = parseColor(window.getComputedStyle(el).borderBottomColor);
+            if (bTras && bTras.a >= 0.5 && lum(bTras) < 110 && diff(bTras) <= 45) {
+              forzarBorde(el, 'border-bottom-color', TAB_WHITE);
+            }
+          }
+        }
+      }
+
+      // Corregir iconos SVG oscuros (Quiz ?, hamburguesa ☰, iconos de cajón, etc.)
+      var svgs = raiz.querySelectorAll('svg, path, rect, circle, line, polyline, polygon');
+      for (var s = 0; s < svgs.length; s++) {
+        var sg = svgs[s];
+        if (checkedComputed.has(sg)) continue;
+        checkedComputed.add(sg);
+        corregirIconoSvg(sg);
+      }
+
+      // Si el icono del Quiz o menú fuera un <img> monocromo oscuro, invertirlo limpiamente
+      var imgsIcon = raiz.querySelectorAll('button img, [onclick*="quiz" i] img, [onclick*="Quiz"] img, [id*="quiz" i] img');
+      for (var im = 0; im < imgsIcon.length; im++) {
+        var img = imgsIcon[im];
+        if (img.closest(EXCLUIDOS_DOM) || img.closest('#globalBottomNav')) continue;
+        var ctx = ((img.id || '') + ' ' + (img.className || '') + ' ' + (img.alt || '') + ' ' + (img.parentElement ? (img.parentElement.id + ' ' + img.parentElement.className + ' ' + (img.parentElement.getAttribute('onclick') || '')) : '')).toLowerCase();
+        if (/quiz|trivia|hamburg|menu|interrog|ayuda|preg/.test(ctx) && img.offsetWidth > 0 && img.offsetWidth <= 44) {
+          addDmClass(img, 'cp-dm-invert-icon');
+        }
+      }
+    } finally {
+      aplicando = false;
+    }
+  }
+
+  function encolarParaFrame(nodo) {
+    if (!nodo || nodo.nodeType !== 1 || !document.documentElement.classList.contains('cp-dark-mode')) return;
+    if (marcarTarjetasJugador(nodo)) return;
+    if (nodo.closest && nodo.closest(EXCLUIDOS_DOM)) return;
+    colaRaf.add(nodo);
+    if (!rafId) {
+      rafId = requestAnimationFrame(function() {
+        rafId = null;
+        var copia = Array.from(colaRaf);
+        colaRaf.clear();
+        for (var i = 0; i < copia.length; i++) {
+          if (document.body.contains(copia[i])) {
+            corregirVisibleLigero(copia[i]);
+          }
+        }
+      });
+    }
+  }
+
+  function revisarCajonesYModalesVisibles() {
+    if (!document.documentElement.classList.contains('cp-dark-mode') || !document.body) return;
+    var hijos = document.body.children;
+    for (var i = 0; i < hijos.length; i++) {
+      var ch = hijos[i];
+      if (!ch || ch.tagName === 'SCRIPT' || ch.tagName === 'STYLE' || ch.tagName === 'LINK') continue;
+      if (ch.id === 'globalBottomNav' || PANELES_TRANSICION[ch.id] || ch.classList.contains('app-wrapper')) continue;
+      if (marcarTarjetasJugador(ch)) continue;
+      if (ch.matches && ch.matches(EXCLUIDOS_DOM)) continue;
+      if (ch.offsetHeight > 0) {
+        corregirVisibleLigero(ch);
+      }
+    }
+  }
+
+  function aplicarEnTodosLosPaneles() {
+    if (!document.documentElement.classList.contains('cp-dark-mode') || !document.body) return;
+    marcarTarjetasJugador(document.body);
+    registrarEscudoPaneles();
+
+    // Cubrir TODOS los estilos inline (incluidos cajones y modales directos de body)
+    corregirInlineEn(document.body);
+
+    CONTENEDORES_BLINDADOS.forEach(function(sel) {
+      document.querySelectorAll(sel).forEach(function(p) {
+        blindarContenedorPrincipal(p);
+        if (p.id !== 'globalBottomNav' && !p.classList.contains('hidden') && p.offsetHeight > 0) {
+          corregirVisibleLigero(p);
+          reevaluarTabsEn(p);
+        }
+      });
+    });
+
+    revisarCajonesYModalesVisibles();
+  }
+
+  /* Compilador CSS de hojas de estilo (1 sola vez al arrancar) */
+  function splitSelectors(str) {
+    var out = [], buf = '', dp = 0, db = 0;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '(') dp++;
+      else if (ch === ')') dp = Math.max(0, dp - 1);
+      else if (ch === '[') db++;
+      else if (ch === ']') db = Math.max(0, db - 1);
+      else if (ch === ',' && dp === 0 && db === 0) {
+        if (buf.trim()) out.push(buf.trim());
+        buf = '';
+        continue;
+      }
+      buf += ch;
+    }
+    if (buf.trim()) out.push(buf.trim());
+    return out;
+  }
+
+  function prefijarSelector(sel) {
+    var s = sel.trim();
+    if (!s || EXCLUIR_SEL.test(s)) return null;
+    if (/^(html|:root)\b/i.test(s)) return s.replace(/^(html|:root)/i, 'html.cp-dark-mode:root');
+    if (/^body\b/i.test(s)) return s.replace(/^body/i, 'html.cp-dark-mode:root body');
+    return 'html.cp-dark-mode:root body ' + s;
+  }
+
+  function procesarListaReglas(rules, salida, varsOut) {
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if (r.type !== 1 && r.cssRules) {
+        var sub = [];
+        procesarListaReglas(r.cssRules, sub, varsOut);
+        if (sub.length && r.conditionText) salida.push('@media ' + r.conditionText + '{' + sub.join('') + '}');
+        else if (sub.length) salida.push(sub.join(''));
+        continue;
+      }
+      if (r.type !== 1 || !r.selectorText || !r.style) continue;
+
+      var st = r.style;
+      var esRoot = /(^|,)\s*(:root|html|body)\s*(,|$)/i.test(r.selectorText);
+      var sels = splitSelectors(r.selectorText).map(prefijarSelector).filter(Boolean);
+      var decls = [];
+
+      for (var v = 0; v < st.length; v++) {
+        var prop = st[v];
+        if (prop && prop.indexOf('--') === 0) {
+          var valC = parseColor(st.getPropertyValue(prop));
+          if (esClaroNeutro(valC)) {
+            var varRule = prop + ':' + (lum(valC) > 250 ? CARD_HEX : BASE_HEX) + ' !important;';
+            if (esRoot) varsOut.push(varRule);
+            else if (sels.length) decls.push(varRule);
+          } else if (esOscuroNeutro(valC)) {
+            var varTxt = prop + ':' + (lum(valC) < 95 ? TXT_MAIN : TXT_MUTED) + ' !important;';
+            if (esRoot) varsOut.push(varTxt);
+            else if (sels.length) decls.push(varTxt);
+          }
+        }
+      }
+
+      if (!sels.length) continue;
+
+      var esPseudo = /::?(before|after)/i.test(r.selectorText);
+      var bgImg = st.backgroundImage || '';
+      var bgCol = parseColor(st.backgroundColor);
+
+      if (esPseudo) {
+        var hPseudo = parseFloat(st.height || '0');
+        var esBarraTab = (hPseudo > 0 && hPseudo <= 6) || /active|activo|tab|pestana|pill|subnav|filtro|cat|hist|notif|act|underline|indicador/i.test(r.selectorText);
+        if ((!bgImg || bgImg === 'none') && esBarraTab && bgCol && bgCol.a >= 0.6 && lum(bgCol) < 105 && diff(bgCol) <= 45) {
+          decls.push('background:' + TAB_WHITE + ' !important;background-color:' + TAB_WHITE + ' !important;');
+        }
+        var bbP = parseColor(st.borderBottomColor);
+        if (bbP && bbP.a >= 0.5 && lum(bbP) < 110 && diff(bbP) <= 45) {
+          decls.push('border-bottom-color:' + TAB_WHITE + ' !important;');
+        }
+        if (decls.length) salida.push(sels.join(',') + '{' + decls.join('') + '}');
+        continue;
+      }
+
+      var esPanel = PANEL_SEL.test(r.selectorText);
+      var bgHex = esPanel ? BASE_HEX : CARD_HEX;
+
+      if (esGradienteClaro(bgImg)) {
+        decls.push('background:' + bgHex + ' !important;background-image:none !important;');
+      } else if ((!bgImg || bgImg === 'none') && esClaroNeutro(bgCol)) {
+        decls.push('background:' + bgHex + ' !important;background-color:' + bgHex + ' !important;');
+      } else if ((!bgImg || bgImg === 'none') && bgCol && bgCol.a >= 0.65 && lum(bgCol) < 105 && diff(bgCol) <= 45) {
+        var hBar = parseFloat(st.height || '0');
+        if (hBar > 0 && hBar <= 6) {
+          decls.push('background:' + TAB_WHITE + ' !important;background-color:' + TAB_WHITE + ' !important;');
+        }
+      }
+
+      var txtCol = parseColor(st.color);
+      if (esOscuroNeutro(txtCol)) {
+        decls.push('color:' + (lum(txtCol) < 95 ? TXT_MAIN : TXT_MUTED) + ' !important;');
+      }
+
+      var svgStroke = parseColor(st.stroke);
+      if (esOscuroNeutro(svgStroke)) {
+        decls.push('stroke:' + (lum(svgStroke) < 105 ? TXT_MAIN : TXT_MUTED) + ' !important;');
+      }
+      var svgFill = parseColor(st.fill);
+      if (esOscuroNeutro(svgFill)) {
+        decls.push('fill:' + (lum(svgFill) < 105 ? TXT_MAIN : TXT_MUTED) + ' !important;');
+      }
+
+      ['borderColor', 'borderTopColor', 'borderBottomColor', 'borderLeftColor', 'borderRightColor'].forEach(function(bp) {
+        var bc = parseColor(st[bp]);
+        if (!bc) return;
+        var cssProp = bp.replace(/[A-Z]/g, function(m) { return '-' + m.toLowerCase(); });
+        if (bp === 'borderBottomColor' && bc.a >= 0.5 && lum(bc) < 110 && diff(bc) <= 45 && (parseFloat(st.borderBottomWidth || '0') >= 1.5 || /active|activo|tab|pestana|pill|subnav|filtro|cat|hist|notif|act|btn/i.test(r.selectorText))) {
+          decls.push('border-bottom-color:' + TAB_WHITE + ' !important;');
+        } else if (esBordeClaroASustituir(bc)) {
+          decls.push(cssProp + ':rgba(255,255,255,0.1) !important;');
+        }
+      });
+
+      if (decls.length) salida.push(sels.join(',') + '{' + decls.join('') + '}');
+    }
+  }
+
+  function colocarEstilosAlFinal() {
+    if (!document.body) return;
+    var autoSt = document.getElementById('cpDarkModeAutoCss');
+    var baseSt = document.getElementById('cpDarkModeStyle');
+    if (autoSt && document.body.lastElementChild !== baseSt) document.body.appendChild(autoSt);
+    if (baseSt && document.body.lastElementChild !== baseSt) document.body.appendChild(baseSt);
+  }
+
+  function compilarCssUnaVez(forzar) {
+    if (!document.body) return;
+    if (!forzar && document.styleSheets.length === compiladoCount) {
+      colocarEstilosAlFinal();
+      return;
+    }
+    compiladoCount = document.styleSheets.length;
+    var salida = [], varsOut = [];
+
+    for (var s = 0; s < document.styleSheets.length; s++) {
+      var sheet = document.styleSheets[s];
+      var node = sheet.ownerNode;
+      if (node && (node.id === 'cpDarkModeStyle' || node.id === 'cpDarkModeAutoCss')) continue;
+      var rules;
+      try { rules = sheet.cssRules; } catch (e) { continue; }
+      if (!rules) continue;
+      procesarListaReglas(rules, salida, varsOut);
+    }
+
+    if (varsOut.length) salida.unshift('html.cp-dark-mode:root{' + varsOut.join('') + '}');
+
+    var autoSt = document.getElementById('cpDarkModeAutoCss');
+    if (!autoSt) {
+      autoSt = document.createElement('style');
+      autoSt.id = 'cpDarkModeAutoCss';
+      document.body.appendChild(autoSt);
+    }
+    autoSt.textContent = salida.join('\n');
+    colocarEstilosAlFinal();
+  }
+
+  function restaurarModoClaro() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    colaRaf.clear();
+
+    touchedBg.forEach(function(el) {
+      var o = origMap.get(el) || {};
+      el.style.removeProperty('background');
+      el.style.removeProperty('background-color');
+      el.style.removeProperty('background-image');
+      if (o.bg) el.style.setProperty('background', o.bg, o.bgP || '');
+      if (o.bgc) el.style.setProperty('background-color', o.bgc, o.bgcP || '');
+      if (o.bgi) el.style.setProperty('background-image', o.bgi, o.bgiP || '');
+    });
+    touchedBg.clear();
+
+    touchedVars.forEach(function(el) {
+      var o = origMap.get(el);
+      if (o && o.vars) {
+        Object.keys(o.vars).forEach(function(prop) {
+          el.style.removeProperty(prop);
+          if (o.vars[prop][0]) el.style.setProperty(prop, o.vars[prop][0], o.vars[prop][1] || '');
+        });
+      }
+    });
+    touchedVars.clear();
+
+    touchedTxt.forEach(function(el) {
+      var o = origMap.get(el) || {};
+      el.style.removeProperty('color');
+      if (o.col) el.style.setProperty('color', o.col, o.colP || '');
+    });
+    touchedTxt.clear();
+
+    touchedBdr.forEach(function(el) {
+      var o = origMap.get(el);
+      if (o && o.bdrs) {
+        Object.keys(o.bdrs).forEach(function(prop) {
+          el.style.removeProperty(prop);
+          if (o.bdrs[prop][0]) el.style.setProperty(prop, o.bdrs[prop][0], o.bdrs[prop][1] || '');
+        });
+      }
+    });
+    touchedBdr.clear();
+
+    touchedSvg.forEach(function(el) {
+      var o = origMap.get(el);
+      if (o && o.svg) {
+        Object.keys(o.svg).forEach(function(prop) {
+          el.style.removeProperty(prop);
+          if (o.svg[prop][0]) el.style.setProperty(prop, o.svg[prop][0], o.svg[prop][1] || '');
+        });
+      }
+    });
+    touchedSvg.clear();
+
+    touchedClasses.forEach(function(el) {
+      el.classList.remove('cp-dm-base', 'cp-dm-card', 'cp-dm-border', 'cp-dm-underline', 'cp-dm-bar-accent', 'cp-dm-txt', 'cp-dm-txt-muted', 'cp-dm-invert-icon');
+    });
+    touchedClasses.clear();
+    checkedComputed = new WeakSet();
+
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }
+
+  function actualizarMetaThemeColor(esOscuro) {
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', esOscuro ? BASE_HEX : '#fcfaf7');
+  }
+
+  function engancharFuncionesNavegacion() {
+    ['switchPanel', 'abrirExplorarHibridoDesdeNavV640', 'pintarColeccionPerfil'].forEach(function(fnName) {
+      var fn = window[fnName];
+      if (typeof fn === 'function' && !fn._cpDmWrappedV11) {
+        var wrapped = function() {
+          var res = fn.apply(this, arguments);
+          var targetId = fnName === 'abrirExplorarHibridoDesdeNavV640' ? 'explorePanel' : (fnName === 'pintarColeccionPerfil' ? 'profilePanel' : arguments[0]);
+          var p = typeof targetId === 'string' ? document.getElementById(targetId) : null;
+          if (p && !p.classList.contains('hidden')) animarEntradaPagina(p);
+
+          if (document.documentElement.classList.contains('cp-dark-mode')) {
+            registrarEscudoPaneles();
+            if (p) {
+              blindarContenedorPrincipal(p);
+              corregirInlineEn(p);
+              encolarParaFrame(p);
+              setTimeout(function() { reevaluarTabsEn(p); }, 40);
+            }
+          }
+          return res;
+        };
+        wrapped._cpDmWrappedV11 = true;
+        window[fnName] = wrapped;
+      }
+    });
+  }
+
+  window.aplicarTemaOscuroCheckpoint = function(activar) {
+    var esOscuro = Boolean(activar);
+    document.documentElement.classList.toggle('cp-dark-mode', esOscuro);
+    actualizarMetaThemeColor(esOscuro);
+    try { localStorage.setItem(STORAGE_KEY, esOscuro ? '1' : '0'); } catch (e) {}
+
+    if (esOscuro) {
+      compilarCssUnaVez(false);
+      aplicarEnTodosLosPaneles();
+    } else {
+      restaurarModoClaro();
+    }
+  };
+
+  window.toggleTemaOscuroCheckpoint = function() {
+    window.aplicarTemaOscuroCheckpoint(!document.documentElement.classList.contains('cp-dark-mode'));
+  };
+
+  try {
+    if (localStorage.getItem(STORAGE_KEY) === '1') {
+      document.documentElement.classList.add('cp-dark-mode');
+      actualizarMetaThemeColor(true);
+    }
+  } catch (e) {}
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var oldPill = document.getElementById('cpNavActivePill');
+    if (oldPill) oldPill.remove();
+
+    marcarTarjetasJugador(document.body);
+    compilarCssUnaVez(true);
+    registrarEscudoPaneles();
+    engancharFuncionesNavegacion();
+
+    if (document.documentElement.classList.contains('cp-dark-mode')) {
+      aplicarEnTodosLosPaneles();
+    }
+
+    setTimeout(function() {
+      marcarTarjetasJugador(document.body);
+      compilarCssUnaVez(true);
+      registrarEscudoPaneles();
+      engancharFuncionesNavegacion();
+      if (document.documentElement.classList.contains('cp-dark-mode')) {
+        aplicarEnTodosLosPaneles();
+      }
+    }, 1400);
+
+    // En clics: reevalúa pestañas del panel actual y cualquier cajón/modal que se acaba de abrir
+    document.addEventListener('click', function(e) {
+      if (!document.documentElement.classList.contains('cp-dark-mode')) return;
+      var t = e.target;
+      if (!t || t.nodeType !== 1 || t.closest(EXCLUIDOS_DOM) || t.closest('#globalBottomNav')) return;
+      var zona = t.closest('#dashboardPanel, #activityPanel, #explorePanel, #searchPanel, #notificationsPanel, #profilePanel');
+      requestAnimationFrame(function() {
+        if (zona) {
+          corregirInlineEn(zona);
+          reevaluarTabsEn(zona);
+        }
+        revisarCajonesYModalesVisibles();
+      });
+      setTimeout(function() {
+        if (zona) reevaluarTabsEn(zona);
+        revisarCajonesYModalesVisibles();
+      }, 90);
+    }, false);
+
+    // Vigilar SOLO nodos nuevos (sin attributes:true global -> cero riesgo de bucles)
+    new MutationObserver(function(muts) {
+      if (!document.documentElement.classList.contains('cp-dark-mode') || aplicando) return;
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (!n || n.nodeType !== 1) continue;
+          if (n.tagName === 'STYLE' && n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss') {
+            compilarCssUnaVez(true);
+            continue;
+          }
+          if (marcarTarjetasJugador(n)) continue;
+          if (n.closest && n.closest(EXCLUIDOS_DOM)) continue;
+          corregirInlineEn(n);
+          encolarParaFrame(n);
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 </head>
 <body>
 <!-- ========================================== -->
@@ -6627,37 +7848,23 @@ button:active:not(:disabled),
                 Cambiar Contraseña
                 <svg class="menu-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </div>
-            <div class="menu-item" onclick="showCustomAlert('Próximamente', 'Esta función estará disponible muy pronto.')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                Visibilidad del Perfil
-                <svg class="menu-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </div>
-            <div class="menu-item" onclick="showCustomAlert('Próximamente', 'Esta función estará disponible muy pronto.')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                Cuentas Vinculadas
-                <svg class="menu-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </div>
-
             <!-- APARIENCIA -->
-            <div class="menu-section-title">Apariencia y Sistema</div>
-            <div class="menu-item" onclick="showCustomAlert('Próximamente', 'Esta función estará disponible muy pronto.')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                Tema Oscuro / Claro
-                <svg class="menu-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </div>
-            <div class="menu-item" onclick="showCustomAlert('Próximamente', 'Esta función estará disponible muy pronto.')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                Notificaciones PUSH
-                <svg class="menu-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <div class="menu-section-title">Apariencia</div>
+            <div class="menu-item" id="btnToggleDarkModeAjustes" onclick="window.toggleTemaOscuroCheckpoint()" style="justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <span>Tema Oscuro</span>
+                </div>
+                <span id="cpDarkModeSwitch" class="cp-dark-switch"><span class="cp-dark-knob"></span></span>
             </div>
 
             <!-- AYUDA -->
             <div class="menu-section-title">Soporte</div>
-            <div class="menu-item" onclick="showCustomAlert('Centro de Ayuda', 'Si tienes problemas, contacta con el posadero.')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                Centro de Ayuda
+            <a class="menu-item" href="mailto:checkpoint.13.app@gmail.com?subject=Soporte%20CHECKPOINT" style="text-decoration: none; color: inherit;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                Contactar con soporte
                 <svg class="menu-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </div>
+            </a>
 
             <!-- LEGAL Y SEGURIDAD -->
             <div class="menu-section-title">Legal y seguridad</div>
