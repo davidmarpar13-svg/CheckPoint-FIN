@@ -5194,6 +5194,44 @@ button:active:not(:disabled),
       };
       menuTema.appendChild(btnRepT);
     }
+
+  // C) Menús de 3 puntos de Listas ajenas (detector universal)
+    var visorListaAbierto = Boolean(
+      (document.getElementById('modalVistaListaCheckpointV47') && document.getElementById('modalVistaListaCheckpointV47').style.display !== 'none') ||
+      Array.from(document.querySelectorAll('div, span, h3, h4')).some(function(el) {
+        return el.children.length <= 2 && /Juegos de la lista|Creador de la lista|Colección oficial/i.test(el.textContent || '') && el.offsetHeight > 0;
+      })
+    );
+
+    if (visorListaAbierto) {
+      var posiblesMenus = Array.from(document.querySelectorAll('#menuFlotanteOpcionesListaV48, #dropdownOpcionesListaActiva, .dropdown-opciones-lista, .dropdown-opciones-tema, div[style*="position: fixed"]'));
+      posiblesMenus.forEach(function(mLista) {
+        if (!mLista || mLista.id === 'cpMenuFlotanteUgcPerfil' || mLista.id === 'cpUgcReportModal' || mLista.querySelector('#cpOptRepLista')) return;
+        var txtMenu = (mLista.textContent || '');
+        if (!/Compartir/i.test(txtMenu)) return;
+        if (/Borrar\s*lista|Editar\s*lista/i.test(txtMenu) || mLista.querySelector('#btnDelListaV48, .borrar')) return;
+        var rM = mLista.getBoundingClientRect();
+        if (rM.width < 100 || rM.width > 300 || rM.height < 35 || rM.height > 260) return;
+
+        var btnRepL = document.createElement('button');
+        btnRepL.id = 'cpOptRepLista';
+        btnRepL.type = 'button';
+        btnRepL.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;border-top:1px solid #f1f5f9;margin-top:4px;background:transparent;color:#dc2626;font-family:"Outfit",sans-serif;font-size:0.84rem;font-weight:800;cursor:pointer;border-radius:10px;text-align:left;';
+        btnRepL.innerHTML = '<span class="material-symbols-rounded" style="font-size:18px;">flag</span><span>Reportar lista</span>';
+        btnRepL.onclick = function(ev) {
+          if (ev) ev.stopPropagation();
+          mLista.remove();
+          var ctx = window._contextoModalListaActual || {};
+          window.abrirModalReporteUgc({
+            tipo: 'lista',
+            objetoId: String(ctx.id || ''),
+            autorUid: '',
+            autorNombre: ''
+          });
+        };
+        mLista.appendChild(btnRepL);
+      });
+    }
   }
 
   /* =========================================================
@@ -5236,6 +5274,123 @@ button:active:not(:disabled),
     });
     obs.observe(document.body, { childList: true, subtree: true });
   });
+})();
+</script>
+<script id="cpNsfwImageGuard">
+(function iniciarFiltroImagenesInapropiadas() {
+  var modeloPromesa = null;
+
+  function cargarScript(src) {
+    return new Promise(function(resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  function obtenerModeloNsfw() {
+    if (modeloPromesa) return modeloPromesa;
+    modeloPromesa = (async function() {
+      if (!window.tf) {
+        await cargarScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js');
+      }
+      if (!window.nsfwjs) {
+        await cargarScript('https://cdn.jsdelivr.net/npm/nsfwjs@2.4.2/dist/nsfwjs.min.js');
+      }
+      return await window.nsfwjs.load();
+    })().catch(function(err) {
+      console.warn('[NSFW Guard] No se pudo cargar el modelo:', err);
+      modeloPromesa = null;
+      return null;
+    });
+    return modeloPromesa;
+  }
+
+  function mostrarAvisoNsfw(msg, esError) {
+    var t = document.getElementById('cpUgcToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'cpUgcToast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.color = esError ? '#dc2626' : '#111827';
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function() {
+      t.classList.remove('show');
+      t.style.color = '#111827';
+    }, 3200);
+  }
+
+  function analizarArchivoImagen(file) {
+    return new Promise(function(resolve) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = async function() {
+        try {
+          var model = await obtenerModeloNsfw();
+          if (!model) {
+            URL.revokeObjectURL(url);
+            return resolve({ bloqueada: false });
+          }
+          var preds = await model.classify(img);
+          URL.revokeObjectURL(url);
+          var scores = {};
+          preds.forEach(function(p) { scores[p.className] = p.probability; });
+          console.log('[NSFW Guard]', scores);
+
+          var esInapropiada =
+            (scores.Porn || 0) >= 0.50 ||
+            (scores.Hentai || 0) >= 0.50 ||
+            (scores.Sexy || 0) >= 0.85;
+
+          resolve({ bloqueada: esInapropiada, scores: scores });
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          resolve({ bloqueada: false });
+        }
+      };
+      img.onerror = function() {
+        URL.revokeObjectURL(url);
+        resolve({ bloqueada: false });
+      };
+      img.src = url;
+    });
+  }
+
+  document.addEventListener('change', function(e) {
+    var input = e.target;
+    if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+    var file = input.files && input.files[0];
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) return;
+
+    var firmaArchivo = file.name + '_' + file.size + '_' + file.lastModified;
+    if (input._cpNsfwVerificado === firmaArchivo) {
+      input._cpNsfwVerificado = '';
+      return;
+    }
+
+    // Pausar la subida hasta comprobar la imagen
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    mostrarAvisoNsfw('Comprobando imagen...', false);
+
+    analizarArchivoImagen(file).then(function(res) {
+      if (res && res.bloqueada) {
+        input.value = '';
+        input._cpNsfwVerificado = '';
+        mostrarAvisoNsfw('Imagen bloqueada: contenido inapropiado detectado.', true);
+      } else {
+        input._cpNsfwVerificado = firmaArchivo;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  }, true);
 })();
 </script>
 <link rel="manifest" href="./manifest.json">
