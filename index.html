@@ -5575,6 +5575,14 @@ button:active:not(:disabled),
     });
   }
 </script>
+<style id="fixAuthBackgroundImg">
+  #authBackground {
+    background-image: url('https://firebasestorage.googleapis.com/v0/b/checkpoint-85fae.firebasestorage.app/o/Imagen%20de%20Inicio%20de%20sesi%C3%B3n%2FGemini_Generated_Image_adt0dtadt0dtadt0.jpeg?alt=media&token=d5eb4b89-6310-4729-9bd8-4bda9798995b') !important;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+  }
+</style>
 </head>
 <body>
 <!-- ========================================== -->
@@ -5616,7 +5624,7 @@ button:active:not(:disabled),
         <div class="top-logo" id="topLogo">Checkpoint</div>
         <div class="hero-section" id="heroText">
             <h1 class="main-headline">Tus juegos,<br>tus historias,<br>en un solo lugar.</h1>
-            <p class="sub-headline">Conecta con otros jugadores, añadede y reseña, descubre nuevas comunidades de tus juegos favoritos y únete a ellas.</p>
+            <p class="sub-headline">Conecta con otros jugadores, añade y reseña, descubre nuevas comunidades de tus juegos favoritos y únete a ellas.</p>
         </div>
 
         <div class="glass-card" id="initialPanel">
@@ -6653,6 +6661,11 @@ button:active:not(:disabled),
 
             <!-- LEGAL Y SEGURIDAD -->
             <div class="menu-section-title">Legal y seguridad</div>
+            <div class="menu-item" onclick="(function(){var m=document.getElementById('termsModal');if(m){m.style.zIndex='2147483647';m.classList.remove('hidden');}})()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                Términos de servicio
+                <svg class="menu-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
             <a class="menu-item" href="https://davidmarpar13-svg.github.io/privacidad.html" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: inherit;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                 Política de privacidad
