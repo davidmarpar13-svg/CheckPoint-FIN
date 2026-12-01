@@ -5154,6 +5154,17 @@ button:active:not(:disabled),
     banner.appendChild(btn);
   }
 
+  function cerrarMenuAjenoSeguro(menu) {
+    if (!menu) return;
+    if (menu.classList.contains('abierto')) {
+      menu.classList.remove('abierto');
+    } else if (menu.parentElement === document.body) {
+      menu.remove();
+    } else {
+      try { document.body.click(); } catch (err) {}
+    }
+  }
+
   function inyectarOpcionesEnMenusFlotantes() {
     // A) Menú de 3 puntos de Reseña ajena
     var menuRes = document.getElementById('menuFlotanteBorrarResenaV15');
@@ -5163,75 +5174,237 @@ button:active:not(:disabled),
       btnRepR.type = 'button';
       btnRepR.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;border-top:1px solid #f1f5f9;margin-top:4px;background:transparent;color:#dc2626;font-family:"Outfit",sans-serif;font-size:0.84rem;font-weight:800;cursor:pointer;border-radius:10px;';
       btnRepR.innerHTML = '<span class="material-symbols-rounded" style="font-size:18px;">flag</span><span>Reportar reseña</span>';
-      btnRepR.onclick = function() {
-        menuRes.remove();
-        window.abrirModalReporteUgc({
-          tipo: 'reseña',
-          objetoId: window._ultimoIdJuegoResenaAbierta || '',
-          autorUid: '',
-          autorNombre: ''
-        });
+      btnRepR.onclick = function(ev) {
+        if (ev) ev.stopPropagation();
+        cerrarMenuAjenoSeguro(menuRes);
+        setTimeout(function() {
+          window.abrirModalReporteUgc({
+            tipo: 'reseña',
+            objetoId: window._ultimoIdJuegoResenaAbierta || '',
+            autorUid: '',
+            autorNombre: ''
+          });
+        }, 15);
       };
       menuRes.appendChild(btnRepR);
     }
 
-    // B) Menú de 3 puntos de Tema ajeno
-    var menuTema = document.getElementById('menuFlotanteOpcionesTemaV48');
-    if (menuTema && !menuTema.querySelector('#cpOptRepTema') && !menuTema.querySelector('#btnDelTemaV48')) {
+    // B) Menú de 3 puntos de Tema ajeno (antiguo y nuevo)
+    var menusTema = [];
+    var menuTemaOld = document.getElementById('menuFlotanteOpcionesTemaV48');
+    if (menuTemaOld) menusTema.push(menuTemaOld);
+
+    Array.from(document.querySelectorAll('button, [role="button"], div[onclick]')).forEach(function(el) {
+      if (el.offsetHeight === 0 || el.offsetHeight > 70) return;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt.length < 40 && /Seguir\s+tema|Siguiendo\s+tema/i.test(txt) && el.parentElement) {
+        menusTema.push(el.parentElement);
+      }
+    });
+
+    menusTema.forEach(function(menuTema) {
+      if (!menuTema || menuTema.querySelector('#cpOptRepTema')) return;
+      var txtMT = (menuTema.textContent || '');
+      if (/Borrar\s+tema|Editar\s+tema/i.test(txtMT) || menuTema.querySelector('#btnDelTemaV48, .borrar')) return;
+      var rT = menuTema.getBoundingClientRect();
+      if (rT.width < 110 || rT.width > 340 || rT.height < 40 || rT.height > 340) return;
+
       var btnRepT = document.createElement('button');
       btnRepT.id = 'cpOptRepTema';
       btnRepT.type = 'button';
       btnRepT.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:none;border-top:1px solid #f1f5f9;margin-top:4px;background:transparent;color:#dc2626;font-family:"Outfit",sans-serif;font-size:0.86rem;font-weight:800;cursor:pointer;border-radius:12px;text-align:left;';
       btnRepT.innerHTML = '<span class="material-symbols-rounded" style="font-size:19px;">flag</span><span>Reportar tema</span>';
-      btnRepT.onclick = function() {
-        menuTema.remove();
-        window.abrirModalReporteUgc({
-          tipo: 'tema',
-          objetoId: window._idTemaAbiertoActual || '',
-          autorUid: '',
-          autorNombre: ''
-        });
-      };
-      menuTema.appendChild(btnRepT);
-    }
-
-  // C) Menús de 3 puntos de Listas ajenas (detector universal)
-    var visorListaAbierto = Boolean(
-      (document.getElementById('modalVistaListaCheckpointV47') && document.getElementById('modalVistaListaCheckpointV47').style.display !== 'none') ||
-      Array.from(document.querySelectorAll('div, span, h3, h4')).some(function(el) {
-        return el.children.length <= 2 && /Juegos de la lista|Creador de la lista|Colección oficial/i.test(el.textContent || '') && el.offsetHeight > 0;
-      })
-    );
-
-    if (visorListaAbierto) {
-      var posiblesMenus = Array.from(document.querySelectorAll('#menuFlotanteOpcionesListaV48, #dropdownOpcionesListaActiva, .dropdown-opciones-lista, .dropdown-opciones-tema, div[style*="position: fixed"]'));
-      posiblesMenus.forEach(function(mLista) {
-        if (!mLista || mLista.id === 'cpMenuFlotanteUgcPerfil' || mLista.id === 'cpUgcReportModal' || mLista.querySelector('#cpOptRepLista')) return;
-        var txtMenu = (mLista.textContent || '');
-        if (!/Compartir/i.test(txtMenu)) return;
-        if (/Borrar\s*lista|Editar\s*lista/i.test(txtMenu) || mLista.querySelector('#btnDelListaV48, .borrar')) return;
-        var rM = mLista.getBoundingClientRect();
-        if (rM.width < 100 || rM.width > 300 || rM.height < 35 || rM.height > 260) return;
-
-        var btnRepL = document.createElement('button');
-        btnRepL.id = 'cpOptRepLista';
-        btnRepL.type = 'button';
-        btnRepL.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;border-top:1px solid #f1f5f9;margin-top:4px;background:transparent;color:#dc2626;font-family:"Outfit",sans-serif;font-size:0.84rem;font-weight:800;cursor:pointer;border-radius:10px;text-align:left;';
-        btnRepL.innerHTML = '<span class="material-symbols-rounded" style="font-size:18px;">flag</span><span>Reportar lista</span>';
-        btnRepL.onclick = function(ev) {
-          if (ev) ev.stopPropagation();
-          mLista.remove();
-          var ctx = window._contextoModalListaActual || {};
+      btnRepT.onclick = function(ev) {
+        if (ev) ev.stopPropagation();
+        cerrarMenuAjenoSeguro(menuTema);
+        setTimeout(function() {
           window.abrirModalReporteUgc({
-            tipo: 'lista',
-            objetoId: String(ctx.id || ''),
+            tipo: 'tema',
+            objetoId: window._idTemaAbiertoActual || '',
             autorUid: '',
             autorNombre: ''
           });
-        };
-        mLista.appendChild(btnRepL);
-      });
+        }, 15);
+      };
+      menuTema.appendChild(btnRepT);
+    });
+
+    // C) Menú de 3 puntos de Listas ajenas (detecta "Guardar lista" + "Compartir")
+    var btnsGuardarLista = Array.from(document.querySelectorAll('button, [role="button"], div[onclick]')).filter(function(el) {
+      if (el.offsetHeight === 0 || el.offsetHeight > 70) return false;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      return txt.length < 45 && /Guardar\s+lista|Lista\s+guardada|Guardada|Quitar\s+de\s+guardad|Dejar\s+de\s+guardar/i.test(txt);
+    });
+
+    btnsGuardarLista.forEach(function(btnG) {
+      var mLista = btnG.parentElement;
+      if (!mLista || mLista.querySelector('#cpOptRepLista')) return;
+      var txtMenu = (mLista.textContent || '');
+      if (!/Compartir/i.test(txtMenu)) return;
+      if (/Borrar\s+lista|Editar\s+lista/i.test(txtMenu)) return;
+      var rM = mLista.getBoundingClientRect();
+      if (rM.width < 110 || rM.width > 340 || rM.height < 45 || rM.height > 320) return;
+
+      var btnRepL = document.createElement('button');
+      btnRepL.id = 'cpOptRepLista';
+      btnRepL.type = 'button';
+      btnRepL.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:none;border-top:1px solid #f1f5f9;margin-top:2px;background:transparent;color:#dc2626;font-family:"Outfit",sans-serif;font-size:0.86rem;font-weight:700;cursor:pointer;border-radius:10px;text-align:left;';
+      btnRepL.innerHTML = '<span class="material-symbols-rounded" style="font-size:19px;">flag</span><span>Reportar lista</span>';
+      btnRepL.onclick = function(ev) {
+        if (ev) ev.stopPropagation();
+        cerrarMenuAjenoSeguro(mLista);
+        var tituloLista = '';
+        var hTop = Array.from(document.querySelectorAll('h1, h2, h3, div')).find(function(h) {
+          var rh = h.getBoundingClientRect();
+          return h.children.length === 0 && rh.top >= 0 && rh.top < 80 && rh.height > 14 && (h.textContent || '').trim().length > 1;
+        });
+        if (hTop) tituloLista = (hTop.textContent || '').trim();
+        var ctx = window._contextoModalListaActual || {};
+        setTimeout(function() {
+          window.abrirModalReporteUgc({
+            tipo: 'lista',
+            objetoId: String(ctx.id || tituloLista || 'lista'),
+            autorUid: '',
+            autorNombre: ''
+          });
+        }, 15);
+      };
+      mLista.appendChild(btnRepL);
+    });
+  }
+
+  function inyectarTresPuntosEnComentariosTemas() {
+    if (!window._cpClickCerrarComUgc) {
+      window._cpClickCerrarComUgc = true;
+      document.addEventListener('click', function(e) {
+        var mC = document.getElementById('cpMenuFlotanteUgcComentario');
+        if (mC && !mC.contains(e.target) && !e.target.closest('.cp-btn-3p-comentario')) mC.remove();
+      }, true);
     }
+
+    var lblResp = Array.from(document.querySelectorAll('div, h3, h4, span, p')).find(function(el) {
+      if (el.children.length > 1 || el.offsetHeight === 0) return false;
+      return /^RESPUESTAS(\s+EN\s+EL\s+HILO)?\s*\(\d+\)$/i.test((el.textContent || '').trim());
+    });
+    if (!lblResp) return;
+
+    var contenedorLista = lblResp.nextElementSibling;
+    if (!contenedorLista && lblResp.parentElement) contenedorLista = lblResp.parentElement.nextElementSibling;
+
+    var tarjetas = [];
+    if (contenedorLista && contenedorLista.children.length > 0 && !contenedorLista.querySelector('input, textarea')) {
+      var hijos = Array.from(contenedorLista.children);
+      if (hijos.some(function(h) { return h.offsetHeight >= 45 && h.offsetHeight <= 450; })) {
+        tarjetas = hijos;
+      }
+    }
+    if (tarjetas.length === 0 && lblResp.parentElement) {
+      var sig = lblResp.nextElementSibling;
+      while (sig) {
+        if (sig.tagName === 'DIV' && sig.offsetHeight >= 45 && sig.offsetHeight <= 450 && !sig.querySelector('input, textarea')) {
+          tarjetas.push(sig);
+        }
+        sig = sig.nextElementSibling;
+      }
+    }
+
+    var miNombre = '';
+    if (typeof window.obtenerDatosMiUsuarioActual === 'function') {
+      miNombre = String((window.obtenerDatosMiUsuarioActual() || {}).nombre || '').trim().toLowerCase();
+    }
+
+    tarjetas.forEach(function(card) {
+      if (!card || card.querySelector('.cp-btn-3p-comentario')) return;
+
+      // Si el comentario tiene papelera de borrar, es tuyo -> no poner 3 puntos
+      var tieneBorrar = Array.from(card.querySelectorAll('button, span, svg, [onclick]')).some(function(el) {
+        var txt = (el.textContent || '').trim().toLowerCase();
+        var oc = (el.getAttribute('onclick') || '').toLowerCase();
+        var cls = String(el.className || '').toLowerCase();
+        return txt === 'delete' || txt === 'delete_outline' || txt === 'delete_forever' ||
+               /borrar|eliminar|delete/.test(oc + ' ' + cls);
+      });
+      if (tieneBorrar) return;
+
+      // Extraer nombre del autor del comentario
+      var textos = Array.from(card.querySelectorAll('strong, b, span, div, p'))
+        .filter(function(el) { return el.children.length === 0 && !el.classList.contains('material-symbols-rounded'); })
+        .map(function(el) { return (el.textContent || '').trim(); })
+        .filter(function(t) { return t && !/^\d+$/.test(t) && !/^·/.test(t) && !/^(favorite|favorite_border|more_vert)$/i.test(t); });
+
+      var autorNombre = textos[0] || 'Usuario';
+      if (miNombre && autorNombre.toLowerCase() === miNombre) return;
+      var textoCom = textos.length > 1 ? textos[textos.length - 1] : '';
+
+      // Buscar el botón de like (corazón) en la esquina derecha del comentario
+      var btnLike = Array.from(card.querySelectorAll('button, [onclick], div, span')).find(function(b) {
+        if (b.offsetHeight === 0 || b.offsetHeight > 44 || b.offsetWidth > 90) return false;
+        var html = (b.innerHTML || '').toLowerCase();
+        var txt = (b.textContent || '').trim();
+        return (/favorite|♡|♥|<svg/.test(html)) && /\d+/.test(txt);
+      });
+      if (!btnLike || !btnLike.parentElement) return;
+
+      var btn3p = document.createElement('button');
+      btn3p.type = 'button';
+      btn3p.className = 'cp-btn-3p-comentario';
+      btn3p.title = 'Opciones del comentario';
+      btn3p.style.cssText = 'width:28px;height:28px;border-radius:50%;border:none;background:transparent;color:#9ca3af;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;margin-left:4px;flex-shrink:0;';
+      btn3p.innerHTML = '<span class="material-symbols-rounded" style="font-size:18px;">more_vert</span>';
+
+      btn3p.onclick = function(ev) {
+        ev.stopPropagation();
+        var viejo = document.getElementById('cpMenuFlotanteUgcComentario');
+        if (viejo) { viejo.remove(); return; }
+
+        // Buscar UID del autor por nombre si existe en el catálogo global
+        var autorUid = '';
+        if (window.catalogoGlobalUsuarios) {
+          var nomLow = autorNombre.toLowerCase();
+          Object.keys(window.catalogoGlobalUsuarios).forEach(function(k) {
+            var u = window.catalogoGlobalUsuarios[k];
+            if (u && String(u.nombre || '').trim().toLowerCase() === nomLow) autorUid = String(u.uid || k);
+          });
+        }
+
+        var rect = btn3p.getBoundingClientRect();
+        var menu = document.createElement('div');
+        menu.id = 'cpMenuFlotanteUgcComentario';
+        menu.style.cssText = 'position:fixed;top:' + Math.min(window.innerHeight - 120, rect.bottom + 4) + 'px;right:' + Math.max(12, window.innerWidth - rect.right) + 'px;background:#ffffff;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,0.2);border:1px solid #f1f5f9;padding:6px;z-index:2147483647;min-width:185px;font-family:"Outfit",sans-serif;';
+        menu.innerHTML =
+          '<button type="button" id="cpOptRepCom" style="display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;background:transparent;color:#dc2626;font-size:0.84rem;font-weight:700;cursor:pointer;border-radius:10px;text-align:left;"><span class="material-symbols-rounded" style="font-size:18px;">flag</span><span>Reportar comentario</span></button>' +
+          (autorUid ? '<button type="button" id="cpOptBlkCom" style="display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:none;border-top:1px solid #f1f5f9;margin-top:4px;background:transparent;color:#374151;font-size:0.84rem;font-weight:700;cursor:pointer;border-radius:10px;text-align:left;"><span class="material-symbols-rounded" style="font-size:18px;">block</span><span>Bloquear usuario</span></button>' : '');
+        document.body.appendChild(menu);
+
+        menu.querySelector('#cpOptRepCom').onclick = function() {
+          menu.remove();
+          window.abrirModalReporteUgc({
+            tipo: 'comentario',
+            objetoId: autorNombre + ': ' + textoCom.slice(0, 80),
+            autorUid: autorUid,
+            autorNombre: autorNombre
+          });
+        };
+        var bBlk = menu.querySelector('#cpOptBlkCom');
+        if (bBlk) {
+          bBlk.onclick = function() {
+            menu.remove();
+            window.toggleBloquearUsuarioUgc(autorUid, autorNombre);
+          };
+        }
+      };
+
+      var padre = btnLike.parentElement;
+      if (window.getComputedStyle(padre).justifyContent === 'space-between') {
+        var wrap = document.createElement('div');
+        wrap.style.cssText = 'display:inline-flex;align-items:center;gap:2px;flex-shrink:0;';
+        padre.insertBefore(wrap, btnLike);
+        wrap.appendChild(btnLike);
+        wrap.appendChild(btn3p);
+      } else {
+        padre.appendChild(btn3p);
+      }
+    });
   }
 
   /* =========================================================
@@ -5270,6 +5443,7 @@ button:active:not(:disabled),
     var obs = new MutationObserver(function() {
       inyectarOpcionesEnPerfilPublico();
       inyectarOpcionesEnMenusFlotantes();
+      inyectarTresPuntosEnComentariosTemas();
       window.aplicarFiltroBloqueadosEnDOM();
     });
     obs.observe(document.body, { childList: true, subtree: true });
