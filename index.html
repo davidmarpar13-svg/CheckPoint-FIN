@@ -5614,25 +5614,14 @@ button:active:not(:disabled),
     transform: translateX(18px);
   }
 
-  /* =========================================================
-     TRANSICIÓN SUAVE DE PÁGINAS (SIN TOCAR LOS BOTONES INFERIORES)
-     ========================================================= */
-  @keyframes cpPageTransitionIn {
-    0% {
-      opacity: 0;
-      translate: 0 8px;
-    }
-    100% {
-      opacity: 1;
-      translate: 0 0;
-    }
-  }
-  .cp-page-enter {
-    animation: cpPageTransitionIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Misma transición GPU suave del modo claro también para Actividad */
+  #activityPanel:not(.hidden) {
+    animation: panelSmoothEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: opacity, transform;
   }
 
   /* =========================================================
-     MODO OSCURO GLOBAL — GRIS GRAFITO (#25262E / TARJETAS #31333E)
+     MODO OSCURO GLOBAL 60FPS — GRIS GRAFITO (#25262E / #31333E)
      ========================================================= */
   html.cp-dark-mode,
   html.cp-dark-mode:root body,
@@ -5641,13 +5630,38 @@ button:active:not(:disabled),
   html.cp-dark-mode:root body #dashboardPanel .dashboard-scroll,
   html.cp-dark-mode:root body #profilePanel,
   html.cp-dark-mode:root body #searchPanel,
+  html.cp-dark-mode:root body #searchPanel > div,
+  html.cp-dark-mode:root body #searchPanel header,
   html.cp-dark-mode:root body #explorePanel,
+  html.cp-dark-mode:root body #explorePanel > div,
+  html.cp-dark-mode:root body #explorePanel header,
+  html.cp-dark-mode:root body #explorePanel header > div,
+  html.cp-dark-mode:root body #explorePanel.modo-busqueda-activo-v640,
+  html.cp-dark-mode:root body #explorePanel.modo-busqueda-activo-v640 > div,
   html.cp-dark-mode:root body #activityPanel,
   html.cp-dark-mode:root body #notificationsPanel,
+  html.cp-dark-mode:root body #notificationsPanel header,
   html.cp-dark-mode:root body #cpBootSplash,
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG,
+  html.cp-dark-mode:root body #paginaCompletaLogrosRPG,
+  html.cp-dark-mode:root body #paginaCompletaLogrosRPG > div,
+  html.cp-dark-mode:root body #modalDetalleProgresionRPGV213,
+  html.cp-dark-mode:root body #modalDetalleProgresionRPGV213 > div,
+  html.cp-dark-mode:root body #listasJuegoOverlay,
+  html.cp-dark-mode:root body #modalVerTodoProximos,
+  html.cp-dark-mode:root body #modalPaginaSolaEstrenosV95,
+  html.cp-dark-mode:root body #modalExplorarDatoFichaV107,
+  html.cp-dark-mode:root body #modalExploradorPlatGenHomeV92,
+  html.cp-dark-mode:root body #modalTodosMasEsperadosHomeV733,
+  html.cp-dark-mode:root body #modalTodosPopularesMesHomeV724,
+  html.cp-dark-mode:root body #modalTodosUltimosEstrenosHomeV729,
+  html.cp-dark-mode:root body #modalSocialHomeV736,
+  html.cp-dark-mode:root body #mainScrollCalendarioV201,
+  html.cp-dark-mode:root body #crearListaOverlay,
   html.cp-dark-mode:root body #sagaJuegoOverlay,
   html.cp-dark-mode:root body #comunidadJuegoOverlay,
   html.cp-dark-mode:root body #vistaHiloComunidad,
+  html.cp-dark-mode:root body #vistaDetalleTemaCompletaV412,
   html.cp-dark-mode:root body #paginaLecturaMiResenaPropia,
   html.cp-dark-mode:root body #vistaLecturaResenaOverlay,
   html.cp-dark-mode:root body #paginaLecturaResenaOverlay,
@@ -5655,41 +5669,538 @@ button:active:not(:disabled),
   html.cp-dark-mode:root body #modalVistaTemaCheckpointV5 > div,
   html.cp-dark-mode:root body #modalVistaListaCheckpointV47,
   html.cp-dark-mode:root body #modalVistaListaCheckpointV47 > div,
+  html.cp-dark-mode:root body #modalVistaListaCheckpointV5,
+  html.cp-dark-mode:root body #modalVistaListaCheckpointV5 > div,
+  html.cp-dark-mode:root body #cabeceraFijaVistaListaV328,
   html.cp-dark-mode:root body #modalPerfilPublicoUsuarioV19,
   html.cp-dark-mode:root body #modalPerfilPublicoUsuarioV19 > div,
+  html.cp-dark-mode:root body #modalPerfilPublicoUnificadoV131,
   html.cp-dark-mode:root body #modalSeguidoresYSiguiendoV20,
   html.cp-dark-mode:root body #modalSeguidoresYSiguiendoV20 > div,
   html.cp-dark-mode:root body #modalDetalleResenaGrandeV13,
   html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 > div,
+  html.cp-dark-mode:root body #modalTodasLasResenasJuegoV309,
   html.cp-dark-mode:root body #modalLogrosUsuarioVisitadoV645,
-  html.cp-dark-mode:root body .caja-modal-resena-glass {
+  html.cp-dark-mode:root body #modalCrearTemaComunidad:not(.hidden),
+  html.cp-dark-mode:root body .overlay-raiz-nuevo-tema-v414:not(.hidden),
+  html.cp-dark-mode:root body .caja-pagina-nuevo-tema-v414,
+  html.cp-dark-mode:root body .caja-modal-resena-glass,
+  html.cp-dark-mode:root body .caja-modal-resena-glass.resena-escritura-abierta {
     background: #25262e !important;
     background-color: #25262e !important;
     color: #f4f4f6 !important;
   }
 
-  /* Evitar que botones sin color definido hereden negro del navegador */
-  html.cp-dark-mode:root body button:not(#gameDetailScreen *, #initialPanel *, #loginPanel *, #registerPanel *, .cp-dm-ignore *, #globalBottomNav *) {
-    color: #f4f4f6;
+  /* =========================================================
+     INICIO — PESTAÑAS, RAYA DESLIZANTE Y MENÚ HAMBURGUESA
+     ========================================================= */
+  html.cp-dark-mode:root body #dashboardPanel #barraTabsPrincipalesHomeV620 {
+    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  html.cp-dark-mode:root body #dashboardPanel #barraTabsPrincipalesHomeV620 .btn-tab-home-v620 {
+    color: #9ca3af !important;
+  }
+  html.cp-dark-mode:root body #dashboardPanel #barraTabsPrincipalesHomeV620 .btn-tab-home-v620:is(.activa, .activo, .active),
+  html.cp-dark-mode:root body #dashboardPanel #barraTabsPrincipalesHomeV620 .btn-tab-home-v620:is(.activa, .activo, .active) .ico-tab-home-v620,
+  html.cp-dark-mode:root body #dashboardPanel #barraTabsPrincipalesHomeV620 .btn-tab-home-v620:is(.activa, .activo, .active) svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #dashboardPanel #rayaDeslizanteTabsHomeV620 {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #btnMenuTresRayasHomeV96 svg,
+  html.cp-dark-mode:root body #btnMenuTresRayasHomeV96 svg * {
+    color: #f4f4f6 !important;
+    stroke: #f4f4f6 !important;
   }
 
-  /* Títulos de sección en paneles principales */
-  html.cp-dark-mode:root body #dashboardPanel h1,
-  html.cp-dark-mode:root body #dashboardPanel h2,
-  html.cp-dark-mode:root body #dashboardPanel h3,
-  html.cp-dark-mode:root body #dashboardPanel .section-title,
-  html.cp-dark-mode:root body #explorePanel .section-title,
-  html.cp-dark-mode:root body #explorePanel .parati-titulo-principal,
-  html.cp-dark-mode:root body #activityPanel h1,
-  html.cp-dark-mode:root body #activityPanel h2,
-  html.cp-dark-mode:root body #activityPanel h3,
-  html.cp-dark-mode:root body #notificationsPanel h1,
-  html.cp-dark-mode:root body #notificationsPanel h2,
-  html.cp-dark-mode:root body #notificationsPanel h3 {
+  /* =========================================================
+     EXPLORAR — PESTAÑAS, BUSCADOR Y QUIZ
+     ========================================================= */
+  html.cp-dark-mode:root body #explorePanel #barraCatUnicaV745 > a.cp-tab-745 {
+    color: #9ca3af !important;
+    -webkit-text-fill-color: #9ca3af !important;
+  }
+  html.cp-dark-mode:root body #explorePanel #barraCatUnicaV745 > a.cp-tab-745.cp-sel-745,
+  html.cp-dark-mode:root body #explorePanel #cabeceraParaTiAmigosV747 button.btn-titulo-swap-v747.es-titulo-activo-v747,
+  html.cp-dark-mode:root body #explorePanel #filaPestanasExplorarV199 .tab-main-explorar-btn.activa,
+  html.cp-dark-mode:root body #explorePanel .tab-main-explorar-btn.activa,
+  html.cp-dark-mode:root body #explorePanel #barraCategoriasExplorarV710 > .btn-cat-explorar-v710.cat-activa-v710,
+  html.cp-dark-mode:root body #desplegableFiltrosBusquedaV640 #barraPestanasLupa > button:is(.activa-lupa, .active),
+  html.cp-dark-mode:root body .txt-filtro-global-v704.filtrado,
+  html.cp-dark-mode:root body .txt-opcion-slide-v704:is(.activo, .activo-sub) {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #explorePanel .tab-main-explorar-btn.activa::after,
+  html.cp-dark-mode:root body .raya-deslizante-filtro-v705,
+  html.cp-dark-mode:root body #desplegableFiltrosBusquedaV640 #sliderPestanaLupa {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #bloqueBuscadorHibridoExplorarV640 .cajon-glass-blanco {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-bottom-color: rgba(255, 255, 255, 0.16) !important;
+    box-shadow: none !important;
+  }
+  html.cp-dark-mode:root body #explorePanel.modo-busqueda-activo-v640 #bloqueBuscadorHibridoExplorarV640 .cajon-glass-blanco {
+    background: transparent !important;
+    border-bottom-color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #explorePanel.modo-busqueda-activo-v640 #bloqueBuscadorHibridoExplorarV640 .cajon-glass-blanco .material-symbols-rounded:first-child {
+    color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #explorePanel > div:first-child button svg,
+  html.cp-dark-mode:root body #explorePanel [id*="Quiz" i] svg,
+  html.cp-dark-mode:root body #explorePanel [onclick*="quiz" i] svg {
+    color: #f4f4f6 !important;
+    stroke: #f4f4f6 !important;
+  }
+
+  /* =========================================================
+     ACTIVIDAD — CABECERA, TROFEO, SUBTABS Y FEED
+     ========================================================= */
+  html.cp-dark-mode:root body #activityPanel #cabeceraTopCentradaActividadV760 h1 {
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #activityPanel #cabeceraTopCentradaActividadV760 button svg,
+  html.cp-dark-mode:root body #activityPanel #cabeceraTopCentradaActividadV760 button svg *,
+  html.cp-dark-mode:root body #activityPanel > div:first-child button svg,
+  html.cp-dark-mode:root body #activityPanel > div:first-child button svg * {
+    color: #f4f4f6 !important;
+    stroke: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #activityPanel #barraSubtabsActividadV610 {
+    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  html.cp-dark-mode:root body #activityPanel #barraSubtabsActividadV610 button {
+    color: #9ca3af !important;
+  }
+  html.cp-dark-mode:root body #activityPanel #barraSubtabsActividadV610 button:is(.activo, .activa, .active) {
+    color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #activityPanel .post-ig-actividad-v698 {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+  }
+  html.cp-dark-mode:root body #activityPanel .post-ig-actividad-v698 span:not(.material-symbols-rounded),
+  html.cp-dark-mode:root body #activityPanel .post-ig-actividad-v698 p,
+  html.cp-dark-mode:root body #activityPanel .post-ig-actividad-v698 strong {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+
+  /* =========================================================
+     PERFIL — BOTONES, LOGROS/MISIONES, PESTAÑAS Y RAYAS EN BLANCO
+     ========================================================= */
+  html.cp-dark-mode:root body #profilePanel #btnToggleEditMode,
+  html.cp-dark-mode:root body #profilePanel #btnPlayerCard {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  }
+  html.cp-dark-mode:root body #profilePanel #btnToggleEditMode *,
+  html.cp-dark-mode:root body #profilePanel #btnPlayerCard * {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #profilePanel .view-achievements-btn,
+  html.cp-dark-mode:root body #profilePanel .view-achievements-btn .material-symbols-rounded,
+  html.cp-dark-mode:root body #profilePanel #btnMisiones {
+    color: #f4f4f6 !important;
+    opacity: 1 !important;
+  }
+  html.cp-dark-mode:root body #profilePanel .view-achievements-btn svg,
+  html.cp-dark-mode:root body #profilePanel .view-achievements-btn svg * {
+    color: #f4f4f6 !important;
+    stroke: #f4f4f6 !important;
+    opacity: 1 !important;
+  }
+  html.cp-dark-mode:root body #profilePanel .view-achievements-btn > span {
+    color: #b4b8c5 !important;
+  }
+
+  html.cp-dark-mode:root body #profilePanel #btnTabColeccion.active-tab,
+  html.cp-dark-mode:root body #profilePanel #btnTabResenas.active-tab,
+  html.cp-dark-mode:root body #profilePanel #btnTabListas.active-tab,
+  html.cp-dark-mode:root body #profilePanel #btnTabTemas.active-tab,
+  html.cp-dark-mode:root body #profilePanel .stat-btn:is(.active-tab, .active) {
+    border-bottom-color: #ffffff !important;
+  }
+
+  html.cp-dark-mode:root body #profilePanel .barra-subnav-animada-v172,
+  html.cp-dark-mode:root body #profilePanel .con-raya-animada-v245,
+  html.cp-dark-mode:root body #profilePanel .barra-coleccion-unificada-v241,
+  html.cp-dark-mode:root body #profilePanel #barraSubcategoriasMisJuegosV472,
+  html.cp-dark-mode:root body #profilePanel #barraSubpestanasInternaWishlistV464 {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  html.cp-dark-mode:root body #profilePanel #btnTabTodos.activo,
+  html.cp-dark-mode:root body #profilePanel #btnTabFavoritos.activo,
+  html.cp-dark-mode:root body #profilePanel .pildora-lat-v172.activa,
+  html.cp-dark-mode:root body #profilePanel .pildora-lat-v172.activa *,
+  html.cp-dark-mode:root body #tab-resenasPerfil button.pildora-lat-v172.activa,
+  html.cp-dark-mode:root body #tab-resenasPerfil button.pildora-lat-v172.activa *,
+  html.cp-dark-mode:root body #tab-listas button.pildora-lat-v172.activa,
+  html.cp-dark-mode:root body #tab-listas button.pildora-lat-v172.activa *,
+  html.cp-dark-mode:root body #tab-temas button.pildora-lat-v172.activa,
+  html.cp-dark-mode:root body #tab-temas button.pildora-lat-v172.activa * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-bottom-color: #ffffff !important;
+  }
+
+  html.cp-dark-mode:root body #profilePanel #contenedorBuscadorColeccion:not(.hidden),
+  html.cp-dark-mode:root body #profilePanel .cajon-buscador-inline-v172:not(.hidden) {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    border-bottom-color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #profilePanel #contenedorBuscadorColeccion input,
+  html.cp-dark-mode:root body #profilePanel .cajon-buscador-inline-v172 input {
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #profilePanel #menuLupaV478_plataforma,
+  html.cp-dark-mode:root body #profilePanel #menuLupaV478_genero {
+    background: #25262e !important;
+    background-color: #25262e !important;
+  }
+
+  html.cp-dark-mode:root body #profilePanel #profileBanner + div,
+  html.cp-dark-mode:root body #profilePanel #profileUsername,
+  html.cp-dark-mode:root body #profilePanel #profileBio {
+    background: transparent !important;
+  }
+  html.cp-dark-mode:root body #profileBanner > div:last-child > div {
+    border-color: #25262e !important;
+  }
+
+  /* =========================================================
+     NOTIFICACIONES Y RAYAS DESLIZANTES EN BLANCO PURO
+     ========================================================= */
+  html.cp-dark-mode:root body #barraTabsPrincipalesNotifV239 button,
+  html.cp-dark-mode:root body #notificationsPanel [id*="barraTabs" i] button,
+  html.cp-dark-mode:root body #notificationsPanel [id*="barraSubtabs" i] button {
+    color: #9ca3af !important;
+  }
+  html.cp-dark-mode:root body #notificationsPanel button:is(.activo, .activa, .active) {
+    color: #ffffff !important;
+  }
+
+  html.cp-dark-mode:root body #rayaDeslizanteTabsHomeV620,
+  html.cp-dark-mode:root body #rayaDeslizanteTresPestanasColV367,
+  html.cp-dark-mode:root body #rayaSubMisJuegosV473,
+  html.cp-dark-mode:root body #rayaSubWishlistV473,
+  html.cp-dark-mode:root body #rayaOrdenCalV643,
+  html.cp-dark-mode:root body .raya-deslizante-modal-v733,
+  html.cp-dark-mode:root body .raya-deslizante-filtro-v705,
+  html.cp-dark-mode:root body [id^="raya" i]:not(button):not(a),
+  html.cp-dark-mode:root body [class^="raya-" i]:not(button):not(a) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
+
+  /* =========================================================
+     TABLÓN DE MISIONES — CONTRATOS Y BOTÓN "RECLAMAR +XP"
+     ========================================================= */
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG .card-mision-rpg-v214 {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
+  }
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG .card-mision-rpg-v214.lista-para-reclamar {
+    background: #31333e !important;
+    background-image: none !important;
+    border-color: rgba(244, 114, 182, 0.65) !important;
+  }
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG .card-mision-rpg-v214.mision-reclamada {
+    background: #2b2d37 !important;
+    border-color: rgba(255, 255, 255, 0.06) !important;
+  }
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG .btn-reclamar-mision-rpg,
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG button[onclick*="reclamar" i] {
+    background: rgba(244, 114, 182, 0.22) !important;
+    background-color: rgba(244, 114, 182, 0.22) !important;
+    background-image: none !important;
+    border: 1.5px solid #f472b6 !important;
+    color: #fdf2f8 !important;
+    box-shadow: 0 4px 14px rgba(244, 114, 182, 0.2) !important;
+  }
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG .btn-reclamar-mision-rpg *,
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG button[onclick*="reclamar" i] * {
+    color: #fdf2f8 !important;
+    stroke: #f9a8d4 !important;
+  }
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG .btn-ir-mision-rpg {
+    background: #3a3d4a !important;
+    color: #f4f4f6 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  /* =========================================================
+     SAGA — DISEÑO ORIGINAL LIMPIO
+     ========================================================= */
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-header-bar {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-header-bar button {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay #tituloSagaHeader {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-tabs-wrapper {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-tab-slider {
+    background: #46495a !important;
+    background-color: #46495a !important;
+    background-image: none !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-tab-btn,
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-tab-btn:focus,
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-tab-btn:focus-visible,
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-tab-btn.activa {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-tab-btn {
+    color: #9ca3af !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-tab-btn.activa,
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-tab-btn.activa * {
+    color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay #badgeCountPrincipales,
+  html.cp-dark-mode:root body #sagaJuegoOverlay #badgeCountTodo {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body .cajon-glass-blanco,
+  html.cp-dark-mode:root body .cajon-glass-blanco:focus-within {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: none !important;
+  }
+  html.cp-dark-mode:root body .cajon-glass-blanco .input-interno-glass {
+    background: transparent !important;
+    border: none !important;
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-game-card {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-card-title {
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #sagaJuegoOverlay .saga-cover-box {
+    background: #25262e !important;
+  }
+
+  /* =========================================================
+     DETALLE DE RESEÑA ("MI CRÍTICA" — 100% CSS PURO, 0 BUCLES)
+     ========================================================= */
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13,
+  html.cp-dark-mode:root body #modalTodasLasResenasJuegoV309 {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="background-image"] {
+    filter: blur(28px) brightness(0.42) saturate(115%) !important;
+  }
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="linear-gradient"]:not(:has(img)),
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="rgba(10"]:not(:has(img)),
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="rgba(15"]:not(:has(img)),
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="rgba(0"]:not(:has(img)) {
+    background: linear-gradient(rgba(28, 30, 38, 0.62) 0%, rgba(37, 38, 46, 0.88) 55%, rgba(37, 38, 46, 0.98) 100%) !important;
+    backdrop-filter: blur(22px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(130%) !important;
+  }
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color: #fff"],
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color:#fff"],
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color: white"],
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color:white"],
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color: rgba(255, 255, 255"],
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color: rgba(255,255,255"],
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 .texto-cuerpo-resena-v308,
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 #btnIrATodasLasResenasDesdeCriticaV309,
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 #btnIrATodasLasResenasDesdeCriticaV309 * {
+    color: #f4f4f6 !important;
+    -webkit-text-fill-color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 button:not(#btnIrATodasLasResenasDesdeCriticaV309):not([onclick*="toggleLikeResena"]) {
+    color: #f4f4f6 !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+  }
+  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 button[onclick*="toggleLikeResena"] {
     color: #f4f4f6 !important;
   }
 
-  /* Barra inferior en modo oscuro (solo colores, sin tocar layout ni botones) */
+  /* =========================================================
+     COMUNIDAD, LISTAS DEL JUEGO Y DETALLE DE LISTA ("MIS ZELDAS FAV")
+     ========================================================= */
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .comunidad-top-bar {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    color: #f4f4f6 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .comunidad-top-bar * {
+    color: #f4f4f6 !important;
+    background: transparent !important;
+  }
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .comunidad-top-bar button {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .comunidad-info-header {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .comunidad-cover-img {
+    border-color: #25262e !important;
+  }
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .comunidad-game-title {
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #comunidadJuegoOverlay #comunidadGameDesc,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .comunidad-desc-text {
+    color: #c7cbd6 !important;
+  }
+  html.cp-dark-mode:root body #comunidadJuegoOverlay #cabeceraFilaForoTemasV430 > div,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .comunidad-actions-bar > div,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay #listaTemasComunidad > div,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay #listaTemasComunidad > div > div {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .tema-foro-card,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .hilo-tema-principal-box,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .comentario-hilo-card,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .buscador-temas-comunidad-box,
+  html.cp-dark-mode:root body .card-tema-item-v412,
+  html.cp-dark-mode:root body #vistaDetalleTemaCompletaV412 .item-comentario-hilo-v436 {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+    color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #cabeceraFijaNuevoTemaV412,
+  html.cp-dark-mode:root body #barraInferiorRespuestaSinCajasV415 {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+  }
+
+  /* Detalle de Lista (#cabeceraFijaVistaListaV328 + #descripcionFueraBannerListaV394) */
+  html.cp-dark-mode:root body #cabeceraFijaVistaListaV328 {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  html.cp-dark-mode:root body #cabeceraFijaVistaListaV328 * {
+    color: #f4f4f6 !important;
+    -webkit-text-fill-color: #f4f4f6 !important;
+  }
+  html.cp-dark-mode:root body #descripcionFueraBannerListaV394 {
+    background: #25262e !important;
+    background-color: #25262e !important;
+    color: #c7cbd6 !important;
+    -webkit-text-fill-color: #c7cbd6 !important;
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  html.cp-dark-mode:root body #listasJuegoOverlay [data-card-lista-moderna-v486="1"] {
+    background: #31333e !important;
+    background-color: #31333e !important;
+    border-color: rgba(255, 255, 255, 0.09) !important;
+  }
+
+  /* Modales de filtros */
+  html.cp-dark-mode:root body #modalPaginaSolaEstrenosV95 .btn-orden-vt-v631.activa,
+  html.cp-dark-mode:root body #modalPaginaSolaEstrenosV95 .btn-tab-vt-v631.activa,
+  html.cp-dark-mode:root body .btn-filtro-modal-v733.activo-v733,
+  html.cp-dark-mode:root body .btn-icono-filtro-home-v735 {
+    color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body .btn-icono-filtro-home-v735 .ico-svg-filtro-v735 circle {
+    fill: #25262e !important;
+  }
+  html.cp-dark-mode:root body .btn-icono-filtro-home-v735 .punto-activo-filtro-v735 {
+    background: #ffffff !important;
+    border-color: #25262e !important;
+  }
+  html.cp-dark-mode:root body .filtros-dobles-modal-v733 {
+    background: #25262e !important;
+  }
+  html.cp-dark-mode:root body select option {
+    background: #31333e !important;
+    color: #f4f4f6 !important;
+  }
+
+  /* =========================================================
+     BOTONES CTA BLANCOS ("Añadir a mi lista", "CREAR LISTA", "Crear tema")
+     ========================================================= */
+  html.cp-dark-mode:root body .cp-dm-cta-white,
+  html.cp-dark-mode:root body #tab-listas button[onclick*="abrirCreadorListas"],
+  html.cp-dark-mode:root body #btnCrearTemaComunidadRestauradoV335,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .btn-crear-tema-foro {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #181920 !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+  }
+  html.cp-dark-mode:root body .cp-dm-cta-white *,
+  html.cp-dark-mode:root body #tab-listas button[onclick*="abrirCreadorListas"] *,
+  html.cp-dark-mode:root body #btnCrearTemaComunidadRestauradoV335 *,
+  html.cp-dark-mode:root body #comunidadJuegoOverlay .btn-crear-tema-foro * {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  html.cp-dark-mode:root body .cp-dm-cta-white :is(span, svg),
+  html.cp-dark-mode:root body #tab-listas button[onclick*="abrirCreadorListas"] :is(span, svg) {
+    color: #181920 !important;
+    stroke: #181920 !important;
+  }
+
+  /* =========================================================
+     BARRA INFERIOR, AJUSTES Y MENÚS FLOTANTES ("Compartir" visible)
+     ========================================================= */
   html.cp-dark-mode:root body #globalBottomNav {
     background: rgba(37, 38, 46, 0.96) !important;
     background-color: rgba(37, 38, 46, 0.96) !important;
@@ -5706,17 +6217,25 @@ button:active:not(:disabled),
     color: #f9a8d4 !important;
   }
 
-  /* Ajustes, menús flotantes y modales */
   html.cp-dark-mode:root body #sideMenuBox,
   html.cp-dark-mode:root body #customAlertBox,
   html.cp-dark-mode:root body #logoutModalBox,
   html.cp-dark-mode:root body #usernameModalBox,
   html.cp-dark-mode:root body #emailModalBox,
+  html.cp-dark-mode:root body #passwordModalBox,
   html.cp-dark-mode:root body #deleteAccountModalBox,
+  html.cp-dark-mode:root body #achievementsPopupBox,
+  html.cp-dark-mode:root body #achDetailBox,
+  html.cp-dark-mode:root body #rankPopupBox,
+  html.cp-dark-mode:root body #lockedAchievementBox,
+  html.cp-dark-mode:root body #modalConfirmacionMinimalistaV436 > div,
+  html.cp-dark-mode:root body #modalSelectorPosicionFavoritoV461 > div,
   html.cp-dark-mode:root body .caja-modal-tema,
   html.cp-dark-mode:root body .cp-ugc-card,
   html.cp-dark-mode:root body .dropdown-opciones-tema,
+  html.cp-dark-mode:root body #dropdownMenu3PuntosHiloV415,
   html.cp-dark-mode:root body .menu-estrellas-resenas,
+  html.cp-dark-mode:root body .dropdown-menu,
   html.cp-dark-mode:root body #cpMenuFlotanteUgcPerfil,
   html.cp-dark-mode:root body #cpMenuFlotanteUgcComentario,
   html.cp-dark-mode:root body #menuFlotanteOpcionesTemaV48,
@@ -5726,6 +6245,32 @@ button:active:not(:disabled),
     background-color: #31333e !important;
     color: #f4f4f6 !important;
     border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  html.cp-dark-mode:root body :is(
+    #menuFlotanteOpcionesListaV48,
+    #menuFlotanteOpcionesTemaV48,
+    #menuFlotanteBorrarResenaV15,
+    #cpMenuFlotanteUgcPerfil,
+    #cpMenuFlotanteUgcComentario,
+    #dropdownMenu3PuntosHiloV415,
+    .dropdown-opciones-tema,
+    .dropdown-menu
+  ) :is(button, div[role="button"], div[onclick], a):not(.borrar):not([data-accion-menu-hilo="borrar"]):not([id*="Del" i]):not([id*="Borrar" i]):not([id*="Rep" i]):not([id*="Blk" i]):not([style*="dc2626" i]):not([style*="ef4444" i]):not([style*="e11d48" i]) {
+    color: #f4f4f6 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  html.cp-dark-mode:root body :is(
+    #menuFlotanteOpcionesListaV48,
+    #menuFlotanteOpcionesTemaV48,
+    #menuFlotanteBorrarResenaV15,
+    #cpMenuFlotanteUgcPerfil,
+    #cpMenuFlotanteUgcComentario,
+    #dropdownMenu3PuntosHiloV415,
+    .dropdown-opciones-tema,
+    .dropdown-menu
+  ) :is(button, div[role="button"], div[onclick], a):not(.borrar):not([data-accion-menu-hilo="borrar"]):not([id*="Del" i]):not([id*="Borrar" i]):not([id*="Rep" i]):not([id*="Blk" i]):not([style*="dc2626" i]):not([style*="ef4444" i]):not([style*="e11d48" i]) span:not(.material-symbols-rounded) {
+    color: #f4f4f6 !important;
   }
 
   html.cp-dark-mode:root body #sideMenuBox > div:first-child {
@@ -5750,7 +6295,6 @@ button:active:not(:disabled),
     background: rgba(255, 255, 255, 0.06) !important;
   }
 
-  /* Botón "Borrar cuenta" en modo oscuro */
   html.cp-dark-mode:root body button[onclick*="openDeleteAccountModal"] {
     background: rgba(220, 38, 38, 0.16) !important;
     background-color: rgba(220, 38, 38, 0.16) !important;
@@ -5761,58 +6305,26 @@ button:active:not(:disabled),
     color: #fca5a5 !important;
   }
 
-  /* Inputs y áreas de texto (respeta inputs transparentes como el buscador de Explorar) */
-  html.cp-dark-mode:root body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea):not(#gameDetailScreen *, #initialPanel *, #loginPanel *, #registerPanel *, .cp-dm-ignore *, [style*="background: transparent" i], [style*="background:transparent" i], [style*="background: none" i]) {
+  /* Inputs y áreas de texto */
+  html.cp-dark-mode:root body #sideMenuBox input,
+  html.cp-dark-mode:root body #deleteAccountModalBox input,
+  html.cp-dark-mode:root body #emailModalBox input,
+  html.cp-dark-mode:root body #passwordModalBox input,
+  html.cp-dark-mode:root body #usernameModalBox input,
+  html.cp-dark-mode:root body #cpUgcReportModal textarea,
+  html.cp-dark-mode:root body #crearListaOverlay textarea,
+  html.cp-dark-mode:root body #buscadorJuegosLista,
+  html.cp-dark-mode:root body .caja-modal-resena-glass textarea {
     background: #353744 !important;
     background-color: #353744 !important;
     color: #f4f4f6 !important;
     border-color: rgba(255, 255, 255, 0.14) !important;
-  }
-  html.cp-dark-mode:root body :is(input, textarea):not(#gameDetailScreen *, #initialPanel *, #loginPanel *, #registerPanel *, .cp-dm-ignore *) {
-    color: #f4f4f6 !important;
   }
   html.cp-dark-mode:root body input::placeholder,
   html.cp-dark-mode:root body textarea::placeholder {
     color: #9da2b0 !important;
   }
 
-  /* Borde del avatar en Perfil integrado con el fondo grafito */
-  html.cp-dark-mode:root body #profilePanel [style*="border-radius: 50%"][style*="border: 4px"],
-  html.cp-dark-mode:root body #modalPerfilPublicoUsuarioV19 [style*="border-radius: 50%"][style*="border: 4px"] {
-    border-color: #25262e !important;
-    background-color: #25262e !important;
-  }
-
-  /* Clases auxiliares (pestañas activas en BLANCO #ffffff) */
-  html.cp-dark-mode:root body .cp-dm-base {
-    background: #25262e !important;
-    background-color: #25262e !important;
-    background-image: none !important;
-  }
-  html.cp-dark-mode:root body .cp-dm-card {
-    background: #31333e !important;
-    background-color: #31333e !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-  }
-  html.cp-dark-mode:root body .cp-dm-border {
-    border-color: rgba(255, 255, 255, 0.1) !important;
-  }
-  html.cp-dark-mode:root body .cp-dm-underline {
-    border-bottom-color: #ffffff !important;
-  }
-  html.cp-dark-mode:root body .cp-dm-bar-accent {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
-  }
-  html.cp-dark-mode:root body .cp-dm-txt {
-    color: #f4f4f6 !important;
-  }
-  html.cp-dark-mode:root body .cp-dm-txt-muted {
-    color: #b4b8c5 !important;
-  }
-  html.cp-dark-mode:root body .cp-dm-invert-icon {
-    filter: brightness(0) invert(1) !important;
-  }
   html.cp-dark-mode:root body #cpUgcToast {
     background: rgba(49, 51, 62, 0.96) !important;
     color: #f4f4f6 !important;
@@ -5821,104 +6333,90 @@ button:active:not(:disabled),
 </style>
 
 <script id="cpDarkModeScript">
-(function iniciarTemaOscuroCompletoV11() {
+(function iniciarTemaOscuroCeroBloqueosV21() {
   var STORAGE_KEY = 'checkpoint_dark_mode_v1';
   var BASE_HEX = '#25262e';
   var CARD_HEX = '#31333e';
   var TXT_MAIN = '#f4f4f6';
   var TXT_MUTED = '#b4b8c5';
   var TAB_WHITE = '#ffffff';
+  var RESENA_GRAD_DARK = 'linear-gradient(rgba(28, 30, 38, 0.62) 0%, rgba(37, 38, 46, 0.88) 55%, rgba(37, 38, 46, 0.98) 100%)';
 
-  var EXCLUIDOS_DOM = '.cp-dm-ignore, #gameDetailScreen, #authBackground, #authOverlay, #initialPanel, #loginPanel, #registerPanel, #heroText, #topLogo, #termsModal, #playerCardOverlay, #playerCardModal, #playerCardPopup, #modalTarjetaJugadorPublicoV20, #playerCardActions, #pcReviewFilled, #pcReviewEmpty, #pcGamesFilled, #pcGamesEmpty, #profileBanner, .hype-card, .grid-card, .saga-cover-box, .tema-banner-top, .hilo-tema-banner, .cp-dark-switch, .cp-dark-knob';
-  var EXCLUIR_SEL = /cp-dm-ignore|gameDetail|gd-|authBackground|authOverlay|initialPanel|loginPanel|registerPanel|hero-section|main-headline|sub-headline|top-logo|playerCardOverlay|playerCardModal|playerCardPopup|playerCardActions|modalTarjetaJugador|pcReview|pcGames|profileBanner|hype-card|grid-card|saga-cover|tema-banner|hilo-tema-banner|cp-dark-|cpUgc|btn-guardar-resena|btnAcceptTerms|btnCloseTerms|termsModal/i;
-  var PANEL_SEL = /panel|wrapper|scroll|body|html|overlay|screen|vista|pagina|container|content|drawer|header|topbar|top-bar|nav|feed|actividad|activity|explore|search|notif|parati|busc|menu/i;
-  var CONTENEDORES_BLINDADOS = ['.app-wrapper', '#dashboardPanel', '#activityPanel', '#explorePanel', '#searchPanel', '#notificationsPanel', '#profilePanel', '#globalBottomNav'];
-  var PANELES_TRANSICION = { dashboardPanel: 1, activityPanel: 1, explorePanel: 1, searchPanel: 1, notificationsPanel: 1, profilePanel: 1 };
+  var IDS_EXCLUIDOS_DUROS = new Set([
+    'playerCardOverlay', 'playerCardModal', 'playerCardPopup',
+    'modalTarjetaJugadorPublicoV20', 'profileBanner', 'btnCrearTemaComunidadRestauradoV335',
+    'authBackground', 'authOverlay', 'initialPanel', 'loginPanel', 'registerPanel',
+    'heroText', 'topLogo', 'termsModal', 'reviewModal', 'deleteConfirmModal',
+    'visorImagenes', 'imageViewer', 'gdBackground'
+  ]);
+  var CLASES_EXCLUIDAS_DURAS = ['cp-dm-cta-white', 'cp-dark-switch', 'cp-dark-knob', 'hype-card', 'grid-card', 'saga-cover-box', 'tema-banner-top', 'hilo-tema-banner', 'game-content-wrapper', 'btn-back-game'];
+  var IDS_SIEMPRE_INCLUIDOS = new Set([
+    'comunidadJuegoOverlay', 'sagaJuegoOverlay', 'listasJuegoOverlay',
+    'paginaTablonMisionesRPG', 'paginaCompletaLogrosRPG', 'modalDetalleProgresionRPGV213',
+    'modalExplorarDatoFichaV107', 'modalExploradorPlatGenHomeV92', 'modalTodosMasEsperadosHomeV733',
+    'modalTodosPopularesMesHomeV724', 'modalTodosUltimosEstrenosHomeV729', 'modalSocialHomeV736',
+    'modalPaginaSolaEstrenosV95', 'vistaDetalleTemaCompletaV412', 'explorePanel', 'profilePanel',
+    'dashboardPanel', 'activityPanel', 'notificationsPanel', 'searchPanel', 'modalVerTodoProximos',
+    'crearListaOverlay', 'vistaLecturaResenaOverlay', 'paginaLecturaResenaOverlay',
+    'modalVistaTemaCheckpointV5', 'modalVistaListaCheckpointV47', 'modalVistaListaCheckpointV5',
+    'detalleListaOverlay', 'modalPerfilPublicoUsuarioV19', 'modalPerfilPublicoUnificadoV131',
+    'modalSeguidoresYSiguiendoV20', 'modalDetalleResenaGrandeV13', 'modalTodasLasResenasJuegoV309',
+    'modalCrearTemaComunidad'
+  ]);
+
+  var EXCLUIR_SEL = /gameDetail|gd-|authBackground|authOverlay|initialPanel|loginPanel|registerPanel|hero-section|main-headline|sub-headline|top-logo|playerCardOverlay|playerCardModal|playerCardPopup|playerCardActions|modalTarjetaJugador|pcReview|pcGames|profileBanner|hype-card|grid-card|saga-cover|saga-tab|tema-banner|hilo-tema-banner|cp-dark-|cpUgc|btn-guardar-resena|btnAcceptTerms|btnCloseTerms|termsModal|cp-dm-cta-white|btnCrearTemaComunidadRestaurado|btn-resenar-protagonista|btn-split-opcion|modalDetalleResenaGrandeV13/i;
+  var PANEL_SEL = /panel|wrapper|scroll|body|html|overlay|screen|vista|pagina|container|content|drawer|header|topbar|top-bar|nav|actividad|activity|explore|search|notif|parati|busc|menu/i;
+
+  // SOLO los 8 contenedores principales fijos (NUNCA modales -> imposible entrar en bucle)
+  var CONTENEDORES_BASE = ['.app-wrapper', '#dashboardPanel', '#activityPanel', '#explorePanel', '#searchPanel', '#notificationsPanel', '#profilePanel', '#globalBottomNav'];
 
   var compiladoCount = -1;
+  var compilandoCss = false;
   var origMap = new WeakMap();
-  var checkedComputed = new WeakSet();
+  var procesados = new WeakSet();
   var panelesObservados = new WeakSet();
+  var statTabsObservados = new WeakSet();
   var touchedBg = new Set();
   var touchedTxt = new Set();
   var touchedBdr = new Set();
-  var touchedSvg = new Set();
   var touchedVars = new Set();
-  var touchedClasses = new Set();
-  var colaRaf = new Set();
-  var rafId = null;
-  var aplicando = false;
+  var touchedCta = new Set();
+  var colaNuevos = new Set();
+  var rafNuevos = null;
   var obsPaneles = null;
-  var ultimoPanelAnimado = '';
+  var obsStatTabs = null;
+  var recompileTimer = null;
 
-  /* =========================================================
-     1. TRANSICIÓN SUAVE SOLO AL CAMBIAR DE PÁGINA
-     ========================================================= */
-  function animarEntradaPagina(panelEl) {
-    if (!panelEl || !panelEl.id || !PANELES_TRANSICION[panelEl.id] || panelEl.id === ultimoPanelAnimado) return;
-    ultimoPanelAnimado = panelEl.id;
-    panelEl.classList.remove('cp-page-enter');
-    void panelEl.offsetWidth;
-    panelEl.classList.add('cp-page-enter');
-    clearTimeout(panelEl._cpPageAnimTimer);
-    panelEl._cpPageAnimTimer = setTimeout(function() {
-      panelEl.classList.remove('cp-page-enter');
-    }, 250);
+  function esModoOscuro() {
+    return document.documentElement.classList.contains('cp-dark-mode');
   }
 
-  /* =========================================================
-     2. BLINDAJE DE LA TARJETA DE JUGADOR
-     ========================================================= */
-  function esContenedorPrincipal(el) {
-    if (!el || el === document.body || el === document.documentElement) return true;
-    if (el.classList && el.classList.contains('app-wrapper')) return true;
-    return Boolean(el.id && (PANELES_TRANSICION[el.id] || el.id === 'globalBottomNav'));
-  }
-
-  function marcarOverlayDesdeHijo(hijo) {
-    if (!hijo || hijo.nodeType !== 1) return;
-    var cur = hijo;
-    var candidato = null;
+  function estaExcluidoRapido(el) {
+    var cur = el;
     while (cur && cur !== document.body && cur !== document.documentElement) {
-      if (esContenedorPrincipal(cur)) break;
-      if (cur.parentElement === document.body) { candidato = cur; break; }
-      if (cur.style && cur.style.position === 'fixed') candidato = cur;
+      var id = cur.id;
+      if (id) {
+        if (IDS_EXCLUIDOS_DUROS.has(id)) return true;
+        if (IDS_SIEMPRE_INCLUIDOS.has(id)) return false;
+      }
+      var cl = cur.classList;
+      if (cl && cl.length > 0) {
+        for (var i = 0; i < CLASES_EXCLUIDAS_DURAS.length; i++) {
+          if (cl.contains(CLASES_EXCLUIDAS_DURAS[i])) return true;
+        }
+      }
       cur = cur.parentElement;
     }
-    if (candidato && !esContenedorPrincipal(candidato)) {
-      candidato.classList.add('cp-dm-ignore');
-    }
-  }
-
-  function marcarTarjetasJugador(raiz) {
-    if (!raiz || raiz.nodeType !== 1) return false;
-    if (raiz.classList && raiz.classList.contains('cp-dm-ignore')) return true;
-
-    if (!esContenedorPrincipal(raiz) && raiz.tagName !== 'BUTTON') {
-      var idStr = raiz.id || '';
-      var clsStr = typeof raiz.className === 'string' ? raiz.className : '';
-      if (/playerCard|tarjetaJugador|tarjetaPerfil/i.test(idStr) || /player-card|tarjeta-jugador/i.test(clsStr)) {
-        raiz.classList.add('cp-dm-ignore');
-        return true;
-      }
-    }
-
-    if (raiz.querySelectorAll) {
-      var marcadores = raiz.querySelectorAll('#playerCardActions, #pcReviewFilled, #pcGamesFilled, [onclick*="closePlayerCard"], [onclick*="CerrarTarjeta"], [id*="playerCard" i]:not(button), [id*="tarjetaJugador" i]:not(button)');
-      for (var i = 0; i < marcadores.length; i++) {
-        marcarOverlayDesdeHijo(marcadores[i]);
-      }
-    }
-    return Boolean(raiz.closest && raiz.closest('.cp-dm-ignore'));
+    return false;
   }
 
   /* =========================================================
-     3. UTILIDADES DE COLOR (CON CONTROL ANTI-BUCLE)
+     1. UTILIDADES DE COLOR
      ========================================================= */
   function parseColor(str) {
     if (!str) return null;
     var s = String(str).trim().toLowerCase();
-    if (s === 'transparent' || s === 'none' || s === 'inherit' || s === 'initial' || s === 'currentcolor') return null;
+    if (s === 'transparent' || s === 'none' || s === 'inherit' || s === 'initial' || s === 'unset' || s === 'currentcolor') return null;
     if (s === 'white') return { r: 255, g: 255, b: 255, a: 1 };
     if (s === 'black') return { r: 0, g: 0, b: 0, a: 1 };
 
@@ -5952,6 +6450,11 @@ button:active:not(:disabled),
 
   function lum(c) { return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b; }
   function diff(c) { return Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b); }
+  function sinImgFondo(bgImg) {
+    if (!bgImg) return true;
+    var s = String(bgImg).trim().toLowerCase();
+    return s === 'none' || s === 'initial' || s === 'unset' || s === 'revert';
+  }
   function esClaroNeutro(c) { return Boolean(c && c.a >= 0.4 && lum(c) >= 180 && diff(c) <= 45); }
   function esOscuroNeutro(c) { return Boolean(c && c.a >= 0.35 && lum(c) <= 145 && diff(c) <= 50); }
   function esClaroColoreado(c) { return Boolean(c && c.a >= 0.5 && lum(c) >= 150 && diff(c) > 45); }
@@ -5961,7 +6464,7 @@ button:active:not(:disabled),
   }
 
   function esGradienteClaro(bgImg) {
-    if (!bgImg || bgImg === 'none' || bgImg.indexOf('url(') !== -1 || !/gradient\(/i.test(bgImg)) return false;
+    if (sinImgFondo(bgImg) || bgImg.indexOf('url(') !== -1 || !/gradient\(/i.test(bgImg)) return false;
     var matches = bgImg.match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}\b|\bwhite\b/gi);
     if (!matches || !matches.length) return false;
     var hayClaro = false;
@@ -5993,6 +6496,15 @@ button:active:not(:disabled),
   }
 
   function forzarBg(el, color, quitarGradiente) {
+    var targetC = parseColor(color);
+    var curC = parseColor(el.style.getPropertyValue('background-color'));
+    var curP = el.style.getPropertyPriority('background-color');
+    var curBgi = el.style.getPropertyValue('background-image');
+    if (targetC && curC && curP === 'important' &&
+        curC.r === targetC.r && curC.g === targetC.g && curC.b === targetC.b &&
+        (!quitarGradiente || sinImgFondo(curBgi))) {
+      return;
+    }
     guardarBgOrig(el);
     el.style.setProperty('background', color, 'important');
     el.style.setProperty('background-color', color, 'important');
@@ -6000,13 +6512,26 @@ button:active:not(:disabled),
   }
 
   function forzarTxt(el, color) {
+    var targetC = parseColor(color);
+    var curC = parseColor(el.style.getPropertyValue('color'));
+    var curP = el.style.getPropertyPriority('color');
+    if (targetC && curC && curP === 'important' &&
+        curC.r === targetC.r && curC.g === targetC.g && curC.b === targetC.b &&
+        !el.style.getPropertyValue('-webkit-text-fill-color')) {
+      return;
+    }
     if (!touchedTxt.has(el)) {
       var o = getOrig(el);
       o.col = el.style.getPropertyValue('color');
       o.colP = el.style.getPropertyPriority('color');
+      o.tfill = el.style.getPropertyValue('-webkit-text-fill-color');
+      o.tfillP = el.style.getPropertyPriority('-webkit-text-fill-color');
       touchedTxt.add(el);
     }
     el.style.setProperty('color', color, 'important');
+    if (el.style.getPropertyValue('-webkit-text-fill-color')) {
+      el.style.setProperty('-webkit-text-fill-color', color, 'important');
+    }
   }
 
   function forzarBorde(el, prop, color) {
@@ -6021,45 +6546,403 @@ button:active:not(:disabled),
     el.style.setProperty(prop, color, 'important');
   }
 
-  function forzarSvgProp(el, prop, color) {
-    if (!touchedSvg.has(el)) {
-      getOrig(el).svg = {};
-      touchedSvg.add(el);
+  /* =========================================================
+     2. PARADORES DIRECTOS (UNA SOLA PASADA AL ABRIR, SIN BUCLES)
+     ========================================================= */
+  function oscurecerCabeceraInyectadaOverlay(overlayEl, selectorFlecha) {
+    if (!overlayEl || !esModoOscuro()) return;
+    var btnAtras = overlayEl.querySelector(selectorFlecha);
+    if (!btnAtras) return;
+
+    var headerBar = btnAtras.parentElement;
+    if (headerBar && headerBar !== overlayEl) {
+      forzarBg(headerBar, BASE_HEX, true);
+      headerBar.style.setProperty('border-bottom', '1px solid rgba(255, 255, 255, 0.08)', 'important');
+
+      headerBar.querySelectorAll('div, span, h1, h2, h3').forEach(function(ch) {
+        if (ch !== btnAtras && !btnAtras.contains(ch) && !ch.closest('button')) {
+          forzarTxt(ch, TXT_MAIN);
+          ch.style.setProperty('background', 'transparent', 'important');
+          ch.style.setProperty('background-color', 'transparent', 'important');
+        }
+      });
     }
-    var os = getOrig(el).svg;
-    if (!(prop in os)) {
-      os[prop] = [el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)];
+
+    forzarBg(btnAtras, CARD_HEX, true);
+    btnAtras.style.setProperty('border', '1px solid rgba(255, 255, 255, 0.12)', 'important');
+    forzarTxt(btnAtras, TXT_MAIN);
+    var svg = btnAtras.querySelector('svg');
+    if (svg) {
+      svg.setAttribute('stroke', TXT_MAIN);
+      svg.style.setProperty('stroke', TXT_MAIN, 'important');
     }
-    el.style.setProperty(prop, color, 'important');
   }
 
-  function addDmClass(el, cls) {
-    el.classList.add(cls);
-    touchedClasses.add(el);
+  function oscurecerComunidadAlInstante() {
+    if (!esModoOscuro()) return;
+    var comOv = document.getElementById('comunidadJuegoOverlay');
+    if (!comOv) return;
+
+    oscurecerCabeceraInyectadaOverlay(comOv, 'button[data-flecha-unica-v322="1"]');
+
+    var covCom = document.getElementById('comunidadGameCover') || comOv.querySelector('img[alt="Portada"]');
+    if (covCom) {
+      covCom.style.setProperty('border', '2px solid ' + BASE_HEX, 'important');
+      if (covCom.parentElement && covCom.parentElement !== comOv) {
+        covCom.parentElement.style.setProperty('border', 'none', 'important');
+      }
+    }
+
+    var btnCrear = document.getElementById('btnCrearTemaComunidadRestauradoV335');
+    if (btnCrear) {
+      forzarBg(btnCrear, '#ffffff', true);
+      btnCrear.style.setProperty('border', '1px solid #ffffff', 'important');
+      forzarTxt(btnCrear, '#181920');
+      btnCrear.querySelectorAll('span').forEach(function(sp) {
+        sp.style.setProperty('background', 'transparent', 'important');
+        if (!sp.classList.contains('material-symbols-rounded')) {
+          forzarTxt(sp, '#181920');
+        }
+      });
+    }
   }
 
+  function oscurecerListasJuegoAlInstante() {
+    if (!esModoOscuro()) return;
+    var ov = document.getElementById('listasJuegoOverlay');
+    if (!ov) return;
+
+    forzarBg(ov, BASE_HEX, true);
+    oscurecerCabeceraInyectadaOverlay(ov, 'button[data-flecha-izquierda-listas-v487="1"]');
+    oscurecerCabeceraInyectadaOverlay(ov, 'button[data-flecha-unica-v322="1"]');
+
+    ov.querySelectorAll('[data-card-lista-moderna-v486="1"]').forEach(function(card) {
+      forzarBg(card, CARD_HEX, true);
+      card.style.setProperty('border', '1px solid rgba(255, 255, 255, 0.09)', 'important');
+      var ultimoDiv = card.lastElementChild;
+      if (ultimoDiv && ultimoDiv.tagName === 'DIV') {
+        forzarBg(ultimoDiv, CARD_HEX, true);
+      }
+    });
+
+    corregirInlineEn(ov, true);
+  }
+
+  function oscurecerDetalleListaAlInstante() {
+    if (!esModoOscuro()) return;
+    ['modalVistaListaCheckpointV47', 'modalVistaListaCheckpointV5', 'detalleListaOverlay'].forEach(function(idM) {
+      var m = document.getElementById(idM);
+      if (!m || m.offsetHeight === 0) return;
+
+      forzarBg(m, BASE_HEX, true);
+      if (m.firstElementChild && m.firstElementChild.tagName === 'DIV') {
+        forzarBg(m.firstElementChild, BASE_HEX, true);
+      }
+
+      var cab = m.querySelector('#cabeceraFijaVistaListaV328') || m.querySelector('header, div[style*="sticky"]');
+      if (cab) {
+        forzarBg(cab, BASE_HEX, true);
+        cab.style.setProperty('border-bottom', '1px solid rgba(255, 255, 255, 0.08)', 'important');
+        cab.querySelectorAll('div, span, h1, h2, h3, button, svg').forEach(function(ch) {
+          forzarTxt(ch, TXT_MAIN);
+          if (ch.tagName !== 'BUTTON') {
+            ch.style.setProperty('background', 'transparent', 'important');
+            ch.style.setProperty('background-color', 'transparent', 'important');
+          }
+        });
+      }
+
+      var desc = m.querySelector('#descripcionFueraBannerListaV394');
+      if (desc) {
+        forzarBg(desc, BASE_HEX, true);
+        forzarTxt(desc, TXT_MUTED);
+        desc.style.setProperty('-webkit-text-fill-color', TXT_MUTED, 'important');
+        if (desc.parentElement && desc.parentElement !== m && !(desc.parentElement.style.backgroundImage || '').includes('url(')) {
+          forzarBg(desc.parentElement, BASE_HEX, true);
+        }
+      }
+
+      corregirInlineEn(m, true);
+    });
+  }
+
+  function oscurecerDetalleResenaAlInstante() {
+    if (!esModoOscuro()) return;
+    var m = document.getElementById('modalDetalleResenaGrandeV13');
+    if (!m || m.offsetHeight === 0) return;
+
+    forzarBg(m, BASE_HEX, true);
+
+    m.querySelectorAll('div[style]').forEach(function(d) {
+      var bgi = d.style.getPropertyValue('background-image') || '';
+      if (bgi.indexOf('url(') !== -1) {
+        d.style.setProperty('filter', 'blur(28px) brightness(0.42) saturate(115%)', 'important');
+        return;
+      }
+      if (esGradienteClaro(bgi)) {
+        guardarBgOrig(d);
+        d.style.setProperty('background', RESENA_GRAD_DARK, 'important');
+        d.style.setProperty('background-image', RESENA_GRAD_DARK, 'important');
+      }
+    });
+
+    corregirInlineEn(m, true);
+
+    var btnVer = m.querySelector('#btnIrATodasLasResenasDesdeCriticaV309');
+    if (btnVer) {
+      forzarTxt(btnVer, TXT_MAIN);
+      btnVer.querySelectorAll('span, svg').forEach(function(ch) { forzarTxt(ch, TXT_MAIN); });
+    }
+  }
+
+  function oscurecerRayasYSubtabsPerfilAlInstante() {
+    if (!esModoOscuro()) return;
+
+    ['rayaDeslizanteTresPestanasColV367', 'rayaSubMisJuegosV473', 'rayaSubWishlistV473'].forEach(function(idR) {
+      var r = document.getElementById(idR);
+      if (r) {
+        r.style.setProperty('background', TAB_WHITE, 'important');
+        r.style.setProperty('background-color', TAB_WHITE, 'important');
+      }
+    });
+
+    var prof = document.getElementById('profilePanel');
+    if (!prof) return;
+
+    prof.querySelectorAll('[data-act-top-v484], [data-act-v482]').forEach(function(btn) {
+      var activo = btn.getAttribute('data-act-top-v484') === '1' || btn.getAttribute('data-act-v482') === '1';
+      btn.style.setProperty('color', activo ? TAB_WHITE : '#9da2b0', 'important');
+    });
+
+    prof.querySelectorAll('.stat-btn').forEach(function(btn) {
+      if (btn.classList.contains('active-tab') || btn.classList.contains('active')) {
+        btn.style.setProperty('border-bottom-color', TAB_WHITE, 'important');
+      }
+    });
+
+    prof.querySelectorAll('.pildora-lat-v172').forEach(function(btn) {
+      var act = btn.classList.contains('activa');
+      var col = act ? TAB_WHITE : '#9da2b0';
+      btn.style.setProperty('color', col, 'important');
+      btn.style.setProperty('-webkit-text-fill-color', col, 'important');
+      if (act) btn.style.setProperty('border-bottom-color', TAB_WHITE, 'important');
+      btn.querySelectorAll('span, svg').forEach(function(ch) {
+        ch.style.setProperty('color', col, 'important');
+        ch.style.setProperty('-webkit-text-fill-color', col, 'important');
+      });
+    });
+
+    prof.querySelectorAll('.con-raya-animada-v245 > div:empty, .barra-subnav-animada-v172 > div:empty').forEach(function(r) {
+      var h = parseFloat(r.style.height || '0');
+      if (h > 0 && h <= 6) {
+        r.style.setProperty('background', TAB_WHITE, 'important');
+        r.style.setProperty('background-color', TAB_WHITE, 'important');
+      }
+    });
+
+    ['barraSubcategoriasMisJuegosV472', 'barraSubpestanasInternaWishlistV464', 'barraFiltrosBajoLupaColeccionV478'].forEach(function(idB) {
+      var b = document.getElementById(idB);
+      if (b) b.style.setProperty('border-bottom-color', 'rgba(255, 255, 255, 0.1)', 'important');
+    });
+  }
+
+  function registrarEscudo4StatTabs() {
+    if (!obsStatTabs) {
+      obsStatTabs = new MutationObserver(function(muts) {
+        if (!esModoOscuro()) return;
+        for (var i = 0; i < muts.length; i++) {
+          var btn = muts[i].target;
+          if (!btn) continue;
+          if (btn.classList.contains('active-tab') || btn.classList.contains('active')) {
+            var curB = (btn.style.getPropertyValue('border-bottom-color') || '').replace(/\s+/g, '');
+            if (curB !== 'rgb(255,255,255)' && curB !== '#ffffff') {
+              btn.style.setProperty('border-bottom-color', TAB_WHITE, 'important');
+              obsStatTabs.takeRecords();
+            }
+          }
+        }
+      });
+    }
+    ['btnTabColeccion', 'btnTabResenas', 'btnTabListas', 'btnTabTemas'].forEach(function(idB) {
+      var btn = document.getElementById(idB);
+      if (btn && !statTabsObservados.has(btn)) {
+        statTabsObservados.add(btn);
+        obsStatTabs.observe(btn, { attributes: true, attributeFilter: ['class', 'style'] });
+      }
+    });
+  }
+
+  /* =========================================================
+     3. CONVERSOR LIGERO DE ESTILOS INLINE CON CACHÉ (0 REFLOWS)
+     ========================================================= */
+  function elegirSuperficieParaInline(el, bgCol) {
+    var idCls = (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '');
+    if (PANEL_SEL.test(idCls)) return BASE_HEX;
+    var tag = el.tagName;
+    if (tag === 'HEADER' || tag === 'NAV' || tag === 'MAIN' || tag === 'SECTION') return BASE_HEX;
+    var pos = el.style.position;
+    if (pos === 'fixed' || pos === 'sticky' || el.parentElement === document.body) return BASE_HEX;
+    if (el.style.height === '100vh' || el.style.minHeight === '100vh') return BASE_HEX;
+    var br = parseFloat(el.style.borderRadius || '0') || 0;
+    if (br >= 6) return CARD_HEX;
+    if (bgCol && lum(bgCol) >= 253) return CARD_HEX;
+    return BASE_HEX;
+  }
+
+  function tieneFondoPastelInline(el) {
+    var cur = el;
+    for (var d = 0; cur && cur !== document.body && d < 3; d++, cur = cur.parentElement) {
+      var c = parseColor(cur.style && cur.style.backgroundColor);
+      if (esClaroColoreado(c)) return true;
+    }
+    return false;
+  }
+
+  function marcarBotonesCtaBlancosEn(raiz) {
+    if (!raiz || raiz.nodeType !== 1 || !esModoOscuro()) return;
+    if (estaExcluidoRapido(raiz)) return;
+
+    var btns = [];
+    if (raiz.tagName === 'BUTTON') btns.push(raiz);
+    if (raiz.querySelectorAll) {
+      var list = raiz.querySelectorAll('button');
+      for (var i = 0; i < list.length; i++) btns.push(list[i]);
+    }
+    for (var j = 0; j < btns.length; j++) {
+      var b = btns[j];
+      if (b.id === 'btnCrearTemaComunidadRestauradoV335' || estaExcluidoRapido(b) || b.closest('#globalBottomNav')) continue;
+      var txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt.length < 48 && /(añadir a mi lista|crear lista)/i.test(txt)) {
+        b.classList.add('cp-dm-cta-white');
+        touchedCta.add(b);
+        forzarBg(b, '#ffffff', true);
+        forzarTxt(b, '#181920');
+        b.querySelectorAll('span, svg').forEach(function(ch) {
+          forzarTxt(ch, '#181920');
+        });
+      }
+    }
+  }
+
+  function corregirUnElementoInline(el, forzar) {
+    if (!el || el.nodeType !== 1 || !esModoOscuro()) return;
+    if (!forzar && procesados.has(el)) return;
+    if (estaExcluidoRapido(el)) { procesados.add(el); return; }
+    procesados.add(el);
+
+    var st = el.style;
+    var bgi = st.getPropertyValue('background-image') || '';
+    var tieneFoto = bgi.indexOf('url(') !== -1;
+
+    if (!tieneFoto) {
+      var gradClaro = esGradienteClaro(bgi);
+      var bgCol = parseColor(st.getPropertyValue('background-color'));
+      if (gradClaro || (sinImgFondo(bgi) && esClaroNeutro(bgCol))) {
+        forzarBg(el, elegirSuperficieParaInline(el, bgCol), gradClaro);
+      } else if (sinImgFondo(bgi) && bgCol && bgCol.a >= 0.55 && lum(bgCol) < 120 && diff(bgCol) <= 45) {
+        var hVal = parseFloat(st.getPropertyValue('height') || '0');
+        if (hVal > 0 && hVal <= 6) {
+          forzarBg(el, TAB_WHITE, true);
+        }
+      }
+    }
+
+    if (!el.closest('#globalBottomNav') && !tieneFondoPastelInline(el)) {
+      var col = parseColor(st.getPropertyValue('color')) || parseColor(st.getPropertyValue('-webkit-text-fill-color'));
+      if (esOscuroNeutro(col)) {
+        forzarTxt(el, lum(col) < 100 ? TXT_MAIN : TXT_MUTED);
+      }
+    }
+
+    var bBot = parseColor(st.getPropertyValue('border-bottom-color'));
+    var bBotW = parseFloat(st.getPropertyValue('border-bottom-width') || '0');
+    if (bBot && bBotW >= 1 && bBot.a >= 0.5 && lum(bBot) < 120 && diff(bBot) <= 45) {
+      forzarBorde(el, 'border-bottom-color', TAB_WHITE);
+    } else if (esBordeClaroASustituir(bBot)) {
+      forzarBorde(el, 'border-bottom-color', 'rgba(255, 255, 255, 0.1)');
+    }
+
+    ['border-color', 'border-top-color', 'border-left-color', 'border-right-color'].forEach(function(prop) {
+      var bc = parseColor(st.getPropertyValue(prop));
+      if (esBordeClaroASustituir(bc)) {
+        forzarBorde(el, prop, 'rgba(255, 255, 255, 0.1)');
+      }
+    });
+  }
+
+  function corregirInlineEn(raiz, forzar) {
+    if (!raiz || raiz.nodeType !== 1 || !esModoOscuro()) return;
+    if (estaExcluidoRapido(raiz)) return;
+
+    marcarBotonesCtaBlancosEn(raiz);
+
+    if (raiz.hasAttribute && raiz.hasAttribute('style')) {
+      corregirUnElementoInline(raiz, forzar);
+    }
+    if (raiz.querySelectorAll) {
+      var nodos = raiz.querySelectorAll('[style]');
+      for (var i = 0; i < nodos.length; i++) {
+        corregirUnElementoInline(nodos[i], forzar);
+      }
+    }
+  }
+
+  function encolarNodoNuevo(n) {
+    colaNuevos.add(n);
+    if (!rafNuevos) {
+      rafNuevos = requestAnimationFrame(function() {
+        rafNuevos = null;
+        if (!esModoOscuro()) { colaNuevos.clear(); return; }
+        var lista = Array.from(colaNuevos);
+        colaNuevos.clear();
+        var tocarLista = false;
+        var tocarResena = false;
+        for (var i = 0; i < lista.length; i++) {
+          var nodo = lista[i];
+          if (!nodo || !document.body.contains(nodo)) continue;
+          corregirInlineEn(nodo, false);
+          if (!tocarLista && (nodo.id === 'cabeceraFijaVistaListaV328' || nodo.id === 'descripcionFueraBannerListaV394' || (nodo.querySelector && (nodo.querySelector('#cabeceraFijaVistaListaV328') || nodo.querySelector('#descripcionFueraBannerListaV394'))))) {
+            tocarLista = true;
+          }
+          if (!tocarResena && (nodo.id === 'modalDetalleResenaGrandeV13' || (nodo.closest && nodo.closest('#modalDetalleResenaGrandeV13')))) {
+            tocarResena = true;
+          }
+        }
+        if (tocarLista) oscurecerDetalleListaAlInstante();
+        if (tocarResena) oscurecerDetalleResenaAlInstante();
+      });
+    }
+  }
+
+  /* =========================================================
+     4. ESCUDO MICROSCÓPICO SOLO EN LOS 8 CONTENEDORES BASE (ANTI-BUCLE)
+     ========================================================= */
   function blindarContenedorPrincipal(el) {
-    if (!el || !document.documentElement.classList.contains('cp-dark-mode')) return;
+    if (!el || !esModoOscuro()) return;
     var st = el.style;
     var curC = parseColor(st.getPropertyValue('background-color'));
     var curP = st.getPropertyPriority('background-color');
     var yaEsBase = Boolean(curC && curC.r === 37 && curC.g === 38 && curC.b === 46 && curP === 'important');
+    var muto = false;
 
     if (el.id === 'globalBottomNav') {
       if (!yaEsBase) {
         guardarBgOrig(el);
         st.setProperty('background', 'rgba(37, 38, 46, 0.96)', 'important');
         st.setProperty('background-color', 'rgba(37, 38, 46, 0.96)', 'important');
+        muto = true;
       }
+      if (muto && obsPaneles) obsPaneles.takeRecords();
       return;
     }
 
     var curBgi = (st.getPropertyValue('background-image') || '').trim().toLowerCase();
-    if (!yaEsBase || (curBgi && curBgi !== 'none')) {
+    if (!yaEsBase || (!sinImgFondo(curBgi) && curBgi.indexOf('url(') === -1)) {
       guardarBgOrig(el);
       st.setProperty('background', BASE_HEX, 'important');
       st.setProperty('background-color', BASE_HEX, 'important');
       st.setProperty('background-image', 'none', 'important');
+      muto = true;
     }
 
     for (var i = 0; i < st.length; i++) {
@@ -6075,388 +6958,44 @@ button:active:not(:disabled),
           var ov = getOrig(el).vars;
           if (!(prop in ov)) ov[prop] = [val, st.getPropertyPriority(prop)];
           st.setProperty(prop, BASE_HEX, 'important');
+          muto = true;
         }
       }
     }
+
+    if (muto && obsPaneles) obsPaneles.takeRecords();
   }
 
   function registrarEscudoPaneles() {
     if (!document.body) return;
     if (!obsPaneles) {
       obsPaneles = new MutationObserver(function(muts) {
+        if (!esModoOscuro()) return;
         for (var i = 0; i < muts.length; i++) {
           var t = muts[i].target;
-          if (!t || t.nodeType !== 1) continue;
-
-          if (muts[i].attributeName === 'class' && PANELES_TRANSICION[t.id] && !t.classList.contains('hidden')) {
-            animarEntradaPagina(t);
-          }
-
-          if (!document.documentElement.classList.contains('cp-dark-mode')) continue;
-          blindarContenedorPrincipal(t);
-          if (muts[i].attributeName === 'class' && t.id !== 'globalBottomNav' && !t.classList.contains('hidden')) {
-            corregirInlineEn(t);
-            encolarParaFrame(t);
-            setTimeout(function(pRef) {
-              return function() { reevaluarTabsEn(pRef); };
-            }(t), 30);
+          if (t && t.nodeType === 1) {
+            blindarContenedorPrincipal(t);
           }
         }
       });
     }
 
-    CONTENEDORES_BLINDADOS.forEach(function(sel) {
+    CONTENEDORES_BASE.forEach(function(sel) {
       document.querySelectorAll(sel).forEach(function(el) {
         if (!panelesObservados.has(el)) {
           panelesObservados.add(el);
-          obsPaneles.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+          obsPaneles.observe(el, { attributes: true, attributeFilter: ['style'] });
         }
-        if (document.documentElement.classList.contains('cp-dark-mode')) {
+        if (esModoOscuro()) {
           blindarContenedorPrincipal(el);
         }
       });
     });
   }
 
-  function elegirColorSuperficie(el, bgCol) {
-    var idCls = (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '');
-    if (PANEL_SEL.test(idCls)) return BASE_HEX;
-    var tag = el.tagName;
-    if (tag === 'HEADER' || tag === 'NAV' || tag === 'MAIN' || tag === 'SECTION') return BASE_HEX;
-    if (el.parentElement === document.body) return BASE_HEX;
-    var br = parseFloat(el.style.borderRadius || '0') || 0;
-    if (br === 0 && bgCol && lum(bgCol) < 254) return BASE_HEX;
-    if (br === 0 && (el.style.width === '100%' || el.style.minHeight || el.style.height === '100%')) return BASE_HEX;
-    return CARD_HEX;
-  }
-
-  function tieneFondoPastelPropio(el) {
-    var cur = el;
-    for (var depth = 0; cur && cur !== document.body && depth < 3; depth++, cur = cur.parentElement) {
-      var cInline = parseColor(cur.style && cur.style.backgroundColor);
-      if (esClaroColoreado(cInline)) return true;
-    }
-    return false;
-  }
-
-  /* CORREGIR ICONOS SVG OSCUROS (Quiz ?, Hamburguesa ☰, iconos de cajón, etc.) */
-  function corregirIconoSvg(el) {
-    if (!el || el.closest(EXCLUIDOS_DOM) || el.closest('#globalBottomNav')) return;
-    if (tieneFondoPastelPropio(el)) return;
-
-    var cs = window.getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') return;
-
-    var stCol = parseColor(cs.stroke);
-    if (esOscuroNeutro(stCol)) {
-      forzarSvgProp(el, 'stroke', lum(stCol) < 105 ? TXT_MAIN : TXT_MUTED);
-    }
-
-    var flCol = parseColor(cs.fill);
-    if (esOscuroNeutro(flCol)) {
-      forzarSvgProp(el, 'fill', lum(flCol) < 105 ? TXT_MAIN : TXT_MUTED);
-    }
-  }
-
-  function corregirUnElementoInline(el) {
-    if (!el || el.nodeType !== 1 || !document.documentElement.classList.contains('cp-dark-mode')) return;
-    if (el.closest && el.closest(EXCLUIDOS_DOM)) return;
-
-    var st = el.style;
-    var bgImg = st.backgroundImage || '';
-    var tieneFoto = bgImg.indexOf('url(') !== -1;
-
-    if (!tieneFoto) {
-      var gradClaro = esGradienteClaro(bgImg);
-      var bgCol = parseColor(st.backgroundColor);
-      if (gradClaro || esClaroNeutro(bgCol)) {
-        forzarBg(el, elegirColorSuperficie(el, bgCol), gradClaro);
-      } else if (bgCol && bgCol.a >= 0.65 && lum(bgCol) < 100 && diff(bgCol) <= 40) {
-        var hInline = parseFloat(st.height || '0');
-        if (hInline > 0 && hInline <= 6) {
-          forzarBg(el, TAB_WHITE, true);
-        }
-      }
-    }
-
-    if (!el.closest('#globalBottomNav') && !tieneFondoPastelPropio(el)) {
-      var txtCol = parseColor(st.color);
-      if (esOscuroNeutro(txtCol)) {
-        forzarTxt(el, lum(txtCol) < 95 ? TXT_MAIN : TXT_MUTED);
-      }
-    }
-
-    var bBot = parseColor(st.borderBottomColor);
-    var bBotW = parseFloat(st.borderBottomWidth || '0');
-    if (bBot && bBotW >= 1.5 && bBot.a >= 0.55 && lum(bBot) < 100 && diff(bBot) <= 40) {
-      forzarBorde(el, 'border-bottom-color', TAB_WHITE);
-    } else {
-      ['border-color', 'border-top-color', 'border-bottom-color', 'border-left-color', 'border-right-color'].forEach(function(prop) {
-        var bc = parseColor(st.getPropertyValue(prop));
-        if (esBordeClaroASustituir(bc)) {
-          forzarBorde(el, prop, 'rgba(255, 255, 255, 0.1)');
-        }
-      });
-    }
-  }
-
-  function corregirInlineEn(raiz) {
-    if (!raiz || raiz.nodeType !== 1 || !document.documentElement.classList.contains('cp-dark-mode')) return;
-    if (marcarTarjetasJugador(raiz)) return;
-    if (raiz.closest && raiz.closest(EXCLUIDOS_DOM)) return;
-
-    if (raiz.hasAttribute && raiz.hasAttribute('style')) corregirUnElementoInline(raiz);
-    var conStyle = raiz.querySelectorAll ? raiz.querySelectorAll('[style]') : [];
-    for (var i = 0; i < conStyle.length; i++) {
-      corregirUnElementoInline(conStyle[i]);
-    }
-  }
-
-  /* REEVALUADOR RÁPIDO DE PESTAÑAS ACTIVAS (resuelve JUEGOS / NUEVAS / AMIGOS en <0.5ms) */
-  function reevaluarUnaPestana(el) {
-    if (!el || el.nodeType !== 1 || el.closest(EXCLUIDOS_DOM) || el.closest('#globalBottomNav')) return;
-
-    // Si habíamos forzado texto/borde antes, restaurar temporalmente para leer el estado real actual
-    if (touchedTxt.has(el) && el.style.getPropertyPriority('color') === 'important') {
-      var cCur = (el.style.getPropertyValue('color') || '').replace(/\s+/g, '').toLowerCase();
-      if (cCur === 'rgb(244,244,246)' || cCur === 'rgb(180,184,197)' || cCur === TXT_MAIN || cCur === TXT_MUTED) {
-        var oT = origMap.get(el) || {};
-        el.style.removeProperty('color');
-        if (oT.col) el.style.setProperty('color', oT.col, oT.colP || '');
-        touchedTxt.delete(el);
-      }
-    }
-    if (touchedBdr.has(el) && el.style.getPropertyPriority('border-bottom-color') === 'important') {
-      var bCur = (el.style.getPropertyValue('border-bottom-color') || '').replace(/\s+/g, '').toLowerCase();
-      if (bCur === 'rgb(255,255,255)' || bCur === TAB_WHITE) {
-        var oB = origMap.get(el);
-        if (oB && oB.bdrs && oB.bdrs['border-bottom-color']) {
-          el.style.removeProperty('border-bottom-color');
-          if (oB.bdrs['border-bottom-color'][0]) {
-            el.style.setProperty('border-bottom-color', oB.bdrs['border-bottom-color'][0], oB.bdrs['border-bottom-color'][1] || '');
-          }
-          delete oB.bdrs['border-bottom-color'];
-        }
-      }
-    }
-    el.classList.remove('cp-dm-txt', 'cp-dm-txt-muted', 'cp-dm-underline', 'cp-dm-bar-accent');
-
-    var cs = window.getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') return;
-
-    // Barras finas oscuras -> blanco
-    var bgC = parseColor(cs.backgroundColor);
-    if (bgC && bgC.a >= 0.6 && lum(bgC) < 105 && diff(bgC) <= 45) {
-      var r = el.getBoundingClientRect();
-      if (r.height > 0 && r.height <= 6 && r.width >= 10) {
-        forzarBg(el, TAB_WHITE, true);
-      }
-    }
-
-    // Texto oscuro -> blanco (activo) o gris claro (inactivo)
-    if (!tieneFondoPastelPropio(el)) {
-      var col = parseColor(cs.color);
-      if (esOscuroNeutro(col)) {
-        var sobrePastel = false;
-        var cur = el;
-        for (var d = 0; cur && cur !== document.body && d < 3; d++, cur = cur.parentElement) {
-          var cBg = parseColor(window.getComputedStyle(cur).backgroundColor);
-          if (esClaroColoreado(cBg)) { sobrePastel = true; break; }
-        }
-        if (!sobrePastel) {
-          forzarTxt(el, lum(col) < 95 ? TXT_MAIN : TXT_MUTED);
-        }
-      }
-    }
-
-    // Borde inferior oscuro -> blanco
-    if (parseFloat(cs.borderBottomWidth || '0') >= 1.5) {
-      var bBot = parseColor(cs.borderBottomColor);
-      if (bBot && bBot.a >= 0.5 && lum(bBot) < 110 && diff(bBot) <= 45) {
-        forzarBorde(el, 'border-bottom-color', TAB_WHITE);
-      }
-    }
-  }
-
-  function reevaluarTabsEn(raiz) {
-    if (!raiz || !document.documentElement.classList.contains('cp-dark-mode') || aplicando) return;
-    if (raiz.closest && raiz.closest(EXCLUIDOS_DOM)) return;
-    aplicando = true;
-    try {
-      var tabs = raiz.querySelectorAll('button, [role="tab"], [onclick], [class*="tab" i], [class*="pestana" i], [class*="filtro" i], [class*="cat" i], [class*="subnav" i], [class*="indicador" i]');
-      for (var i = 0; i < tabs.length; i++) {
-        var el = tabs[i];
-        reevaluarUnaPestana(el);
-        var hijos = el.querySelectorAll('span, div, p, b, strong');
-        for (var j = 0; j < hijos.length; j++) {
-          reevaluarUnaPestana(hijos[j]);
-        }
-        var svgs = el.querySelectorAll('svg, path, rect, circle, line, polyline, polygon');
-        for (var k = 0; k < svgs.length; k++) {
-          corregirIconoSvg(svgs[k]);
-        }
-      }
-    } finally {
-      aplicando = false;
-    }
-  }
-
-  function corregirVisibleLigero(raiz) {
-    if (!raiz || raiz.nodeType !== 1 || !document.documentElement.classList.contains('cp-dark-mode') || aplicando) return;
-    if (marcarTarjetasJugador(raiz)) return;
-    if (raiz.closest && raiz.closest(EXCLUIDOS_DOM)) return;
-    aplicando = true;
-    try {
-      corregirInlineEn(raiz);
-
-      var nodos = [];
-      if (raiz !== document.body) nodos.push(raiz);
-      var sub = raiz.querySelectorAll('div, section, header, nav, main, footer, article, button, a, h1, h2, h3, h4, h5, p, span, label, b, strong');
-      for (var k = 0; k < sub.length; k++) nodos.push(sub[k]);
-
-      for (var i = 0; i < nodos.length; i++) {
-        var el = nodos[i];
-        if (checkedComputed.has(el)) continue;
-        if (el.closest(EXCLUIDOS_DOM)) { checkedComputed.add(el); continue; }
-
-        var cs = window.getComputedStyle(el);
-        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-
-        checkedComputed.add(el);
-
-        var bgImg = cs.backgroundImage || '';
-        var tieneFoto = bgImg.indexOf('url(') !== -1;
-
-        if (!tieneFoto) {
-          var gradClaro = esGradienteClaro(bgImg);
-          var bgCol = parseColor(cs.backgroundColor);
-          if (gradClaro || esClaroNeutro(bgCol)) {
-            var esBase = elegirColorSuperficie(el, bgCol) === BASE_HEX || parseFloat(cs.borderRadius || '0') === 0;
-            addDmClass(el, esBase ? 'cp-dm-base' : 'cp-dm-card');
-            var bgTras = parseColor(window.getComputedStyle(el).backgroundColor);
-            if (gradClaro || esClaroNeutro(bgTras)) {
-              forzarBg(el, esBase ? BASE_HEX : CARD_HEX, gradClaro);
-            }
-          } else if (bgCol && bgCol.a >= 0.6 && lum(bgCol) < 105 && diff(bgCol) <= 45) {
-            var rBar = el.getBoundingClientRect();
-            if (rBar.height > 0 && rBar.height <= 6 && rBar.width >= 10) {
-              forzarBg(el, TAB_WHITE, true);
-            }
-          }
-        }
-
-        if (!el.closest('#globalBottomNav') && !tieneFondoPastelPropio(el)) {
-          var col = parseColor(cs.color);
-          if (esOscuroNeutro(col)) {
-            var sobrePastel = false;
-            var cur = el;
-            for (var d = 0; cur && cur !== document.body && d < 3; d++, cur = cur.parentElement) {
-              var cBg = parseColor(window.getComputedStyle(cur).backgroundColor);
-              if (esClaroColoreado(cBg)) { sobrePastel = true; break; }
-            }
-            if (!sobrePastel) {
-              var l = lum(col);
-              addDmClass(el, l < 95 ? 'cp-dm-txt' : 'cp-dm-txt-muted');
-              var colTras = parseColor(window.getComputedStyle(el).color);
-              if (esOscuroNeutro(colTras)) {
-                forzarTxt(el, l < 95 ? TXT_MAIN : TXT_MUTED);
-              }
-            }
-          }
-        }
-
-        if (parseFloat(cs.borderBottomWidth || '0') >= 1.5) {
-          var bBot = parseColor(cs.borderBottomColor);
-          if (bBot && bBot.a >= 0.5 && lum(bBot) < 110 && diff(bBot) <= 45) {
-            addDmClass(el, 'cp-dm-underline');
-            var bTras = parseColor(window.getComputedStyle(el).borderBottomColor);
-            if (bTras && bTras.a >= 0.5 && lum(bTras) < 110 && diff(bTras) <= 45) {
-              forzarBorde(el, 'border-bottom-color', TAB_WHITE);
-            }
-          }
-        }
-      }
-
-      // Corregir iconos SVG oscuros (Quiz ?, hamburguesa ☰, iconos de cajón, etc.)
-      var svgs = raiz.querySelectorAll('svg, path, rect, circle, line, polyline, polygon');
-      for (var s = 0; s < svgs.length; s++) {
-        var sg = svgs[s];
-        if (checkedComputed.has(sg)) continue;
-        checkedComputed.add(sg);
-        corregirIconoSvg(sg);
-      }
-
-      // Si el icono del Quiz o menú fuera un <img> monocromo oscuro, invertirlo limpiamente
-      var imgsIcon = raiz.querySelectorAll('button img, [onclick*="quiz" i] img, [onclick*="Quiz"] img, [id*="quiz" i] img');
-      for (var im = 0; im < imgsIcon.length; im++) {
-        var img = imgsIcon[im];
-        if (img.closest(EXCLUIDOS_DOM) || img.closest('#globalBottomNav')) continue;
-        var ctx = ((img.id || '') + ' ' + (img.className || '') + ' ' + (img.alt || '') + ' ' + (img.parentElement ? (img.parentElement.id + ' ' + img.parentElement.className + ' ' + (img.parentElement.getAttribute('onclick') || '')) : '')).toLowerCase();
-        if (/quiz|trivia|hamburg|menu|interrog|ayuda|preg/.test(ctx) && img.offsetWidth > 0 && img.offsetWidth <= 44) {
-          addDmClass(img, 'cp-dm-invert-icon');
-        }
-      }
-    } finally {
-      aplicando = false;
-    }
-  }
-
-  function encolarParaFrame(nodo) {
-    if (!nodo || nodo.nodeType !== 1 || !document.documentElement.classList.contains('cp-dark-mode')) return;
-    if (marcarTarjetasJugador(nodo)) return;
-    if (nodo.closest && nodo.closest(EXCLUIDOS_DOM)) return;
-    colaRaf.add(nodo);
-    if (!rafId) {
-      rafId = requestAnimationFrame(function() {
-        rafId = null;
-        var copia = Array.from(colaRaf);
-        colaRaf.clear();
-        for (var i = 0; i < copia.length; i++) {
-          if (document.body.contains(copia[i])) {
-            corregirVisibleLigero(copia[i]);
-          }
-        }
-      });
-    }
-  }
-
-  function revisarCajonesYModalesVisibles() {
-    if (!document.documentElement.classList.contains('cp-dark-mode') || !document.body) return;
-    var hijos = document.body.children;
-    for (var i = 0; i < hijos.length; i++) {
-      var ch = hijos[i];
-      if (!ch || ch.tagName === 'SCRIPT' || ch.tagName === 'STYLE' || ch.tagName === 'LINK') continue;
-      if (ch.id === 'globalBottomNav' || PANELES_TRANSICION[ch.id] || ch.classList.contains('app-wrapper')) continue;
-      if (marcarTarjetasJugador(ch)) continue;
-      if (ch.matches && ch.matches(EXCLUIDOS_DOM)) continue;
-      if (ch.offsetHeight > 0) {
-        corregirVisibleLigero(ch);
-      }
-    }
-  }
-
-  function aplicarEnTodosLosPaneles() {
-    if (!document.documentElement.classList.contains('cp-dark-mode') || !document.body) return;
-    marcarTarjetasJugador(document.body);
-    registrarEscudoPaneles();
-
-    // Cubrir TODOS los estilos inline (incluidos cajones y modales directos de body)
-    corregirInlineEn(document.body);
-
-    CONTENEDORES_BLINDADOS.forEach(function(sel) {
-      document.querySelectorAll(sel).forEach(function(p) {
-        blindarContenedorPrincipal(p);
-        if (p.id !== 'globalBottomNav' && !p.classList.contains('hidden') && p.offsetHeight > 0) {
-          corregirVisibleLigero(p);
-          reevaluarTabsEn(p);
-        }
-      });
-    });
-
-    revisarCajonesYModalesVisibles();
-  }
-
-  /* Compilador CSS de hojas de estilo (1 sola vez al arrancar) */
+  /* =========================================================
+     5. COMPILADOR CSS DE HOJAS DE ESTILO (SE EJECUTA UNA SOLA VEZ)
+     ========================================================= */
   function splitSelectors(str) {
     var out = [], buf = '', dp = 0, db = 0;
     for (var i = 0; i < str.length; i++) {
@@ -6525,12 +7064,12 @@ button:active:not(:disabled),
 
       if (esPseudo) {
         var hPseudo = parseFloat(st.height || '0');
-        var esBarraTab = (hPseudo > 0 && hPseudo <= 6) || /active|activo|tab|pestana|pill|subnav|filtro|cat|hist|notif|act|underline|indicador/i.test(r.selectorText);
-        if ((!bgImg || bgImg === 'none') && esBarraTab && bgCol && bgCol.a >= 0.6 && lum(bgCol) < 105 && diff(bgCol) <= 45) {
+        var esBarraTab = (hPseudo > 0 && hPseudo <= 6) || /active|activo|activa|tab|pestana|pill|subnav|filtro|cat|hist|notif|act|underline|indicador|raya/i.test(r.selectorText);
+        if (sinImgFondo(bgImg) && esBarraTab && bgCol && bgCol.a >= 0.5 && lum(bgCol) < 120 && diff(bgCol) <= 45) {
           decls.push('background:' + TAB_WHITE + ' !important;background-color:' + TAB_WHITE + ' !important;');
         }
         var bbP = parseColor(st.borderBottomColor);
-        if (bbP && bbP.a >= 0.5 && lum(bbP) < 110 && diff(bbP) <= 45) {
+        if (bbP && bbP.a >= 0.5 && lum(bbP) < 120 && diff(bbP) <= 45) {
           decls.push('border-bottom-color:' + TAB_WHITE + ' !important;');
         }
         if (decls.length) salida.push(sels.join(',') + '{' + decls.join('') + '}');
@@ -6539,37 +7078,52 @@ button:active:not(:disabled),
 
       var esPanel = PANEL_SEL.test(r.selectorText);
       var bgHex = esPanel ? BASE_HEX : CARD_HEX;
+      var esSelectorTextoPuro = /^\s*(span|p|b|strong|i|em|small|h[1-6]|\*)\s*$/i.test(r.selectorText) || /\[style\*="color/i.test(r.selectorText);
 
-      if (esGradienteClaro(bgImg)) {
-        decls.push('background:' + bgHex + ' !important;background-image:none !important;');
-      } else if ((!bgImg || bgImg === 'none') && esClaroNeutro(bgCol)) {
-        decls.push('background:' + bgHex + ' !important;background-color:' + bgHex + ' !important;');
-      } else if ((!bgImg || bgImg === 'none') && bgCol && bgCol.a >= 0.65 && lum(bgCol) < 105 && diff(bgCol) <= 45) {
-        var hBar = parseFloat(st.height || '0');
-        if (hBar > 0 && hBar <= 6) {
-          decls.push('background:' + TAB_WHITE + ' !important;background-color:' + TAB_WHITE + ' !important;');
+      if (!esSelectorTextoPuro) {
+        if (esGradienteClaro(bgImg)) {
+          decls.push('background:' + bgHex + ' !important;background-image:none !important;');
+        } else if (sinImgFondo(bgImg) && esClaroNeutro(bgCol)) {
+          decls.push('background:' + bgHex + ' !important;background-color:' + bgHex + ' !important;');
+        } else if (sinImgFondo(bgImg) && bgCol && bgCol.a >= 0.5 && lum(bgCol) < 120 && diff(bgCol) <= 45) {
+          var hBar = parseFloat(st.height || '0');
+          if (hBar > 0 && hBar <= 6) {
+            decls.push('background:' + TAB_WHITE + ' !important;background-color:' + TAB_WHITE + ' !important;');
+          }
         }
+      }
+
+      if (st.boxShadow && /inset/i.test(st.boxShadow) && /255,\s*255,\s*255|#fff/i.test(st.boxShadow)) {
+        decls.push('box-shadow:none !important;');
       }
 
       var txtCol = parseColor(st.color);
       if (esOscuroNeutro(txtCol)) {
-        decls.push('color:' + (lum(txtCol) < 95 ? TXT_MAIN : TXT_MUTED) + ' !important;');
+        decls.push('color:' + (lum(txtCol) < 100 ? TXT_MAIN : TXT_MUTED) + ' !important;');
+      }
+
+      var fillTxt = parseColor(st.getPropertyValue('-webkit-text-fill-color'));
+      if (esOscuroNeutro(fillTxt)) {
+        decls.push('-webkit-text-fill-color:' + (lum(fillTxt) < 100 ? TXT_MAIN : TXT_MUTED) + ' !important;');
       }
 
       var svgStroke = parseColor(st.stroke);
       if (esOscuroNeutro(svgStroke)) {
-        decls.push('stroke:' + (lum(svgStroke) < 105 ? TXT_MAIN : TXT_MUTED) + ' !important;');
+        decls.push('stroke:' + (lum(svgStroke) < 115 ? TXT_MAIN : TXT_MUTED) + ' !important;');
       }
       var svgFill = parseColor(st.fill);
       if (esOscuroNeutro(svgFill)) {
-        decls.push('fill:' + (lum(svgFill) < 105 ? TXT_MAIN : TXT_MUTED) + ' !important;');
+        decls.push('fill:' + (lum(svgFill) < 115 ? TXT_MAIN : TXT_MUTED) + ' !important;');
       }
+
+      var topCol = parseColor(st.borderTopColor);
+      var esCajaCompletaOscura = Boolean(topCol && topCol.a >= 0.5 && lum(topCol) < 120 && diff(topCol) <= 45);
 
       ['borderColor', 'borderTopColor', 'borderBottomColor', 'borderLeftColor', 'borderRightColor'].forEach(function(bp) {
         var bc = parseColor(st[bp]);
         if (!bc) return;
         var cssProp = bp.replace(/[A-Z]/g, function(m) { return '-' + m.toLowerCase(); });
-        if (bp === 'borderBottomColor' && bc.a >= 0.5 && lum(bc) < 110 && diff(bc) <= 45 && (parseFloat(st.borderBottomWidth || '0') >= 1.5 || /active|activo|tab|pestana|pill|subnav|filtro|cat|hist|notif|act|btn/i.test(r.selectorText))) {
+        if (bp === 'borderBottomColor' && !esCajaCompletaOscura && bc.a >= 0.5 && lum(bc) < 120 && diff(bc) <= 45) {
           decls.push('border-bottom-color:' + TAB_WHITE + ' !important;');
         } else if (esBordeClaroASustituir(bc)) {
           decls.push(cssProp + ':rgba(255,255,255,0.1) !important;');
@@ -6589,39 +7143,180 @@ button:active:not(:disabled),
   }
 
   function compilarCssUnaVez(forzar) {
-    if (!document.body) return;
+    if (!document.body || compilandoCss) return;
     if (!forzar && document.styleSheets.length === compiladoCount) {
       colocarEstilosAlFinal();
       return;
     }
-    compiladoCount = document.styleSheets.length;
-    var salida = [], varsOut = [];
+    compilandoCss = true;
+    try {
+      compiladoCount = document.styleSheets.length;
+      var salida = [], varsOut = [];
 
-    for (var s = 0; s < document.styleSheets.length; s++) {
-      var sheet = document.styleSheets[s];
-      var node = sheet.ownerNode;
-      if (node && (node.id === 'cpDarkModeStyle' || node.id === 'cpDarkModeAutoCss')) continue;
-      var rules;
-      try { rules = sheet.cssRules; } catch (e) { continue; }
-      if (!rules) continue;
-      procesarListaReglas(rules, salida, varsOut);
+      for (var s = 0; s < document.styleSheets.length; s++) {
+        var sheet = document.styleSheets[s];
+        var node = sheet.ownerNode;
+        if (node && (node.id === 'cpDarkModeStyle' || node.id === 'cpDarkModeAutoCss')) continue;
+        var rules;
+        try { rules = sheet.cssRules; } catch (e) { continue; }
+        if (!rules) continue;
+        procesarListaReglas(rules, salida, varsOut);
+      }
+
+      if (varsOut.length) salida.unshift('html.cp-dark-mode:root{' + varsOut.join('') + '}');
+
+      var autoSt = document.getElementById('cpDarkModeAutoCss');
+      if (!autoSt) {
+        autoSt = document.createElement('style');
+        autoSt.id = 'cpDarkModeAutoCss';
+        document.body.appendChild(autoSt);
+      }
+      autoSt.textContent = salida.join('\n');
+      colocarEstilosAlFinal();
+    } finally {
+      compilandoCss = false;
     }
-
-    if (varsOut.length) salida.unshift('html.cp-dark-mode:root{' + varsOut.join('') + '}');
-
-    var autoSt = document.getElementById('cpDarkModeAutoCss');
-    if (!autoSt) {
-      autoSt = document.createElement('style');
-      autoSt.id = 'cpDarkModeAutoCss';
-      document.body.appendChild(autoSt);
-    }
-    autoSt.textContent = salida.join('\n');
-    colocarEstilosAlFinal();
   }
 
+  /* =========================================================
+     6. HOOKS LIGEROS DE UNA SOLA PASADA (0 LAG, 0 BUCLES)
+     ========================================================= */
+  function envolverFuncion(nombre, postFn) {
+    var orig = window[nombre];
+    if (typeof orig !== 'function' || orig._cpDmWrap21) return;
+    var wrapped = function() {
+      var res = orig.apply(this, arguments);
+      try { postFn.apply(this, arguments); } catch (e) {}
+      return res;
+    };
+    wrapped._cpDmWrap21 = true;
+    window[nombre] = wrapped;
+  }
+
+  function engancharTodasLasFuncionesApp() {
+    ['switchPanel', 'abrirExplorarHibridoDesdeNavV640', 'pintarColeccionPerfil'].forEach(function(fnName) {
+      envolverFuncion(fnName, function(arg0) {
+        if (!esModoOscuro()) return;
+        var targetId = fnName === 'abrirExplorarHibridoDesdeNavV640' ? 'explorePanel' : (fnName === 'pintarColeccionPerfil' ? 'profilePanel' : arg0);
+        var p = typeof targetId === 'string' ? document.getElementById(targetId) : null;
+        if (p) {
+          blindarContenedorPrincipal(p);
+          if (p.id === 'profilePanel') {
+            registrarEscudo4StatTabs();
+            oscurecerRayasYSubtabsPerfilAlInstante();
+          }
+        }
+      });
+    });
+
+    envolverFuncion('moverRayaDeslizanteSobreLineaGrisV473', function(barraEl, idRaya) {
+      if (!esModoOscuro()) return;
+      var raya = (barraEl && idRaya) ? barraEl.querySelector('#' + idRaya) : document.getElementById(idRaya);
+      if (raya) {
+        raya.style.setProperty('background', TAB_WHITE, 'important');
+        raya.style.setProperty('background-color', TAB_WHITE, 'important');
+      }
+    });
+
+    [
+      'sincronizarSubbarrasAnimadasColeccionV473',
+      'asegurarPestanaJugandoAhoraEnColeccionV365',
+      'toggleProfileTab',
+      'aplicarColorPildoraBotonV173',
+      'activarSubpestanaColeccionUnificadaV366',
+      'pintarSeccionListasPerfilV170',
+      'pintarListaTarjetasResenasEnPerfilV131',
+      'renderizarSeccionTemasPerfilEstableV170'
+    ].forEach(function(fnName) {
+      envolverFuncion(fnName, function() {
+        if (esModoOscuro()) oscurecerRayasYSubtabsPerfilAlInstante();
+      });
+    });
+
+    envolverFuncion('asegurarBotonesCabeceraComunidadV309', function() {
+      if (!esModoOscuro()) return;
+      oscurecerComunidadAlInstante();
+      oscurecerListasJuegoAlInstante();
+      var sagaOv = document.getElementById('sagaJuegoOverlay');
+      if (sagaOv) oscurecerCabeceraInyectadaOverlay(sagaOv, 'button[data-flecha-unica-v322="1"]');
+    });
+
+    envolverFuncion('repararModalListasDelJuegoV486', function() {
+      if (esModoOscuro()) oscurecerListasJuegoAlInstante();
+    });
+
+    ['abrirListaEnVisorCheckpointV5', 'abrirDetalleLista', 'abrirModalVistaListaV47', 'abrirModalVistaListaCheckpointV47', 'openListDetail'].forEach(function(fnName) {
+      envolverFuncion(fnName, function() {
+        if (!esModoOscuro()) return;
+        requestAnimationFrame(oscurecerDetalleListaAlInstante);
+        setTimeout(oscurecerDetalleListaAlInstante, 120);
+      });
+    });
+
+    // Solo al abrir la reseña (nunca en personalizarModalDetalleResenaV219 que corre en cada clic)
+    envolverFuncion('abrirModalDetalleResenaGrandeV13', function() {
+      if (!esModoOscuro()) return;
+      requestAnimationFrame(oscurecerDetalleResenaAlInstante);
+      setTimeout(oscurecerDetalleResenaAlInstante, 140);
+      setTimeout(oscurecerDetalleResenaAlInstante, 360);
+    });
+
+    envolverFuncion('abrirModalConTransicionHomeV733', function(modal) {
+      if (esModoOscuro() && modal) {
+        forzarBg(modal, BASE_HEX, true);
+        corregirInlineEn(modal, false);
+      }
+    });
+
+    envolverFuncion('abrirCalendarioConFechaOpcionalV107', function() {
+      if (!esModoOscuro()) return;
+      var m = document.getElementById('modalPaginaSolaEstrenosV95');
+      if (m) {
+        forzarBg(m, BASE_HEX, true);
+        corregirInlineEn(m, false);
+      }
+    });
+
+    envolverFuncion('alternarOrdenCalendarioV201', function() {
+      if (!esModoOscuro()) return;
+      var raya = document.getElementById('rayaOrdenCalV643');
+      if (raya) raya.style.setProperty('background', TAB_WHITE, 'important');
+      ['btnOrdenCalCronV643', 'btnOrdenCalValV643'].forEach(function(idB) {
+        var b = document.getElementById(idB);
+        if (b) {
+          var esAct = b.style.fontWeight === '700' || b.style.fontWeight === '800';
+          b.style.setProperty('color', esAct ? TAB_WHITE : '#9da2b0', 'important');
+        }
+      });
+    });
+
+    envolverFuncion('abrirPaginaJuegosPorDatoFichaTecnicaV107', function() {
+      if (!esModoOscuro()) return;
+      ['modalExplorarDatoFichaV107', 'modalExploradorPlatGenHomeV92'].forEach(function(idM) {
+        var m = document.getElementById(idM);
+        if (m) {
+          forzarBg(m, BASE_HEX, true);
+          corregirInlineEn(m, false);
+        }
+      });
+    });
+
+    envolverFuncion('abrirVistaDetalleTemaComunidadV412', function() {
+      if (!esModoOscuro()) return;
+      var ov = document.getElementById('vistaDetalleTemaCompletaV412');
+      if (ov) {
+        forzarBg(ov, BASE_HEX, true);
+        corregirInlineEn(ov, false);
+      }
+    });
+  }
+
+  /* =========================================================
+     7. RESTAURACIÓN LIMPIA AL DESACTIVAR MODO OSCURO
+     ========================================================= */
   function restaurarModoClaro() {
-    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    colaRaf.clear();
+    if (rafNuevos) { cancelAnimationFrame(rafNuevos); rafNuevos = null; }
+    colaNuevos.clear();
 
     touchedBg.forEach(function(el) {
       var o = origMap.get(el) || {};
@@ -6634,21 +7329,12 @@ button:active:not(:disabled),
     });
     touchedBg.clear();
 
-    touchedVars.forEach(function(el) {
-      var o = origMap.get(el);
-      if (o && o.vars) {
-        Object.keys(o.vars).forEach(function(prop) {
-          el.style.removeProperty(prop);
-          if (o.vars[prop][0]) el.style.setProperty(prop, o.vars[prop][0], o.vars[prop][1] || '');
-        });
-      }
-    });
-    touchedVars.clear();
-
     touchedTxt.forEach(function(el) {
       var o = origMap.get(el) || {};
       el.style.removeProperty('color');
+      el.style.removeProperty('-webkit-text-fill-color');
       if (o.col) el.style.setProperty('color', o.col, o.colP || '');
+      if (o.tfill) el.style.setProperty('-webkit-text-fill-color', o.tfill, o.tfillP || '');
     });
     touchedTxt.clear();
 
@@ -6663,22 +7349,54 @@ button:active:not(:disabled),
     });
     touchedBdr.clear();
 
-    touchedSvg.forEach(function(el) {
+    touchedVars.forEach(function(el) {
       var o = origMap.get(el);
-      if (o && o.svg) {
-        Object.keys(o.svg).forEach(function(prop) {
+      if (o && o.vars) {
+        Object.keys(o.vars).forEach(function(prop) {
           el.style.removeProperty(prop);
-          if (o.svg[prop][0]) el.style.setProperty(prop, o.svg[prop][0], o.svg[prop][1] || '');
+          if (o.vars[prop][0]) el.style.setProperty(prop, o.vars[prop][0], o.vars[prop][1] || '');
         });
       }
     });
-    touchedSvg.clear();
+    touchedVars.clear();
 
-    touchedClasses.forEach(function(el) {
-      el.classList.remove('cp-dm-base', 'cp-dm-card', 'cp-dm-border', 'cp-dm-underline', 'cp-dm-bar-accent', 'cp-dm-txt', 'cp-dm-txt-muted', 'cp-dm-invert-icon');
+    touchedCta.forEach(function(el) {
+      el.classList.remove('cp-dm-cta-white');
     });
-    touchedClasses.clear();
-    checkedComputed = new WeakSet();
+    touchedCta.clear();
+    procesados = new WeakSet();
+
+    var mRes = document.getElementById('modalDetalleResenaGrandeV13');
+    if (mRes) {
+      mRes.querySelectorAll('div[style*="background-image"]').forEach(function(d) {
+        d.style.removeProperty('filter');
+      });
+    }
+
+    ['rayaDeslizanteTresPestanasColV367', 'rayaSubMisJuegosV473', 'rayaSubWishlistV473'].forEach(function(idR) {
+      var r = document.getElementById(idR);
+      if (r) r.style.setProperty('background', '#0f172a', 'important');
+    });
+    var prof = document.getElementById('profilePanel');
+    if (prof) {
+      prof.querySelectorAll('[data-act-top-v484], [data-act-v482]').forEach(function(btn) {
+        var act = btn.getAttribute('data-act-top-v484') === '1' || btn.getAttribute('data-act-v482') === '1';
+        btn.style.setProperty('color', act ? '#0f172a' : '#94a3b8', 'important');
+      });
+      prof.querySelectorAll('.pildora-lat-v172, .pildora-lat-v172 span, .pildora-lat-v172 svg').forEach(function(el) {
+        el.style.removeProperty('color');
+        el.style.removeProperty('-webkit-text-fill-color');
+        el.style.removeProperty('border-bottom-color');
+      });
+      prof.querySelectorAll('.stat-btn').forEach(function(btn) {
+        if (btn.classList.contains('active-tab') || btn.classList.contains('active')) {
+          btn.style.setProperty('border-bottom-color', 'rgb(44, 40, 38)', 'important');
+        }
+      });
+    }
+    if (typeof window.asegurarBotonesCabeceraComunidadV309 === 'function') {
+      try { window.asegurarBotonesCabeceraComunidadV309(); } catch (e) {}
+    }
 
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
   }
@@ -6688,33 +7406,6 @@ button:active:not(:disabled),
     if (meta) meta.setAttribute('content', esOscuro ? BASE_HEX : '#fcfaf7');
   }
 
-  function engancharFuncionesNavegacion() {
-    ['switchPanel', 'abrirExplorarHibridoDesdeNavV640', 'pintarColeccionPerfil'].forEach(function(fnName) {
-      var fn = window[fnName];
-      if (typeof fn === 'function' && !fn._cpDmWrappedV11) {
-        var wrapped = function() {
-          var res = fn.apply(this, arguments);
-          var targetId = fnName === 'abrirExplorarHibridoDesdeNavV640' ? 'explorePanel' : (fnName === 'pintarColeccionPerfil' ? 'profilePanel' : arguments[0]);
-          var p = typeof targetId === 'string' ? document.getElementById(targetId) : null;
-          if (p && !p.classList.contains('hidden')) animarEntradaPagina(p);
-
-          if (document.documentElement.classList.contains('cp-dark-mode')) {
-            registrarEscudoPaneles();
-            if (p) {
-              blindarContenedorPrincipal(p);
-              corregirInlineEn(p);
-              encolarParaFrame(p);
-              setTimeout(function() { reevaluarTabsEn(p); }, 40);
-            }
-          }
-          return res;
-        };
-        wrapped._cpDmWrappedV11 = true;
-        window[fnName] = wrapped;
-      }
-    });
-  }
-
   window.aplicarTemaOscuroCheckpoint = function(activar) {
     var esOscuro = Boolean(activar);
     document.documentElement.classList.toggle('cp-dark-mode', esOscuro);
@@ -6722,15 +7413,24 @@ button:active:not(:disabled),
     try { localStorage.setItem(STORAGE_KEY, esOscuro ? '1' : '0'); } catch (e) {}
 
     if (esOscuro) {
+      procesados = new WeakSet();
       compilarCssUnaVez(false);
-      aplicarEnTodosLosPaneles();
+      registrarEscudoPaneles();
+      registrarEscudo4StatTabs();
+      engancharTodasLasFuncionesApp();
+      corregirInlineEn(document.body, false);
+      oscurecerRayasYSubtabsPerfilAlInstante();
+      oscurecerComunidadAlInstante();
+      oscurecerListasJuegoAlInstante();
+      oscurecerDetalleListaAlInstante();
+      oscurecerDetalleResenaAlInstante();
     } else {
       restaurarModoClaro();
     }
   };
 
   window.toggleTemaOscuroCheckpoint = function() {
-    window.aplicarTemaOscuroCheckpoint(!document.documentElement.classList.contains('cp-dark-mode'));
+    window.aplicarTemaOscuroCheckpoint(!esModoOscuro());
   };
 
   try {
@@ -6744,63 +7444,69 @@ button:active:not(:disabled),
     var oldPill = document.getElementById('cpNavActivePill');
     if (oldPill) oldPill.remove();
 
-    marcarTarjetasJugador(document.body);
     compilarCssUnaVez(true);
     registrarEscudoPaneles();
-    engancharFuncionesNavegacion();
+    registrarEscudo4StatTabs();
+    engancharTodasLasFuncionesApp();
 
-    if (document.documentElement.classList.contains('cp-dark-mode')) {
-      aplicarEnTodosLosPaneles();
+    if (esModoOscuro()) {
+      corregirInlineEn(document.body, false);
+      oscurecerRayasYSubtabsPerfilAlInstante();
     }
 
-    setTimeout(function() {
-      marcarTarjetasJugador(document.body);
-      compilarCssUnaVez(true);
-      registrarEscudoPaneles();
-      engancharFuncionesNavegacion();
-      if (document.documentElement.classList.contains('cp-dark-mode')) {
-        aplicarEnTodosLosPaneles();
-      }
-    }, 1400);
-
-    // En clics: reevalúa pestañas del panel actual y cualquier cajón/modal que se acaba de abrir
-    document.addEventListener('click', function(e) {
-      if (!document.documentElement.classList.contains('cp-dark-mode')) return;
-      var t = e.target;
-      if (!t || t.nodeType !== 1 || t.closest(EXCLUIDOS_DOM) || t.closest('#globalBottomNav')) return;
-      var zona = t.closest('#dashboardPanel, #activityPanel, #explorePanel, #searchPanel, #notificationsPanel, #profilePanel');
-      requestAnimationFrame(function() {
-        if (zona) {
-          corregirInlineEn(zona);
-          reevaluarTabsEn(zona);
-        }
-        revisarCajonesYModalesVisibles();
-      });
+    [400, 1400, 2600].forEach(function(ms) {
       setTimeout(function() {
-        if (zona) reevaluarTabsEn(zona);
-        revisarCajonesYModalesVisibles();
-      }, 90);
-    }, false);
+        engancharTodasLasFuncionesApp();
+        registrarEscudoPaneles();
+        registrarEscudo4StatTabs();
+        if (ms === 1400) compilarCssUnaVez(true);
+        if (esModoOscuro()) {
+          corregirInlineEn(document.body, false);
+          oscurecerRayasYSubtabsPerfilAlInstante();
+        }
+      }, ms);
+    });
 
-    // Vigilar SOLO nodos nuevos (sin attributes:true global -> cero riesgo de bucles)
+    // Solo observa nodos añadidos (childList), nunca attributes -> cero riesgo de bucles
     new MutationObserver(function(muts) {
-      if (!document.documentElement.classList.contains('cp-dark-mode') || aplicando) return;
+      var hayStyleNuevo = false;
+      var oscuro = esModoOscuro();
+
       for (var i = 0; i < muts.length; i++) {
         var added = muts[i].addedNodes;
         for (var j = 0; j < added.length; j++) {
           var n = added[j];
           if (!n || n.nodeType !== 1) continue;
           if (n.tagName === 'STYLE' && n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss') {
-            compilarCssUnaVez(true);
+            hayStyleNuevo = true;
             continue;
           }
-          if (marcarTarjetasJugador(n)) continue;
-          if (n.closest && n.closest(EXCLUIDOS_DOM)) continue;
-          corregirInlineEn(n);
-          encolarParaFrame(n);
+          if (oscuro && !estaExcluidoRapido(n)) {
+            encolarNodoNuevo(n);
+          }
         }
       }
+
+      if (hayStyleNuevo && !compilandoCss) {
+        clearTimeout(recompileTimer);
+        recompileTimer = setTimeout(function() { compilarCssUnaVez(true); }, 60);
+      }
     }).observe(document.body, { childList: true, subtree: true });
+
+    new MutationObserver(function(muts) {
+      if (compilandoCss) return;
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n && n.tagName === 'STYLE' && n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss') {
+            clearTimeout(recompileTimer);
+            recompileTimer = setTimeout(function() { compilarCssUnaVez(true); }, 60);
+            return;
+          }
+        }
+      }
+    }).observe(document.head, { childList: true });
   });
 })();
 </script>
