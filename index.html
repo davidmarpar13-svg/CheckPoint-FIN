@@ -8971,41 +8971,45 @@ button:active:not(:disabled),
             100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
-        /* 4 Pestañas principales limpias: SOLO una línea gruesa (2px), sin línea finita duplicada */
+        /* 4 Pestañas principales limpias: SOLO una línea fina (1px) deslizante y orgánica */
         html body #profilePanel #cpV740MainTabsRow {
             position: relative !important;
             display: grid !important; grid-template-columns: repeat(4, 1fr) !important;
             align-items: stretch !important; width: 100% !important; box-sizing: border-box !important;
             border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important; margin: 0 !important; padding: 0 !important;
         }
-        html body #profilePanel #cpV740MainTabsRow .stat-btn {
+        html body #profilePanel #cpV740MainTabsRow .stat-btn,
+        html body #profilePanel #cpV740MainTabsRow .stat-btn.active-tab,
+        html body #profilePanel #cpV740MainTabsRow .stat-btn.active,
+        html.cp-dark-mode body #profilePanel #cpV740MainTabsRow .stat-btn,
+        html.cp-dark-mode body #profilePanel #cpV740MainTabsRow .stat-btn.active-tab,
+        html.cp-dark-mode body #profilePanel #cpV740MainTabsRow .stat-btn.active {
             width: 100% !important; min-width: 0 !important; height: 34px !important;
             display: inline-flex !important; flex-direction: row !important;
             align-items: center !important; justify-content: center !important; gap: 4px !important;
-            padding: 0 2px !important; margin: 0 0 -1px 0 !important;
+            padding: 0 2px !important; margin: 0 !important;
             background: transparent !important; border: none !important;
-            border-bottom: 2px solid transparent !important; border-radius: 0 !important;
+            border-bottom: none !important; border-radius: 0 !important;
             cursor: pointer !important; box-sizing: border-box !important;
             font-weight: 400 !important;
-            transition: color 0.22s ease, border-color 0.22s ease !important;
-        }
-        html body #profilePanel #cpV740MainTabsRow .stat-btn.active-tab,
-        html body #profilePanel #cpV740MainTabsRow .stat-btn.active {
-            border-bottom: 2px solid #1f1b18 !important;
-        }
-        html.cp-dark-mode body #profilePanel #cpV740MainTabsRow .stat-btn.active-tab,
-        html.cp-dark-mode body #profilePanel #cpV740MainTabsRow .stat-btn.active {
-            border-bottom: 2px solid #f4f4f6 !important;
+            transition: color 0.22s ease !important;
         }
         html body #profilePanel #cpV740MainTabsRow .stat-btn::before,
         html body #profilePanel #cpV740MainTabsRow .stat-btn::after,
         html body #profilePanel #cpV740MainTabsRow::before,
         html body #profilePanel #cpV740MainTabsRow::after,
-        html body #profilePanel #cpV762RayaMainTabs,
-        html body #profilePanel #cpV740MainTabsRow > :not(.stat-btn) {
+        html body #profilePanel #cpV740MainTabsRow > :not(.stat-btn):not(#cpV762RayaMainTabs) {
             display: none !important; content: none !important; opacity: 0 !important;
             visibility: hidden !important; pointer-events: none !important;
         }
+        html body #profilePanel #cpV762RayaMainTabs {
+            position: absolute !important; left: 0 !important; bottom: -1px !important;
+            height: 1px !important; background: #1f1b18 !important;
+            border-radius: 999px !important; pointer-events: none !important; z-index: 6 !important;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            will-change: transform, width !important;
+        }
+        html.cp-dark-mode body #profilePanel #cpV762RayaMainTabs { background: #f4f4f6 !important; }
         html body #profilePanel #cpV740MainTabsRow .stat-btn > div:first-child { display: none !important; }
         html body #profilePanel #cpV740MainTabsRow .stat-btn > div:last-child {
             font-family: 'Outfit', sans-serif !important; font-size: 0.78rem !important; font-weight: 400 !important;
@@ -9014,6 +9018,21 @@ button:active:not(:disabled),
         }
         html body #profilePanel #cpV740MainTabsRow .stat-btn.active-tab > div,
         html body #profilePanel #cpV740MainTabsRow .stat-btn.active > div { color: #1c1917 !important; font-weight: 400 !important; }
+
+        /* TODAS las rayas indicadoras de pestañas en la app (Notificaciones, Explorar, Actividad, Inicio) a 1px fino */
+        html body #notificationsPanel #rayaDeslizantePrincipalNotifV239,
+        html body #notificationsPanel #rayaDeslizanteHistorialNotifV237,
+        html body #explorePanel [id*="raya" i],
+        html body #explorePanel [class*="raya" i],
+        html body #activityPanel [id*="raya" i],
+        html body #activityPanel [class*="raya" i],
+        html body #dashboardPanel [id*="raya" i],
+        html body #dashboardPanel [class*="raya" i],
+        html body .cp-raya-fina-global-v764 {
+            height: 1px !important;
+            min-height: 1px !important;
+            max-height: 1px !important;
+        }
 
         /* Notificaciones: eliminar el halo/marco rojo que se filtraba en las esquinas redondeadas */
         html body #notificationsPanel .cp-notif-wrap-limpio {
@@ -9370,16 +9389,16 @@ button:active:not(:disabled),
             display: none !important; content: none !important;
         }
         html body #profilePanel .cp-v756-raya-oculta,
-        html body #profilePanel .subnav-perfil-bar > [id*="raya" i],
-        html body #profilePanel .subnav-perfil-bar > [class*="raya" i],
-        html body #profilePanel .subnav-perfil-bar > [id*="linea" i],
-        html body #profilePanel .subnav-perfil-bar > [class*="linea" i],
-        html body #profilePanel .subnav-perfil-bar > [class*="indicador" i],
-        html body #profilePanel div:has(> .pildora-lat-v172) > [id*="raya" i],
-        html body #profilePanel div:has(> .pildora-lat-v172) > [class*="raya" i],
-        html body #profilePanel div:has(> .pildora-lat-v172) > [id*="linea" i],
-        html body #profilePanel div:has(> .pildora-lat-v172) > [class*="linea" i],
-        html body #profilePanel div:has(> .pildora-lat-v172) > [class*="indicador" i] {
+        html body #profilePanel .subnav-perfil-bar > [id*="raya" i]:not(.cp-v762-raya-sub),
+        html body #profilePanel .subnav-perfil-bar > [class*="raya" i]:not(.cp-v762-raya-sub),
+        html body #profilePanel .subnav-perfil-bar > [id*="linea" i]:not(.cp-v762-raya-sub),
+        html body #profilePanel .subnav-perfil-bar > [class*="linea" i]:not(.cp-v762-raya-sub),
+        html body #profilePanel .subnav-perfil-bar > [class*="indicador" i]:not(.cp-v762-raya-sub),
+        html body #profilePanel div:has(> .pildora-lat-v172) > [id*="raya" i]:not(.cp-v762-raya-sub),
+        html body #profilePanel div:has(> .pildora-lat-v172) > [class*="raya" i]:not(.cp-v762-raya-sub),
+        html body #profilePanel div:has(> .pildora-lat-v172) > [id*="linea" i]:not(.cp-v762-raya-sub),
+        html body #profilePanel div:has(> .pildora-lat-v172) > [class*="linea" i]:not(.cp-v762-raya-sub),
+        html body #profilePanel div:has(> .pildora-lat-v172) > [class*="indicador" i]:not(.cp-v762-raya-sub) {
             display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
         }
 
@@ -11014,10 +11033,54 @@ button:active:not(:disabled),
                 }
             };
 
-            window.sincronizarRayaMainTabsV762 = function() {
-                var rayaFina = document.getElementById('cpV762RayaMainTabs');
-                if (rayaFina) rayaFina.remove();
+            window.sincronizarRayaMainTabsV762 = function(btnObjetivo, sinAnim) {
+                var fila = document.getElementById('cpV740MainTabsRow');
+                if (!fila) return;
+                var act = btnObjetivo || fila.querySelector('.stat-btn.active-tab, .stat-btn.active') || fila.querySelector('.stat-btn');
+                if (act) window.moverRayaOrganicaV762(fila, '#cpV762RayaMainTabs', act, Boolean(sinAnim));
             };
+
+            // Afinar automáticamente a 1px cualquier raya de pestañas en Explorar, Actividad, Inicio y Notificaciones
+            (function iniciarAfinadoRayasGlobalesV764() {
+                if (window._afinadoRayasGlobalesV764) return;
+                window._afinadoRayasGlobalesV764 = true;
+
+                function afinarRayasEnContenedorV764() {
+                    ['explorePanel', 'activityPanel', 'dashboardPanel', 'notificationsPanel'].forEach(function(idP) {
+                        var panel = document.getElementById(idP);
+                        if (!panel || panel.classList.contains('hidden')) return;
+
+                        panel.querySelectorAll('div, span').forEach(function(el) {
+                            if (el.children.length > 0 || (el.textContent || '').trim() !== '') return;
+                            var h = el.offsetHeight;
+                            var w = el.offsetWidth;
+                            if (h >= 1.5 && h <= 4 && w >= 16) {
+                                var cs = window.getComputedStyle(el);
+                                if (cs.position === 'absolute') {
+                                    el.classList.add('cp-raya-fina-global-v764');
+                                }
+                            }
+                        });
+
+                        panel.querySelectorAll('button, [role="tab"], .tab-btn').forEach(function(btn) {
+                            var bw = parseFloat(window.getComputedStyle(btn).borderBottomWidth || '0');
+                            var bc = window.getComputedStyle(btn).borderBottomColor || '';
+                            if (bw >= 1.5 && bw <= 3.5 && bc !== 'transparent' && bc !== 'rgba(0, 0, 0, 0)') {
+                                btn.style.setProperty('border-bottom-width', '1px', 'important');
+                            }
+                        });
+                    });
+                }
+
+                document.addEventListener('DOMContentLoaded', function() {
+                    setTimeout(afinarRayasEnContenedorV764, 500);
+                    setTimeout(afinarRayasEnContenedorV764, 1500);
+                });
+                document.addEventListener('click', function() {
+                    requestAnimationFrame(afinarRayasEnContenedorV764);
+                    setTimeout(afinarRayasEnContenedorV764, 90);
+                }, true);
+            })();
 
             // Quitar el halo rojo en reposo de las tarjetas deslizables de Notificaciones (aparece solo al deslizar)
             (function iniciarLimpiezaNotifV763() {
@@ -11134,6 +11197,29 @@ button:active:not(:disabled),
                 var fila = document.getElementById('cpV740MainTabsRow');
                 if (!fila || fila._blindadaV761) return;
                 fila._blindadaV761 = true;
+
+                // Impedir silenciosamente cualquier border-bottom inline en las 4 pestañas principales (0 bucles con Modo Oscuro)
+                fila.querySelectorAll('.stat-btn').forEach(function(stBtn) {
+                    stBtn.style.removeProperty('border-bottom');
+                    if (stBtn._sinBordeBottomV764) return;
+                    stBtn._sinBordeBottomV764 = true;
+                    try {
+                        var origSetProp = stBtn.style.setProperty.bind(stBtn.style);
+                        stBtn.style.setProperty = function(prop, val, prio) {
+                            if (/^border-bottom/i.test(String(prop || ''))) return;
+                            return origSetProp(prop, val, prio);
+                        };
+                        ['borderBottom', 'borderBottomWidth', 'borderBottomColor', 'borderBottomStyle'].forEach(function(pJs) {
+                            try {
+                                Object.defineProperty(stBtn.style, pJs, {
+                                    configurable: true,
+                                    get: function() { return ''; },
+                                    set: function() {}
+                                });
+                            } catch (e2) {}
+                        });
+                    } catch (e) {}
+                });
 
                 var PROPS_LAYOUT = [
                     'display', 'flex', 'flex-grow', 'flex-shrink', 'flex-basis', 'flex-direction',
@@ -67834,17 +67920,16 @@ window.estilizarBarrasPestanasPerfilSinCajaNegraV239 = function() {
     const prof = document.getElementById('profilePanel');
     if (!prof || prof.classList.contains('hidden') || prof.style.display === 'none') return;
 
-    // 1. Afinar la raya inferior de las 4 pestañas principales (COLECCIÓN, RESEÑAS, LISTAS, TEMAS) a 1.5px
+    // 1. Sin borde estático en las 4 pestañas principales: se desliza únicamente la línea fina #cpV762RayaMainTabs (1px)
     ['btnTabColeccion', 'btnTabResenas', 'btnTabListas', 'btnTabTemas'].forEach(function(idBtn) {
         const b = document.getElementById(idBtn);
         if (!b) return;
-        const esAct = b.classList.contains('active-tab') || b.classList.contains('active');
-        b.style.setProperty('border-bottom', esAct ? '1.5px solid #2c2826' : '1.5px solid transparent', 'important');
-        b.style.setProperty('padding-bottom', '8px', 'important');
-        if (b.parentElement) {
-            b.parentElement.style.setProperty('border-bottom', '1px solid rgba(0, 0, 0, 0.08)', 'important');
-        }
+        b.style.removeProperty('border-bottom');
+        b.style.removeProperty('padding-bottom');
     });
+    if (typeof window.sincronizarRayaMainTabsV762 === 'function') {
+        window.sincronizarRayaMainTabsV762(null, false);
+    }
 
     const btnTodos = document.getElementById('btnTabTodos');
     const btnJug = document.getElementById('btnTabJugandoAhoraV365');
@@ -67891,6 +67976,9 @@ window.toggleProfileTab = function(tabName, btnElement) {
     if (btnElement) btnElement.classList.add('active-tab');
 
     window.estilizarBarrasPestanasPerfilSinCajaNegraV239();
+    if (typeof window.sincronizarRayaMainTabsV762 === 'function') {
+        window.sincronizarRayaMainTabsV762(btnElement || null, false);
+    }
 
     if (tabName === 'coleccion') {
         window.pintarColeccionPerfil();
@@ -67901,6 +67989,13 @@ window.toggleProfileTab = function(tabName, btnElement) {
         window.pintarSeccionListasPerfilV170(true);
     } else if (tabName === 'temas') {
         window.renderizarSeccionTemasPerfilEstableV170(true);
+    }
+
+    if (typeof window.normalizarSubtabsPerfilV744 === 'function') {
+        requestAnimationFrame(function() {
+            window.normalizarSubtabsPerfilV744();
+            setTimeout(window.normalizarSubtabsPerfilV744, 60);
+        });
     }
 };
 
@@ -68192,7 +68287,7 @@ window.renderizarPanelNotificacionesModernoV149 = function(forzar) {
                     '<button type="button" id="btnTabNotifHistorialV237" onclick="window.cambiarTabNotificacionesV149(\'historial\')" style="width: 100%; display: flex; align-items: center; justify-content: center; text-align: center; background: transparent !important; border: none !important; box-shadow: none !important; padding: 8px 0 10px 0; font-family: \'Outfit\', sans-serif; font-size: 0.76rem; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; outline: none; transition: color 0.22s ease;">' +
                         '<span id="txtCountHistorialNotifV237">HISTORIAL</span>' +
                     '</button>' +
-                    '<div id="rayaDeslizantePrincipalNotifV239" style="position: absolute; bottom: -1px; left: ' + posPpal.left + '; width: 50%; height: 2.5px; border-radius: 999px; background: #2c2826; transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;"></div>' +
+                    '<div id="rayaDeslizantePrincipalNotifV239" style="position: absolute; bottom: -1px; left: ' + posPpal.left + '; width: 50%; height: 1px; border-radius: 999px; background: #2c2826; transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;"></div>' +
                 '</div>' +
                 '<div id="contenedorSubbarraHistorialV237" style="overflow: hidden; transition: max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, margin-bottom 0.24s ease;">' +
                     '<div id="barraFiltrosHistorialNotifV196" style="position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; overflow-x: auto; padding: 2px 2px 7px 2px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); scrollbar-width: none;">' +
@@ -68201,7 +68296,7 @@ window.renderizarPanelNotificacionesModernoV149 = function(forzar) {
                                 cat.label +
                             '</button>';
                         }).join('') +
-                        '<div id="rayaDeslizanteHistorialNotifV237" style="position: absolute; bottom: 0; left: ' + posHist.left + '; width: ' + posHist.width + '; height: 2px; border-radius: 999px; background: #2c2826; transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;"></div>' +
+                        '<div id="rayaDeslizanteHistorialNotifV237" style="position: absolute; bottom: 0; left: ' + posHist.left + '; width: ' + posHist.width + '; height: 1px; border-radius: 999px; background: #2c2826; transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;"></div>' +
                     '</div>' +
                 '</div>' +
                 '<div id="subtextoAyudaSwipeNotifV237" style="text-align: center; font-size: 0.72rem; color: #94a3b8; transition: opacity 0.2s ease;"></div>' +
@@ -68340,7 +68435,7 @@ window.renderizarPanelNotificacionesModernoV149 = function(forzar) {
 
             if (esNuevas) return tarjetaHTML;
 
-            return '<div class="fila-swipe-historial-v196" style="position: relative; overflow: hidden; border-radius: 18px; margin-bottom: 12px; background: #ef4444;">' +
+            return '<div class="fila-swipe-historial-v196" style="position: relative; overflow: hidden; border-radius: 18px; margin-bottom: 12px; background: transparent;">' +
                 '<button type="button" class="btn-papelera-historial-v196" onclick="event.stopPropagation(); window.eliminarNotificacionDeHistorialPermanenteV196(\'' + idJsSafe + '\', \'' + firmaJsSafe + '\', this.parentElement, false);" style="position: absolute; top: 0; right: 0; bottom: 0; width: 76px; border: none; background: #ef4444; color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; z-index: 1; font-family: \'Outfit\', sans-serif; font-size: 0.65rem; font-weight: 700;">' +
                     '<span class="material-symbols-rounded" style="font-size: 22px; color: #ffffff;">delete</span>' +
                 '</button>' +
@@ -68751,47 +68846,10 @@ window.pintarResenasPerfil(true);
 
 // Posiciona y desliza suavemente la línea negra inferior en las 4 pestañas del Perfil (Colección, Reseñas, Listas y Temas)
 window.actualizarRayaDeslizanteSubpestanasPerfilV245 = function() {
-    const prof = document.getElementById('profilePanel');
-    if (!prof || prof.classList.contains('hidden') || prof.style.display === 'none') return;
-
-    const barras = [
-        document.getElementById('barraAnimada_resenas_V172'),
-        document.getElementById('barraAnimada_listas_V172'),
-        document.getElementById('barraAnimada_temas_V172')
-    ];
-    if (typeof window.posicionarRayaTresPestanasColeccionV367 === 'function') {
-        window.posicionarRayaTresPestanasColeccionV367();
+    document.querySelectorAll('#profilePanel .raya-deslizante-subtab-v245').forEach(function(r) { r.remove(); });
+    if (typeof window.normalizarSubtabsPerfilV744 === 'function') {
+        window.normalizarSubtabsPerfilV744();
     }
-
-    barras.forEach(function(barra) {
-        if (!barra) return;
-        barra.classList.add('con-raya-animada-v245');
-
-        let raya = barra.querySelector('.raya-deslizante-subtab-v245');
-        if (!raya) {
-            raya = document.createElement('div');
-            raya.className = 'raya-deslizante-subtab-v245';
-            raya.style.cssText =
-                'position: absolute; bottom: -1px; left: 4px; width: 0px; height: 1.5px; ' +
-                'background: #2c2826; pointer-events: none; z-index: 5; ' +
-                'transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;';
-            barra.appendChild(raya);
-        }
-
-        const cajonBusq = barra.querySelector('#contenedorBuscadorColeccion, .cajon-buscador-inline-v172');
-        const buscadorAbierto = Boolean(cajonBusq && window.getComputedStyle(cajonBusq).display !== 'none' && Number(window.getComputedStyle(cajonBusq).opacity) > 0.1);
-        if (buscadorAbierto) {
-            raya.style.opacity = '0';
-            return;
-        }
-
-        const btnActivo = barra.querySelector('.activo, .activa');
-        if (btnActivo && btnActivo.offsetWidth > 0) {
-            raya.style.opacity = '1';
-            raya.style.left = btnActivo.offsetLeft + 'px';
-            raya.style.width = btnActivo.offsetWidth + 'px';
-        }
-    });
 };
 
 // Animar también el contenedor de tarjetas cuando cambias de sub-pestaña en Colección, Reseñas, Listas o Temas
