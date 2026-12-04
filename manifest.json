@@ -1,22 +1,24 @@
 {
-  "name": "CHECKPOINT",
-  "short_name": "CHECKPOINT",
-  "description": "Tus juegos, tus historias, en un solo lugar.",
+  "name": "Checkpoint",
+  "short_name": "Checkpoint",
+  "description": "Tu red social y diario de videojuegos: colección, reseñas, listas, logros y comunidad.",
+  "id": "/CheckPoint-FIN/",
   "start_url": "/CheckPoint-FIN/",
   "scope": "/CheckPoint-FIN/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#fcfaf7",
-  "theme_color": "#fcfaf7",
+  "theme_color": "#faf8f5",
+  "lang": "es",
   "icons": [
     {
-      "src": "./icon-512.png",
+      "src": "https://firebasestorage.googleapis.com/v0/b/checkpoint-85fae.firebasestorage.app/o/Logo%20de%20la%20app%2Ficon-512.png?alt=media&token=d4bf345d-8609-4a41-ba8b-8ec015dac069",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "https://firebasestorage.googleapis.com/v0/b/checkpoint-85fae.firebasestorage.app/o/Logo%20de%20la%20app%2Ficon-512.png?alt=media&token=d4bf345d-8609-4a41-ba8b-8ec015dac069",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
