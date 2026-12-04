@@ -4613,41 +4613,61 @@ button:active:not(:disabled),
     ocultarSplashSoloIcono(forzarOcultarAntiguo);
   }
 
+  var estabaEnAuth = false;
+
   function esPanelVisible(id) {
     var el = document.getElementById(id);
     if (!el || el.classList.contains('hidden')) return false;
     return window.getComputedStyle(el).display !== 'none';
   }
 
+  function hayAlgunPanelAppVisible() {
+    return esPanelVisible('dashboardPanel') ||
+           esPanelVisible('activityPanel') ||
+           esPanelVisible('explorePanel') ||
+           esPanelVisible('searchPanel') ||
+           esPanelVisible('notificationsPanel') ||
+           esPanelVisible('profilePanel');
+  }
+
   function comprobarSiAppLista() {
     if (!document.body) return;
     engancharComprobacionFirebaseAuth();
 
-    var dashListo = esPanelVisible('dashboardPanel');
+    var hayPanelApp = hayAlgunPanelAppVisible();
     var algunAuthVisible = esPanelVisible('initialPanel') || esPanelVisible('loginPanel') || esPanelVisible('registerPanel');
     var antiguoActivo = splashAntiguoSigueVisible();
 
-    if (dashListo) {
+    if (hayPanelApp) {
       marcarSesionGuardada(true);
+      estabaEnAuth = false;
     }
 
     if (!yaRevelado) {
-      // 1. Si el Home ya está visible, quitar el logo de inmediato y entrar directo
-      if (dashListo) {
+      // 1. Si ya cargó el Home (o cualquier pantalla de la app), quitar el logo
+      if (hayPanelApp) {
         revelarAppLimpio(true);
         return;
       }
       // 2. Si NO había sesión guardada (o Firebase ya confirmó que no hay sesión), mostrar el login
       if (!esperaSesionActiva && !antiguoActivo && algunAuthVisible && (authConfirmadoSinSesion || Date.now() - inicioMs > 1800)) {
+        estabaEnAuth = true;
         revelarAppLimpio(true);
       }
       return;
     }
 
-    // Después del arranque (al iniciar sesión manualmente hasta que cargue Home):
-    if ((antiguoActivo && !dashListo) || (!algunAuthVisible && !dashListo)) {
+    // Una vez dentro de la app, si vuelves al login (al cerrar sesión), lo recordamos
+    if (algunAuthVisible && !hayPanelApp) {
+      estabaEnAuth = true;
+      if (splashLoginActivo && !antiguoActivo) ocultarSplashSoloIcono(true);
+      return;
+    }
+
+    // Solo mostrar el logo de transición si vienes directamente de iniciar sesión en el login
+    if (estabaEnAuth && !hayPanelApp && (antiguoActivo || !algunAuthVisible)) {
       if (!splashLoginActivo) mostrarSplashSoloIconoPorLogin();
-    } else if (splashLoginActivo && (dashListo || (algunAuthVisible && !antiguoActivo))) {
+    } else if (splashLoginActivo && hayPanelApp) {
       ocultarSplashSoloIcono(true);
     }
   }
