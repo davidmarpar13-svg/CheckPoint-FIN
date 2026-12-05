@@ -99368,20 +99368,8 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
       }
     } catch (e) {}
 
-    try {
-      var res = await fetch('https://api.frankfurter.app/latest?from=USD&to=EUR');
-      if (res && res.ok) {
-        var json = await res.json();
-        var rate = json && json.rates && Number(json.rates.EUR);
-        if (rate && rate > 0.5 && rate < 1.5) {
-          tasaUsdAEurRAM = rate;
-          try { localStorage.setItem(keyTasa, JSON.stringify({ rate: rate, ts: Date.now() })); } catch (e) {}
-          return tasaUsdAEurRAM;
-        }
-      }
-    } catch (e) {}
-
     tasaUsdAEurRAM = 0.92;
+    try { localStorage.setItem(keyTasa, JSON.stringify({ rate: tasaUsdAEurRAM, ts: Date.now() })); } catch (e) {}
     return tasaUsdAEurRAM;
   }
 
@@ -99645,10 +99633,8 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     fisicas.push({ nombre: 'Fnac', sub: 'Ediciones físicas', ico: 'local_mall', url: 'https://www.fnac.es/SearchResult/ResultList.aspx?Search=' + q });
     fisicas.push({ nombre: 'MediaMarkt', sub: 'Físico', ico: 'shopping_basket', url: 'https://www.mediamarkt.es/es/search.html?query=' + q });
 
-    if (datos.esRetro) {
-      retro.push({ nombre: 'Wallapop', sub: 'Segunda mano', ico: 'recycling', url: 'https://es.wallapop.com/app/search?keywords=' + encodeURIComponent(datos.nombre + ' juego') });
-      retro.push({ nombre: 'eBay', sub: 'Coleccionismo', ico: 'history', url: 'https://www.ebay.es/sch/i.html?_nkw=' + encodeURIComponent(datos.nombre + ' videojuego') });
-    }
+    retro.push({ nombre: 'Wallapop', sub: 'Segunda mano', ico: 'recycling', url: 'https://es.wallapop.com/app/search?keywords=' + encodeURIComponent(datos.nombre + ' juego') });
+    retro.push({ nombre: 'Vinted', sub: 'Segunda mano', ico: 'sell', url: 'https://www.vinted.es/catalog?search_text=' + encodeURIComponent(datos.nombre) });
 
     return { digitales: digitales, fisicas: fisicas, retro: retro };
   }
@@ -100006,15 +99992,13 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
             '</div>'
           : '') +
 
-        (tiendas.retro.length > 0
-          ? '<div class="cp-buy-card">' +
-              '<div class="cp-buy-sec-head"><span class="cp-buy-kicker">SEGUNDA MANO Y COLECCIONISMO</span></div>' +
-              pintarGridTiendas(tiendas.retro) +
-            '</div>'
-          : '') +
+        '<div class="cp-buy-card">' +
+          '<div class="cp-buy-sec-head"><span class="cp-buy-kicker">SEGUNDA MANO</span></div>' +
+          pintarGridTiendas(tiendas.retro) +
+        '</div>' +
 
         '<div class="cp-buy-legal">' +
-          'Enlaces a tiendas oficiales y distribuidores autorizados. Precios digitales en euros (EUR) convertidos con cambio oficial BCE sobre datos de CheapShark. Algunos enlaces externos pueden ser de afiliado sin coste adicional para ti.' +
+          'Enlaces a tiendas oficiales, distribuidores autorizados y plataformas de segunda mano. Precios digitales orientativos en euros (EUR) basados en datos de CheapShark. Algunos enlaces externos pueden ser de afiliado sin coste adicional para ti.' +
         '</div>' +
       '</div>';
 
