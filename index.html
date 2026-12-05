@@ -26303,8 +26303,23 @@ window.abrirListasJuego = async function(idJuegoParam) {
         document.body.appendChild(overlay);
     }
 
-    // Inyectamos o reparamos la estructura limpia estilo blanco
-    overlay.style.cssText = 'display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fdfdfd; z-index: 999999999; overflow-y: auto; padding: 20px; box-sizing: border-box; flex-direction: column;';
+    // Estructura limpia sin reiniciar el nodo en el DOM ni pisar el zoom de apertura
+    if (overlay.parentElement !== document.body) {
+        document.body.appendChild(overlay);
+    }
+    overlay.classList.remove('hidden');
+    overlay.style.position = 'fixed';
+    overlay.style.top = '0';
+    overlay.style.left = '0';
+    overlay.style.width = '100%';
+    overlay.style.height = '100%';
+    overlay.style.background = '#fdfdfd';
+    overlay.style.overflowY = 'auto';
+    overlay.style.padding = '20px';
+    overlay.style.boxSizing = 'border-box';
+    overlay.style.flexDirection = 'column';
+    overlay.style.setProperty('display', 'flex', 'important');
+    overlay.style.setProperty('z-index', '2147483646', 'important');
     overlay.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; max-width: 600px; width: 100%; margin-left: auto; margin-right: auto;">
             <span class="material-symbols-rounded" onclick="window.cerrarListasJuego()" style="color: #111; font-size: 26px; cursor: pointer; padding: 6px; background: #f3f4f6; border-radius: 50%;">arrow_back</span>
@@ -26325,12 +26340,6 @@ window.abrirListasJuego = async function(idJuegoParam) {
     const contenedor = document.getElementById('contenedorListasJuego');
     const selectorDesplegable = document.getElementById('selectorListasExistentes');
     if (selectorDesplegable) selectorDesplegable.style.display = 'none';
-
-    // Forzamos que se muestre en pantalla por encima de todo
-    document.body.appendChild(overlay);
-    overlay.style.setProperty('display', 'flex', 'important');
-    overlay.style.setProperty('z-index', '999999999', 'important');
-    overlay.style.setProperty('opacity', '1', 'important');
 
     if (contenedor) {
         contenedor.innerHTML = '<p style="color: #888; font-family: \'Outfit\', sans-serif; text-align: center; margin-top: 20px;">Buscando listas...</p>';
@@ -53575,37 +53584,207 @@ if (!window._hookCapturaPrioritariaBotonesTemaV110) {
         }
 
         // 3. Botones de acción de la Ficha del Juego (Saga, Comunidad, Listas, Comprar)
-        //    Restringido estrictamente a botones compactos (offsetHeight <= 58) para que tocar cerca de las pestañas jamás dispare el portal de Comunidad
+        //    Sin pantallas de colores: zoom directo desde/hacia el botón clicado
         const gds = document.getElementById('gameDetailScreen');
         if (gds && !gds.classList.contains('hidden') && gds.style.display !== 'none' && gds.contains(t) && !t.closest('#visorGlobalResenasJuegoV12') && !t.closest('#seccionJuegosRelacionadosFichaV106')) {
             const btnAccion = t.closest('button, a, [onclick]');
             if (btnAccion && btnAccion.offsetHeight > 0 && btnAccion.offsetHeight <= 58 && btnAccion.offsetWidth <= 240) {
                 const txtB = window.extraerTextoSinIconosV108(btnAccion);
                 const ocB = (btnAccion.getAttribute('onclick') || '');
-                const real = (typeof window.identificarJuegoRealmenteAbiertoEnDOMV68 === 'function') ? window.identificarJuegoRealmenteAbiertoEnDOMV68() : {};
-                const tituloJ = real.titulo || '';
 
-                if (/^Saga$/i.test(txtB) || /abrirModalSaga/i.test(ocB)) {
-                    window.mostrarPortalColorBotonV62(btnAccion, { color1: '#db2777', color2: '#1f122b', icono: 'layers', etiqueta: 'SAGA', subtitulo: tituloJ });
+                if (/^Saga$/i.test(txtB) || /abrirModalSaga|tuFuncionDeSaga/i.test(ocB)) {
+                    window.animarZoomOverlayDesdeBotonV801('sagaJuegoOverlay', btnAccion);
                     return;
                 }
                 if (/^Comunidad$/i.test(txtB) || /tuFuncionDeComunidad/i.test(ocB)) {
-                    window.mostrarPortalColorBotonV62(btnAccion, { color1: '#2563eb', color2: '#0f172a', icono: 'forum', etiqueta: 'COMUNIDAD', subtitulo: tituloJ });
+                    window.animarZoomOverlayDesdeBotonV801('comunidadJuegoOverlay', btnAccion);
                     return;
                 }
                 if (/^Listas$/i.test(txtB) || /ListasJuego/i.test(ocB)) {
-                    window.mostrarPortalColorBotonV62(btnAccion, { color1: '#d97706', color2: '#1c1917', icono: 'format_list_bulleted', etiqueta: 'MIS LISTAS', subtitulo: tituloJ });
-                    setTimeout(window.repintarTarjetasEnListasDelJuegoOverlayV64, 80);
+                    window.animarZoomOverlayDesdeBotonV801('listasJuegoOverlay', btnAccion);
                     setTimeout(window.repintarTarjetasEnListasDelJuegoOverlayV64, 300);
                     return;
                 }
-                if (/^Comprar$/i.test(txtB) || /Comprar|Tiendas/i.test(ocB)) {
-                    window.mostrarPortalColorBotonV62(btnAccion, { color1: '#7c3aed', color2: '#17102a', icono: 'shopping_bag', etiqueta: 'TIENDAS', subtitulo: tituloJ });
+                if (/^Comprar$/i.test(txtB) || /abrirPaginaComprarJuegoV802/i.test(ocB)) {
+                    window.animarZoomOverlayDesdeBotonV801('comprarJuegoOverlay', btnAccion);
                     return;
                 }
             }
         }
     }, true);
+
+    // Anular cualquier pantalla de carga de colores residual en toda la app
+    window.mostrarPortalColorBotonV62 = function() {};
+
+    window._zoomFichaHaciaBotonV801 = function(cx, cy, entrando) {
+        const gds = document.getElementById('gameDetailScreen');
+        if (!gds || gds.classList.contains('hidden')) return;
+        if (gds._timerZoomGdsV801) clearTimeout(gds._timerZoomGdsV801);
+
+        const rG = gds.getBoundingClientRect();
+        const ox = Math.max(0, Math.min(Math.round(rG.width), Math.round(cx - rG.left)));
+        const oy = Math.max(0, Math.min(Math.round(rG.height), Math.round(cy - rG.top)));
+        const usaCenter = (gds.style.left === '50%');
+        const baseT = usaCenter ? 'translateX(-50%) ' : '';
+
+        if (entrando) {
+            gds.style.setProperty('transform-origin', ox + 'px ' + oy + 'px', 'important');
+            gds.style.setProperty('transition', 'transform 0.27s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+            gds.style.setProperty('transform', baseT + 'scale(1.07)', 'important');
+            gds._timerZoomGdsV801 = setTimeout(function() {
+                gds.style.removeProperty('transition');
+                gds.style.removeProperty('transform-origin');
+                gds.style.setProperty('transform', usaCenter ? 'translateX(-50%)' : 'none', 'important');
+                gds._timerZoomGdsV801 = null;
+            }, 300);
+        } else {
+            gds.style.setProperty('transition', 'none', 'important');
+            gds.style.setProperty('transform-origin', ox + 'px ' + oy + 'px', 'important');
+            gds.style.setProperty('transform', baseT + 'scale(1.07)', 'important');
+            void gds.offsetWidth;
+            requestAnimationFrame(function() {
+                gds.style.setProperty('transition', 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+                gds.style.setProperty('transform', baseT + 'scale(1)', 'important');
+                gds._timerZoomGdsV801 = setTimeout(function() {
+                    gds.style.removeProperty('transition');
+                    gds.style.removeProperty('transform-origin');
+                    gds.style.setProperty('transform', usaCenter ? 'translateX(-50%)' : 'none', 'important');
+                    gds._timerZoomGdsV801 = null;
+                }, 270);
+            });
+        }
+    };
+
+    window._conectarCierreZoomBotonV801 = function(ov) {
+        if (!ov || ov._cierreZoomConectadoV801) return;
+        ov._cierreZoomConectadoV801 = true;
+
+        ov.addEventListener('click', function(ev) {
+            if (ov._cerrandoZoomRealV801 || ov._animandoZoomCierreV801) return;
+            const target = ev.target;
+            if (!target || !target.closest) return;
+
+            // No interceptar si estamos cerrando un hilo o sub-modal interior
+            if (target.closest('#vistaHiloComunidad, #vistaDetalleTemaCompletaV412, #modalCrearTemaComunidad, #detalleListaOverlay')) return;
+            if (ov.id === 'comunidadJuegoOverlay') {
+                const hilo = document.getElementById('vistaHiloComunidad');
+                if (hilo && window.getComputedStyle(hilo).display !== 'none') return;
+            }
+
+            const btn = target.closest('button, a, span[onclick], [onclick*="cerrar"], [onclick*="close"], [data-flecha-unica-v322], [data-flecha-izquierda-listas-v487]');
+            if (!btn || !ov.contains(btn)) return;
+
+            const rOv = ov.getBoundingClientRect();
+            const rBtn = btn.getBoundingClientRect();
+            const enSupIzq = (rBtn.top - rOv.top) < 95 && (rBtn.left - rOv.left) < 95 && rBtn.width <= 76 && rBtn.height <= 76;
+            const txt = (btn.textContent || '').trim();
+            const oc = (btn.getAttribute('onclick') || '');
+            const esAtras = enSupIzq && (
+                /arrow_back|chevron_left|close|←|</i.test(txt) ||
+                Boolean(btn.querySelector('svg')) ||
+                /cerrar|close|atras|back|none|hidden/i.test(oc) ||
+                btn.hasAttribute('data-flecha-unica-v322') ||
+                btn.hasAttribute('data-flecha-izquierda-listas-v487')
+            );
+            if (!esAtras) return;
+
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.stopImmediatePropagation();
+
+            ov._animandoZoomCierreV801 = true;
+            if (ov._timerLimpiarZoomV801) { clearTimeout(ov._timerLimpiarZoomV801); ov._timerLimpiarZoomV801 = null; }
+
+            const cs = window.getComputedStyle(ov);
+            const mTx = (cs.transform || '').match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*(-?[\d.]+)/);
+            const baseTx = mTx ? (Math.round(parseFloat(mTx[1])) + 'px') : '0px';
+            const origen = ov._zoomOrigenV801 || { cx: Math.round(rOv.left + rOv.width / 2), cy: Math.round(rOv.top + rOv.height / 2) };
+            const ox = Math.max(12, Math.min(Math.round(rOv.width - 12), Math.round(origen.cx - rOv.left)));
+            const oy = Math.max(12, Math.min(Math.round(rOv.height - 12), Math.round(origen.cy - rOv.top)));
+
+            window._zoomFichaHaciaBotonV801(origen.cx, origen.cy, false);
+
+            ov.style.setProperty('overflow', 'hidden', 'important');
+            ov.style.setProperty('transform-origin', ox + 'px ' + oy + 'px', 'important');
+            ov.style.setProperty('will-change', 'transform, opacity, border-radius', 'important');
+            ov.style.setProperty('transition', 'transform 0.23s cubic-bezier(0.4, 0, 0.8, 1), opacity 0.19s ease, border-radius 0.23s ease', 'important');
+            ov.style.setProperty('transform', 'translate3d(' + baseTx + ', 0, 0) scale(0.14)', 'important');
+            ov.style.setProperty('border-radius', '28px', 'important');
+            ov.style.setProperty('opacity', '0', 'important');
+
+            setTimeout(function() {
+                ov.style.removeProperty('transition');
+                ov.style.removeProperty('transform-origin');
+                ov.style.removeProperty('transform');
+                ov.style.removeProperty('border-radius');
+                ov.style.removeProperty('opacity');
+                ov.style.removeProperty('will-change');
+                ov.style.removeProperty('overflow');
+
+                ov._cerrandoZoomRealV801 = true;
+                try { btn.click(); } finally {
+                    ov._cerrandoZoomRealV801 = false;
+                    ov._animandoZoomCierreV801 = false;
+                }
+            }, 225);
+        }, true);
+    };
+
+    window.animarZoomOverlayDesdeBotonV801 = function(overlayId, btnAccion) {
+        const rB = btnAccion.getBoundingClientRect();
+        const cx = Math.round(rB.left + rB.width / 2);
+        const cy = Math.round(rB.top + rB.height / 2);
+
+        window._zoomFichaHaciaBotonV801(cx, cy, true);
+
+        const intentarAbrir = function(intento) {
+            const ov = document.getElementById(overlayId);
+            const visible = Boolean(ov && !ov.classList.contains('hidden') && window.getComputedStyle(ov).display !== 'none' && ov.offsetWidth > 100);
+            if (!visible) {
+                if (intento < 18) requestAnimationFrame(function() { intentarAbrir(intento + 1); });
+                return;
+            }
+
+            window._conectarCierreZoomBotonV801(ov);
+            if (ov._timerLimpiarZoomV801) clearTimeout(ov._timerLimpiarZoomV801);
+
+            const cs = window.getComputedStyle(ov);
+            const mTx = (cs.transform || '').match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*(-?[\d.]+)/);
+            const baseTx = mTx ? (Math.round(parseFloat(mTx[1])) + 'px') : '0px';
+            const rOv = ov.getBoundingClientRect();
+            const ox = Math.max(12, Math.min(Math.round(rOv.width - 12), Math.round(cx - rOv.left)));
+            const oy = Math.max(12, Math.min(Math.round(rOv.height - 12), Math.round(cy - rOv.top)));
+
+            ov._zoomOrigenV801 = { cx: cx, cy: cy };
+            ov.style.setProperty('overflow', 'hidden', 'important');
+            ov.style.setProperty('transition', 'none', 'important');
+            ov.style.setProperty('transform-origin', ox + 'px ' + oy + 'px', 'important');
+            ov.style.setProperty('transform', 'translate3d(' + baseTx + ', 0, 0) scale(0.14)', 'important');
+            ov.style.setProperty('border-radius', '28px', 'important');
+            ov.style.setProperty('opacity', '0.18', 'important');
+            ov.style.setProperty('will-change', 'transform, opacity, border-radius', 'important');
+            void ov.offsetWidth;
+
+            requestAnimationFrame(function() {
+                ov.style.setProperty('transition', 'transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-radius 0.30s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+                ov.style.setProperty('transform', 'translate3d(' + baseTx + ', 0, 0) scale(1)', 'important');
+                ov.style.setProperty('border-radius', '0px', 'important');
+                ov.style.setProperty('opacity', '1', 'important');
+
+                ov._timerLimpiarZoomV801 = setTimeout(function() {
+                    ov.style.removeProperty('transition');
+                    ov.style.removeProperty('transform-origin');
+                    ov.style.removeProperty('transform');
+                    ov.style.removeProperty('border-radius');
+                    ov.style.removeProperty('will-change');
+                    ov.style.removeProperty('overflow');
+                    ov._timerLimpiarZoomV801 = null;
+                }, 320);
+            });
+        };
+
+        Promise.resolve().then(function() { intentarAbrir(0); });
+    };
 }
 
 window.gestionarHomeMenuYSeccionesDelMesV92();
@@ -71998,7 +72177,7 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
                 '<button type="button" class="btn-accion-minimal-v458" onclick="if(typeof window.abrirModalListasJuego===\'function\') window.abrirModalListasJuego(\'' + idSafe + '\');" style="border-right: 1px solid rgba(255,255,255,0.08) !important;">' +
                     '<span class="material-symbols-rounded icono-accion-anim-v458" style="font-size: 18px; color: #fbbf24; animation-delay: 0.8s !important;">format_list_bulleted</span><span>Listas</span>' +
                 '</button>' +
-                '<button type="button" class="btn-accion-minimal-v458" onclick="window.open(\'https://www.google.com/search?q=comprar+\' + encodeURIComponent(\'' + nomSafe + '\'), \'_blank\')">' +
+                '<button type="button" class="btn-accion-minimal-v458" onclick="if(typeof window.abrirPaginaComprarJuegoV802===\'function\') window.abrirPaginaComprarJuegoV802(\'' + idSafe + '\', \'' + nomSafe + '\', this);">' +
                     '<span class="material-symbols-rounded icono-accion-anim-v458" style="font-size: 18px; color: #a78bfa; animation-delay: 1.2s !important;">shopping_cart</span><span>Comprar</span>' +
                 '</button>' +
             '</div>';
@@ -72975,31 +73154,12 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
                     const ovListas = document.getElementById('listasJuegoOverlay');
                     if (ovListas) {
                         if (ovListas.parentElement !== document.body) document.body.appendChild(ovListas);
-                        ovListas.style.removeProperty('display');
                         ovListas.style.setProperty('z-index', '2147483646', 'important');
                     }
                     if (idAct && typeof window.abrirModalListasJuego === 'function' && !/abrirModalListasJuego/.test(oc)) {
                         try { window.abrirModalListasJuego(idAct); } catch (e) {}
                     }
-                    [120, 420, 650].forEach(function(ms) {
-                        setTimeout(function() {
-                            const ov = document.getElementById('listasJuegoOverlay');
-                            if (!ov) return;
-                            if (ov.parentElement !== document.body) document.body.appendChild(ov);
-                            ov.classList.remove('hidden');
-                            ov.classList.add('activo');
-                            ov.style.removeProperty('display');
-                            if (window.getComputedStyle(ov).display === 'none') {
-                                ov.style.display = 'flex';
-                            }
-                            ov.style.setProperty('z-index', '2147483646', 'important');
-                            ov.style.setProperty('visibility', 'visible', 'important');
-                            ov.style.setProperty('opacity', '1', 'important');
-                        }, ms);
-                    });
                 }
-            }, true);
-        }
 
         const modal = document.getElementById('gameDetailScreen');
         if (modal) {
@@ -98669,6 +98829,1204 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(function() {});
   }
+</script>
+<style id="estilosPaginaComprarV802">
+  #comprarJuegoOverlay {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 100dvh !important;
+    z-index: 2147483646 !important;
+    display: none;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    background: #faf8f5 !important;
+    color: #2c2826 !important;
+    font-family: 'Outfit', sans-serif !important;
+    box-sizing: border-box !important;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay {
+    background: #16171d !important;
+    color: #f4f4f6 !important;
+  }
+
+  #comprarJuegoOverlay .cp-buy-topbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px 16px;
+    border-bottom: 1px solid rgba(44, 40, 38, 0.08);
+    background: #faf8f5;
+    flex-shrink: 0;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-topbar {
+    background: #16171d;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+
+  #comprarJuegoOverlay .cp-buy-back-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #2c2826;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    outline: none;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-back-btn {
+    color: #f4f4f6;
+  }
+
+  #comprarJuegoOverlay .cp-buy-title-top {
+    font-family: 'Cinzel', serif;
+    font-size: 0.94rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: #2c2826;
+    margin: 0;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-title-top {
+    color: #f4f4f6;
+  }
+
+  #comprarJuegoOverlay .cp-buy-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px 42px 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #comprarJuegoOverlay .cp-buy-card {
+    background: #ffffff;
+    border: 1px solid rgba(44, 40, 38, 0.07);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    box-sizing: border-box;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-card {
+    background: #20222b;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+
+  #comprarJuegoOverlay .cp-buy-game-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #comprarJuegoOverlay .cp-buy-cover {
+    width: 58px;
+    height: 78px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #1e293b;
+  }
+  #comprarJuegoOverlay .cp-buy-game-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #1c1917;
+    line-height: 1.22;
+    margin: 0 0 4px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-game-name {
+    color: #f4f4f6;
+  }
+  #comprarJuegoOverlay .cp-buy-plats {
+    font-size: 0.72rem;
+    color: #78716c;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-plats {
+    color: #9ca3af;
+  }
+
+  #comprarJuegoOverlay .cp-buy-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 10px 0;
+  }
+  #comprarJuegoOverlay .cp-buy-kicker {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #78716c;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-kicker {
+    color: #9ca3af;
+  }
+
+  #comprarJuegoOverlay .cp-buy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  #comprarJuegoOverlay .cp-buy-badge.green {
+    background: rgba(16, 185, 129, 0.13);
+    color: #059669;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-badge.green {
+    background: rgba(52, 211, 153, 0.16);
+    color: #34d399;
+  }
+  #comprarJuegoOverlay .cp-buy-badge.pink {
+    background: rgba(236, 72, 153, 0.12);
+    color: #db2777;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-badge.pink {
+    background: rgba(244, 114, 182, 0.16);
+    color: #f9a8d4;
+  }
+  #comprarJuegoOverlay .cp-buy-badge.amber {
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-badge.amber {
+    background: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+  }
+
+  /* Resumen de precios en vivo */
+  #comprarJuegoOverlay .cp-buy-price-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  #comprarJuegoOverlay .cp-buy-stat-box {
+    background: #faf8f5;
+    border: 1px solid rgba(44, 40, 38, 0.06);
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-stat-box {
+    background: #16171d;
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+  #comprarJuegoOverlay .cp-buy-stat-lbl {
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: #78716c;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-stat-lbl {
+    color: #9ca3af;
+  }
+  #comprarJuegoOverlay .cp-buy-stat-val {
+    font-family: 'Cinzel', serif;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: #1c1917;
+    line-height: 1.15;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-stat-val {
+    color: #f4f4f6;
+  }
+  #comprarJuegoOverlay .cp-buy-stat-sub {
+    font-size: 0.66rem;
+    color: #9ca3af;
+  }
+
+  /* Filas de tiendas y ofertas */
+  #comprarJuegoOverlay .cp-buy-store-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  #comprarJuegoOverlay .cp-buy-store-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: #faf8f5;
+    border: 1px solid rgba(44, 40, 38, 0.06);
+    color: #1c1917;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: transform 0.15s ease, border-color 0.18s ease;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-store-row {
+    background: #16171d;
+    border-color: rgba(255, 255, 255, 0.07);
+    color: #f4f4f6;
+  }
+  #comprarJuegoOverlay .cp-buy-store-row:active {
+    transform: scale(0.98);
+  }
+  #comprarJuegoOverlay .cp-buy-store-ico {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(44, 40, 38, 0.05);
+    color: #2c2826;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-store-ico {
+    background: rgba(255, 255, 255, 0.07);
+    color: #f4f4f6;
+  }
+
+  /* Radar de bajada de precio */
+  #comprarJuegoOverlay .cp-buy-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 10px 0;
+  }
+  #comprarJuegoOverlay .cp-buy-chip {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(44, 40, 38, 0.10);
+    background: #faf8f5;
+    color: #57534e;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.70rem;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-chip {
+    background: #16171d;
+    border-color: rgba(255, 255, 255, 0.11);
+    color: #d1d5db;
+  }
+  #comprarJuegoOverlay .cp-buy-chip.activo {
+    background: rgba(236, 72, 153, 0.14);
+    border-color: rgba(236, 72, 153, 0.45);
+    color: #db2777;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-chip.activo {
+    background: rgba(244, 114, 182, 0.18);
+    border-color: rgba(244, 114, 182, 0.50);
+    color: #f9a8d4;
+  }
+
+  #comprarJuegoOverlay .cp-buy-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #comprarJuegoOverlay .cp-buy-input-wrap {
+    flex: 1;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: #faf8f5;
+    border: 1px solid rgba(44, 40, 38, 0.12);
+    box-sizing: border-box;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-input-wrap {
+    background: #16171d;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  #comprarJuegoOverlay .cp-buy-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    color: #1c1917;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-input-wrap input {
+    color: #f4f4f6;
+  }
+
+  #comprarJuegoOverlay .cp-buy-cta {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: none;
+    background: #2c2826;
+    color: #ffffff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-cta {
+    background: #f472b6;
+    color: #16171d;
+  }
+
+  /* Termómetro comunitario */
+  #comprarJuegoOverlay .cp-buy-vote-btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 13px;
+    border: 1px solid rgba(44, 40, 38, 0.08);
+    background: #faf8f5;
+    color: #1c1917;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    box-sizing: border-box;
+    outline: none;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-vote-btn {
+    background: #16171d;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #f4f4f6;
+  }
+  #comprarJuegoOverlay .cp-buy-vote-btn.votado {
+    border-color: rgba(236, 72, 153, 0.55);
+  }
+  #comprarJuegoOverlay .cp-buy-vote-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #comprarJuegoOverlay .cp-buy-vote-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  #comprarJuegoOverlay .cp-buy-vote-pct {
+    position: relative;
+    z-index: 2;
+    font-size: 0.76rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  #comprarJuegoOverlay .cp-buy-stores-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #comprarJuegoOverlay .cp-buy-mini-store {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 11px;
+    border-radius: 13px;
+    background: #faf8f5;
+    border: 1px solid rgba(44, 40, 38, 0.06);
+    color: #1c1917;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-mini-store {
+    background: #16171d;
+    border-color: rgba(255, 255, 255, 0.07);
+    color: #f4f4f6;
+  }
+  #comprarJuegoOverlay .cp-buy-mini-store:active {
+    transform: scale(0.97);
+  }
+
+  #comprarJuegoOverlay .cp-buy-legal {
+    font-size: 0.66rem;
+    line-height: 1.45;
+    color: #9ca3af;
+    text-align: center;
+    padding: 4px 8px 12px 8px;
+  }
+</style>
+
+<script id="moduloComprarPreciosV802">
+(function iniciarModuloComprarYRadarPreciosV802() {
+  if (window._moduloComprarPreciosV802) return;
+  window._moduloComprarPreciosV802 = true;
+
+  // Configuración lista para afiliados oficiales (rellenar solo cuando te aprueben cada programa)
+  window.CHECKPOINT_AFILIADOS_CONFIG_V802 = window.CHECKPOINT_AFILIADOS_CONFIG_V802 || {
+    amazonTag: '' // Ejemplo cuando te apruebe Amazon Afiliados: 'checkpoint-21'
+  };
+
+  // Únicamente tiendas oficiales y distribuidores autorizados de CheapShark (cero mercados grises)
+  var TIENDAS_AUTORIZADAS_CS = {
+    '1':  { nombre: 'Steam',           ico: 'computer' },
+    '2':  { nombre: 'GamersGate',      ico: 'storefront' },
+    '3':  { nombre: 'GreenManGaming',  ico: 'storefront' },
+    '7':  { nombre: 'GOG',             ico: 'verified' },
+    '8':  { nombre: 'EA App',          ico: 'sports_esports' },
+    '11': { nombre: 'Humble Store',    ico: 'volunteer_activism' },
+    '13': { nombre: 'Ubisoft Store',   ico: 'sports_esports' },
+    '15': { nombre: 'Fanatical',       ico: 'local_offer' },
+    '21': { nombre: 'WinGameStore',    ico: 'storefront' },
+    '23': { nombre: 'GameBillet',      ico: 'storefront' },
+    '25': { nombre: 'Epic Games',      ico: 'bolt' },
+    '27': { nombre: 'Gamesplanet',     ico: 'public' },
+    '28': { nombre: 'Gamesload',       ico: 'storefront' },
+    '29': { nombre: '2Game',           ico: 'storefront' },
+    '30': { nombre: 'IndieGala',       ico: 'storefront' },
+    '31': { nombre: 'Battle.net',      ico: 'sports_esports' },
+    '35': { nombre: 'DreamGame',       ico: 'storefront' }
+  };
+
+  var cachePreciosRAM = {};
+  var cacheTermometroRAM = {};
+  var estadoActualCompra = null;
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function normTit(s) {
+    return String(s || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function obtenerMiUid() {
+    if (typeof window.obtenerMiUidSeguroV186 === 'function') {
+      var u = String(window.obtenerMiUidSeguroV186() || '').trim();
+      if (u && u !== 'yo' && u !== 'anon') return u;
+    }
+    if (typeof auth !== 'undefined' && auth && auth.currentUser && auth.currentUser.uid) {
+      return String(auth.currentUser.uid).trim();
+    }
+    return '';
+  }
+
+  function obtenerMapaAlertasPrecio() {
+    var uid = obtenerMiUid() || 'local';
+    var key = 'checkpoint_alertas_precio_v802_' + uid;
+    try {
+      var parsed = JSON.parse(localStorage.getItem(key) || '{}');
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function guardarMapaAlertasPrecioLocal(mapa) {
+    var uid = obtenerMiUid() || 'local';
+    try {
+      localStorage.setItem('checkpoint_alertas_precio_v802_' + uid, JSON.stringify(mapa || {}));
+    } catch (e) {}
+  }
+
+  function sincronizarAlertasEnFirestore(mapa) {
+    var uid = obtenerMiUid();
+    if (!uid || typeof db === 'undefined' || typeof doc !== 'function' || typeof setDoc !== 'function') return;
+    setDoc(doc(db, 'users', uid), {
+      alertasPrecioV802: mapa || {},
+      actualizadoAlertasPrecio: Date.now()
+    }, { merge: true }).catch(function() {});
+  }
+
+  function hidratarAlertasDesdeFirestoreUnaVez() {
+    var uid = obtenerMiUid();
+    if (!uid || window._alertasPrecioHidratadasUidV802 === uid) return;
+    if (typeof db === 'undefined' || typeof doc !== 'function' || typeof getDoc !== 'function') return;
+    window._alertasPrecioHidratadasUidV802 = uid;
+
+    getDoc(doc(db, 'users', uid)).then(function(snap) {
+      if (!snap || !snap.exists()) return;
+      var d = snap.data() || {};
+      if (d.alertasPrecioV802 && typeof d.alertasPrecioV802 === 'object') {
+        var fusion = Object.assign({}, obtenerMapaAlertasPrecio(), d.alertasPrecioV802);
+        guardarMapaAlertasPrecioLocal(fusion);
+        window.verificarAlertasPrecioGuardadasV802(false);
+      }
+    }).catch(function() {});
+  }
+
+  function resolverDatosJuego(idJuego, tituloFallback) {
+    var idS = String(idJuego || window.juegoActualEnFichaId || window.currentGameId || '').trim();
+    var jObj = Object.assign(
+      {},
+      (idS && window._bovedaJuegosIgdbV40 && (window._bovedaJuegosIgdbV40[idS] || window._bovedaJuegosIgdbV40[Number(idS)])) || {},
+      (idS && window.miColeccionActiva && (window.miColeccionActiva[idS] || window.miColeccionActiva[Number(idS)])) || {},
+      (idS && window.juegosCargados && (window.juegosCargados[idS] || window.juegosCargados[Number(idS)])) || {}
+    );
+
+    var elTit = document.getElementById('gdTitle');
+    var nombre = String(tituloFallback || jObj.nombre || jObj.name || (elTit ? elTit.textContent : '') || 'Videojuego').trim();
+
+    var elCov = document.getElementById('gdCover');
+    var rawCov = (jObj.cover && (jObj.cover.image_id || jObj.cover.url)) || jObj.caratulaUrl || jObj.caratula || (elCov ? elCov.getAttribute('src') : '') || '';
+    var caratula = '';
+    if (rawCov) {
+      if (/^https?:/i.test(String(rawCov))) {
+        caratula = String(rawCov);
+      } else {
+        var h = (typeof window.extraerHashLimpioIgdbV149 === 'function') ? window.extraerHashLimpioIgdbV149(String(rawCov)) : String(rawCov);
+        if (h) caratula = 'https://images.igdb.com/igdb/image/upload/t_cover_big/' + h + '.jpg';
+      }
+    }
+
+    var platTexto = (typeof window.formatearPlataformasCortasPopularesV716 === 'function')
+      ? window.formatearPlataformasCortasPopularesV716(jObj)
+      : '';
+
+    var blobPlat = [
+      platTexto,
+      jObj.plataformas,
+      jObj.plataforma,
+      Array.isArray(jObj.platforms) ? jObj.platforms.map(function(p) { return (p && (p.name || p.abbreviation)) || p; }).join(' ') : ''
+    ].filter(Boolean).join(' ').toLowerCase();
+
+    var gds = document.getElementById('gameDetailScreen');
+    if (gds && typeof window.localizarNodoValorDebajoDeEtiquetaFichaV110 === 'function') {
+      var nodoPlat = window.localizarNodoValorDebajoDeEtiquetaFichaV110(gds, /^PLATAFORMAS$/i);
+      if (nodoPlat && nodoPlat.textContent) {
+        var txtDomPlat = nodoPlat.textContent.replace(/chevron_right/gi, ' ').trim();
+        blobPlat += ' ' + txtDomPlat.toLowerCase();
+        if (!platTexto || platTexto === 'Multiplataforma') platTexto = txtDomPlat;
+      }
+    }
+
+    var esNoEstrenado = Boolean(
+      (gds && gds.dataset.juegoNoEstrenado === 'true') ||
+      (typeof window.esJuegoNoEstrenadoConfirmadoV322 === 'function' && window.esJuegoNoEstrenadoConfirmadoV322(idS, jObj, nombre))
+    );
+
+    var tsLanz = Number(jObj.first_release_date || jObj.releaseDate || 0);
+    var anioLanz = tsLanz > 0 ? new Date(tsLanz < 10000000000 ? tsLanz * 1000 : tsLanz).getFullYear() : 0;
+
+    var tienePC = /\b(pc|windows|steam|linux|mac)\b/i.test(blobPlat);
+    var tienePS = /\b(ps5|ps4|ps3|ps2|ps1|playstation|vita|psp)\b/i.test(blobPlat);
+    var tieneNintendo = /\b(nintendo|switch|wii|3ds|nds|gamecube|n64|gba|snes|nes|game boy)\b/i.test(blobPlat);
+    var tieneXbox = /\b(xbox|series\s*x|series\s*s)\b/i.test(blobPlat);
+    var esRetro = /\b(nes|snes|n64|gamecube|wii|gba|gbc|game\s*boy|nds|3ds|ps1|ps2|ps3|psp|vita|xbox\s*360|dreamcast|mega\s*drive|saturn)\b/i.test(blobPlat) || (anioLanz > 0 && anioLanz <= 2013);
+
+    if (!tienePC && !tienePS && !tieneNintendo && !tieneXbox) {
+      tienePC = tienePS = tieneNintendo = tieneXbox = true;
+    }
+
+    return {
+      id: idS,
+      nombre: nombre,
+      caratula: caratula,
+      platTexto: platTexto || 'Multiplataforma',
+      esNoEstrenado: esNoEstrenado,
+      tienePC: tienePC,
+      tienePS: tienePS,
+      tieneNintendo: tieneNintendo,
+      tieneXbox: tieneXbox,
+      esRetro: esRetro
+    };
+  }
+
+  // Consulta oficial CheapShark (CORS abierto, sin scraping, solo tiendas autorizadas)
+  async function consultarPreciosCheapShark(tituloJuego) {
+    var clave = normTit(tituloJuego);
+    if (!clave) return null;
+    if (cachePreciosRAM[clave] && (Date.now() - cachePreciosRAM[clave].ts < 600000)) {
+      return cachePreciosRAM[clave].data;
+    }
+
+    try {
+      var resBusq = await fetch('https://www.cheapshark.com/api/1.0/games?title=' + encodeURIComponent(tituloJuego) + '&limit=8');
+      if (!resBusq.ok) return null;
+      var lista = await resBusq.json();
+      if (!Array.isArray(lista) || lista.length === 0) {
+        cachePreciosRAM[clave] = { ts: Date.now(), data: { encontrado: false } };
+        return { encontrado: false };
+      }
+
+      // Elegir la coincidencia más exacta (evitando DLCs o bandas sonoras)
+      var mejor = null;
+      var mejorScore = -1;
+      for (var i = 0; i < lista.length; i++) {
+        var it = lista[i];
+        if (!it || !it.gameID || !it.external) continue;
+        var extNorm = normTit(it.external);
+        if (/\b(soundtrack|ost|dlc|season pass|artbook|pack)\b/i.test(extNorm) && !/\b(soundtrack|ost|dlc|pack)\b/i.test(clave)) continue;
+
+        var sc = 0;
+        if (extNorm === clave) sc = 100;
+        else if (extNorm.indexOf(clave) === 0 && (extNorm.length - clave.length) <= 14) sc = 78;
+        else if (clave.indexOf(extNorm) === 0 && (clave.length - extNorm.length) <= 14) sc = 70;
+        else if (extNorm.indexOf(clave) !== -1) sc = 45;
+
+        if (sc > mejorScore) {
+          mejorScore = sc;
+          mejor = it;
+        }
+      }
+
+      if (!mejor || mejorScore < 45) {
+        cachePreciosRAM[clave] = { ts: Date.now(), data: { encontrado: false } };
+        return { encontrado: false };
+      }
+
+      var resDet = await fetch('https://www.cheapshark.com/api/1.0/games?id=' + encodeURIComponent(mejor.gameID));
+      if (!resDet.ok) return null;
+      var det = await resDet.json();
+
+      var dealsFiltrados = (Array.isArray(det.deals) ? det.deals : [])
+        .filter(function(d) { return d && TIENDAS_AUTORIZADAS_CS[String(d.storeID)]; })
+        .map(function(d) {
+          var tInfo = TIENDAS_AUTORIZADAS_CS[String(d.storeID)];
+          return {
+            storeID: String(d.storeID),
+            storeName: tInfo.nombre,
+            storeIcon: tInfo.ico,
+            dealID: String(d.dealID),
+            url: 'https://www.cheapshark.com/redirect?dealID=' + encodeURIComponent(d.dealID),
+            price: parseFloat(d.price) || 0,
+            retailPrice: parseFloat(d.retailPrice) || 0,
+            savings: Math.round(parseFloat(d.savings) || 0)
+          };
+        })
+        .sort(function(a, b) { return a.price - b.price; });
+
+      var mejorOferta = dealsFiltrados[0] || null;
+      var minHist = (det.cheapestPriceEver && det.cheapestPriceEver.price !== undefined)
+        ? parseFloat(det.cheapestPriceEver.price)
+        : (mejorOferta ? mejorOferta.price : 0);
+      var fechaMinHist = (det.cheapestPriceEver && det.cheapestPriceEver.date)
+        ? new Date(Number(det.cheapestPriceEver.date) * 1000).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })
+        : '';
+
+      var resultado = {
+        encontrado: dealsFiltrados.length > 0,
+        gameID: String(mejor.gameID),
+        tituloOficial: (det.info && det.info.title) || mejor.external,
+        mejorOferta: mejorOferta,
+        minimoHistorico: minHist,
+        fechaMinimoHistorico: fechaMinHist,
+        deals: dealsFiltrados.slice(0, 5)
+      };
+
+      cachePreciosRAM[clave] = { ts: Date.now(), data: resultado };
+      return resultado;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function construirListaTiendasOficiales(datos) {
+    var q = encodeURIComponent(datos.nombre);
+    var digitales = [];
+    var fisicas = [];
+    var retro = [];
+
+    if (datos.tienePC) {
+      digitales.push({ nombre: 'Steam', sub: 'PC Digital', ico: 'computer', url: 'https://store.steampowered.com/search/?term=' + q });
+      digitales.push({ nombre: 'GOG', sub: 'Sin DRM', ico: 'verified', url: 'https://www.gog.com/en/games?query=' + q });
+      digitales.push({ nombre: 'Epic Games', sub: 'PC Digital', ico: 'bolt', url: 'https://store.epicgames.com/es-ES/browse?q=' + q });
+    }
+    if (datos.tienePS) {
+      digitales.push({ nombre: 'PlayStation Store', sub: 'PS4 / PS5', ico: 'sports_esports', url: 'https://store.playstation.com/es-es/search/' + q });
+    }
+    if (datos.tieneNintendo) {
+      digitales.push({ nombre: 'Nintendo eShop', sub: 'Switch / Switch 2', ico: 'videogame_asset', url: 'https://www.nintendo.com/es-es/Buscar/Buscar-299117.html?q=' + q });
+    }
+    if (datos.tieneXbox) {
+      digitales.push({ nombre: 'Xbox Store', sub: 'Xbox / PC', ico: 'stadia_controller', url: 'https://www.xbox.com/es-ES/search/results/games?q=' + q });
+    }
+
+    var tagAmz = (window.CHECKPOINT_AFILIADOS_CONFIG_V802 && window.CHECKPOINT_AFILIADOS_CONFIG_V802.amazonTag) || '';
+    var urlAmz = 'https://www.amazon.es/s?k=' + encodeURIComponent(datos.nombre + ' videojuego') + (tagAmz ? '&tag=' + encodeURIComponent(tagAmz) : '');
+
+    fisicas.push({ nombre: 'Amazon', sub: 'Físico / Envío', ico: 'shopping_bag', url: urlAmz });
+    fisicas.push({ nombre: 'GAME', sub: 'Tienda física', ico: 'storefront', url: 'https://www.game.es/buscar/' + q });
+    fisicas.push({ nombre: 'Fnac', sub: 'Ediciones físicas', ico: 'local_mall', url: 'https://www.fnac.es/SearchResult/ResultList.aspx?Search=' + q });
+    fisicas.push({ nombre: 'MediaMarkt', sub: 'Físico', ico: 'shopping_basket', url: 'https://www.mediamarkt.es/es/search.html?query=' + q });
+
+    if (datos.esRetro) {
+      retro.push({ nombre: 'Wallapop', sub: 'Segunda mano', ico: 'recycling', url: 'https://es.wallapop.com/app/search?keywords=' + encodeURIComponent(datos.nombre + ' juego') });
+      retro.push({ nombre: 'eBay', sub: 'Coleccionismo', ico: 'history', url: 'https://www.ebay.es/sch/i.html?_nkw=' + encodeURIComponent(datos.nombre + ' videojuego') });
+    }
+
+    return { digitales: digitales, fisicas: fisicas, retro: retro };
+  }
+
+  function renderizarBloquePreciosEnVivo(precioData, datos) {
+    var box = document.getElementById('cpBuyPreciosEnVivoBoxV802');
+    if (!box) return;
+
+    if (!precioData) {
+      box.innerHTML =
+        '<div class="cp-buy-sec-head">' +
+          '<span class="cp-buy-kicker">COMPARADOR EN VIVO (TIENDAS OFICIALES)</span>' +
+        '</div>' +
+        '<div style="font-size: 0.78rem; color: #9ca3af; padding: 10px 0;">Consultando precios oficiales...</div>';
+      return;
+    }
+
+    if (!precioData.encontrado || !precioData.mejorOferta) {
+      var msg = datos.esNoEstrenado
+        ? 'Aún no se ha estrenado. Activa el radar abajo para seguir su precio cuando salga a la venta.'
+        : 'Este título es exclusivo de consola o no dispone de precio PC en vivo. Usa los accesos oficiales de abajo o fija un precio objetivo.';
+      box.innerHTML =
+        '<div class="cp-buy-sec-head">' +
+          '<span class="cp-buy-kicker">COMPARADOR EN VIVO</span>' +
+          '<span class="cp-buy-badge amber">Consola / Catálogo</span>' +
+        '</div>' +
+        '<div style="font-size: 0.77rem; line-height: 1.45; color: #78716c;">' + escHtml(msg) + '</div>';
+      return;
+    }
+
+    var m = precioData.mejorOferta;
+    var minH = Number(precioData.minimoHistorico || m.price);
+    var enMinimo = m.price <= (minH + 0.25);
+    var buenDescuento = m.savings >= 30;
+
+    var badgeClase = enMinimo ? 'green' : (buenDescuento ? 'pink' : 'amber');
+    var badgeTexto = enMinimo ? 'Mínimo histórico' : (buenDescuento ? ('-' + m.savings + '% oferta') : 'Precio habitual');
+
+    var dealsHtml = precioData.deals.map(function(d) {
+      var ahorroTxt = d.savings > 0 ? ('<span class="cp-buy-badge green">-' + d.savings + '%</span>') : '';
+      return '<a class="cp-buy-store-row" href="' + escHtml(d.url) + '" target="_blank" rel="noopener noreferrer">' +
+        '<div style="display: flex; align-items: center; gap: 10px; min-width: 0;">' +
+          '<span class="cp-buy-store-ico"><span class="material-symbols-rounded" style="font-size: 18px;">' + d.storeIcon + '</span></span>' +
+          '<div style="min-width: 0;">' +
+            '<div style="font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escHtml(d.storeName) + '</div>' +
+            '<div style="font-size: 0.68rem; color: #9ca3af;">Distribuidor autorizado</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;">' +
+          ahorroTxt +
+          '<span style="font-family: \'Outfit\', sans-serif; font-size: 0.90rem; font-weight: 800;">$' + d.price.toFixed(2) + '</span>' +
+          '<span class="material-symbols-rounded" style="font-size: 16px; opacity: 0.55;">open_in_new</span>' +
+        '</div>' +
+      '</a>';
+    }).join('');
+
+    box.innerHTML =
+      '<div class="cp-buy-sec-head">' +
+        '<span class="cp-buy-kicker">COMPARADOR PC OFICIAL (USD)</span>' +
+        '<span class="cp-buy-badge ' + badgeClase + '">' + badgeTexto + '</span>' +
+      '</div>' +
+      '<div class="cp-buy-price-grid">' +
+        '<div class="cp-buy-stat-box">' +
+          '<span class="cp-buy-stat-lbl">Mejor ahora</span>' +
+          '<span class="cp-buy-stat-val">$' + m.price.toFixed(2) + '</span>' +
+          '<span class="cp-buy-stat-sub">en ' + escHtml(m.storeName) + '</span>' +
+        '</div>' +
+        '<div class="cp-buy-stat-box">' +
+          '<span class="cp-buy-stat-lbl">Mínimo histórico</span>' +
+          '<span class="cp-buy-stat-val">$' + minH.toFixed(2) + '</span>' +
+          '<span class="cp-buy-stat-sub">' + escHtml(precioData.fechaMinimoHistorico || 'Registro oficial') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cp-buy-store-list">' + dealsHtml + '</div>';
+
+    renderizarBloqueRadarAlerta(datos, precioData);
+  }
+
+  function renderizarBloqueRadarAlerta(datos, precioData) {
+    var box = document.getElementById('cpBuyRadarBoxV802');
+    if (!box) return;
+
+    var alertas = obtenerMapaAlertasPrecio();
+    var alertaActiva = alertas[datos.id] || null;
+
+    var precioRef = (precioData && precioData.mejorOferta) ? precioData.mejorOferta.price : 40;
+    var minHist = (precioData && precioData.minimoHistorico) ? precioData.minimoHistorico : Math.max(5, Math.round(precioRef * 0.5));
+    var sugerido20 = Math.max(1, Math.floor(precioRef * 0.8));
+    var sugerido50 = Math.max(1, Math.floor(precioRef * 0.5));
+    var valorInput = alertaActiva ? Number(alertaActiva.precioObjetivo) : Math.max(1, Math.round(minHist));
+    var alcanzada = Boolean(alertaActiva && precioData && precioData.mejorOferta && precioData.mejorOferta.price <= Number(alertaActiva.precioObjetivo));
+
+    var badgeEstado = alertaActiva
+      ? (alcanzada
+          ? '<span class="cp-buy-badge green">¡Objetivo alcanzado!</span>'
+          : '<span class="cp-buy-badge pink">Activo · ≤ $' + Number(alertaActiva.precioObjetivo).toFixed(0) + '</span>')
+      : '<span class="cp-buy-badge amber">Sin aviso</span>';
+
+    box.innerHTML =
+      '<div class="cp-buy-sec-head">' +
+        '<span class="cp-buy-kicker">RADAR DE BAJADA DE PRECIO</span>' +
+        badgeEstado +
+      '</div>' +
+      '<div style="font-size: 0.76rem; color: #78716c; line-height: 1.4;">' +
+        'Fija tu precio ideal y te avisaremos en <strong>Notificaciones</strong> en cuanto baje en una tienda oficial.' +
+      '</div>' +
+      '<div class="cp-buy-chips-row">' +
+        '<button type="button" class="cp-buy-chip" onclick="window.fijarChipObjetivoPrecioV802(' + Math.max(1, Math.round(minHist)) + ')">Mín. histórico ($' + Math.max(1, Math.round(minHist)) + ')</button>' +
+        '<button type="button" class="cp-buy-chip" onclick="window.fijarChipObjetivoPrecioV802(' + sugerido20 + ')">-20% ($' + sugerido20 + ')</button>' +
+        '<button type="button" class="cp-buy-chip" onclick="window.fijarChipObjetivoPrecioV802(' + sugerido50 + ')">-50% ($' + sugerido50 + ')</button>' +
+      '</div>' +
+      '<div class="cp-buy-input-row">' +
+        '<div class="cp-buy-input-wrap">' +
+          '<span style="font-size: 0.84rem; font-weight: 800; color: #ec4899;">$</span>' +
+          '<input type="number" id="cpBuyInputObjetivoV802" min="1" max="300" step="1" value="' + valorInput + '" placeholder="Ej. 20">' +
+        '</div>' +
+        '<button type="button" class="cp-buy-cta" onclick="window.guardarAlertaPrecioJuegoV802()">' +
+          '<span class="material-symbols-rounded" style="font-size: 17px;">notifications_active</span>' +
+          '<span>' + (alertaActiva ? 'Actualizar' : 'Avisarme') + '</span>' +
+        '</button>' +
+        (alertaActiva
+          ? '<button type="button" onclick="window.eliminarAlertaPrecioJuegoV802()" title="Quitar aviso" style="width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.28); background: rgba(239,68,68,0.08); color: #ef4444; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">' +
+              '<span class="material-symbols-rounded" style="font-size: 18px;">delete</span>' +
+            '</button>'
+          : '') +
+      '</div>';
+  }
+
+  window.fijarChipObjetivoPrecioV802 = function(val) {
+    var inp = document.getElementById('cpBuyInputObjetivoV802');
+    if (inp) inp.value = String(Math.max(1, Number(val) || 15));
+  };
+
+  window.guardarAlertaPrecioJuegoV802 = function() {
+    if (!estadoActualCompra) return;
+    var inp = document.getElementById('cpBuyInputObjetivoV802');
+    var precioObj = Math.max(1, parseFloat(inp ? inp.value : '0') || 0);
+    if (!precioObj) return;
+
+    var alertas = obtenerMapaAlertasPrecio();
+    alertas[estadoActualCompra.datos.id] = {
+      id: estadoActualCompra.datos.id,
+      nombre: estadoActualCompra.datos.nombre,
+      caratula: estadoActualCompra.datos.caratula,
+      precioObjetivo: precioObj,
+      csGameID: (estadoActualCompra.precios && estadoActualCompra.precios.gameID) || '',
+      activo: true,
+      creadoTs: Date.now()
+    };
+
+    guardarMapaAlertasPrecioLocal(alertas);
+    sincronizarAlertasEnFirestore(alertas);
+    renderizarBloqueRadarAlerta(estadoActualCompra.datos, estadoActualCompra.precios);
+
+    if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
+      window.mostrarToastGlassColeccionV40('Radar activado: aviso si baja de $' + precioObj, '#ec4899', 'notifications_active');
+    }
+  };
+
+  window.eliminarAlertaPrecioJuegoV802 = function() {
+    if (!estadoActualCompra) return;
+    var alertas = obtenerMapaAlertasPrecio();
+    delete alertas[estadoActualCompra.datos.id];
+    guardarMapaAlertasPrecioLocal(alertas);
+    sincronizarAlertasEnFirestore(alertas);
+    renderizarBloqueRadarAlerta(estadoActualCompra.datos, estadoActualCompra.precios);
+
+    if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
+      window.mostrarToastGlassColeccionV40('Aviso de precio desactivado', '#94a3b8', 'notifications_off');
+    }
+  };
+
+  // Termómetro comunitario en Firestore (cero escrituras al abrir, 1 sola escritura al votar)
+  function renderizarTermometroComunidad(idJuego, votosMap) {
+    var box = document.getElementById('cpBuyTermometroBoxV802');
+    if (!box) return;
+
+    var uid = obtenerMiUid() || 'anon';
+    var votos = (votosMap && typeof votosMap === 'object') ? votosMap : {};
+    var miVoto = votos[uid] || '';
+
+    var counts = { completo: 0, oferta: 0, suscripcion: 0 };
+    Object.keys(votos).forEach(function(k) {
+      if (counts[votos[k]] !== undefined) counts[votos[k]]++;
+    });
+    var total = counts.completo + counts.oferta + counts.suscripcion;
+
+    var opciones = [
+      { id: 'completo',    label: 'Lo vale a precio completo', ico: 'bolt',          color: '#10b981' },
+      { id: 'oferta',      label: 'Mejor esperar a rebajas',   ico: 'sell',          color: '#ec4899' },
+      { id: 'suscripcion', label: 'Ideal en Game Pass / Plus', ico: 'subscriptions', color: '#8b5cf6' }
+    ];
+
+    var filasHtml = opciones.map(function(op) {
+      var pct = total > 0 ? Math.round((counts[op.id] / total) * 100) : 0;
+      var esMio = (miVoto === op.id);
+      return '<button type="button" class="cp-buy-vote-btn ' + (esMio ? 'votado' : '') + '" onclick="window.votarTermometroCompraV802(\'' + op.id + '\')">' +
+        '<div class="cp-buy-vote-fill" style="width: ' + pct + '%; background: ' + op.color + ';"></div>' +
+        '<div class="cp-buy-vote-content">' +
+          '<span class="material-symbols-rounded" style="font-size: 18px; color: ' + op.color + '; font-variation-settings: \'FILL\' ' + (esMio ? 1 : 0) + ';">' + op.ico + '</span>' +
+          '<span style="font-size: 0.78rem; font-weight: ' + (esMio ? '700' : '500') + ';">' + op.label + '</span>' +
+        '</div>' +
+        '<span class="cp-buy-vote-pct" style="color: ' + (esMio ? op.color : 'inherit') + ';">' + (total > 0 ? (pct + '%') : '—') + '</span>' +
+      '</button>';
+    }).join('');
+
+    box.innerHTML =
+      '<div class="cp-buy-sec-head">' +
+        '<span class="cp-buy-kicker">TERMÓMETRO DE LA COMUNIDAD</span>' +
+        '<span style="font-size: 0.68rem; color: #9ca3af; font-weight: 600;">' + total + (total === 1 ? ' voto' : ' votos') + '</span>' +
+      '</div>' +
+      '<div class="cp-buy-store-list">' + filasHtml + '</div>';
+  }
+
+  async function cargarTermometroDesdeFirestore(idJuego) {
+    if (!idJuego) return;
+    if (cacheTermometroRAM[idJuego]) {
+      renderizarTermometroComunidad(idJuego, cacheTermometroRAM[idJuego]);
+    }
+    if (typeof db === 'undefined' || typeof doc !== 'function' || typeof getDoc !== 'function') return;
+    try {
+      var snap = await getDoc(doc(db, 'comunidades_juegos', String(idJuego)));
+      var votos = (snap && snap.exists() && snap.data() && snap.data().termometroCompraV802 && snap.data().termometroCompraV802.votos) || {};
+      cacheTermometroRAM[idJuego] = votos;
+      if (estadoActualCompra && estadoActualCompra.datos.id === idJuego) {
+        renderizarTermometroComunidad(idJuego, votos);
+      }
+    } catch (e) {}
+  }
+
+  window.votarTermometroCompraV802 = async function(opcion) {
+    if (!estadoActualCompra) return;
+    var idJuego = estadoActualCompra.datos.id;
+    var uid = obtenerMiUid();
+    if (!uid) {
+      if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
+        window.mostrarToastGlassColeccionV40('Inicia sesión para votar', '#f59e0b', 'login');
+      }
+      return;
+    }
+
+    var actual = Object.assign({}, cacheTermometroRAM[idJuego] || {});
+    if (actual[uid] === opcion) delete actual[uid];
+    else actual[uid] = opcion;
+
+    cacheTermometroRAM[idJuego] = actual;
+    renderizarTermometroComunidad(idJuego, actual);
+
+    if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
+      try {
+        await setDoc(doc(db, 'comunidades_juegos', String(idJuego)), {
+          termometroCompraV802: { votos: actual, actualizado: Date.now() }
+        }, { merge: true });
+      } catch (e) {}
+    }
+  };
+
+  window.cerrarPaginaComprarJuegoV802 = function() {
+    var ov = document.getElementById('comprarJuegoOverlay');
+    if (ov) {
+      ov.classList.add('hidden');
+      ov.style.setProperty('display', 'none', 'important');
+    }
+  };
+
+  window.abrirPaginaComprarJuegoV802 = function(idJuego, tituloJuego) {
+    var datos = resolverDatosJuego(idJuego, tituloJuego);
+    if (!datos.id) return;
+
+    estadoActualCompra = { datos: datos, precios: null };
+
+    var ov = document.getElementById('comprarJuegoOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'comprarJuegoOverlay';
+      ov.setAttribute('data-cp-dm-skip', '1');
+      document.body.appendChild(ov);
+    } else if (ov.parentElement !== document.body) {
+      document.body.appendChild(ov);
+    }
+
+    var wrap = document.querySelector('.app-wrapper');
+    var rW = (wrap && wrap.getBoundingClientRect().width >= 260) ? wrap.getBoundingClientRect() : null;
+    if (rW) {
+      ov.style.setProperty('left', Math.round(rW.left) + 'px', 'important');
+      ov.style.setProperty('width', Math.round(rW.width) + 'px', 'important');
+      ov.style.setProperty('max-width', Math.round(rW.width) + 'px', 'important');
+      ov.style.setProperty('transform', 'none', 'important');
+    } else {
+      ov.style.setProperty('left', '50%', 'important');
+      ov.style.setProperty('width', '100%', 'important');
+      ov.style.setProperty('max-width', '450px', 'important');
+      ov.style.setProperty('transform', 'translateX(-50%)', 'important');
+    }
+
+    var tiendas = construirListaTiendasOficiales(datos);
+    var pintarGridTiendas = function(arr) {
+      return '<div class="cp-buy-stores-grid">' + arr.map(function(t) {
+        return '<a class="cp-buy-mini-store" href="' + escHtml(t.url) + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="cp-buy-store-ico"><span class="material-symbols-rounded" style="font-size: 17px;">' + t.ico + '</span></span>' +
+          '<div style="min-width: 0; flex: 1;">' +
+            '<div style="font-size: 0.78rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escHtml(t.nombre) + '</div>' +
+            '<div style="font-size: 0.64rem; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escHtml(t.sub) + '</div>' +
+          '</div>' +
+        '</a>';
+      }).join('') + '</div>';
+    };
+
+    ov.innerHTML =
+      '<div class="cp-buy-topbar">' +
+        '<button type="button" id="btnBackComprarV802" class="cp-buy-back-btn" onclick="window.cerrarPaginaComprarJuegoV802()" aria-label="Volver">' +
+          '<span class="material-symbols-rounded" style="font-size: 22px;">arrow_back</span>' +
+        '</button>' +
+        '<h2 class="cp-buy-title-top">COMPRAR</h2>' +
+        '<div style="width: 34px;"></div>' +
+      '</div>' +
+      '<div class="cp-buy-scroll">' +
+        '<div class="cp-buy-card">' +
+          '<div class="cp-buy-game-hero">' +
+            (datos.caratula ? '<img class="cp-buy-cover" src="' + escHtml(datos.caratula) + '" alt="' + escHtml(datos.nombre) + '">' : '') +
+            '<div style="min-width: 0; flex: 1;">' +
+              '<h3 class="cp-buy-game-name">' + escHtml(datos.nombre) + '</h3>' +
+              '<div class="cp-buy-plats">' + escHtml(datos.platTexto) + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="cp-buy-card" id="cpBuyPreciosEnVivoBoxV802"></div>' +
+        '<div class="cp-buy-card" id="cpBuyRadarBoxV802"></div>' +
+        '<div class="cp-buy-card" id="cpBuyTermometroBoxV802"></div>' +
+
+        '<div class="cp-buy-card">' +
+          '<div class="cp-buy-sec-head"><span class="cp-buy-kicker">TIENDAS OFICIALES DIGITALES</span></div>' +
+          pintarGridTiendas(tiendas.digitales) +
+        '</div>' +
+
+        '<div class="cp-buy-card">' +
+          '<div class="cp-buy-sec-head"><span class="cp-buy-kicker">FORMATO FÍSICO</span></div>' +
+          pintarGridTiendas(tiendas.fisicas) +
+        '</div>' +
+
+        (tiendas.retro.length > 0
+          ? '<div class="cp-buy-card">' +
+              '<div class="cp-buy-sec-head"><span class="cp-buy-kicker">SEGUNDA MANO Y RETRO</span></div>' +
+              pintarGridTiendas(tiendas.retro) +
+            '</div>'
+          : '') +
+
+        '<div class="cp-buy-legal">' +
+          'Enlaces a tiendas oficiales y distribuidores autorizados. Precios digitales en tiempo real (USD) vía CheapShark. Algunos enlaces externos pueden ser de afiliado sin coste adicional para ti.' +
+        '</div>' +
+      '</div>';
+
+    ov.classList.remove('hidden');
+    ov.style.setProperty('display', 'flex', 'important');
+
+    renderizarBloquePreciosEnVivo(null, datos);
+    renderizarBloqueRadarAlerta(datos, null);
+    renderizarTermometroComunidad(datos.id, cacheTermometroRAM[datos.id] || {});
+    cargarTermometroDesdeFirestore(datos.id);
+
+    consultarPreciosCheapShark(datos.nombre).then(function(resPrecio) {
+      if (!estadoActualCompra || estadoActualCompra.datos.id !== datos.id) return;
+      estadoActualCompra.precios = resPrecio || { encontrado: false };
+      renderizarBloquePreciosEnVivo(estadoActualCompra.precios, datos);
+    });
+  };
+
+  // Comprobación ligera de alertas de precio en segundo plano (máx. 1 vez cada 6 horas, 0 escrituras en Firestore)
+  window.verificarAlertasPrecioGuardadasV802 = async function(forzar) {
+    var uid = obtenerMiUid() || 'local';
+    var keyCheck = 'checkpoint_ultimo_check_precios_v802_' + uid;
+    var ahora = Date.now();
+    try {
+      var ultimo = Number(localStorage.getItem(keyCheck) || '0');
+      if (!forzar && (ahora - ultimo) < (6 * 60 * 60 * 1000)) return;
+    } catch (e) {}
+
+    var alertas = obtenerMapaAlertasPrecio();
+    var lista = Object.values(alertas).filter(function(a) { return a && a.activo && a.nombre && Number(a.precioObjetivo) > 0; });
+    if (lista.length === 0) return;
+
+    try { localStorage.setItem(keyCheck, String(ahora)); } catch (e) {}
+
+    var hoyStr = new Date().toISOString().slice(0, 10);
+    var huboNotif = false;
+
+    for (var i = 0; i < Math.min(lista.length, 6); i++) {
+      var al = lista[i];
+      var res = await consultarPreciosCheapShark(al.nombre);
+      if (!res || !res.encontrado || !res.mejorOferta) continue;
+
+      if (res.mejorOferta.price <= Number(al.precioObjetivo)) {
+        var idNotif = 'alerta_precio_' + al.id + '_' + hoyStr;
+        window.misNotificacionesGenerales = Array.isArray(window.misNotificacionesGenerales) ? window.misNotificacionesGenerales : [];
+        var yaExiste = window.misNotificacionesGenerales.some(function(n) { return n && String(n.id) === idNotif; });
+        if (!yaExiste) {
+          window.misNotificacionesGenerales.unshift({
+            id: idNotif,
+            tipo: 'alerta_precio',
+            categoria: 'estrenos',
+            titulo: '💸 ¡Bajó de precio: ' + al.nombre + '!',
+            mensaje: 'Disponible ahora por <strong>$' + res.mejorOferta.price.toFixed(2) + '</strong> en <strong>' + res.mejorOferta.storeName + '</strong> (tu objetivo: $' + Number(al.precioObjetivo).toFixed(0) + ').',
+            imagen: al.caratula || '',
+            idJuego: String(al.id),
+            idObjeto: String(al.id),
+            fecha: Date.now(),
+            tiempoTexto: 'Hoy',
+            limpiadaEnNuevas: false,
+            borradaDefinitiva: false,
+            leida: false
+          });
+          huboNotif = true;
+        }
+      }
+    }
+
+    if (huboNotif) {
+      if (typeof window.renderizarPanelNotificacionesModernoV149 === 'function') {
+        window.renderizarPanelNotificacionesModernoV149(true);
+      }
+      if (typeof window.actualizarPuntitoRosaCampanaV158 === 'function') {
+        window.actualizarPuntitoRosaCampanaV158();
+      }
+    }
+  };
+
+  if (typeof auth !== 'undefined' && typeof auth.onAuthStateChanged === 'function') {
+    auth.onAuthStateChanged(function(user) {
+      if (user && user.uid) {
+        setTimeout(hidratarAlertasDesdeFirestoreUnaVez, 1800);
+      }
+    });
+  }
+  setTimeout(function() {
+    hidratarAlertasDesdeFirestoreUnaVez();
+    window.verificarAlertasPrecioGuardadasV802(false);
+  }, 3500);
+})();
 </script>
 </body>
 </html>
