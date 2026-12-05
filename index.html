@@ -54986,7 +54986,7 @@ window.limpiarNombreDesarrolladorPrincipalV809 = function(nombreRaw) {
     // Quitar grupos, divisiones numeradas, unidades internas y sufijos societarios genéricos
     s = s
         .replace(/\b(?:entertainment\s+planning\s*&\s*development|entertainment\s+analysis\s*&\s*development|software\s+planning\s*&\s*development)\b.*$/i, '')
-        .replace(/\b(?:creative\s+business\s+unit|business\s+division|product\s+development|production\s+group|development\s+division|software\s+development\s+group|consumer\s+games\s+development|production\s+studio|development\s+group|research\s*&\s*development|r&d|epd|ead|spd|ird)\b.*$/i, '')
+        .replace(/\b(?:creative\s+business\s+unit|business\s+division|production\s+group|development\s+division|software\s+development\s+group|consumer\s+games\s+development|production\s+studio|development\s+group|research\s*&\s*development|r&d|epd|ead|spd|ird)\b.*$/i, '')
         .replace(/\b(?:group|division|unit|team)\s+(?:no\.?\s*|#\s*)?(?:\d+|[ivx]{1,4})\b.*$/i, '')
         .replace(/\b(?:of\s+america|of\s+europe|europe|japan|australia|korea|u\.s\.a\.|usa|uk)\b$/i, '')
         .replace(/,?\s*\b(?:co\.?,?\s*ltd\.?|inc\.?|llc|corp\.?|corporation|ltd\.?|limited|gmbh|s\.l\.?|s\.a\.?|plc)\b\.?$/i, '')
@@ -72829,14 +72829,6 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
         if (typeof window.sincronizarVisualPausadoYMandoGrisEnFichaV461 === 'function') {
             window.sincronizarVisualPausadoYMandoGrisEnFichaV461();
         }
-        const barraPestanasCorte = gds.querySelector('[data-barra-tabs-ficha-v807="1"]');
-        if (barraPestanasCorte && barraPestanasCorte.offsetHeight > 0) {
-            const rectGds = gds.getBoundingClientRect();
-            const rectBar = barraPestanasCorte.getBoundingClientRect();
-            const corteY = Math.max(220, Math.round((rectBar.bottom - rectGds.top) + gds.scrollTop));
-            gds.style.setProperty('--cp-alto-corte-ficha-v810', corteY + 'px');
-        }
-
         if (typeof window.actualizarPrecioMinimoEnBotonComprarV806 === 'function') {
             window.actualizarPrecioMinimoEnBotonComprarV806(id);
         }
@@ -73099,54 +73091,33 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
                 'background-color: #141414 !important; overflow-x: hidden !important;' +
             '}' +
             'html body #gameDetailScreen #gdBackground {' +
-                'top: 0 !important; left: 0 !important; right: 0 !important; bottom: auto !important; ' +
-                'width: 100% !important; height: 100% !important; max-height: none !important; ' +
+                'top: -40px !important; left: -24px !important; right: -24px !important; bottom: auto !important; ' +
+                'width: calc(100% + 48px) !important; height: 780px !important; max-height: 780px !important; ' +
                 'background-size: cover !important; background-position: center top !important; ' +
-                'transform: none !important; filter: blur(10px) saturate(118%) !important; ' +
-                '-webkit-filter: blur(10px) saturate(118%) !important; ' +
-                'transition: none !important; opacity: 0.42 !important; pointer-events: none !important;' +
+                'transform: scale(1.08) !important; transform-origin: center top !important; ' +
+                'filter: none !important; -webkit-filter: none !important; ' +
+                'transition: none !important; opacity: 1 !important;' +
             '}' +
-            'html body #gameDetailScreen #gdBackground::before, ' +
-            'html body #gameDetailScreen #gdBackground::after {' +
+            'html body #gameDetailScreen #gdBackground::before {' +
                 'display: none !important; content: none !important;' +
             '}' +
-            /* Banda superior con la imagen limpia y cortada justo en la línea de pestañas; debajo fondo #141414 sólido */
-            'html body #gameDetailScreen::before {' +
-                'content: "" !important; position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; ' +
-                'height: var(--cp-alto-corte-ficha-v810, 560px) !important; ' +
-                'background: linear-gradient(180deg, rgba(18, 18, 20, 0.14) 0%, rgba(18, 18, 20, 0.28) 100%) !important; ' +
+            'html body #gameDetailScreen #gdBackground::after {' +
+                'content: "" !important; position: absolute !important; inset: -2px !important; ' +
+                'background: linear-gradient(180deg, ' +
+                    'rgba(20, 20, 20, 0.00) 0%, ' +
+                    'rgba(20, 20, 20, 0.00) 34%, ' +
+                    'rgba(20, 20, 20, 0.10) 44%, ' +
+                    'rgba(20, 20, 20, 0.24) 54%, ' +
+                    'rgba(20, 20, 20, 0.38) 65%, ' +
+                    'rgba(20, 20, 20, 0.56) 76%, ' +
+                    'rgba(20, 20, 20, 0.78) 86%, ' +
+                    'rgba(20, 20, 20, 0.94) 94%, ' +
+                    'rgba(20, 20, 20, 1.00) 100%' +
+                ') !important; ' +
                 'pointer-events: none !important; z-index: 1 !important;' +
             '}' +
-            'html body #gameDetailScreen::after {' +
-                'content: "" !important; position: absolute !important; top: var(--cp-alto-corte-ficha-v810, 560px) !important; ' +
-                'left: 0 !important; right: 0 !important; bottom: 0 !important; ' +
-                'background: #141414 !important; pointer-events: none !important; z-index: 2 !important;' +
-            '}' +
-            'html body #gameDetailScreen > *:not(#gdBackground) {' +
-                'position: relative !important; z-index: 5 !important;' +
-            '}' +
-            'html body #gameDetailScreen #gdTitle {' +
-                'text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95) !important;' +
-            '}' +
-            'html body #gameDetailScreen #gdSubtituloAnioDevV806 {' +
-                'color: rgba(255, 255, 255, 0.84) !important; ' +
-                'text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85) !important;' +
-            '}' +
-            'html body #gameDetailScreen #bloqueNotaFlotanteFichaV306 {' +
-                'text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85) !important;' +
-            '}' +
-            'html body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] {' +
-                'position: relative !important; display: grid !important; grid-template-columns: 1fr 1fr !important; ' +
-                'align-items: center !important; width: calc(100% + 40px) !important; max-width: none !important; ' +
-                'margin: 24px -20px 18px -20px !important; padding: 0 !important; ' +
-                'background: transparent !important; border: none !important; ' +
-                'border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important; ' +
-                'box-shadow: none !important; box-sizing: border-box !important;' +
-            '}' +
-            'html body #gameDetailScreen [data-icono-tab-ficha] {' +
-                'display: inline-flex !important; align-items: center !important; justify-content: center !important; ' +
-                'gap: 6px !important; width: 100% !important; padding: 8px 4px 12px 4px !important; ' +
-                'margin: 0 0 -1px 0 !important; box-sizing: border-box !important;' +
+            'html body #gameDetailScreen #gdIconsContainer {' +
+                'position: relative !important; z-index: 5 !important; background: transparent !important;' +
             '}' +
 
             /* 2. Animación especial y elegante para el botón principal RESEÑAR */
