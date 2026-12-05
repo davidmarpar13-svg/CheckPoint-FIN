@@ -8702,19 +8702,24 @@ button:active:not(:disabled),
             box-shadow: none !important;
         }
 
-        /* Fila superior: 3 iconos izq | Avatar minimalista centro | Editar Perfil der */
+        /* Fila superior: 3 iconos izq (Tarjeta elástica) | Avatar centro | Editar Perfil elástico der */
         #cpV740TopHeader {
-            display: grid !important; grid-template-columns: 1fr auto 1fr !important;
-            align-items: start !important; gap: 6px !important; padding: 0 2px !important;
+            display: grid !important; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+            align-items: start !important; justify-items: stretch !important; gap: 6px !important;
+            width: 100% !important; padding: 0 !important; box-sizing: border-box !important;
             margin-top: -6px !important; margin-bottom: 4px !important; position: relative !important; z-index: 25 !important;
         }
         .cp-v740-left-actions {
             display: flex !important; align-items: center !important; justify-content: flex-start !important;
-            gap: 6px !important; padding-top: 2px !important;
+            width: 100% !important; min-width: 0 !important; gap: 6px !important; padding-top: 2px !important;
         }
         .cp-v740-right-actions {
             display: flex !important; align-items: center !important; justify-content: flex-end !important;
-            padding-top: 2px !important;
+            width: 100% !important; min-width: 0 !important; padding-top: 2px !important;
+        }
+        html body #profilePanel #cpV740BtnCardIcon.cp-v740-icon-btn {
+            flex: 1 1 34px !important; width: auto !important; min-width: 34px !important;
+            max-width: none !important; padding: 0 8px !important; box-sizing: border-box !important;
         }
         .cp-v740-icon-btn {
             position: relative !important; width: 34px !important; height: 34px !important;
@@ -8770,11 +8775,13 @@ button:active:not(:disabled),
             color: #ffffff !important;
         }
         html body #profilePanel #btnToggleEditMode.cp-v740-edit-pill {
-            height: 34px !important; padding: 0 11px !important; border-radius: 11px !important;
-            width: auto !important; max-width: 116px !important; flex-shrink: 0 !important;
+            height: 34px !important; padding: 0 10px !important; border-radius: 11px !important;
+            width: 100% !important; min-width: 0 !important; max-width: none !important;
+            flex: 1 1 auto !important; box-sizing: border-box !important;
             font-family: 'Outfit', sans-serif !important; font-size: 0.71rem !important; font-weight: 700 !important;
             display: inline-flex !important; align-items: center !important; justify-content: center !important;
             gap: 5px !important; white-space: nowrap !important; box-shadow: none !important;
+            overflow: hidden !important; text-overflow: ellipsis !important;
         }
 
         /* Avatar subido sobre el banner para que EXP acabe a la misma línea que los botones */
@@ -8810,14 +8817,15 @@ button:active:not(:disabled),
         /* Identidad pegada a los botones superiores */
         #cpV740IdentityRow {
             display: flex !important; align-items: flex-start !important; justify-content: space-between !important;
-            gap: 10px !important; padding: 0 2px 4px 2px !important; margin-top: 2px !important;
+            gap: 10px !important; padding: 0 2px 2px 2px !important; margin-top: 2px !important;
         }
         #cpV740IdentityRow > div:last-child {
             padding-top: 2px !important;
         }
         .cp-v740-sub-identity {
-            display: inline-flex !important; align-items: center !important; gap: 6px !important;
-            margin-top: 3px !important; font-family: 'Outfit', sans-serif !important;
+            display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+            gap: 5px !important; row-gap: 2px !important; padding: 0 2px !important;
+            margin: 1px 0 6px 0 !important; font-family: 'Outfit', sans-serif !important;
             font-size: 0.80rem !important; color: #57534e !important;
         }
         .cp-v740-clase-inline {
@@ -8831,7 +8839,14 @@ button:active:not(:disabled),
             display: inline-flex !important; align-items: center !important; justify-content: center !important;
             flex-shrink: 0 !important; animation: cpSwaySproutV741 3s ease-in-out infinite !important;
         }
-        .cp-v740-clase-ico-top svg { width: 16px !important; height: 16px !important; display: block !important; }
+        .cp-v740-rec-ico-top {
+            width: 16px !important; height: 16px !important; background: transparent !important;
+            border: none !important; border-radius: 0 !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important;
+            flex-shrink: 0 !important; animation: cpFloatGhostV741 2.8s ease-in-out infinite !important;
+        }
+        .cp-v740-clase-ico-top svg,
+        .cp-v740-rec-ico-top svg { width: 16px !important; height: 16px !important; display: block !important; }
 
         /* Carrusel horizontal compacto y reordenable manteniendo pulsado */
         #carruselTarjetasPerfilV740 {
@@ -9697,22 +9712,11 @@ button:active:not(:disabled),
             </div>
         </div>
 
-        <!-- IDENTIDAD MINIMALISTA: DAVID + LVL 14 · [icono sin círculo] El Campesino (Izq) // Segs · Sig (Der) -->
+        <!-- IDENTIDAD MINIMALISTA: DAVID (Izq) // Segs · Sig (Der) + fila completa LVL · Clase · Reconocimiento -->
         <div id="cpV740IdentityRow">
             <div style="display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1;">
                 <h2 id="profileUsername" style="margin: 0; font-family: 'Cinzel', serif; font-size: 1.50rem; color: #111; font-weight: 800; letter-spacing: 0.8px; line-height: 1.15;">Cargando...</h2>
                 <input type="text" id="inputNewName" class="hidden" style="width: 100%; margin: 0; font-family: 'Cinzel', serif; font-size: 1.45rem; color: #111; font-weight: 700; border: none; border-bottom: 2px dashed #999; background: transparent; padding: 0; outline: none;">
-                <div class="cp-v740-sub-identity">
-                    <span style="display: inline-flex; align-items: baseline; gap: 3px; font-weight: 800;">
-                        <span style="font-size: 0.66rem; color: #78716c;">LVL</span>
-                        <span id="profileLevel" style="font-family: 'Cinzel', serif; font-size: 0.96rem;">1</span>
-                    </span>
-                    <span style="opacity: 0.4;">·</span>
-                    <span class="cp-v740-clase-inline" onclick="window.abrirRangoPerfilV741('exp')">
-                        <span id="cpV740ClaseIcoTop" class="cp-v740-clase-ico-top"></span>
-                        <span id="cpV740ClaseInlineTxt">El Campesino</span>
-                    </span>
-                </div>
             </div>
 
             <div style="display: flex; align-items: center; padding-top: 4px; flex-shrink: 0;">
@@ -9728,6 +9732,22 @@ button:active:not(:disabled),
                     </div>
                 </button>
             </div>
+        </div>
+        <div class="cp-v740-sub-identity">
+            <span style="display: inline-flex; align-items: baseline; gap: 3px; font-weight: 800;">
+                <span style="font-size: 0.66rem; color: #78716c;">LVL</span>
+                <span id="profileLevel" style="font-family: 'Cinzel', serif; font-size: 0.96rem;">1</span>
+            </span>
+            <span style="opacity: 0.4;">·</span>
+            <span class="cp-v740-clase-inline" onclick="window.abrirRangoPerfilV741('exp')">
+                <span id="cpV740ClaseIcoTop" class="cp-v740-clase-ico-top"></span>
+                <span id="cpV740ClaseInlineTxt">El Campesino</span>
+            </span>
+            <span style="opacity: 0.4;">·</span>
+            <span class="cp-v740-clase-inline" onclick="window.abrirRangoPerfilV741('rep')">
+                <span id="cpV740RecIcoTop" class="cp-v740-rec-ico-top"></span>
+                <span id="cpV740RecInlineTxt">Desconocido</span>
+            </span>
         </div>
 
         <!-- BIOGRAFÍA -->
@@ -10101,6 +10121,8 @@ button:active:not(:disabled),
                 }
                 var pctRec = Math.min(100, Math.max(0, (recAct / recSig) * 100));
 
+                var inlineRec = document.getElementById('cpV740RecInlineTxt');
+                if (inlineRec) inlineRec.textContent = recTit;
                 var recLvl = document.getElementById('cpV740RecLvlBadge');
                 if (recLvl) recLvl.textContent = 'NV. ' + recNiv;
                 var recTitEl = document.getElementById('cpV740RecTitCard');
@@ -10116,6 +10138,14 @@ button:active:not(:disabled),
                     if (boxRecCard && boxRecCard.getAttribute('data-ico-len') !== String(iconoRecReal.length)) {
                         boxRecCard.setAttribute('data-ico-len', String(iconoRecReal.length));
                         boxRecCard.innerHTML = iconoRecReal;
+                    }
+                }
+                var iconoRecLimpio = extraerIconoOriginalRPGV742('rep', true);
+                if (iconoRecLimpio) {
+                    var boxRecTop = document.getElementById('cpV740RecIcoTop');
+                    if (boxRecTop && boxRecTop.getAttribute('data-ico-len') !== String(iconoRecLimpio.length)) {
+                        boxRecTop.setAttribute('data-ico-len', String(iconoRecLimpio.length));
+                        boxRecTop.innerHTML = iconoRecLimpio;
                     }
                 }
 
@@ -63549,11 +63579,14 @@ window.incorporarTemaDesdeFirebaseAMemoriaV191 = function(tRaw, uidFallback, nom
     });
 };
 
-// 2. SINCRONIZACIÓN MULTIDISPOSITIVO DE SEGUIDORES, SEGUIDOS Y TEMAS BORRADOS DESDE FIRESTORE
-window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209 = async function() {
+// 2. SINCRONIZACIÓN MULTIDISPOSITIVO (SOLO LECTURA: CERO ESCRITURAS/BORRADOS AUTOMÁTICOS EN FIRESTORE)
+window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209 = async function(forzar) {
     if (typeof db === 'undefined' || typeof collection !== 'function' || typeof getDocs !== 'function' || typeof doc !== 'function' || typeof getDoc !== 'function') return;
     if (window._sincronizandoMultiDispositivoV209) return;
+    const ahoraMs = Date.now();
+    if (!forzar && window._ultimoSyncMultiDispTsV209 && (ahoraMs - window._ultimoSyncMultiDispTsV209 < 25000)) return;
     window._sincronizandoMultiDispositivoV209 = true;
+    window._ultimoSyncMultiDispTsV209 = ahoraMs;
 
     try {
         window._idsTemasBorradosEnSesionV69 = window._idsTemasBorradosEnSesionV69 || new Set();
@@ -63588,9 +63621,7 @@ window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209 = async function(
             }
         } catch (e) {}
 
-        // B) Leer todos los documentos de usuarios para:
-        //    1) Reconstruir las relaciones cruzadas de seguidores/siguiendo (incluso si solo se guardó en un lado o en notificaciones)
-        //    2) Detectar y limpiar temas en users/{uid}/temas que ya habían sido borrados en el PC
+        // B) Leer usuarios solo para reconstruir seguidores y lista de temas borrados en memoria (SIN escribir ni borrar en Firestore)
         const snapUsers = await getDocs(collection(db, 'users'));
         const uidsExistentesFirestore = new Set(snapUsers.docs.map(function(d) { return String(d.id).trim(); }));
         const mapaSegsReconstruido = {};
@@ -63602,7 +63633,6 @@ window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209 = async function(
             return mapaSegsReconstruido[u];
         };
 
-        // Incorporar primero lo que hubiera en seguidoresGlobalMap del índice
         Object.keys(mapaSeguidoresRemoto).forEach(function(uKey) {
             if (!uKey || uKey === 'yo' || uKey === 'anon') return;
             const item = mapaSeguidoresRemoto[uKey] || {};
@@ -63626,7 +63656,6 @@ window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209 = async function(
             const dU = uDoc.data() || {};
             const nodoU = asegurarEntradaSeg(uid);
 
-            // Recoger seguidoresList y siguiendoList del documento del usuario y cruzarlos simétricamente
             const arrSegsDoc = Array.isArray(dU.seguidoresList) ? dU.seguidoresList : (Array.isArray(dU.followers) ? dU.followers : []);
             const arrSigDoc = Array.isArray(dU.siguiendoList) ? dU.siguiendoList : (Array.isArray(dU.following) ? dU.following : []);
 
@@ -63645,19 +63674,6 @@ window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209 = async function(
                 }
             });
 
-            // Si existe una notificación activa de "Nuevo seguidor en tu perfil" en notificacionesGenerales, reconstruir también el vínculo
-            (Array.isArray(dU.notificacionesGenerales) ? dU.notificacionesGenerales : []).forEach(function(n) {
-                if (!n || n.borradaDefinitiva) return;
-                const idN = String(n.id || '');
-                const esFollow = idN.indexOf('seguir_usuario_') === 0 || n.tipo === 'seguir_usuario' || /seguidor en tu perfil/i.test(n.titulo || '');
-                if (esFollow && n.actorUid && String(n.actorUid) !== uid) {
-                    const actor = String(n.actorUid).trim();
-                    nodoU.seguidores.add(actor);
-                    asegurarEntradaSeg(actor).siguiendo.add(uid);
-                }
-            });
-
-            // Recoger IDs de temas borrados guardados en el usuario o en su _foro_temas_backup_
             if (Array.isArray(dU.idsTemasBorrados)) {
                 dU.idsTemasBorrados.forEach(function(idB) {
                     if (idB) {
@@ -63666,45 +63682,9 @@ window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209 = async function(
                     }
                 });
             }
-
-            try {
-                const snapBack = await getDoc(doc(db, 'users', uid, 'listas', '_foro_temas_backup_'));
-                if (snapBack && snapBack.exists()) {
-                    const dB = snapBack.data() || {};
-                    if (dB.temasMap && typeof dB.temasMap === 'object') {
-                        Object.keys(dB.temasMap).forEach(function(kT) {
-                            const tItem = dB.temasMap[kT];
-                            if (tItem && tItem.borrado === true) {
-                                window._idsTemasBorradosEnSesionV69.add(String(kT));
-                                window._idsTemasBorradosGlobalFirestoreV209.add(String(kT));
-                                // Si aún existía en la subcolección users/{uid}/temas/{kT}, eliminarlo para que el móvil no lo vuelva a cargar
-                                if (typeof deleteDoc === 'function') {
-                                    deleteDoc(doc(db, 'users', uid, 'temas', String(kT))).catch(function() {});
-                                }
-                            }
-                        });
-                    }
-                }
-            } catch (e) {}
-
-            // Limpiar también en la subcolección users/{uid}/temas cualquier documento que esté marcado como borrado
-            try {
-                const snapSubTemas = await getDocs(collection(db, 'users', uid, 'temas'));
-                snapSubTemas.forEach(function(docT) {
-                    const idT = String(docT.id).trim();
-                    const dT = docT.data() || {};
-                    if (dT.borrado === true || window._idsTemasBorradosGlobalFirestoreV209.has(idT)) {
-                        window._idsTemasBorradosEnSesionV69.add(idT);
-                        window._idsTemasBorradosGlobalFirestoreV209.add(idT);
-                        if (typeof deleteDoc === 'function') {
-                            deleteDoc(doc(db, 'users', uid, 'temas', idT)).catch(function() {});
-                        }
-                    }
-                });
-            } catch (e) {}
         }
 
-        // C) Purgar de window.temasActivosGlobalMap cualquier tema borrado y refrescar la vista
+        // C) Purgar de memoria local cualquier tema borrado
         if (window.temasActivosGlobalMap) {
             window._idsTemasBorradosGlobalFirestoreV209.forEach(function(idB) {
                 delete window.temasActivosGlobalMap[idB];
@@ -63715,14 +63695,12 @@ window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209 = async function(
             } catch (e) {}
         }
 
-        // D) Volcar el mapa reconstruido en window.seguidoresGlobalMap y persistirlo en Firestore para todos los dispositivos
+        // D) Volcar el mapa reconstruido SOLO en memoria y localStorage (sin setDoc masivo)
         window.seguidoresGlobalMap = window.seguidoresGlobalMap || {};
-        const payloadGlobalSegs = {};
 
         Object.keys(mapaSegsReconstruido).forEach(function(uKey) {
             if (!uidsExistentesFirestore.has(String(uKey))) {
                 delete window.seguidoresGlobalMap[uKey];
-                payloadGlobalSegs[uKey] = { seguidores: [], siguiendo: [] };
                 return;
             }
             const segsArr = Array.from(mapaSegsReconstruido[uKey].seguidores).filter(function(s) {
@@ -63732,28 +63710,13 @@ window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209 = async function(
                 return uidsExistentesFirestore.has(String(s));
             });
             window.seguidoresGlobalMap[uKey] = { seguidores: segsArr, siguiendo: sigArr };
-            payloadGlobalSegs[uKey] = { seguidores: segsArr, siguiendo: sigArr };
-
-            setDoc(doc(db, 'users', uKey), {
-                seguidoresList: segsArr,
-                siguiendoList: sigArr,
-                followersCount: segsArr.length,
-                followingCount: sigArr.length
-            }, { merge: true }).catch(function() {});
         });
 
         try {
             localStorage.setItem('checkpoint_seguidores_global_v19', JSON.stringify(window.seguidoresGlobalMap));
         } catch (e) {}
 
-        if (Object.keys(payloadGlobalSegs).length > 0) {
-            await setDoc(doc(db, 'comunidades_juegos', '_indice_global_app_'), {
-                seguidoresGlobalMap: payloadGlobalSegs,
-                actualizadoSeguidores: Date.now()
-            }, { merge: true }).catch(function() {});
-        }
-
-        // E) Actualizar contadores en el DOM del perfil (propio y visitado) desbloqueando el candado valorOficialV80
+        // E) Actualizar contadores en el DOM del perfil
         const miUid = window.obtenerMiUidSeguroV186();
         if (miUid && window.seguidoresGlobalMap[miUid]) {
             const misSegs = window.seguidoresGlobalMap[miUid].seguidores.length;
@@ -63799,13 +63762,14 @@ if (typeof window.sincronizarTodoFirebaseParaBuscadorYHomeV93 === 'function' && 
     };
 }
 
-// Ejecutar al iniciar y al autenticarse en cualquier dispositivo (PC o móvil)
-setTimeout(window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209, 450);
+// Ejecutar una sola vez al autenticarse (sin disparar antes de tiempo en el arranque)
 if (typeof auth !== 'undefined' && typeof auth.onAuthStateChanged === 'function' && !window._hookAuthMultiDispV209) {
     window._hookAuthMultiDispV209 = true;
     auth.onAuthStateChanged(function(user) {
         if (user && user.uid) {
-            setTimeout(window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209, 400);
+            setTimeout(function() {
+                window.sincronizarSeguidoresYTemasBorradosMultiDispositivoV209(false);
+            }, 600);
         }
     });
 }
@@ -82404,16 +82368,25 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         } catch (e) { return {}; }
     })();
 
-    window.guardarMapaJugandoAhoraV365 = function() {
-        try {
-            const uid = obtenerUidUsuarioActualV399();
-            if (!uid) return;
-            localStorage.setItem('checkpoint_jugando_ahora_map_v365_' + uid, JSON.stringify(window._mapaJugandoAhoraV365 || {}));
-        } catch (e) {}
+    window.guardarMapaJugandoAhoraV365 = function(soloLocal) {
         const uid = obtenerUidUsuarioActualV399();
-        if (uid && typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
+        if (!uid) return;
+        const mapaAct = window._mapaJugandoAhoraV365 || {};
+        try {
+            localStorage.setItem('checkpoint_jugando_ahora_map_v365_' + uid, JSON.stringify(mapaAct));
+        } catch (e) {}
+        if (soloLocal === true) return;
+
+        const firmaLimpia = Object.keys(mapaAct).sort().map(function(k) {
+            const it = mapaAct[k];
+            return it ? (k + ':' + (it.modo || '')) : '';
+        }).join('|');
+        if (window._ultimaFirmaJugandoAhoraFsV765 === (uid + '__' + firmaLimpia)) return;
+        window._ultimaFirmaJugandoAhoraFsV765 = uid + '__' + firmaLimpia;
+
+        if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
             try {
-                setDoc(doc(db, 'users', uid), { jugandoAhoraMapV365: window._mapaJugandoAhoraV365 || {} }, { merge: true });
+                setDoc(doc(db, 'users', uid), { jugandoAhoraMapV365: mapaAct }, { merge: true });
             } catch (e) {}
         }
     };
@@ -87138,19 +87111,24 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
         } catch (e) { return {}; }
     })();
 
-    window.guardarWishlistEnStorageYFirestoreV461 = async function() {
+    window.guardarWishlistEnStorageYFirestoreV461 = async function(soloLocal) {
         window._wishlistJuegosMapV461 = depurarYRegistrarMapaWishlistV464(window._wishlistJuegosMapV461);
         const uid = obtenerMiUidSeguroV464();
+        const str = JSON.stringify(window._wishlistJuegosMapV461 || {});
         try {
-            const str = JSON.stringify(window._wishlistJuegosMapV461 || {});
             if (uid) localStorage.setItem('checkpoint_wishlist_map_v461_' + uid, str);
             localStorage.setItem('checkpoint_wishlist_map_v461_yo', str);
         } catch (e) {}
+        if (soloLocal === true) return;
+
+        const firmaWl = Object.keys(window._wishlistJuegosMapV461 || {}).sort().join('|');
+        if (window._ultimaFirmaWishlistFsV765 === (uid + '__' + firmaWl)) return;
+        window._ultimaFirmaWishlistFsV765 = uid + '__' + firmaWl;
 
         if (uid && typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
             try {
                 await setDoc(doc(db, 'users', uid), {
-                    wishlistMapV461: JSON.parse(JSON.stringify(window._wishlistJuegosMapV461 || {}))
+                    wishlistMapV461: JSON.parse(str)
                 }, { merge: true });
             } catch (e) {}
         }
@@ -88429,7 +88407,7 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
             }
         });
         if (huboCambios && typeof window.guardarMapaJugandoAhoraV365 === 'function') {
-            window.guardarMapaJugandoAhoraV365();
+            window.guardarMapaJugandoAhoraV365(true);
         }
     };
 
@@ -88492,8 +88470,8 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
         });
 
         if (huboCambios) {
-            if (typeof window.guardarMapaJugandoAhoraV365 === 'function') window.guardarMapaJugandoAhoraV365();
-            if (typeof window.guardarWishlistEnStorageYFirestoreV461 === 'function') window.guardarWishlistEnStorageYFirestoreV461();
+            if (typeof window.guardarMapaJugandoAhoraV365 === 'function') window.guardarMapaJugandoAhoraV365(true);
+            if (typeof window.guardarWishlistEnStorageYFirestoreV461 === 'function') window.guardarWishlistEnStorageYFirestoreV461(true);
         }
     };
 
