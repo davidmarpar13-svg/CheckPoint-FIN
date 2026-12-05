@@ -4546,17 +4546,20 @@ button:active:not(:disabled),
     var nodos = document.body.children;
     for (var i = 0; i < nodos.length; i++) {
       var el = nodos[i];
-      if (!el || el.id === 'cpBootSplash' || el.classList.contains('app-wrapper') || el.id === 'globalBottomNav') continue;
+      if (!el || el.id === 'cpBootSplash' || el.id === 'gameDetailScreen' || el.classList.contains('app-wrapper') || el.id === 'globalBottomNav') continue;
       var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
-      var cs = window.getComputedStyle(el);
+      if (/modal|overlay|panel|pagina|vista|detalle|comunidad|saga|perfil|tablon|logros|mision|loader/.test(idCls)) continue;
       var porNombre = /splash|preloader|boot/.test(idCls);
+      if (porNombre) return el;
+
+      var txt = (el.textContent || '').trim();
+      if (!txt || txt.length > 60 || txt.toUpperCase().indexOf('CHECKPOINT') === -1) continue;
+      if (el.querySelector('button, input, textarea, script')) continue;
+      var cs = window.getComputedStyle(el);
       var porOverlay = cs.position === 'fixed' &&
         (parseInt(cs.zIndex, 10) || 0) >= 9999 &&
-        (el.textContent || '').toUpperCase().indexOf('CHECKPOINT') !== -1 &&
         el.getBoundingClientRect().height >= window.innerHeight * 0.65;
-      if (porNombre || porOverlay) {
-        return el;
-      }
+      if (porOverlay) return el;
     }
     return null;
   }
@@ -4636,7 +4639,7 @@ button:active:not(:disabled),
 
     var hayPanelApp = hayAlgunPanelAppVisible();
     var algunAuthVisible = esPanelVisible('initialPanel') || esPanelVisible('loginPanel') || esPanelVisible('registerPanel');
-    var antiguoActivo = splashAntiguoSigueVisible();
+    var antiguoActivo = (!yaRevelado || estabaEnAuth || splashLoginActivo) ? splashAntiguoSigueVisible() : false;
 
     if (hayPanelApp) {
       marcarSesionGuardada(true);
@@ -8001,6 +8004,10 @@ button:active:not(:disabled),
         var p = typeof targetId === 'string' ? document.getElementById(targetId) : null;
         if (p && !IDS_EXCLUIDOS_DUROS.has(p.id)) {
           blindarContenedorPrincipal(p);
+          if (p._cpDmEpoch !== dmPanelEpoch) {
+            p._cpDmEpoch = dmPanelEpoch;
+            corregirInlineEn(p, false);
+          }
           if (p.id === 'profilePanel') {
             registrarEscudo4StatTabs();
             oscurecerRayasYSubtabsPerfilAlInstante();
@@ -8269,6 +8276,26 @@ button:active:not(:disabled),
     try { window.dispatchEvent(new Event('resize')); } catch (e) {}
   }
 
+  var dmPanelEpoch = 0;
+  var TAGS_OMITIR_OBS = { IMG: 1, SVG: 1, PATH: 1, CIRCLE: 1, LINE: 1, RECT: 1, POLYGON: 1, POLYLINE: 1, BR: 1, HR: 1, SCRIPT: 1, LINK: 1 };
+
+  function oscurecerSoloVisiblesRapido() {
+    if (!esModoOscuro() || !document.body) return;
+    var idsPrioritarios = ['dashboardPanel', 'activityPanel', 'explorePanel', 'notificationsPanel', 'profilePanel', 'searchPanel', 'sideMenuBox', 'globalBottomNav'];
+    for (var i = 0; i < idsPrioritarios.length; i++) {
+      var el = document.getElementById(idsPrioritarios[i]);
+      if (!el || el.classList.contains('hidden')) continue;
+      if (el.offsetHeight === 0 && el.id !== 'globalBottomNav') continue;
+      el._cpDmEpoch = dmPanelEpoch;
+      corregirInlineEn(el, false);
+    }
+    var prof = document.getElementById('profilePanel');
+    if (prof && !prof.classList.contains('hidden')) {
+      oscurecerRayasYSubtabsPerfilAlInstante();
+    }
+    oscurecerModalesYDrawersAbiertos();
+  }
+
   window.aplicarTemaOscuroCheckpoint = function(activar) {
     var esOscuro = Boolean(activar);
     document.documentElement.classList.toggle('cp-dark-mode', esOscuro);
@@ -8276,19 +8303,15 @@ button:active:not(:disabled),
     try { localStorage.setItem(STORAGE_KEY, esOscuro ? '1' : '0'); } catch (e) {}
 
     if (esOscuro) {
+      dmPanelEpoch++;
       procesados = new WeakSet();
       compilarCssUnaVez(false);
       registrarEscudoPaneles();
       registrarEscudo4StatTabs();
       engancharTodasLasFuncionesApp();
-      corregirInlineEn(document.body, false);
-      oscurecerRayasYSubtabsPerfilAlInstante();
-      oscurecerComunidadAlInstante();
-      oscurecerListasJuegoAlInstante();
-      oscurecerDetalleListaAlInstante();
-      oscurecerDetalleResenaAlInstante();
-      oscurecerPerfilPublicoAlInstante();
+      oscurecerSoloVisiblesRapido();
     } else {
+      dmPanelEpoch++;
       restaurarModoClaro();
     }
   };
@@ -8315,59 +8338,43 @@ button:active:not(:disabled),
     engancharTodasLasFuncionesApp();
 
     if (esModoOscuro()) {
-      corregirInlineEn(document.body, false);
-      oscurecerRayasYSubtabsPerfilAlInstante();
+      dmPanelEpoch++;
+      oscurecerSoloVisiblesRapido();
       ocultarRayasFantasmaOscuro();
     }
 
-    [500, 1800].forEach(function(ms) {
-      setTimeout(function() {
-        engancharTodasLasFuncionesApp();
-        registrarEscudoPaneles();
-        registrarEscudo4StatTabs();
-        if (ms === 1800) compilarCssUnaVez(false);
-        if (esModoOscuro()) {
-          corregirInlineEn(document.body, false);
-          oscurecerRayasYSubtabsPerfilAlInstante();
-          ocultarRayasFantasmaOscuro();
-        }
-      }, ms);
-    });
-
-    var ghostClickTimer = null;
-    var clickOscurecidoEnTurno = false;
-
-    function aplicarOscuroPostClickAntesDePintar() {
-      if (!esModoOscuro() || clickOscurecidoEnTurno) return;
-      clickOscurecidoEnTurno = true;
-      oscurecerModalesYDrawersAbiertos();
-      oscurecerRayasYSubtabsPerfilAlInstante();
-    }
-
-    // Fase de captura: solo prepara el turno y el respaldo si algún botón llama a stopPropagation()
-    document.addEventListener('click', function() {
-      if (!esModoOscuro()) return;
-      clickOscurecidoEnTurno = false;
-      requestAnimationFrame(function() {
-        if (!clickOscurecidoEnTurno) aplicarOscuroPostClickAntesDePintar();
-      });
-      clearTimeout(ghostClickTimer);
-      ghostClickTimer = setTimeout(function() {
-        oscurecerModalesYDrawersAbiertos();
-        oscurecerRayasYSubtabsPerfilAlInstante();
+    setTimeout(function() {
+      engancharTodasLasFuncionesApp();
+      registrarEscudoPaneles();
+      registrarEscudo4StatTabs();
+      compilarCssUnaVez(false);
+      if (esModoOscuro()) {
+        oscurecerSoloVisiblesRapido();
         ocultarRayasFantasmaOscuro();
-      }, 220);
-    }, true);
+      }
+    }, 1400);
 
-    // Fase de burbuja: corre inmediatamente DESPUÉS del onclick del botón y ANTES de pintar el frame
-    document.addEventListener('click', function() {
-      aplicarOscuroPostClickAntesDePintar();
+    var clickRafDm = null;
+    document.addEventListener('click', function(ev) {
+      if (!esModoOscuro()) return;
+      var esNavInf = Boolean(ev.target && ev.target.closest && ev.target.closest('#globalBottomNav'));
+      if (clickRafDm) cancelAnimationFrame(clickRafDm);
+      clickRafDm = requestAnimationFrame(function() {
+        clickRafDm = null;
+        if (!esModoOscuro()) return;
+        if (!esNavInf) oscurecerModalesYDrawersAbiertos();
+        var prof = document.getElementById('profilePanel');
+        if (prof && !prof.classList.contains('hidden')) {
+          oscurecerRayasYSubtabsPerfilAlInstante();
+        }
+      });
     }, false);
 
     new MutationObserver(function(muts) {
       var hayStyleNuevo = false;
       var oscuro = esModoOscuro();
       var nuevos = [];
+      var vistos = new Set();
 
       for (var i = 0; i < muts.length; i++) {
         var added = muts[i].addedNodes;
@@ -8378,20 +8385,20 @@ button:active:not(:disabled),
             hayStyleNuevo = true;
             continue;
           }
-          if (oscuro && !estaExcluidoRapido(n)) {
-            nuevos.push(n);
-          }
+          if (!oscuro || TAGS_OMITIR_OBS[n.tagName] || vistos.has(n) || estaExcluidoRapido(n)) continue;
+          if (n.parentNode && vistos.has(n.parentNode)) continue;
+          vistos.add(n);
+          nuevos.push(n);
         }
       }
 
-      // Microtarea síncrona: oscurece todo el HTML recién inyectado ANTES de que el navegador pinte
       if (nuevos.length) {
         procesarNodosNuevosAntesDePintar(nuevos);
       }
 
       if (hayStyleNuevo && !compilandoCss) {
         clearTimeout(recompileTimer);
-        recompileTimer = setTimeout(function() { compilarCssUnaVez(false); }, 300);
+        recompileTimer = setTimeout(function() { compilarCssUnaVez(false); }, 700);
       }
     }).observe(document.body, { childList: true, subtree: true });
 
@@ -8403,7 +8410,7 @@ button:active:not(:disabled),
           var n = added[j];
           if (n && n.tagName === 'STYLE' && n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss') {
             clearTimeout(recompileTimer);
-            recompileTimer = setTimeout(function() { compilarCssUnaVez(false); }, 300);
+            recompileTimer = setTimeout(function() { compilarCssUnaVez(false); }, 700);
             return;
           }
         }
@@ -10810,20 +10817,20 @@ button:active:not(:disabled),
                     engancharSegsV758();
                     setTimeout(engancharSegsV758, 600);
 
-                    // Pre-montar botones y chips del perfil ANTES de que se muestre #profilePanel al hacer clic en Perfil
+                    // Pre-montar solo el snapshot antes de mostrar #profilePanel; normalizar en el siguiente frame
                     if (typeof window.switchPanel === 'function' && !window.switchPanel._preMontajeV758) {
                         var origSwPre = window.switchPanel;
                         window.switchPanel = function(pid) {
                             if (pid === 'profilePanel') {
                                 aplicarSnapshotEstablePerfilV758();
-                                if (typeof window.asegurarPestanaJugandoAhoraEnColeccionV365 === 'function') {
-                                    try { window.asegurarPestanaJugandoAhoraEnColeccionV365(); } catch (e) {}
-                                }
-                                if (typeof window.normalizarSubtabsPerfilV744 === 'function') {
-                                    try { window.normalizarSubtabsPerfilV744(); } catch (e) {}
-                                }
                             }
-                            return origSwPre.apply(this, arguments);
+                            var resPre = origSwPre.apply(this, arguments);
+                            if (pid === 'profilePanel' && typeof window.normalizarSubtabsPerfilV744 === 'function') {
+                                requestAnimationFrame(function() {
+                                    try { window.normalizarSubtabsPerfilV744(); } catch (e) {}
+                                });
+                            }
+                            return resPre;
                         };
                         window.switchPanel._preMontajeV758 = true;
                     }
@@ -60716,11 +60723,18 @@ if (typeof window.switchPanel === 'function' && !window._hookSwitchPanelCierraPe
         window.cerrarTodosLosModalesDePerfilVisitadoV198();
         const res = _origSwitchPanelV198.apply(this, arguments);
         if (panelId === 'profilePanel') {
-            if (typeof window.cargarPerfilDeUsuarioDesdeFirebaseV8 === 'function') window.cargarPerfilDeUsuarioDesdeFirebaseV8();
-            window.pintarColeccionPerfil();
-            window.pintarResenasPerfil(true);
-            window.pintarSeccionListasPerfilV170(true);
-            window.renderizarSeccionTemasPerfilEstableV170(true);
+            if (!window._perfilCargadoEnSesionV766 && typeof window.cargarPerfilDeUsuarioDesdeFirebaseV8 === 'function') {
+                window._perfilCargadoEnSesionV766 = true;
+                window.cargarPerfilDeUsuarioDesdeFirebaseV8();
+            }
+            const tabVis = function(id) {
+                const el = document.getElementById(id);
+                return Boolean(el && el.style.display !== 'none' && !el.classList.contains('hidden'));
+            };
+            if (tabVis('tab-resenasPerfil')) window.pintarResenasPerfil(false);
+            else if (tabVis('tab-listas')) window.pintarSeccionListasPerfilV170(false);
+            else if (tabVis('tab-temas')) window.renderizarSeccionTemasPerfilEstableV170(false);
+            else window.pintarColeccionPerfil();
         }
         return res;
     };
@@ -72624,7 +72638,11 @@ if (gdBgEl && !gdBgEl._escudoAntiPortadaFondoV457) {
             : _openGameDetailPrevioV277;
 
         if (typeof fnBase === 'function' && fnBase !== window.openGameDetail) {
-            try { fnBase.call(window, id, estadoFinal); } catch (e) {}
+            try {
+                fnBase.call(window, id, estadoFinal);
+            } catch (e) {
+                console.error('ERROR EN openGameDetail fnBase:', e);
+            }
         }
 
         // Aplicar el fondo definitivo en el mismo fotograma que fnBase para que jamás parpadee otro distinto
@@ -86273,6 +86291,7 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
     actualizarContadorTemasEnPerfilYFirebaseV429();
 
     setInterval(function() {
+    if (document.hidden || window._dedoEnPantallaV695 || (Date.now() - (window._ultimoScrollTsV695 || 0) < 900)) return;
     const vis = function(id) {
         const el = document.getElementById(id);
         return Boolean(el && !el.classList.contains('hidden') && el.style.display !== 'none');
@@ -86299,7 +86318,7 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
     if (RPG && typeof RPG.verificarYCelebrarNuevosLogrosDesbloqueadosV435 === 'function') {
         RPG.verificarYCelebrarNuevosLogrosDesbloqueadosV435();
     }
-}, 1400);
+}, 4500);
 })();
 // =========================================================================
 // MÓDULO QUIRÚRGICO V464 — WISHLIST CON 3 SUBPESTAÑAS (TODO | PENDIENTES |
@@ -89225,7 +89244,6 @@ var icDel = document.getElementById('gdIconsContainer');
             if (modo === 'jugando') { window.renderizarVistaJugandoAhoraEnColeccionV365(); return; }
 
             if (window.filtrosActivosColeccion) window.filtrosActivosColeccion.estado = null;
-            if (contCol && contCol.hasAttribute('data-firma-vista-v464')) contCol.removeAttribute('data-firma-vista-v464');
 
             var filtroPlat = String((window.filtrosActivosColeccion && window.filtrosActivosColeccion.plataforma) || '').trim().toLowerCase();
             var filtroGen = String((window.filtrosActivosColeccion && window.filtrosActivosColeccion.genero) || '').trim().toLowerCase();
@@ -89264,6 +89282,13 @@ var icDel = document.getElementById('gdIconsContainer');
 
             if (!contCol) return;
 
+            var firmaCol = 'col_v766__' + modo + '__' + filtroPlat + '__' + filtroGen + '__' + queryBusc + '__' +
+                juegosMostrar.map(function(j) { return j.id; }).join(',');
+            if (contCol.getAttribute('data-firma-vista-v464') === firmaCol && contCol.children.length > 0) {
+                return;
+            }
+            contCol.setAttribute('data-firma-vista-v464', firmaCol);
+
             if (juegosMostrar.length === 0) {
                 if (modo === 'terminados') {
                     contCol.innerHTML = '<div style="text-align: center; padding: 42px 20px; color: #94a3b8; font-family: \'Outfit\', sans-serif;"><span class="material-symbols-rounded" style="font-size: 38px; color: #cbd5e1; display: block; margin-bottom: 8px;">emoji_events</span><div style="font-size: 0.88rem; font-weight: 800; color: #334155;">Aún no tienes juegos terminados</div><div style="font-size: 0.76rem; color: #94a3b8; margin-top: 4px;">Los juegos que marques con estado «Terminado» aparecerán aquí.</div></div>';
@@ -89287,7 +89312,7 @@ var icDel = document.getElementById('gdIconsContainer');
                         : (/^https?:/i.test(String(rawCar)) ? String(rawCar) : 'https://via.placeholder.com/90x128/f3f4f6/111111?text=Sin+Portada');
 
                     return '<div onclick="window.openGameDetail(\'' + idSafe + '\')" data-id="' + idSafe + '" style="cursor: pointer; position: relative; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; box-shadow: none; background: #0f172a;">' +
-                        '<img src="' + urlCar + '" alt="' + nomAttr + '" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
+                        '<img src="' + urlCar + '" alt="' + nomAttr + '" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
                     '</div>';
                 }).join('') +
             '</div>';
