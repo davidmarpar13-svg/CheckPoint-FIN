@@ -3757,11 +3757,6 @@ button.btn-ver-tu-resena-amarillo .material-symbols-rounded {
     transform: none !important;
 }
 
-#dashboardPanel:not(.hidden) > *:not(script):not(style),
-#profilePanel:not(.hidden) > *:not(script):not(style),
-#searchPanel:not(.hidden) > *:not(script):not(style),
-#explorePanel:not(.hidden) > *:not(script):not(style),
-#activityPanel:not(.hidden) > *:not(script):not(style),
 #gameDetailScreen:not(.hidden) > *:not(script):not(style) {
     animation: panelSmoothEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -4334,11 +4329,11 @@ button:active:not(:disabled),
 
   /* Transición direccional suave al cambiar entre los 5 botones inferiores */
   @keyframes cpNavEnterRightV1 {
-    0%   { opacity: 0.25; transform: translate3d(18px, 0, 0); }
+    0%   { opacity: 1; transform: translate3d(16px, 0, 0); }
     100% { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes cpNavEnterLeftV1 {
-    0%   { opacity: 0.25; transform: translate3d(-18px, 0, 0); }
+    0%   { opacity: 1; transform: translate3d(-16px, 0, 0); }
     100% { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes cpNavIconTapV1 {
@@ -4966,57 +4961,87 @@ button:active:not(:disabled),
       }).observe(oldSp, { attributes: true, attributeFilter: ['class', 'style'] });
     }
 
-    // Transición direccional suave al cambiar entre los 5 botones de la barra inferior
-    var ORDEN_PANELES_NAV = ['dashboardPanel', 'activityPanel', 'explorePanel', 'notificationsPanel', 'profilePanel'];
-    var ultimoIdxNav = -1;
+    });
 
-    function detectarIndicePanelVisible() {
-      for (var i = 0; i < ORDEN_PANELES_NAV.length; i++) {
-        if (esPanelVisible(ORDEN_PANELES_NAV[i])) return i;
-      }
-      return -1;
+  // Transición direccional suave en los 5 botones (registrado síncronamente en window para ejecutarse antes que v640)
+  var ORDEN_PANELES_NAV = ['dashboardPanel', 'activityPanel', 'explorePanel', 'notificationsPanel', 'profilePanel'];
+  var ultimoIdxNav = -1;
+
+  function detectarIndicePanelVisible() {
+    for (var i = 0; i < ORDEN_PANELES_NAV.length; i++) {
+      if (esPanelVisible(ORDEN_PANELES_NAV[i])) return i;
+    }
+    return -1;
+  }
+
+  function resolverPanelDeBotonNav(btnRaiz, idxClic) {
+    if (!btnRaiz) return ORDEN_PANELES_NAV[idxClic] || '';
+    var navTag = String(btnRaiz.getAttribute('data-nav-v640') || '').toLowerCase();
+    var ocBtn = String(btnRaiz.getAttribute('onclick') || '');
+    if (navTag === 'actividad' || /activityPanel/i.test(ocBtn)) return 'activityPanel';
+    if (navTag === 'hibrido' || /explorePanel|searchPanel|initExploreTab/i.test(ocBtn)) return 'explorePanel';
+    if (/dashboardPanel/i.test(ocBtn)) return 'dashboardPanel';
+    if (/notificationsPanel/i.test(ocBtn)) return 'notificationsPanel';
+    if (/profilePanel/i.test(ocBtn)) return 'profilePanel';
+    return ORDEN_PANELES_NAV[idxClic] || '';
+  }
+
+  window.addEventListener('click', function(ev) {
+    var navEl = document.getElementById('globalBottomNav');
+    if (!navEl || !ev.target || !navEl.contains(ev.target)) return;
+
+    var btnRaiz = ev.target;
+    while (btnRaiz && btnRaiz.parentElement !== navEl) {
+      btnRaiz = btnRaiz.parentElement;
+    }
+    if (!btnRaiz || btnRaiz.tagName === 'STYLE' || btnRaiz.tagName === 'SCRIPT') return;
+
+    var botonesVisibles = Array.from(navEl.children).filter(function(ch) {
+      if (!ch || ch.nodeType !== 1 || ch.tagName === 'STYLE' || ch.tagName === 'SCRIPT') return false;
+      return window.getComputedStyle(ch).display !== 'none';
+    });
+    var idxClic = botonesVisibles.indexOf(btnRaiz);
+    if (idxClic === -1) return;
+
+    var panelDestino = resolverPanelDeBotonNav(btnRaiz, idxClic);
+    var idxDestino = ORDEN_PANELES_NAV.indexOf(panelDestino);
+    if (idxDestino === -1) idxDestino = idxClic;
+
+    var idxPrev = detectarIndicePanelVisible();
+    if (idxPrev !== -1) ultimoIdxNav = idxPrev;
+    if (idxDestino === ultimoIdxNav) return;
+
+    if (!btnRaiz.hasAttribute('data-nav-v640')) {
+      btnRaiz.classList.remove('cp-nav-ico-pop');
+      void btnRaiz.offsetWidth;
+      btnRaiz.classList.add('cp-nav-ico-pop');
+      clearTimeout(btnRaiz._tPopNav);
+      btnRaiz._tPopNav = setTimeout(function() { btnRaiz.classList.remove('cp-nav-ico-pop'); }, 280);
     }
 
-    document.addEventListener('click', function(ev) {
-      var btnNav = ev.target && ev.target.closest ? ev.target.closest('#globalBottomNav button, #globalBottomNav .nav-item, #globalBottomNav > a') : null;
-      if (!btnNav) return;
+    var dirClase = (ultimoIdxNav === -1 || idxDestino > ultimoIdxNav) ? 'cp-nav-enter-right' : 'cp-nav-enter-left';
+    ultimoIdxNav = idxDestino;
 
-      var navEl = document.getElementById('globalBottomNav');
-      if (!navEl) return;
-      var botones = Array.from(navEl.querySelectorAll(':scope > button, :scope > .nav-item, :scope > a'));
-      var idxClic = botones.indexOf(btnNav);
-      if (idxClic === -1) return;
+    var aplicarAnim = function(intento) {
+      var panelEl = panelDestino ? document.getElementById(panelDestino) : null;
+      if (!panelEl || !esPanelVisible(panelDestino)) {
+        if (intento === 0) requestAnimationFrame(function() { aplicarAnim(1); });
+        else if (intento === 1) setTimeout(function() { aplicarAnim(2); }, 30);
+        return;
+      }
 
-      var idxPrev = detectarIndicePanelVisible();
-      if (idxPrev !== -1) ultimoIdxNav = idxPrev;
-      if (idxClic === ultimoIdxNav) return;
+      panelEl.classList.remove('cp-nav-enter-right', 'cp-nav-enter-left');
+      void panelEl.offsetWidth;
+      panelEl.classList.add(dirClase);
 
-      btnNav.classList.remove('cp-nav-ico-pop');
-      void btnNav.offsetWidth;
-      btnNav.classList.add('cp-nav-ico-pop');
-      clearTimeout(btnNav._tPopNav);
-      btnNav._tPopNav = setTimeout(function() { btnNav.classList.remove('cp-nav-ico-pop'); }, 280);
-
-      var dirClase = (ultimoIdxNav === -1 || idxClic > ultimoIdxNav) ? 'cp-nav-enter-right' : 'cp-nav-enter-left';
-      ultimoIdxNav = idxClic;
-
-      requestAnimationFrame(function() {
-        var idxReal = detectarIndicePanelVisible();
-        var panelId = ORDEN_PANELES_NAV[idxReal !== -1 ? idxReal : idxClic];
-        var panelEl = panelId ? document.getElementById(panelId) : null;
-        if (!panelEl || panelEl.classList.contains('hidden')) return;
-
+      clearTimeout(panelEl._tAnimNav);
+      panelEl._tAnimNav = setTimeout(function() {
         panelEl.classList.remove('cp-nav-enter-right', 'cp-nav-enter-left');
-        void panelEl.offsetWidth;
-        panelEl.classList.add(dirClase);
+      }, 280);
+    };
 
-        clearTimeout(panelEl._tAnimNav);
-        panelEl._tAnimNav = setTimeout(function() {
-          panelEl.classList.remove('cp-nav-enter-right', 'cp-nav-enter-left');
-        }, 280);
-      });
-    }, true);
-  });
+    Promise.resolve().then(function() { aplicarAnim(0); });
+  }, true);
 })();
 </script>
 <style id="fixCheckpointNoZoomNoScrollV1">
@@ -9154,7 +9179,7 @@ button:active:not(:disabled),
             gap: 4px !important; width: 100% !important; margin-top: 1px !important;
         }
         .cp-v741-logro-slot {
-            width: 34px !important; height: 34px !important; min-width: 34px !important;
+            width: 28px !important; height: 28px !important; min-width: 28px !important;
             border-radius: 50% !important; display: flex !important; align-items: center !important;
             justify-content: center !important; cursor: pointer !important;
             background: rgba(15, 23, 42, 0.03) !important; border: 1.5px dashed rgba(15, 23, 42, 0.14) !important;
@@ -9166,7 +9191,7 @@ button:active:not(:disabled),
         }
         .cp-v741-logro-slot.equipado:nth-child(even) { animation-delay: 0.7s !important; }
         .cp-v741-logro-slot:active { transform: scale(0.90) !important; }
-        .cp-v741-logro-svg { width: 32px !important; height: 32px !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+        .cp-v741-logro-svg { width: 26px !important; height: 26px !important; display: flex !important; align-items: center !important; justify-content: center !important; }
         .cp-v741-logro-svg svg { width: 100% !important; height: 100% !important; display: block !important; }
 
         /* Evitar que el scrollbar cambie el ancho del perfil entre pestañas cortas y largas */
@@ -9496,15 +9521,28 @@ button:active:not(:disabled),
             color: #f4f4f6 !important; font-weight: 600 !important;
         }
         #carruselTarjetasPerfilV740 #cpV740CardMisiones {
-            width: 214px !important;
+            width: 194px !important;
+        }
+        #carruselTarjetasPerfilV740 #cpV740CardMisiones .cp-v741-kicker {
+            color: #ec4899 !important;
+        }
+        #carruselTarjetasPerfilV740 #cpV740CardMisiones #cpV740MisProg {
+            color: #ec4899 !important;
+            background: rgba(236, 72, 153, 0.12) !important;
         }
         #carruselTarjetasPerfilV740 #cpV740CardMisiones .cp-v741-foot {
-            font-size: 0.59rem !important;
+            font-size: 0.61rem !important;
             gap: 8px !important;
         }
-        #carruselTarjetasPerfilV740 #cpV740CardMisiones .cp-v741-foot span,
-        #carruselTarjetasPerfilV740 #cpV740CardMisiones .cp-v741-foot strong {
+        #carruselTarjetasPerfilV740 #cpV740CardMisiones #cpV740MisSub,
+        #carruselTarjetasPerfilV740 #cpV740CardMisiones #cpV740MisEscudos {
+            color: #78716c !important;
+            font-weight: 700 !important;
             white-space: nowrap !important;
+        }
+        html.cp-dark-mode body #profilePanel #carruselTarjetasPerfilV740 #cpV740CardMisiones #cpV740MisSub,
+        html.cp-dark-mode body #profilePanel #carruselTarjetasPerfilV740 #cpV740CardMisiones #cpV740MisEscudos {
+            color: #9ca3af !important;
         }
         html body #profilePanel #barraFiltrosBajoLupaColeccionV478 {
             position: relative !important; display: flex; align-items: center !important;
@@ -10013,6 +10051,11 @@ button:active:not(:disabled),
                     <div class="cp-v741-logro-slot" data-slot-idx="3"></div>
                     <div class="cp-v741-logro-slot" data-slot-idx="4"></div>
                 </div>
+                <div class="cp-v741-bar-track" style="margin: 5px 0 4px 0 !important;"><div class="cp-v741-bar-fill" id="cpV740LogrosBarFill" style="width: 0%;"></div></div>
+                <div class="cp-v741-foot">
+                    <span id="cpV740LogrosDesblTxt">0 conseguidos</span>
+                    <strong id="cpV740LogrosFaltanTxt">Faltan 0</strong>
+                </div>
             </div>
 
             <!-- 4. MISIONES DEL DÍA -->
@@ -10369,8 +10412,46 @@ button:active:not(:disabled),
                             window.abrirLogrosPerfilV741(ev);
                         };
                     });
+                    var totalLogrosCat = catalogo.length;
+                    var desbloqueadosCount = 0;
+                    if (RPG && typeof RPG.evaluarEstadoTodosLosLogros === 'function') {
+                        try {
+                            var evLogCard = RPG.evaluarEstadoTodosLosLogros();
+                            if (evLogCard && evLogCard.desbloqueadosIds) {
+                                desbloqueadosCount = evLogCard.desbloqueadosIds.size !== undefined
+                                    ? evLogCard.desbloqueadosIds.size
+                                    : Array.from(evLogCard.desbloqueadosIds).length;
+                            }
+                        } catch (e) {}
+                    }
+                    if (!desbloqueadosCount && st && Array.isArray(st.logrosDesbloqueadosVistos)) {
+                        desbloqueadosCount = st.logrosDesbloqueadosVistos.filter(Boolean).length;
+                    }
+                    if (desbloqueadosCount < equipadosCount) desbloqueadosCount = equipadosCount;
+                    if (totalLogrosCat > 0 && desbloqueadosCount > totalLogrosCat) desbloqueadosCount = totalLogrosCat;
+
+                    var restantesLogros = Math.max(0, totalLogrosCat - desbloqueadosCount);
+                    var pctLogros = totalLogrosCat > 0 ? Math.round((desbloqueadosCount / totalLogrosCat) * 100) : 0;
+
                     var badgeLog = document.getElementById('cpV740LogrosBadge');
-                    if (badgeLog) badgeLog.textContent = equipadosCount > 0 ? (equipadosCount + ' / 5') : 'Ver vitrina';
+                    if (badgeLog) {
+                        badgeLog.textContent = totalLogrosCat > 0
+                            ? (desbloqueadosCount + ' / ' + totalLogrosCat)
+                            : (equipadosCount > 0 ? (equipadosCount + ' / 5') : 'Ver vitrina');
+                    }
+                    var barLog = document.getElementById('cpV740LogrosBarFill');
+                    if (barLog) barLog.style.width = (desbloqueadosCount > 0 ? Math.max(6, pctLogros) : 0) + '%';
+
+                    var txtDesbl = document.getElementById('cpV740LogrosDesblTxt');
+                    if (txtDesbl) {
+                        txtDesbl.textContent = desbloqueadosCount + (desbloqueadosCount === 1 ? ' conseguido' : ' conseguidos');
+                    }
+                    var txtFaltan = document.getElementById('cpV740LogrosFaltanTxt');
+                    if (txtFaltan) {
+                        txtFaltan.textContent = totalLogrosCat > 0
+                            ? (restantesLogros > 0 ? ('Quedan ' + restantesLogros) : '¡Todos! ✓')
+                            : 'Ver vitrina';
+                    }
                 }
 
                 // 4. Racha con fueguito + lectura real de Contratos del Día (completadas y faltantes) + reordenación táctil
@@ -10666,10 +10747,11 @@ button:active:not(:disabled),
                 if (mesComp > mesTotal && mesTotal > 0) mesComp = mesTotal;
                 var mesFaltan = Math.max(0, mesTotal - mesComp);
 
-                // 4E. Pintar la tarjeta compacta (sin "faltan X" y Pregunta siempre en rosa)
+                // 4E. Pintar la tarjeta compacta (HOY y Pregunta en rosa; Sem y Mes en gris, sin "faltan X")
                 var elKickerMis = cardMis ? cardMis.querySelector('.cp-v741-kicker') : null;
                 if (elKickerMis) {
-                    elKickerMis.textContent = total > 0 ? ('HOY ' + comp + '/' + total) : 'MISIONES DEL DÍA';
+                    elKickerMis.textContent = total > 0 ? ('HOY ' + comp + '/' + total) : 'HOY 0/0';
+                    elKickerMis.style.setProperty('color', '#ec4899', 'important');
                 }
 
                 var elProg = document.getElementById('cpV740MisProg');
@@ -10692,14 +10774,14 @@ button:active:not(:disabled),
 
                 var elSub = document.getElementById('cpV740MisSub');
                 if (elSub) {
-                    elSub.textContent = semTotal > 0 ? ('Sem: ' + semComp + '/' + semTotal) : 'Sem: —';
-                    elSub.style.color = '';
+                    elSub.textContent = semTotal > 0 ? ('Sem: ' + semComp + '/' + semTotal) : 'Sem: 0/0';
+                    elSub.style.removeProperty('color');
                 }
 
                 var elEsc = document.getElementById('cpV740MisEscudos');
                 if (elEsc) {
-                    elEsc.textContent = mesTotal > 0 ? ('Mes: ' + mesComp + '/' + mesTotal) : 'Mes: —';
-                    elEsc.style.color = '';
+                    elEsc.textContent = mesTotal > 0 ? ('Mes: ' + mesComp + '/' + mesTotal) : 'Mes: 0/0';
+                    elEsc.style.removeProperty('color');
                 }
 
                 // Sincronizar al instante cada vez que se abre el tablón o se interactúa con misiones/pregunta
@@ -10992,7 +11074,7 @@ button:active:not(:disabled),
                     engancharSegsV758();
                     setTimeout(engancharSegsV758, 600);
 
-                    // Pre-montar solo el snapshot antes de mostrar #profilePanel; normalizar en el siguiente frame
+                    // Pre-montar snapshot y barra de chips en el mismo frame para cero saltos al entrar en Perfil
                     if (typeof window.switchPanel === 'function' && !window.switchPanel._preMontajeV758) {
                         var origSwPre = window.switchPanel;
                         window.switchPanel = function(pid) {
@@ -11001,9 +11083,7 @@ button:active:not(:disabled),
                             }
                             var resPre = origSwPre.apply(this, arguments);
                             if (pid === 'profilePanel' && typeof window.normalizarSubtabsPerfilV744 === 'function') {
-                                requestAnimationFrame(function() {
-                                    try { window.normalizarSubtabsPerfilV744(); } catch (e) {}
-                                });
+                                try { window.normalizarSubtabsPerfilV744(); } catch (e) {}
                             }
                             return resPre;
                         };
@@ -18428,7 +18508,7 @@ window.repararLayoutExplorarV712 = function() {
                 anc.style.setProperty('padding-right', '0px', 'important');
                 anc.style.setProperty('left', 'auto', 'important');
                 anc.style.setProperty('right', 'auto', 'important');
-                anc.style.setProperty('transform', 'none', 'important');
+                anc.style.removeProperty('transform');
                 anc.style.setProperty('float', 'none', 'important');
                 anc.style.setProperty('box-sizing', 'border-box', 'important');
                 anc = anc.parentElement;
