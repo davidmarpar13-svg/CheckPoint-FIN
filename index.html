@@ -8553,12 +8553,12 @@ button:active:not(:disabled),
     var oldPill = document.getElementById('cpNavActivePill');
     if (oldPill) oldPill.remove();
 
-    compilarCssUnaVez(true);
     registrarEscudoPaneles();
     registrarEscudo4StatTabs();
     engancharTodasLasFuncionesApp();
 
     if (esModoOscuro()) {
+      compilarCssUnaVez(true);
       dmPanelEpoch++;
       oscurecerSoloVisiblesRapido();
       ocultarRayasFantasmaOscuro();
@@ -8568,8 +8568,8 @@ button:active:not(:disabled),
       engancharTodasLasFuncionesApp();
       registrarEscudoPaneles();
       registrarEscudo4StatTabs();
-      compilarCssUnaVez(false);
       if (esModoOscuro()) {
+        compilarCssUnaVez(false);
         oscurecerSoloVisiblesRapido();
         ocultarRayasFantasmaOscuro();
       }
@@ -8617,14 +8617,14 @@ button:active:not(:disabled),
         procesarNodosNuevosAntesDePintar(nuevos);
       }
 
-      if (hayStyleNuevo && !compilandoCss) {
+      if (oscuro && hayStyleNuevo && !compilandoCss) {
         clearTimeout(recompileTimer);
         recompileTimer = setTimeout(function() { compilarCssUnaVez(false); }, 700);
       }
     }).observe(document.body, { childList: true, subtree: true });
 
     new MutationObserver(function(muts) {
-      if (compilandoCss) return;
+      if (compilandoCss || !esModoOscuro()) return;
       for (var i = 0; i < muts.length; i++) {
         var added = muts[i].addedNodes;
         for (var j = 0; j < added.length; j++) {
@@ -10970,11 +10970,13 @@ button:active:not(:disabled),
                 })();
                 var mesKey = hoyKey.slice(0, 7);
 
-                // 4A. Escáner directo del DOM del Tablón (Día + Semana + Mes)
+                // 4A. Escáner del Tablón (solo si el Tablón está abierto; nunca recorre toda la app)
                 function leerContratosDiaEnDOMV757() {
                     var resDom = { total: 0, comp: 0, recl: 0, oraculoHecho: false, semTotal: 0, semComp: 0, semRecl: 0, mesTotal: 0, mesComp: 0, mesRecl: 0 };
                     try {
-                        var nodosTexto = document.querySelectorAll('div, span, p');
+                        var tablonEl = document.getElementById('paginaTablonMisionesRPG');
+                        if (!tablonEl || tablonEl.style.display === 'none' || tablonEl.offsetHeight === 0) return resDom;
+                        var nodosTexto = tablonEl.querySelectorAll('div, span, p');
                         var tarjetasDia = new Set();
                         var tarjetasSem = new Set();
                         var tarjetasMes = new Set();
@@ -13386,13 +13388,22 @@ button:active:not(:disabled),
 
                 var RPG = window.CheckpointRPG;
                 if (RPG) {
+                    var timerSyncAnilloV830 = null;
+                    var programarSyncAnilloLigero = function() {
+                        if (timerSyncAnilloV830) return;
+                        timerSyncAnilloV830 = setTimeout(function() {
+                            timerSyncAnilloV830 = null;
+                            if (window._dedoEnPantallaV695) return;
+                            window.actualizarAnilloYPreviewPerfilV740();
+                            window.actualizarNotifBotonLogrosV749(false);
+                        }, 180);
+                    };
                     ['renderizarTarjetasProgresionEnPerfilDOM', 'sincronizarDOMLogrosEnPerfilYEditar', 'actualizarIndicadorMisionesEnPerfil', 'verificarCambiosEnTodosLosLogrosYNivelesV461', 'sincronizarYNotificarCambiosDeLogrosAlInstanteV442'].forEach(function(fn) {
                         if (typeof RPG[fn] === 'function' && !RPG[fn]._hookV743) {
                             var orig = RPG[fn].bind(RPG);
                             RPG[fn] = function() {
                                 var r = orig.apply(this, arguments);
-                                window.actualizarAnilloYPreviewPerfilV740();
-                                window.actualizarNotifBotonLogrosV749(false);
+                                programarSyncAnilloLigero();
                                 return r;
                             };
                             RPG[fn]._hookV743 = true;
@@ -54241,41 +54252,19 @@ window.generarCardEspecialCarruselTemaV730 = function(t) {
     '</div>';
 };
 
-// Auto-scroll suave continuo para los carruseles de POPULARES DEL MES (sin saltos al volver a Home)
+// Auto-scroll suave continuo para los carruseles de POPULARES DEL MES (sin fugas ni errores por fotograma)
 (function iniciarAutoScrollCarruselesPopularesHomeV731() {
     if (window._autoScrollPopSocialActivoV731) return;
     window._autoScrollPopSocialActivoV731 = true;
 
     let ultimoTabAuto = '';
-    const tick = function(ahoraMs) {
-        try {
-            if (document.hidden || window._dedoEnPantallaV695 || window._arrastrandoCarrilHomeV785 || Date.now() < (window._animandoCambioTabHastaV796 || 0)) {
-                ultimoTs = ahoraMs;
-                requestAnimationFrame(tick);
-                return;
-            }
+    let ultimoTs = performance.now();
+    let estabaEnHome = false;
+    let ultimoCar = null;
+    let usuarioInteractuo = false;
+    let pausadoHasta = 0;
+    let posAcum = 0;
 
-            const dash = document.getElementById('dashboardPanel');
-            const visible = Boolean(dash && !dash.classList.contains('hidden') && dash.style.display !== 'none');
-
-            if (!visible) {
-                estabaEnHome = false;
-                ultimoCar = null;
-                ultimoTabAuto = '';
-                usuarioInteractuo = false;
-                requestAnimationFrame(tick);
-                return;
-            }
-
-            const tabActAuto = (window._homeTabsStateV620 && window._homeTabsStateV620.tabActiva) || 'juegos';
-            let car = (ultimoTabAuto === tabActAuto && ultimoCar && document.body.contains(ultimoCar)) ? ultimoCar : null;
-            if (!car) {
-                const paneActAuto = document.getElementById('paneHomeTabV785_' + tabActAuto) || document.getElementById('seccionPopularesDelMesHomeV718');
-                car = paneActAuto
-                    ? Array.from(paneActAuto.querySelectorAll('.carrusel-populares-social-v730')).find(function(c) { return c.offsetHeight > 0; })
-                    : null;
-                ultimoTabAuto = tabActAuto;
-            }
     const enganchar = function(car) {
         if (!car || car._eventosAutoScrollPopV731) return;
         car._eventosAutoScrollPopV731 = true;
@@ -54292,6 +54281,33 @@ window.generarCardEspecialCarruselTemaV730 = function(t) {
         car.addEventListener('mouseleave', function() { pausadoHasta = Date.now() + 300; }, { passive: true });
         car.addEventListener('wheel', pausar, { passive: true });
     };
+
+    const tick = function(ahoraMs) {
+        try {
+            const dash = document.getElementById('dashboardPanel');
+            const tabActAuto = (window._homeTabsStateV620 && window._homeTabsStateV620.tabActiva) || 'juegos';
+            const visible = Boolean(dash && !dash.classList.contains('hidden') && dash.style.display !== 'none');
+
+            if (!visible || tabActAuto === 'juegos' || document.hidden || window._dedoEnPantallaV695 || window._arrastrandoCarrilHomeV785 || Date.now() < (window._animandoCambioTabHastaV796 || 0)) {
+                if (!visible) {
+                    estabaEnHome = false;
+                    ultimoCar = null;
+                    ultimoTabAuto = '';
+                    usuarioInteractuo = false;
+                }
+                ultimoTs = ahoraMs;
+                requestAnimationFrame(tick);
+                return;
+            }
+
+            let car = (ultimoTabAuto === tabActAuto && ultimoCar && document.body.contains(ultimoCar)) ? ultimoCar : null;
+            if (!car) {
+                const paneActAuto = document.getElementById('paneHomeTabV785_' + tabActAuto) || document.getElementById('seccionPopularesDelMesHomeV718');
+                car = paneActAuto
+                    ? Array.from(paneActAuto.querySelectorAll('.carrusel-populares-social-v730')).find(function(c) { return c.offsetHeight > 0; })
+                    : null;
+                ultimoTabAuto = tabActAuto;
+            }
 
             if (!estabaEnHome) {
                 estabaEnHome = true;
@@ -54335,9 +54351,6 @@ window.generarCardEspecialCarruselTemaV730 = function(t) {
                         posAcum += 24 * delta;
                         car.scrollLeft = posAcum;
                     }
-                } else if (!usuarioInteractuo && posAcum > 4 && car.scrollLeft <= 1) {
-                    // Restaurar al instante si un reordenamiento del DOM reseteó scrollLeft a 0
-                    car.scrollLeft = posAcum;
                 }
             }
         } catch (e) {}
@@ -80001,11 +80014,12 @@ window.CheckpointRPG = window.CheckpointRPG || {};
     }, 800);
 
     setInterval(function() {
+        if (document.hidden || window._dedoEnPantallaV695) return;
         const prof = document.getElementById('profilePanel');
         if (prof && !prof.classList.contains('hidden')) {
             RPG.renderizarTarjetasProgresionEnPerfilDOM();
         }
-    }, 1200);
+    }, 8000);
 })();
 // =========================================================================
 // SISTEMA RPG CHECKPOINT — FASES 6 Y 7:
@@ -96128,13 +96142,6 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
         if (prof !== scrollBox) {
             prof.style.setProperty('padding-bottom', '0px', 'important');
         }
-
-        Array.from(prof.querySelectorAll('div')).forEach(function(d) {
-            if (d.children.length === 0 && (d.textContent || '').trim() === '' && d.offsetHeight >= 28 && d.offsetWidth > 120 && !d.id) {
-                const bg = window.getComputedStyle(d).backgroundImage || '';
-                if (!bg || bg === 'none') d.style.setProperty('display', 'none', 'important');
-            }
-        });
     };
 
     window.optimizarSubpestanasPerfilV672 = function() {
