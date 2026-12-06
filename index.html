@@ -54986,7 +54986,7 @@ window.limpiarNombreDesarrolladorPrincipalV809 = function(nombreRaw) {
     // Quitar grupos, divisiones numeradas, unidades internas y sufijos societarios genéricos
     s = s
         .replace(/\b(?:entertainment\s+planning\s*&\s*development|entertainment\s+analysis\s*&\s*development|software\s+planning\s*&\s*development)\b.*$/i, '')
-        .replace(/\b(?:creative\s+business\s+unit|business\s+division|production\s+group|development\s+division|software\s+development\s+group|consumer\s+games\s+development|production\s+studio|development\s+group|research\s*&\s*development|r&d|epd|ead|spd|ird)\b.*$/i, '')
+        .replace(/\b(?:creative\s+business\s+unit|business\s+division|product\s+development|production\s+group|development\s+division|software\s+development\s+group|consumer\s+games\s+development|production\s+studio|development\s+group|research\s*&\s*development|r&d|epd|ead|spd|ird)\b.*$/i, '')
         .replace(/\b(?:group|division|unit|team)\s+(?:no\.?\s*|#\s*)?(?:\d+|[ivx]{1,4})\b.*$/i, '')
         .replace(/\b(?:of\s+america|of\s+europe|europe|japan|australia|korea|u\.s\.a\.|usa|uk)\b$/i, '')
         .replace(/,?\s*\b(?:co\.?,?\s*ltd\.?|inc\.?|llc|corp\.?|corporation|ltd\.?|limited|gmbh|s\.l\.?|s\.a\.?|plc)\b\.?$/i, '')
@@ -72601,10 +72601,10 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
             stCamp.id = 'estiloCampanaYBotonesMinimalV460';
             stCamp.textContent =
                 'html body #gameDetailScreen #gdIconsContainer button.btn-resenar-protagonista-v458 {' +
-                    'background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.035) 100%) !important; ' +
-                    'backdrop-filter: blur(12px) saturate(135%) !important; -webkit-backdrop-filter: blur(12px) saturate(135%) !important; ' +
-                    'border: 1px solid rgba(255, 255, 255, 0.13) !important; ' +
-                    'border-radius: 12px !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important; outline: none !important;' +
+                    'background: rgba(255, 255, 255, 0.08) !important; ' +
+                    'backdrop-filter: blur(20px) saturate(170%) !important; -webkit-backdrop-filter: blur(20px) saturate(170%) !important; ' +
+                    'border: none !important; ' +
+                    'border-radius: 14px !important; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16) !important; outline: none !important;' +
                 '}' +
                 '@keyframes entradaCampanaToastV460 {' +
                     '0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }' +
@@ -72829,6 +72829,34 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
         if (typeof window.sincronizarVisualPausadoYMandoGrisEnFichaV461 === 'function') {
             window.sincronizarVisualPausadoYMandoGrisEnFichaV461();
         }
+        const alinearLineaYCorteFondoV811 = function() {
+            const barra = gds.querySelector('[data-barra-tabs-ficha-v807="1"]');
+            if (!barra || barra.offsetHeight <= 0) return;
+
+            // Medir distancia real a los laterales de #gameDetailScreen para eliminar márgenes por completo
+            barra.style.setProperty('margin-left', '0px', 'important');
+            barra.style.setProperty('margin-right', '0px', 'important');
+            barra.style.setProperty('width', '100%', 'important');
+
+            const rG = gds.getBoundingClientRect();
+            const rB = barra.getBoundingClientRect();
+            const izq = Math.max(0, Math.round(rB.left - rG.left));
+            const der = Math.max(0, Math.round(rG.right - rB.right));
+
+            if (barra.parentElement && barra.parentElement !== gds) {
+                barra.parentElement.style.setProperty('overflow-x', 'visible', 'important');
+            }
+            barra.style.setProperty('margin-left', '-' + izq + 'px', 'important');
+            barra.style.setProperty('margin-right', '-' + der + 'px', 'important');
+            barra.style.setProperty('width', 'calc(100% + ' + (izq + der) + 'px)', 'important');
+
+            const corteY = Math.max(220, Math.round((rB.bottom - rG.top) + gds.scrollTop));
+            gds.style.setProperty('--cp-alto-corte-ficha-v810', corteY + 'px');
+        };
+        alinearLineaYCorteFondoV811();
+        requestAnimationFrame(alinearLineaYCorteFondoV811);
+        setTimeout(alinearLineaYCorteFondoV811, 220);
+
         if (typeof window.actualizarPrecioMinimoEnBotonComprarV806 === 'function') {
             window.actualizarPrecioMinimoEnBotonComprarV806(id);
         }
@@ -73090,34 +73118,47 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
             'html body #gameDetailScreen #seccionJuegosRelacionadosFichaV106 {' +
                 'background-color: #141414 !important; overflow-x: hidden !important;' +
             '}' +
+            'html body #gameDetailScreen {' +
+                'overflow-x: hidden !important;' +
+            '}' +
             'html body #gameDetailScreen #gdBackground {' +
-                'top: -40px !important; left: -24px !important; right: -24px !important; bottom: auto !important; ' +
-                'width: calc(100% + 48px) !important; height: 780px !important; max-height: 780px !important; ' +
+                'position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: auto !important; ' +
+                'width: 100% !important; height: var(--cp-alto-corte-ficha-v810, 560px) !important; max-height: none !important; ' +
                 'background-size: cover !important; background-position: center top !important; ' +
-                'transform: scale(1.08) !important; transform-origin: center top !important; ' +
-                'filter: none !important; -webkit-filter: none !important; ' +
-                'transition: none !important; opacity: 1 !important;' +
+                'transform: none !important; filter: none !important; -webkit-filter: none !important; ' +
+                'overflow: hidden !important; clip-path: inset(0) !important; ' +
+                'transition: none !important; opacity: 0.78 !important; pointer-events: none !important; z-index: 1 !important;' +
             '}' +
             'html body #gameDetailScreen #gdBackground::before {' +
                 'display: none !important; content: none !important;' +
             '}' +
+            /* Degradado con ligera transparencia desde la línea de pestañas hacia arriba */
             'html body #gameDetailScreen #gdBackground::after {' +
-                'content: "" !important; position: absolute !important; inset: -2px !important; ' +
+                'content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; ' +
                 'background: linear-gradient(180deg, ' +
-                    'rgba(20, 20, 20, 0.00) 0%, ' +
-                    'rgba(20, 20, 20, 0.00) 34%, ' +
-                    'rgba(20, 20, 20, 0.10) 44%, ' +
-                    'rgba(20, 20, 20, 0.24) 54%, ' +
-                    'rgba(20, 20, 20, 0.38) 65%, ' +
-                    'rgba(20, 20, 20, 0.56) 76%, ' +
-                    'rgba(20, 20, 20, 0.78) 86%, ' +
-                    'rgba(20, 20, 20, 0.94) 94%, ' +
-                    'rgba(20, 20, 20, 1.00) 100%' +
+                    'rgba(20, 20, 20, 0.10) 0%, ' +
+                    'rgba(20, 20, 20, 0.30) 46%, ' +
+                    'rgba(20, 20, 20, 0.62) 78%, ' +
+                    'rgba(20, 20, 20, 0.80) 100%' +
                 ') !important; ' +
-                'pointer-events: none !important; z-index: 1 !important;' +
+                'pointer-events: none !important; z-index: 2 !important;' +
             '}' +
-            'html body #gameDetailScreen #gdIconsContainer {' +
-                'position: relative !important; z-index: 5 !important; background: transparent !important;' +
+            'html body #gameDetailScreen::before, ' +
+            'html body #gameDetailScreen::after {' +
+                'display: none !important; content: none !important;' +
+            '}' +
+            'html body #gameDetailScreen > *:not(#gdBackground) {' +
+                'position: relative !important; z-index: 5 !important;' +
+            '}' +
+            'html body #gameDetailScreen #gdTitle {' +
+                'text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95) !important;' +
+            '}' +
+            'html body #gameDetailScreen #gdSubtituloAnioDevV806 {' +
+                'color: rgba(255, 255, 255, 0.86) !important; ' +
+                'text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85) !important;' +
+            '}' +
+            'html body #gameDetailScreen #bloqueNotaFlotanteFichaV306 {' +
+                'text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85) !important;' +
             '}' +
 
             /* 2. Animación especial y elegante para el botón principal RESEÑAR */
@@ -73224,10 +73265,10 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
             '}' +
             'html body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] {' +
                 'position: relative !important; display: grid !important; grid-template-columns: 1fr 1fr !important; ' +
-                'align-items: center !important; width: 100% !important; ' +
-                'margin: 26px 0 18px 0 !important; padding: 0 !important; ' +
+                'align-items: center !important; max-width: none !important; ' +
+                'margin-top: 24px !important; margin-bottom: 18px !important; padding: 0 !important; ' +
                 'background: transparent !important; border: none !important; ' +
-                'border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important; ' +
+                'border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important; ' +
                 'box-shadow: none !important; box-sizing: border-box !important;' +
             '}' +
             'html body #gameDetailScreen [data-icono-tab-ficha] {' +
@@ -87607,12 +87648,12 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
 
         const origSetProp = btn.style.setProperty.bind(btn.style);
         const aplicarEstiloLimpio = function() {
-            origSetProp('background', 'linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.035) 100%)', 'important');
-            origSetProp('backdrop-filter', 'blur(12px) saturate(135%)', 'important');
-            origSetProp('-webkit-backdrop-filter', 'blur(12px) saturate(135%)', 'important');
-            origSetProp('border', '1px solid rgba(255, 255, 255, 0.13)', 'important');
-            origSetProp('border-radius', '12px', 'important');
-            origSetProp('box-shadow', 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.16)', 'important');
+            origSetProp('background', 'rgba(255, 255, 255, 0.08)', 'important');
+            origSetProp('backdrop-filter', 'blur(20px) saturate(170%)', 'important');
+            origSetProp('-webkit-backdrop-filter', 'blur(20px) saturate(170%)', 'important');
+            origSetProp('border', 'none', 'important');
+            origSetProp('border-radius', '14px', 'important');
+            origSetProp('box-shadow', '0 6px 20px rgba(0, 0, 0, 0.16)', 'important');
             origSetProp('color', '#ffffff', 'important');
         };
         aplicarEstiloLimpio();
