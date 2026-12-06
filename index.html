@@ -6854,14 +6854,16 @@ button:active:not(:disabled),
   /* =========================================================
      BARRA INFERIOR, AJUSTES Y MENÚS FLOTANTES
      ========================================================= */
-  html.cp-dark-mode:root body #globalBottomNav {
-    background: rgba(24, 26, 34, 0.76) !important;
-    background-color: rgba(24, 26, 34, 0.76) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  html.cp-dark-mode:root body #globalBottomNav,
+  html.cp-dark-mode:root body .bottom-nav.glass-panel {
+    background: rgba(28, 30, 40, 0.56) !important;
+    background-color: rgba(28, 30, 40, 0.56) !important;
+    background-image: none !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
     border: none !important;
     outline: none !important;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42) !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
   }
   html.cp-dark-mode:root body #globalBottomNav .nav-item,
   html.cp-dark-mode:root body #globalBottomNav button {
@@ -7126,7 +7128,7 @@ button:active:not(:disabled),
     'modalDetalleProgresionRPGV213'
   ]);
 
-  var EXCLUIR_SEL = /gameDetail|gd-|authBackground|authOverlay|initialPanel|loginPanel|registerPanel|hero-section|main-headline|sub-headline|top-logo|playerCardOverlay|playerCardModal|playerCardPopup|playerCardActions|modalTarjetaJugador|pcReview|pcGames|profileBanner|hype-card|grid-card|saga-cover|saga-tab|tema-banner|hilo-tema-banner|cp-dark-|cpUgc|btn-guardar-resena|btnAcceptTerms|btnCloseTerms|termsModal|cp-dm-cta-white|btnCrearTemaComunidadRestaurado|btn-resenar-protagonista|btn-split-opcion|modalDetalleResenaGrandeV13/i;
+  var EXCLUIR_SEL = /globalBottomNav|bottom-nav|gameDetail|gd-|authBackground|authOverlay|initialPanel|loginPanel|registerPanel|hero-section|main-headline|sub-headline|top-logo|playerCardOverlay|playerCardModal|playerCardPopup|playerCardActions|modalTarjetaJugador|pcReview|pcGames|profileBanner|hype-card|grid-card|saga-cover|saga-tab|tema-banner|hilo-tema-banner|cp-dark-|cpUgc|btn-guardar-resena|btnAcceptTerms|btnCloseTerms|termsModal|cp-dm-cta-white|btnCrearTemaComunidadRestaurado|btn-resenar-protagonista|btn-split-opcion|modalDetalleResenaGrandeV13/i;
   var PANEL_SEL = /panel|wrapper|scroll|body|html|overlay|screen|vista|pagina|container|content|drawer|header|topbar|top-bar|nav|actividad|activity|explore|search|notif|parati|busc|menu/i;
   var CONTENEDORES_BASE = ['html', 'body', '.app-wrapper', '#dashboardPanel', '#activityPanel', '#explorePanel', '#searchPanel', '#notificationsPanel', '#profilePanel', '#globalBottomNav'];
 
@@ -7735,6 +7737,7 @@ button:active:not(:disabled),
 
   function corregirUnElementoInline(el, forzar) {
     if (!el || el.nodeType !== 1 || !esModoOscuro()) return;
+    if (el.id === 'globalBottomNav') return;
     if (!forzar && procesados.has(el)) return;
     if (estaExcluidoRapido(el)) { procesados.add(el); return; }
 
@@ -7925,9 +7928,14 @@ button:active:not(:disabled),
     var muto = false;
 
     if (el.id === 'globalBottomNav') {
+      if (st.getPropertyValue('background') || st.getPropertyValue('background-color') || st.getPropertyValue('background-image')) {
+        st.removeProperty('background');
+        st.removeProperty('background-color');
+        st.removeProperty('background-image');
+        if (obsPaneles) obsPaneles.takeRecords();
+      }
       return;
     }
-
     var curBgi = (st.getPropertyValue('background-image') || '').trim().toLowerCase();
     if (!yaEsBase || (!sinImgFondo(curBgi) && curBgi.indexOf('url(') === -1)) {
       guardarBgOrig(el);
@@ -8480,7 +8488,7 @@ button:active:not(:disabled),
 
   function oscurecerSoloVisiblesRapido() {
     if (!esModoOscuro() || !document.body) return;
-    var idsPrioritarios = ['dashboardPanel', 'activityPanel', 'explorePanel', 'notificationsPanel', 'profilePanel', 'searchPanel', 'sideMenuBox', 'globalBottomNav'];
+    var idsPrioritarios = ['dashboardPanel', 'activityPanel', 'explorePanel', 'notificationsPanel', 'profilePanel', 'searchPanel', 'sideMenuBox'];
     for (var i = 0; i < idsPrioritarios.length; i++) {
       var el = document.getElementById(idsPrioritarios[i]);
       if (!el || el.classList.contains('hidden')) continue;
@@ -42322,13 +42330,20 @@ window.renderizarGaleriaMultimediaCompletaV64 = function(idJuego, tituloJuego) {
     const queryTrailer = encodeURIComponent((info.nombre || 'Juego') + ' trailer español');
     const queryMusic = encodeURIComponent((info.nombre || 'Juego') + ' soundtrack ost');
 
-    let html = '<style>@keyframes soundWave { 0%, 100% { height: 6px; } 50% { height: 22px; } } .eq-bar { width: 3px; background: white; border-radius: 3px; animation: soundWave 1.2s infinite ease-in-out; } .eq-bar:nth-child(1) { animation-delay: 0.0s; } .eq-bar:nth-child(2) { animation-delay: 0.2s; } .eq-bar:nth-child(3) { animation-delay: 0.4s; } .eq-bar:nth-child(4) { animation-delay: 0.6s; }</style>';
+    let html = '<style>' +
+        '@keyframes soundWave { 0%, 100% { height: 6px; } 50% { height: 22px; } } ' +
+        '@keyframes cpPlayPulseV812 { 0%, 100% { transform: scale(1); opacity: 0.90; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.75)); } 50% { transform: scale(1.16); opacity: 1; filter: drop-shadow(0 0 10px rgba(255,255,255,0.52)); } } ' +
+        '.eq-bar { width: 3px; background: #ffffff !important; border-radius: 3px; animation: soundWave 1.2s infinite ease-in-out; } ' +
+        '.eq-bar:nth-child(1) { animation-delay: 0.0s; } .eq-bar:nth-child(2) { animation-delay: 0.2s; } .eq-bar:nth-child(3) { animation-delay: 0.4s; } .eq-bar:nth-child(4) { animation-delay: 0.6s; } ' +
+        '#gdMultimediaGallery .cp-play-trailer-svg-v812 { position: relative; z-index: 2; width: 28px; height: 28px; border: none !important; outline: none !important; stroke: none !important; stroke-width: 0 !important; animation: cpPlayPulseV812 1.8s ease-in-out infinite; } ' +
+        '#gdMultimediaGallery .cp-play-trailer-svg-v812 path { fill: #ffffff !important; stroke: none !important; stroke-width: 0 !important; }' +
+    '</style>';
 
     html += '<div style="display: flex; gap: 10px; margin-bottom: 20px; width: 100%; padding: 0 15px; box-sizing: border-box;">';
-    html += '<div onclick="window.open(\'https://www.youtube.com/results?search_query=' + queryTrailer + '\', \'_blank\')" style="position: relative; overflow: hidden; flex: 1; height: 84px; border-radius: 12px; background-color: #0f172a; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: transform 0.2s;">' +
+    html += '<div onclick="window.open(\'https://www.youtube.com/results?search_query=' + queryTrailer + '\', \'_blank\')" style="position: relative; overflow: hidden; flex: 1; height: 84px; border-radius: 12px; background-color: #0f172a; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.28); transition: transform 0.2s;">' +
                 (urlTrailer ? '<img src="' + urlTrailer + '" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 0;">' : '') +
-                '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0.70) 100%); z-index: 1;"></div>' +
-                '<svg style="position: relative; z-index: 2;" width="28" height="28" viewBox="0 0 24 24" fill="white" filter="drop-shadow(0 2px 4px rgba(0,0,0,0.75))"><path d="M8 5v14l11-7z"/></svg>' +
+                '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.68) 100%); z-index: 1;"></div>' +
+                '<svg class="cp-play-trailer-svg-v812" width="28" height="28" viewBox="0 0 24 24"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>' +
                 '<span style="position: relative; z-index: 2; color: #ffffff; font-family: \'Outfit\', sans-serif; font-size: 0.76rem; font-weight: 800; margin-top: 5px; letter-spacing: 1px; text-shadow: 0 2px 6px rgba(0,0,0,0.95);">TRÁILER</span>' +
             '</div>';
     html += '<div onclick="window.open(\'https://music.youtube.com/search?q=' + queryMusic + '\', \'_blank\')" style="position: relative; overflow: hidden; flex: 1; height: 84px; border-radius: 12px; background-color: #0f172a; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: transform 0.2s;">' +
@@ -53837,6 +53852,9 @@ window.gestionarJuegosRelacionadosYCompactarFichaV106 = function() {
             '<div style="margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.07); text-align: center; font-family: \'Outfit\', sans-serif; font-size: 0.67rem; font-weight: 500; color: rgba(255, 255, 255, 0.36); letter-spacing: 0.3px;">' +
                 'Datos e imágenes proporcionados por <a href="https://www.igdb.com" target="_blank" rel="noopener noreferrer" style="color: rgba(255, 255, 255, 0.54); text-decoration: none; font-weight: 600;">IGDB</a>' +
             '</div>';
+        if (typeof window.sincronizarTemaBloqueRelacionadosV815 === 'function') {
+            window.sincronizarTemaBloqueRelacionadosV815();
+        }
     }
 
     // Ajustar alturas sin tocar los hijos internos de RESEÑAS para no interferir con visorGlobalResenasJuegoV12
@@ -72833,7 +72851,17 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
             const barra = gds.querySelector('[data-barra-tabs-ficha-v807="1"]');
             if (!barra || barra.offsetHeight <= 0) return;
 
-            // Medir distancia real a los laterales de #gameDetailScreen para eliminar márgenes por completo
+            // 1. Limpiar cualquier capa residual con degradado sobre la imagen de fondo
+            Array.from(gds.querySelectorAll('div')).forEach(function(el) {
+                if (el.id === 'gdBackground' || el.id === 'gdIconsContainer' || el.closest('#gdIconsContainer, #gdMultimediaGallery, [data-barra-tabs-ficha-v807="1"]')) return;
+                const bgImg = window.getComputedStyle(el).backgroundImage || '';
+                if (/gradient/i.test(bgImg)) {
+                    el.style.setProperty('background', 'transparent', 'important');
+                    el.style.setProperty('background-image', 'none', 'important');
+                }
+            });
+
+            // 2. Línea de pestañas de borde a borde lateral sin márgenes
             barra.style.setProperty('margin-left', '0px', 'important');
             barra.style.setProperty('margin-right', '0px', 'important');
             barra.style.setProperty('width', '100%', 'important');
@@ -72850,8 +72878,126 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
             barra.style.setProperty('margin-right', '-' + der + 'px', 'important');
             barra.style.setProperty('width', 'calc(100% + ' + (izq + der) + 'px)', 'important');
 
-            const corteY = Math.max(220, Math.round((rB.bottom - rG.top) + gds.scrollTop));
+            // 3. Cortar la imagen exactamente donde empieza la barra de pestañas
+            const corteY = Math.max(220, Math.round((rB.top - rG.top) + gds.scrollTop));
             gds.style.setProperty('--cp-alto-corte-ficha-v810', corteY + 'px');
+
+            // 4. Barra deslizante única fluida + colores en blanco roto / modo oscuro + marcado de Juegos Relacionados
+            let lineaAct = document.getElementById('cpLineaActivaTabsFichaV814');
+            if (!lineaAct) {
+                lineaAct = document.createElement('div');
+                lineaAct.id = 'cpLineaActivaTabsFichaV814';
+            }
+            if (lineaAct.parentElement !== barra) {
+                barra.appendChild(lineaAct);
+            }
+
+            const sincronizarColoresTabsV813 = function(forzarMulti) {
+                const esOscuro = document.documentElement.classList.contains('cp-dark-mode');
+                const colAct = esOscuro ? '#ffffff' : '#18181b';
+                const colInact = esOscuro ? 'rgba(255, 255, 255, 0.55)' : 'rgba(24, 24, 27, 0.50)';
+
+                let multiActiva = false;
+                if (typeof forzarMulti === 'boolean') {
+                    multiActiva = forzarMulti;
+                } else {
+                    const galMulti = document.getElementById('gdMultimediaGallery');
+                    multiActiva = Boolean(galMulti && galMulti.offsetParent !== null && window.getComputedStyle(galMulti).display !== 'none');
+                }
+
+                Array.from(barra.querySelectorAll('[data-icono-tab-ficha]')).forEach(function(bt) {
+                    const esMulti = bt.getAttribute('data-icono-tab-ficha') === 'multi';
+                    const activo = (esMulti === multiActiva);
+                    bt.style.setProperty('color', activo ? colAct : colInact, 'important');
+                    bt.style.setProperty('border-bottom', 'none', 'important');
+                });
+
+                lineaAct.style.setProperty('transform', multiActiva ? 'translateX(100%)' : 'translateX(0%)', 'important');
+            };
+
+            window.sincronizarTemaBloqueRelacionadosV815 = function() {
+                const sc = document.getElementById('gameDetailScreen');
+                if (!sc) return;
+                const esOscuro = document.documentElement.classList.contains('cp-dark-mode');
+                const aIgdb = sc.querySelector('a[href*="igdb.com"]');
+                if (!aIgdb) return;
+
+                // Subir desde el pie de IGDB hasta el contenedor completo de JUEGOS RELACIONADOS
+                let bloque = aIgdb.parentElement;
+                while (bloque && bloque.parentElement && bloque.parentElement !== sc) {
+                    const padre = bloque.parentElement;
+                    if (padre.querySelector('#gdTitle, #gdIconsContainer, [data-barra-tabs-ficha-v807="1"]')) break;
+                    bloque = padre;
+                }
+                if (!bloque || bloque === sc) return;
+
+                bloque.setAttribute('data-bloque-relacionados-ficha-v814', '1');
+
+                const bgBloque = esOscuro ? '#141414' : '#faf8f5';
+                const colBorde = esOscuro ? 'rgba(255, 255, 255, 0.08)' : 'rgba(24, 24, 27, 0.10)';
+                const colTexto = esOscuro ? '#ffffff' : '#18181b';
+                const colSecundario = esOscuro ? 'rgba(255, 255, 255, 0.62)' : '#52525b';
+                const colPie = esOscuro ? 'rgba(255, 255, 255, 0.36)' : '#71717a';
+                const colLink = esOscuro ? 'rgba(255, 255, 255, 0.58)' : '#3f3f46';
+
+                bloque.style.setProperty('background', bgBloque, 'important');
+                bloque.style.setProperty('background-color', bgBloque, 'important');
+                bloque.style.setProperty('border-top-color', colBorde, 'important');
+
+                Array.from(bloque.querySelectorAll('div, section, h2, h3, h4, span, button')).forEach(function(nd) {
+                    if (nd.contains(aIgdb) && nd !== bloque) return;
+                    if (nd.tagName === 'DIV' || nd.tagName === 'SECTION') {
+                        if (!nd.querySelector(':scope > img')) {
+                            const bgC = window.getComputedStyle(nd).backgroundColor || '';
+                            if (bgC && bgC !== 'rgba(0, 0, 0, 0)' && bgC !== 'transparent') {
+                                nd.style.setProperty('background', 'transparent', 'important');
+                                nd.style.setProperty('background-color', 'transparent', 'important');
+                            }
+                        }
+                    }
+                    if (/^VER\s+M[ÁA]S/i.test((nd.textContent || '').trim()) || nd.classList.contains('material-symbols-rounded')) {
+                        nd.style.setProperty('color', colSecundario, 'important');
+                    } else if (nd.tagName === 'H2' || nd.tagName === 'H3' || nd.tagName === 'H4' || nd.tagName === 'SPAN' || nd.tagName === 'BUTTON' || (nd.tagName === 'DIV' && nd.children.length === 0)) {
+                        nd.style.setProperty('color', colTexto, 'important');
+                    }
+                });
+
+                const pieIgdb = aIgdb.parentElement;
+                if (pieIgdb) {
+                    pieIgdb.style.setProperty('color', colPie, 'important');
+                    pieIgdb.style.setProperty('border-top-color', colBorde, 'important');
+                }
+                aIgdb.style.setProperty('color', colLink, 'important');
+            };
+
+            window._syncTabsTemaFichaV816 = sincronizarColoresTabsV813;
+            if (!window._obsTemaFichaV816 && typeof MutationObserver === 'function') {
+                window._obsTemaFichaV816 = new MutationObserver(function() {
+                    if (typeof window.sincronizarTemaBloqueRelacionadosV815 === 'function') {
+                        window.sincronizarTemaBloqueRelacionadosV815();
+                    }
+                    if (typeof window._syncTabsTemaFichaV816 === 'function') {
+                        window._syncTabsTemaFichaV816();
+                    }
+                });
+                window._obsTemaFichaV816.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+            }
+
+            sincronizarColoresTabsV813();
+            window.sincronizarTemaBloqueRelacionadosV815();
+            setTimeout(window.sincronizarTemaBloqueRelacionadosV815, 700);
+            setTimeout(window.sincronizarTemaBloqueRelacionadosV815, 1600);
+
+            if (!barra.dataset.hookTabsModoClaroV813) {
+                barra.dataset.hookTabsModoClaroV813 = '1';
+                barra.addEventListener('click', function(ev) {
+                    const btClick = ev.target && ev.target.closest ? ev.target.closest('[data-icono-tab-ficha]') : null;
+                    if (btClick) {
+                        sincronizarColoresTabsV813(btClick.getAttribute('data-icono-tab-ficha') === 'multi');
+                    }
+                    setTimeout(function() { sincronizarColoresTabsV813(); }, 60);
+                });
+            }
         };
         alinearLineaYCorteFondoV811();
         requestAnimationFrame(alinearLineaYCorteFondoV811);
@@ -73123,25 +73269,19 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
             '}' +
             'html body #gameDetailScreen #gdBackground {' +
                 'position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: auto !important; ' +
-                'width: 100% !important; height: var(--cp-alto-corte-ficha-v810, 560px) !important; max-height: none !important; ' +
+                'width: 100% !important; height: var(--cp-alto-corte-ficha-v810, 540px) !important; max-height: none !important; ' +
                 'background-size: cover !important; background-position: center top !important; ' +
                 'transform: none !important; filter: none !important; -webkit-filter: none !important; ' +
+                'mask-image: none !important; -webkit-mask-image: none !important; ' +
                 'overflow: hidden !important; clip-path: inset(0) !important; ' +
-                'transition: none !important; opacity: 0.78 !important; pointer-events: none !important; z-index: 1 !important;' +
+                'background-color: #141414 !important; transition: none !important; opacity: 1 !important; pointer-events: none !important; z-index: 1 !important;' +
             '}' +
             'html body #gameDetailScreen #gdBackground::before {' +
-                'display: none !important; content: none !important;' +
+                'display: none !important; content: none !important; background: none !important;' +
             '}' +
-            /* Degradado con ligera transparencia desde la línea de pestañas hacia arriba */
             'html body #gameDetailScreen #gdBackground::after {' +
                 'content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; ' +
-                'background: linear-gradient(180deg, ' +
-                    'rgba(20, 20, 20, 0.10) 0%, ' +
-                    'rgba(20, 20, 20, 0.30) 46%, ' +
-                    'rgba(20, 20, 20, 0.62) 78%, ' +
-                    'rgba(20, 20, 20, 0.80) 100%' +
-                ') !important; ' +
-                'pointer-events: none !important; z-index: 2 !important;' +
+                'background: rgba(0, 0, 0, 0.24) !important; pointer-events: none !important; z-index: 2 !important;' +
             '}' +
             'html body #gameDetailScreen::before, ' +
             'html body #gameDetailScreen::after {' +
@@ -73251,9 +73391,16 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
                 'background: rgba(255, 255, 255, 0.06) !important; background-color: rgba(255, 255, 255, 0.06) !important; ' +
                 'border: none !important; box-shadow: none !important; ' +
                 'color: rgba(255, 255, 255, 0.92) !important; font-family: "Outfit", sans-serif !important; ' +
-                'font-size: 0.74rem !important; font-weight: 600 !important; cursor: pointer !important; ' +
+                'font-size: 0.74rem !important; font-weight: 400 !important; cursor: pointer !important; ' +
                 'text-align: left !important; line-height: 1.2 !important; pointer-events: auto !important; ' +
                 'transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease !important;' +
+            '}' +
+            'html body #gameDetailScreen .chip-ficha-tecnica-v108 span:not(.material-symbols-rounded) {' +
+                'font-weight: 400 !important;' +
+            '}' +
+            'html body #gameDetailScreen .game-meta-grid .ficha-item > :first-child, ' +
+            'html body #gameDetailScreen .game-meta-grid .ficha-item > :first-child * {' +
+                'font-weight: 500 !important; letter-spacing: 0.8px !important;' +
             '}' +
             'html body #gameDetailScreen .chip-ficha-tecnica-v108:active {' +
                 'transform: scale(0.95) !important; background: rgba(255, 255, 255, 0.14) !important; ' +
@@ -73268,13 +73415,26 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
                 'align-items: center !important; max-width: none !important; ' +
                 'margin-top: 24px !important; margin-bottom: 18px !important; padding: 0 !important; ' +
                 'background: transparent !important; border: none !important; ' +
-                'border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important; ' +
+                'border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important; ' +
                 'box-shadow: none !important; box-sizing: border-box !important;' +
             '}' +
             'html body #gameDetailScreen [data-icono-tab-ficha] {' +
-                'display: inline-flex !important; align-items: center !important; justify-content: center !important; ' +
-                'gap: 6px !important; width: 100% !important; padding: 8px 4px 12px 4px !important; ' +
-                'margin: 0 0 -1px 0 !important; box-sizing: border-box !important;' +
+                'position: relative !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; ' +
+                'gap: 6px !important; width: 100% !important; padding: 15px 4px 13px 4px !important; ' +
+                'margin: 0 !important; border: none !important; border-bottom: none !important; ' +
+                'box-shadow: none !important; box-sizing: border-box !important;' +
+            '}' +
+            'html body #gameDetailScreen [data-icono-tab-ficha]::after {' +
+                'display: none !important; content: none !important;' +
+            '}' +
+            'html body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] > :not([data-icono-tab-ficha]):not(#cpLineaActivaTabsFichaV814) {' +
+                'display: none !important;' +
+            '}' +
+            'html body #gameDetailScreen #cpLineaActivaTabsFichaV814 {' +
+                'position: absolute !important; left: 0 !important; bottom: -1px !important; ' +
+                'width: 50% !important; height: 1px !important; border-radius: 0px !important; ' +
+                'background: #ffffff !important; pointer-events: none !important; z-index: 4 !important; ' +
+                'transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1) !important;' +
             '}' +
             'html body #gameDetailScreen [data-icono-tab-ficha]::before {' +
                 'position: static !important; width: auto !important; height: auto !important; ' +
@@ -73284,7 +73444,97 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
                 'text-transform: none !important; letter-spacing: normal !important; -webkit-font-smoothing: antialiased !important;' +
             '}' +
             'html body #gameDetailScreen [data-icono-tab-ficha="ficha"]::before { content: "description" !important; }' +
-            'html body #gameDetailScreen [data-icono-tab-ficha="multi"]::before { content: "photo_library" !important; }';
+            'html body #gameDetailScreen [data-icono-tab-ficha="multi"]::before { content: "photo_library" !important; }' +
+
+            /* Botones glass ligeramente ahumados para leerse bien sobre la imagen sin degradado */
+            'html body #gameDetailScreen #filaEstadoYPapeleraV295, ' +
+            'html body #gameDetailScreen #gdIconsContainer .action-buttons-row button, ' +
+            'html body #gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button, ' +
+            'html body #gameDetailScreen #gdIconsContainer > div > button:not(#btnEstrellaFavFlotanteV306):not(.papelera-coleccion-roja), ' +
+            'html body #gameDetailScreen #bloqueNotaFlotanteFichaV306 button {' +
+                'background: rgba(15, 17, 22, 0.42) !important; ' +
+                'backdrop-filter: blur(18px) saturate(150%) !important; -webkit-backdrop-filter: blur(18px) saturate(150%) !important; ' +
+                'border: none !important;' +
+            '}' +
+
+            /* Fondo sólido en la barra de pestañas según tema (corta limpiamente la imagen superior) */
+            'html.cp-dark-mode body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] {' +
+                'background: #141414 !important; border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;' +
+            '}' +
+
+            /* MODO CLARO: blanco roto (#faf8f5) uniforme en pestañas, ficha y juegos relacionados; modo oscuro sin cambios */
+            'html:not(.cp-dark-mode) body #gameDetailScreen {' +
+                'background: #faf8f5 !important; background-color: #faf8f5 !important; color: #18181b !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] {' +
+                'background: #faf8f5 !important; background-color: #faf8f5 !important; ' +
+                'border-bottom: 1px solid rgba(24, 24, 27, 0.12) !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen #cpLineaActivaTabsFichaV814 {' +
+                'background: #18181b !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] ~ *, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen div:has(> div > a[href*="igdb.com"]), ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-bloque-relacionados-ficha-v814="1"] {' +
+                'background: #faf8f5 !important; background-color: #faf8f5 !important; ' +
+                'color: #18181b !important; border-top-color: rgba(24, 24, 27, 0.10) !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] ~ * *, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen div:has(> div > a[href*="igdb.com"]) *, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-bloque-relacionados-ficha-v814="1"] * {' +
+                'border-top-color: rgba(24, 24, 27, 0.10) !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] ~ * h2, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] ~ * h3, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] ~ * h4, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] ~ * p, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] ~ * div, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] ~ * span, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-barra-tabs-ficha-v807="1"] ~ * button, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen div:has(> div > a[href*="igdb.com"]) h2, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen div:has(> div > a[href*="igdb.com"]) h3, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen div:has(> div > a[href*="igdb.com"]) h4, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen div:has(> div > a[href*="igdb.com"]) div, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen div:has(> div > a[href*="igdb.com"]) span, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen div:has(> div > a[href*="igdb.com"]) button, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-bloque-relacionados-ficha-v814="1"] h2, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-bloque-relacionados-ficha-v814="1"] h3, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-bloque-relacionados-ficha-v814="1"] div, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-bloque-relacionados-ficha-v814="1"] span, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen [data-bloque-relacionados-ficha-v814="1"] button, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen #gdDescription, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen .game-description {' +
+                'color: #18181b !important; opacity: 1 !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen .game-meta-grid .ficha-item > :first-child, ' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen .game-meta-grid .ficha-item > :first-child * {' +
+                'color: #18181b !important; opacity: 1 !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen .game-meta-grid .ficha-item svg {' +
+                'color: #18181b !important; filter: brightness(0) !important; opacity: 0.92 !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen .chip-ficha-tecnica-v108 {' +
+                'background: rgba(24, 24, 27, 0.065) !important; background-color: rgba(24, 24, 27, 0.065) !important; ' +
+                'border: none !important; color: #18181b !important; opacity: 1 !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen .chip-ficha-tecnica-v108:active {' +
+                'background: rgba(24, 24, 27, 0.14) !important; color: #000000 !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen .chip-ficha-tecnica-v108 .material-symbols-rounded {' +
+                'color: rgba(24, 24, 27, 0.50) !important; opacity: 1 !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen div:has(> a[href*="igdb.com"]) {' +
+                'color: #71717a !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen a[href*="igdb.com"] {' +
+                'color: #3f3f46 !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen #gdMultimediaGallery span {' +
+                'color: #ffffff !important;' +
+            '}' +
+            'html:not(.cp-dark-mode) body #gameDetailScreen #gdMultimediaGallery p {' +
+                'color: #52525b !important;' +
+            '}';
         document.head.appendChild(stBgUnico);
     }
 
