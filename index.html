@@ -4367,33 +4367,54 @@ button:active:not(:disabled),
   }
 
   /* =========================================================
-     2. NOTIFICACIÓN DE EXPERIENCIA: CÁPSULA GLASS ESTILO ESTADO
+     2. SISTEMA UNIFICADO DE NOTIFICACIONES GLASS SIN BORDES
      ========================================================= */
-  .cp-xp-toast-modern {
+  .cp-notif-glass-v834,
+  .cp-xp-toast-modern,
+  #contenedorToastsRPGV212 > div,
+  #toastCampanaBlancoGlassV472,
+  #loaderAccionColeccionGlassV485,
+  #toastRachaDiariaAutomaticaV490 {
     width: auto !important;
-    min-width: 230px !important;
-    max-width: 325px !important;
-    padding: 10px 18px 10px 15px !important;
+    min-width: 220px !important;
+    max-width: 326px !important;
+    padding: 11px 18px 11px 15px !important;
     gap: 11px !important;
     display: inline-flex !important;
     align-items: center !important;
-    background: rgba(255, 255, 255, 0.92) !important;
-    background-color: rgba(255, 255, 255, 0.92) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    background-color: rgba(255, 255, 255, 0.78) !important;
     background-image: none !important;
-    backdrop-filter: blur(18px) saturate(165%) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
-    border: 1px solid rgba(15, 23, 42, 0.08) !important;
-    border-radius: 999px !important;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: 26px !important;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14) !important;
     color: #0f172a !important;
     font-family: "Outfit", sans-serif !important;
     box-sizing: border-box !important;
   }
-  html.cp-dark-mode:root body .cp-xp-toast-modern {
-    background: rgba(30, 32, 42, 0.92) !important;
-    background-color: rgba(30, 32, 42, 0.92) !important;
-    border-color: rgba(255, 255, 255, 0.12) !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+
+  html.cp-dark-mode:root body .cp-notif-glass-v834,
+  html.cp-dark-mode:root body .cp-xp-toast-modern,
+  html.cp-dark-mode:root body #contenedorToastsRPGV212 > div,
+  html.cp-dark-mode:root body #toastCampanaBlancoGlassV472,
+  html.cp-dark-mode:root body #loaderAccionColeccionGlassV485,
+  html.cp-dark-mode:root body #toastRachaDiariaAutomaticaV490 {
+    background: rgba(24, 26, 36, 0.80) !important;
+    background-color: rgba(24, 26, 36, 0.80) !important;
+    border: none !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48) !important;
+    color: #f4f4f6 !important;
+  }
+
+  html.cp-dark-mode:root body #contenedorToastsRPGV212 > div [style*="#0f172a"],
+  html.cp-dark-mode:root body #contenedorToastsRPGV212 > div [style*="#1e293b"],
+  html.cp-dark-mode:root body #contenedorToastsRPGV212 > div [style*="#2c2826"],
+  html.cp-dark-mode:root body #toastCampanaBlancoGlassV472 [style*="#0f172a"],
+  html.cp-dark-mode:root body #loaderAccionColeccionGlassV485 [style*="#0f172a"],
+  html.cp-dark-mode:root body #toastRachaDiariaAutomaticaV490 [style*="#1e293b"] {
     color: #f4f4f6 !important;
   }
 
@@ -4455,6 +4476,42 @@ button:active:not(:disabled),
   }
   html.cp-dark-mode:root body .cp-xp-desc-modern {
     color: #f4f4f6 !important;
+  }
+
+  /* Celebraciones de Logros, Subida de Nivel, Clase y Rango: mismo glass translúcido sin bordes */
+  #overlayCelebracionLogroV821 .cp-logro-modal-card,
+  #overlayCelebracionAscensoRPGV217 > div {
+    background: rgba(255, 255, 255, 0.78) !important;
+    background-color: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border: none !important;
+    outline: none !important;
+    border-radius: 26px !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+    color: #1c1917 !important;
+  }
+
+  html.cp-dark-mode:root body #overlayCelebracionLogroV821 .cp-logro-modal-card,
+  html.cp-dark-mode:root body #overlayCelebracionAscensoRPGV217 > div {
+    background: rgba(24, 26, 36, 0.80) !important;
+    background-color: rgba(24, 26, 36, 0.80) !important;
+    border: none !important;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.54) !important;
+    color: #f4f4f6 !important;
+  }
+
+  html.cp-dark-mode:root body #overlayCelebracionAscensoRPGV217 h2 {
+    color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #overlayCelebracionAscensoRPGV217 p {
+    color: rgba(244, 244, 246, 0.76) !important;
+  }
+
+  #overlayCelebracionLogroV821 .cp-logro-btn-sec,
+  #overlayCelebracionAscensoRPGV217 #btnCerrarCelebracionAscensoRPGV217 {
+    border: none !important;
+    outline: none !important;
   }
 
   /* =========================================================
@@ -4867,7 +4924,7 @@ button:active:not(:disabled),
       var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (!txt || txt.length > 260) continue;
       if (/JUGANDO\s+AHORA|JUEGO\s+COMPLETADO|LOGRO\s+DESBLOQUEADO|LOGRO\s+DENEGADO/i.test(txt)) continue;
-      if (!/(EXPERIENCIA\s+DE\s+(CLASE|RECONOCIMIENTO)|\+\d+\s*XP)/i.test(txt)) continue;
+      if (!/(EXPERIENCIA\s+DE\s+(CLASE|RECONOCIMIENTO)|[+-]\d+\s*XP|RESE[ÑN]A\s+(PUBLICADA|ELIMINADA))/i.test(txt)) continue;
 
       var enContenedorToast = Boolean(el.parentElement && el.parentElement.id === 'contenedorToastsRPGV212');
       var cs = window.getComputedStyle(el);
@@ -76790,11 +76847,12 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         RPG.restaurarIdentidadVisualDesdeDoc(dataU);
 
         if (rpgRemoto.eventosUnicosOtorgados && typeof rpgRemoto.eventosUnicosOtorgados === 'object') {
-            RPG.estadoUsuario.eventosUnicosOtorgados = Object.assign(
-                {},
-                RPG.estadoUsuario.eventosUnicosOtorgados || {},
-                rpgRemoto.eventosUnicosOtorgados
-            );
+            const evLimpios = {};
+            Object.keys(rpgRemoto.eventosUnicosOtorgados).forEach(function(k) {
+                const v = rpgRemoto.eventosUnicosOtorgados[k];
+                if (v && typeof v === 'object') evLimpios[k] = v;
+            });
+            RPG.estadoUsuario.eventosUnicosOtorgados = evLimpios;
         }
 
         if (rpgRemoto.misionesEstado && typeof rpgRemoto.misionesEstado === 'object') {
@@ -76814,37 +76872,19 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                 secundariasIds: remEsHoy ? (mRem.secundariasIds || []) : (locEsHoy ? (mLoc.secundariasIds || []) : []),
                 principalesIds: remEsHoy ? (mRem.principalesIds || []) : (locEsHoy ? (mLoc.principalesIds || []) : []),
                 expedicionesBaseHoyIds: remEsHoy ? (mRem.expedicionesBaseHoyIds || []) : (locEsHoy ? (mLoc.expedicionesBaseHoyIds || []) : []),
-                progresoDiario: remEsHoy
-                    ? Object.assign({}, locEsHoy ? (mLoc.progresoDiario || {}) : {}, mRem.progresoDiario || {})
-                    : (locEsHoy ? (mLoc.progresoDiario || {}) : {}),
-                reclamadasDiarias: remEsHoy
-                    ? Object.assign({}, locEsHoy ? (mLoc.reclamadasDiarias || {}) : {}, mRem.reclamadasDiarias || {})
-                    : (locEsHoy ? (mLoc.reclamadasDiarias || {}) : {}),
-                pasosExpedicionesHoy: remEsHoy
-                    ? Object.assign({}, locEsHoy ? (mLoc.pasosExpedicionesHoy || {}) : {}, mRem.pasosExpedicionesHoy || {})
-                    : (locEsHoy ? (mLoc.pasosExpedicionesHoy || {}) : {}),
-                fichasNoMiasVistasHoyIds: remEsHoy
-                    ? Array.from(new Set([].concat(locEsHoy ? (mLoc.fichasNoMiasVistasHoyIds || []) : [], mRem.fichasNoMiasVistasHoyIds || [])))
-                    : (locEsHoy ? (mLoc.fichasNoMiasVistasHoyIds || []) : []),
-                progresoSemanal: remEsSem
-                    ? Object.assign({}, locEsSem ? (mLoc.progresoSemanal || {}) : {}, mRem.progresoSemanal || {})
-                    : (locEsSem ? (mLoc.progresoSemanal || {}) : {}),
-                reclamadasSemanales: remEsSem
-                    ? Object.assign({}, locEsSem ? (mLoc.reclamadasSemanales || {}) : {}, mRem.reclamadasSemanales || {})
-                    : (locEsSem ? (mLoc.reclamadasSemanales || {}) : {}),
-                likesAjenosDadosSemana: remEsSem
-                    ? Math.max(Number(locEsSem ? mLoc.likesAjenosDadosSemana : 0) || 0, Number(mRem.likesAjenosDadosSemana) || 0)
-                    : (locEsSem ? (Number(mLoc.likesAjenosDadosSemana) || 0) : 0),
-                progresoMensual: remEsMes
-                    ? Object.assign({}, locEsMes ? (mLoc.progresoMensual || {}) : {}, mRem.progresoMensual || {})
-                    : (locEsMes ? (mLoc.progresoMensual || {}) : {}),
-                reclamadasMensuales: remEsMes
-                    ? Object.assign({}, locEsMes ? (mLoc.reclamadasMensuales || {}) : {}, mRem.reclamadasMensuales || {})
-                    : (locEsMes ? (mLoc.reclamadasMensuales || {}) : {}),
-                progresoEspeciales: Object.assign({}, mLoc.progresoEspeciales || {}, mRem.progresoEspeciales || {}),
-                reclamadasEspeciales: Object.assign({}, mLoc.reclamadasEspeciales || {}, mRem.reclamadasEspeciales || {}),
-                diasCompletadosMes: Object.assign({}, mLoc.diasCompletadosMes || {}, mRem.diasCompletadosMes || {}),
-                registroDiasActividad: Object.assign({}, mLoc.registroDiasActividad || {}, mRem.registroDiasActividad || {}),
+                progresoDiario: remEsHoy ? Object.assign({}, mRem.progresoDiario || {}) : (locEsHoy ? (mLoc.progresoDiario || {}) : {}),
+                reclamadasDiarias: remEsHoy ? Object.assign({}, mRem.reclamadasDiarias || {}) : (locEsHoy ? (mLoc.reclamadasDiarias || {}) : {}),
+                pasosExpedicionesHoy: remEsHoy ? Object.assign({}, mRem.pasosExpedicionesHoy || {}) : (locEsHoy ? (mLoc.pasosExpedicionesHoy || {}) : {}),
+                fichasNoMiasVistasHoyIds: remEsHoy ? (Array.isArray(mRem.fichasNoMiasVistasHoyIds) ? mRem.fichasNoMiasVistasHoyIds.slice() : []) : (locEsHoy ? (mLoc.fichasNoMiasVistasHoyIds || []) : []),
+                progresoSemanal: remEsSem ? Object.assign({}, mRem.progresoSemanal || {}) : (locEsSem ? (mLoc.progresoSemanal || {}) : {}),
+                reclamadasSemanales: remEsSem ? Object.assign({}, mRem.reclamadasSemanales || {}) : (locEsSem ? (mLoc.reclamadasSemanales || {}) : {}),
+                likesAjenosDadosSemana: remEsSem ? (Number(mRem.likesAjenosDadosSemana) || 0) : (locEsSem ? (Number(mLoc.likesAjenosDadosSemana) || 0) : 0),
+                progresoMensual: remEsMes ? Object.assign({}, mRem.progresoMensual || {}) : (locEsMes ? (mLoc.progresoMensual || {}) : {}),
+                reclamadasMensuales: remEsMes ? Object.assign({}, mRem.reclamadasMensuales || {}) : (locEsMes ? (mLoc.reclamadasMensuales || {}) : {}),
+                progresoEspeciales: Object.assign({}, mRem.progresoEspeciales || {}),
+                reclamadasEspeciales: Object.assign({}, mRem.reclamadasEspeciales || {}),
+                diasCompletadosMes: Object.assign({}, mRem.diasCompletadosMes || {}),
+                registroDiasActividad: Object.assign({}, mRem.registroDiasActividad || {}),
                 historialPreguntasRecientes: Array.isArray(mRem.historialPreguntasRecientes) && mRem.historialPreguntasRecientes.length > 0
                     ? mRem.historialPreguntasRecientes
                     : (mLoc.historialPreguntasRecientes || []),
@@ -76887,8 +76927,25 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             else sumaXpClaseEventos += Number(ev.xp) || 0;
         });
 
-        const xpClase = Math.max(Number(rpgRemoto.claseXpTotal || 0), Number(RPG.estadoUsuario.claseXpTotal || 0), sumaXpClaseEventos);
-        const xpRec = Math.max(Number(rpgRemoto.reconocimientoXpTotal || 0), Number(RPG.estadoUsuario.reconocimientoXpTotal || 0), sumaXpRecEventos);
+        const tieneClaseRem = (rpgRemoto.claseXpTotal !== undefined && rpgRemoto.claseXpTotal !== null);
+        const tieneRecRem = (rpgRemoto.reconocimientoXpTotal !== undefined && rpgRemoto.reconocimientoXpTotal !== null);
+        const recAntes = Number(RPG.estadoUsuario.reconocimientoXpTotal || 0);
+
+        const xpClase = tieneClaseRem
+            ? Math.max(0, Number(rpgRemoto.claseXpTotal) || 0)
+            : Math.max(Number(RPG.estadoUsuario.claseXpTotal || 0), sumaXpClaseEventos);
+        const xpRec = tieneRecRem
+            ? Math.max(0, Number(rpgRemoto.reconocimientoXpTotal) || 0)
+            : Math.max(Number(RPG.estadoUsuario.reconocimientoXpTotal || 0), sumaXpRecEventos);
+
+        if (RPG._hidratadoDesdeFirestore && tieneRecRem && xpRec < recAntes) {
+            window._tsAccionUsuarioParaLogrosV485 = Date.now();
+            setTimeout(function() {
+                if (typeof RPG.verificarCambiosEnTodosLosLogrosYNivelesV461 === 'function') {
+                    RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(true);
+                }
+            }, 180);
+        }
 
         const calcClase = RPG.calcularEstadoNivelDesdeXpTotal(xpClase);
         const calcRec = RPG.calcularEstadoNivelDesdeXpTotal(xpRec);
@@ -76932,6 +76989,12 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                 const parsed = JSON.parse(rawLocal);
                 if (parsed && typeof parsed === 'object') {
                     Object.assign(RPG.estadoUsuario, parsed);
+                    if (RPG.estadoUsuario.eventosUnicosOtorgados && typeof RPG.estadoUsuario.eventosUnicosOtorgados === 'object') {
+                        Object.keys(RPG.estadoUsuario.eventosUnicosOtorgados).forEach(function(k) {
+                            const v = RPG.estadoUsuario.eventosUnicosOtorgados[k];
+                            if (!v || typeof v !== 'object') delete RPG.estadoUsuario.eventosUnicosOtorgados[k];
+                        });
+                    }
                 }
             }
         } catch (e) {}
@@ -76954,6 +77017,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                     onSnapshot(refUser, function(docSnap) {
                         if (docSnap && docSnap.exists()) {
                             const esEcoLocal = Boolean(docSnap.metadata && docSnap.metadata.hasPendingWrites);
+                            if (esEcoLocal || Date.now() < (RPG._ignorarSnapshotHastaV838 || 0)) return;
                             RPG.aplicarDatosRemotosEnMemoria(docSnap.data() || {}, miUid);
                             RPG.sincronizarUIconEstadoActual();
                             if (typeof RPG.sincronizarDOMLogrosEnPerfilYEditar === 'function') {
@@ -76989,6 +77053,12 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         }
 
         const st = RPG.estadoUsuario;
+        if (st.eventosUnicosOtorgados && typeof st.eventosUnicosOtorgados === 'object') {
+            Object.keys(st.eventosUnicosOtorgados).forEach(function(k) {
+                const v = st.eventosUnicosOtorgados[k];
+                if (!v || typeof v !== 'object') delete st.eventosUnicosOtorgados[k];
+            });
+        }
         const calcClase = RPG.calcularEstadoNivelDesdeXpTotal(st.claseXpTotal);
         const calcRec = RPG.calcularEstadoNivelDesdeXpTotal(st.reconocimientoXpTotal);
         const infoClase = RPG.obtenerInfoClaseActual(st.claseFamiliaId, calcClase.nivel);
@@ -77056,8 +77126,21 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                     payloadGuardar.avatarUrl = elAv.src;
                 }
 
-                RPG._pausarRenderTablonHastaV797 = Math.max(RPG._pausarRenderTablonHastaV797 || 0, Date.now() + 2200);
-                await setDoc(doc(db, 'users', miUid), payloadGuardar, { merge: true });
+                RPG._pausarRenderTablonHastaV797 = Math.max(RPG._pausarRenderTablonHastaV797 || 0, Date.now() + 2500);
+                RPG._ignorarSnapshotHastaV838 = Math.max(RPG._ignorarSnapshotHastaV838 || 0, Date.now() + 2800);
+                const payloadLimpio = JSON.parse(JSON.stringify(payloadGuardar));
+                const refUserSave = doc(db, 'users', miUid);
+                if (typeof updateDoc === 'function') {
+                    await updateDoc(refUserSave, payloadLimpio).catch(function() {
+                        return setDoc(refUserSave, payloadLimpio, { mergeFields: Object.keys(payloadLimpio) }).catch(function() {
+                            return setDoc(refUserSave, payloadLimpio, { merge: true });
+                        });
+                    });
+                } else {
+                    await setDoc(refUserSave, payloadLimpio, { mergeFields: Object.keys(payloadLimpio) }).catch(function() {
+                        return setDoc(refUserSave, payloadLimpio, { merge: true });
+                    });
+                }
             } catch (err) {
                 console.warn('Error guardando progreso RPG en Firestore:', err);
             }
@@ -77696,7 +77779,13 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                 actualizado: Date.now()
             });
 
-            await setDoc(refDest, { rpg: nuevoRpgDest }, { merge: true });
+            if (typeof updateDoc === 'function') {
+                await updateDoc(refDest, { rpg: nuevoRpgDest }).catch(function() {
+                    return setDoc(refDest, { rpg: nuevoRpgDest }, { merge: true });
+                });
+            } else {
+                await setDoc(refDest, { rpg: nuevoRpgDest }, { merge: true });
+            }
         } catch (err) {
             console.warn('Aviso actualizando Reconocimiento remoto:', err);
         }
@@ -77739,6 +77828,11 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             }
 
             await RPG.actualizarReconocimientoUsuarioRemoto(destUid, 'rec_' + idLow, xpGanada, Boolean(opciones.eliminar === true));
+            if (opciones.eliminar === true && (tipoLow.indexOf('like_') !== -1 || idLow.indexOf('like_') === 0)) {
+                if (typeof RPG.reconciliarProgresoOrganicoV831 === 'function') {
+                    RPG.reconciliarProgresoOrganicoV831({ unlikeDado: true, tipo: 'unlike', forzarPorBorrado: true });
+                }
+            }
             return res;
         };
     }
@@ -77970,7 +78064,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
 
     // 2. CATÁLOGO DE MISIONES DIARIAS (HÁBITOS SANOS) Y EXPEDICIONES A CONTENIDO AJENO
     RPG.POOL_MISIONES_PRINCIPALES = [
-        { id: 'dia_resena',          icono: 'resena',     titulo: 'El veredicto del crítico', desc: 'Escribe y publica hoy una reseña completa (mín. 40 caracteres) valorando un juego.', meta: 1, xpClase: 35, xpRec: 0 },
+        { id: 'dia_resena',          icono: 'resena',     titulo: 'El veredicto del crítico', desc: 'Escribe y publica hoy una reseña valorando un juego.', meta: 1, xpClase: 35, xpRec: 0 },
         { id: 'dia_pregunta',        icono: 'explorar',   titulo: 'Consulta al Oráculo',      desc: 'Responde hoy a La Pregunta del Día en el Tablón de Misiones.', meta: 1, xpClase: 30, xpRec: 0 },
         { id: 'dia_quiz',            icono: 'explorar',   titulo: 'Afinidad del Destino',     desc: 'Realiza el Quiz o consulta tus recomendaciones del Quiz en Explorar.', meta: 1, xpClase: 30, xpRec: 0 }
     ];
@@ -78447,7 +78541,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
 
             if (t.closest('#btnPublicarCriticaV69, .btn-guardar-resena-glass')) {
                 const area = document.getElementById('textareaNuevaCriticaV69') || document.querySelector('#modalEscribirResenaNuevoV69 textarea');
-                if (!area || (area.value || '').trim().length >= 20) {
+                if (!area || (area.value || '').trim().length >= 1) {
                     RPG.registrarProgresoMision('dia_resena', 1, false);
                     if (typeof RPG.marcarDiaDeActividadParaSemanalesYMensuales === 'function') {
                         RPG.marcarDiaDeActividadParaSemanalesYMensuales('resena');
@@ -78953,6 +79047,17 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                 });
             }
 
+            vistos.recNivel = calcRec.nivel;
+            vistos.recTitulo = infoR.nombre;
+            huboCambio = true;
+        }
+
+        if (calcClase.nivel < nivelPrevioClase) {
+            vistos.claseNivel = calcClase.nivel;
+            vistos.claseTitulo = infoC.tituloActual;
+            huboCambio = true;
+        }
+        if (calcRec.nivel < nivelPrevioRec) {
             vistos.recNivel = calcRec.nivel;
             vistos.recTitulo = infoR.nombre;
             huboCambio = true;
@@ -80465,6 +80570,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
 
         const contarDiasEnSemana = function(mapaFechas) {
             return Object.keys(mapaFechas || {}).filter(function(f) {
+                if (!mapaFechas[f]) return false;
                 const ms = new Date(f + 'T00:00:00').getTime();
                 const diffDias = Math.round((fHoyMs - ms) / 86400000);
                 return diffDias >= 0 && diffDias < 7;
@@ -80472,6 +80578,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         };
         const contarDiasEnMes = function(mapaFechas) {
             return Object.keys(mapaFechas || {}).filter(function(f) {
+                if (!mapaFechas[f]) return false;
                 return f.indexOf(mes) === 0;
             }).length;
         };
@@ -80628,7 +80735,356 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             { ok: expMesCount >= 8, texto: 'Completa y reclama 8 Expediciones de exploración este mes (' + Math.min(8, expMesCount) + '/8)' }
         ]);
 
+        // En sincronización pasiva / recarga: activa la misión si hoy hay reseña o limpia restos SIN restar jamás XP
+        const datosListos = Boolean(RPG._hidratadoDesdeFirestore && (window._sincronizacionInicialFirebaseCompletadaV30 || Object.keys(window.miColeccionActiva || {}).length > 0));
+        if (datosListos && !RPG._enReconciliacionOrganicaV831 && typeof RPG.contarResenasRealesPublicadasHoyV831 === 'function') {
+            const hayResenaHoy = RPG.contarResenasRealesPublicadasHoyV831() > 0;
+            const diaResActivaHoy = (mEst.principalesIds || []).indexOf('dia_resena') !== -1 || (mEst.secundariasIds || []).indexOf('dia_resena') !== -1;
+            const claveEvDiaRes = 'mis_dia_' + hoy + '_dia_resena';
+            const evsMap = (RPG.estadoUsuario && RPG.estadoUsuario.eventosUnicosOtorgados) || {};
+            const diaResMarcada = Boolean(Number(mEst.progresoDiario && mEst.progresoDiario.dia_resena) > 0 || (mEst.reclamadasDiarias && mEst.reclamadasDiarias.dia_resena) || (reg.resena && reg.resena[hoy]) || evsMap[claveEvDiaRes]);
+
+            if (hayResenaHoy) {
+                let huboActivacion = false;
+                if (!reg.resena[hoy]) {
+                    reg.resena[hoy] = true;
+                    huboActivacion = true;
+                }
+                if (diaResActivaHoy && !mEst.reclamadasDiarias.dia_resena && Number(mEst.progresoDiario.dia_resena || 0) < 1) {
+                    mEst.progresoDiario.dia_resena = 1;
+                    huboActivacion = true;
+                }
+                if (huboActivacion && !RPG._guardandoActivacionResenaV832) {
+                    RPG._guardandoActivacionResenaV832 = true;
+                    setTimeout(function() {
+                        RPG._guardandoActivacionResenaV832 = false;
+                        if (typeof RPG.actualizarIndicadorMisionesEnPerfil === 'function') RPG.actualizarIndicadorMisionesEnPerfil();
+                        if (typeof window.actualizarAnilloYPreviewPerfilV740 === 'function') window.actualizarAnilloYPreviewPerfilV740();
+                        if (typeof RPG.guardarEstadoEnFirebase === 'function') RPG.guardarEstadoEnFirebase();
+                    }, 120);
+                }
+            } else if (diaResMarcada && !RPG._limpiezaResidualResenaV839) {
+                // Limpiar la marca residual en memoria y en Firestore SIN descontar XP (la resta solo ocurre al borrar)
+                RPG._limpiezaResidualResenaV839 = true;
+                mEst.progresoDiario.dia_resena = 0;
+                mEst.reclamadasDiarias.dia_resena = 0;
+                reg.resena[hoy] = false;
+                if (RPG.estadoUsuario && RPG.estadoUsuario.eventosUnicosOtorgados) {
+                    delete RPG.estadoUsuario.eventosUnicosOtorgados[claveEvDiaRes];
+                }
+                setTimeout(function() {
+                    if (typeof RPG.guardarEstadoEnFirebase === 'function') RPG.guardarEstadoEnFirebase();
+                    if (typeof RPG.actualizarIndicadorMisionesEnPerfil === 'function') RPG.actualizarIndicadorMisionesEnPerfil();
+                    if (typeof window.actualizarAnilloYPreviewPerfilV740 === 'function') window.actualizarAnilloYPreviewPerfilV740();
+                    setTimeout(function() { RPG._limpiezaResidualResenaV839 = false; }, 1500);
+                }, 80);
+            }
+        }
+
         return mEst;
+    };
+
+    RPG.contarResenasRealesPublicadasHoyV831 = function() {
+        const hoy = RPG.obtenerClaveFechaHoySegura();
+        const borradas = window._idsResenasBorradasEnSesionV69 || new Set();
+        const borradasTit = window._juegosSinResenaPorBorrado || new Set();
+        const idsBorrCol = window._idsBorradosManualmentePorUsuarioV343 || new Set();
+        const st = RPG.estadoUsuario || {};
+        const evs = st.eventosUnicosOtorgados || {};
+        const miUid = RPG.resolverMiUidUnificado ? RPG.resolverMiUidUnificado() : String(st.uid || '').trim();
+        const idsHoy = new Set();
+
+        const esHoyTs = function(val) {
+            if (!val) return false;
+            if (typeof val === 'object' && typeof val.seconds === 'number') {
+                val = val.seconds * 1000;
+            } else if (typeof val === 'string' && !/^\d+$/.test(val.trim())) {
+                const parsed = Date.parse(val);
+                if (!isNaN(parsed)) val = parsed;
+            }
+            const f = RPG.obtenerClaveFechaDeTsV792 ? RPG.obtenerClaveFechaDeTsV792(val) : '';
+            return Boolean(f && f === hoy);
+        };
+
+        const col = window.miColeccionActiva || {};
+        Object.keys(col).forEach(function(k) {
+            const it = col[k];
+            if (!it || typeof it !== 'object' || it.borrada === true) return;
+            const idS = String(it.id || k).trim();
+            if (!idS || borradas.has(idS) || idsBorrCol.has(idS)) return;
+            const nomNorm = (typeof window.normV12 === 'function') ? window.normV12(it.nombre || it.name || '') : String(it.nombre || it.name || '').toLowerCase().trim();
+            if (nomNorm && borradasTit.has(nomNorm)) return;
+            const nota = Number(it.puntuacion || it.nota || 0);
+            const txt = String(it.reseña || it.resena || it.textoResena || it.texto || '').trim();
+            if (nota <= 0 && txt.length < 1) return;
+            const evRes = evs['cls_resena_' + idS];
+            if (esHoyTs(it.fecha_reseña || it.fechaResena) || (evRes && esHoyTs(evRes.fecha))) {
+                idsHoy.add(idS);
+            }
+        });
+
+        if (miUid && window.catalogoGlobalResenas && typeof window.catalogoGlobalResenas === 'object') {
+            Object.keys(window.catalogoGlobalResenas).forEach(function(idJ) {
+                const idS = String(idJ).trim();
+                if (!idS || borradas.has(idS) || idsBorrCol.has(idS)) return;
+                const grp = window.catalogoGlobalResenas[idJ] || {};
+                const rMia = grp[miUid] || grp['yo'];
+                if (!rMia || rMia.borrada === true) return;
+                const nota = Number(rMia.puntuacion || rMia.nota || 0);
+                const txt = String(rMia.texto || rMia.reseña || rMia.resena || '').trim();
+                if (nota <= 0 && txt.length < 1) return;
+                if (esHoyTs(rMia.fecha || rMia.fecha_reseña || rMia.timestamp)) {
+                    idsHoy.add(idS);
+                }
+            });
+        }
+
+        return idsHoy.size;
+    };
+
+    RPG.reconciliarProgresoOrganicoV831 = async function(opciones) {
+        if (RPG._enReconciliacionOrganicaV831) return;
+        RPG._enReconciliacionOrganicaV831 = true;
+
+        try {
+            const opt = opciones || {};
+            const st = RPG.estadoUsuario;
+            if (!st) return;
+
+            window._tsAccionUsuarioParaLogrosV485 = Date.now();
+            window._tsUltimaAccionDirectaLogrosV447 = Date.now();
+
+            const hoy = RPG.obtenerClaveFechaHoySegura();
+            const sem = RPG.obtenerClaveSemanaActual();
+            const mes = hoy.slice(0, 7);
+            const miUid = RPG.resolverMiUidUnificado ? RPG.resolverMiUidUnificado() : String(st.uid || '').trim();
+
+            st.eventosUnicosOtorgados = st.eventosUnicosOtorgados || {};
+            const mEst = RPG.asegurarEstadoMisionesDelDia();
+            mEst.registroDiasActividad = mEst.registroDiasActividad || {};
+
+            let xpClaseRestada = 0;
+            let xpRecRestada = 0;
+            let huboCambio = false;
+
+            const revertirClaveEvento = function(clave, xpFallback, tipoForzado) {
+                if (!clave || !st.eventosUnicosOtorgados[clave]) return false;
+                const ev = st.eventosUnicosOtorgados[clave];
+                const cant = Math.max(0, Math.floor(Number((ev && ev.xp) || xpFallback || 0)));
+                const tipoEv = tipoForzado || (ev && ev.tipo) || 'clase';
+                delete st.eventosUnicosOtorgados[clave];
+                if (cant > 0) {
+                    if (tipoEv === 'reconocimiento') xpRecRestada += cant;
+                    else xpClaseRestada += cant;
+                }
+                huboCambio = true;
+                return true;
+            };
+
+            // 1) Revertir SOLO las claves del contenido recién eliminado (nunca barrer el historial acumulado de borrados)
+            const clavesQuitar = []
+                .concat(opt.claveBorrar ? [opt.claveBorrar] : [])
+                .concat(Array.isArray(opt.clavesBorrar) ? opt.clavesBorrar : []);
+            clavesQuitar.forEach(function(k) { revertirClaveEvento(String(k || '').trim()); });
+
+            // 2) Verificar misión diaria de RESEÑA ("El veredicto del crítico") — revierte a 0/1 y descuenta 35 XP como máximo UNA vez
+            const numResenasHoy = RPG.contarResenasRealesPublicadasHoyV831();
+            if (numResenasHoy === 0) {
+                if (Number(mEst.progresoDiario.dia_resena || 0) > 0) {
+                    mEst.progresoDiario.dia_resena = 0;
+                    huboCambio = true;
+                }
+                if (mEst.registroDiasActividad.resena && mEst.registroDiasActividad.resena[hoy]) {
+                    mEst.registroDiasActividad.resena[hoy] = false;
+                    huboCambio = true;
+                }
+                const claveDiaRes = 'mis_dia_' + hoy + '_dia_resena';
+                const tsReclamoPrev = Number(mEst.reclamadasDiarias.dia_resena || 0);
+                const teniaEvDiaRes = Boolean(st.eventosUnicosOtorgados[claveDiaRes]);
+
+                if (tsReclamoPrev > 0 || teniaEvDiaRes) {
+                    mEst.reclamadasDiarias.dia_resena = 0;
+                    if (teniaEvDiaRes) {
+                        revertirClaveEvento(claveDiaRes, 35, 'clase');
+                        if (tsReclamoPrev > 0) mEst._ultimoTsReclamoResenaRevertidoV838 = tsReclamoPrev;
+                    } else if (tsReclamoPrev > 0 && Number(mEst._ultimoTsReclamoResenaRevertidoV838 || 0) !== tsReclamoPrev) {
+                        mEst._ultimoTsReclamoResenaRevertidoV838 = tsReclamoPrev;
+                        xpClaseRestada += 35;
+                    }
+                    if (Array.isArray(mEst.historialCompletadas)) {
+                        mEst.historialCompletadas = mEst.historialCompletadas.filter(function(h) {
+                            return !(h && h.id === 'dia_resena' && RPG.obtenerClaveFechaDeTsV792(h.fecha) === hoy);
+                        });
+                    }
+                    huboCambio = true;
+                }
+            }
+
+            // 3) Revertir progreso si se ha quitado un Me gusta ajeno ("Gesto de camaradería")
+            if (opt.unlikeDado) {
+                const prevLkDia = Number(mEst.progresoDiario.dia_dar_like || 0);
+                if (prevLkDia > 0) {
+                    mEst.progresoDiario.dia_dar_like = Math.max(0, prevLkDia - 1);
+                    huboCambio = true;
+                }
+                if (Number(mEst.likesAjenosDadosSemana || 0) > 0) {
+                    mEst.likesAjenosDadosSemana = Math.max(0, Number(mEst.likesAjenosDadosSemana) - 1);
+                    huboCambio = true;
+                }
+                const claveDiaLk = 'mis_dia_' + hoy + '_dia_dar_like';
+                if (Number(mEst.progresoDiario.dia_dar_like || 0) < 2 && (mEst.reclamadasDiarias.dia_dar_like || st.eventosUnicosOtorgados[claveDiaLk])) {
+                    mEst.reclamadasDiarias.dia_dar_like = 0;
+                    if (!revertirClaveEvento(claveDiaLk, 25, 'clase')) {
+                        xpClaseRestada += 25;
+                    }
+                    huboCambio = true;
+                }
+            }
+
+            // 4) Si se borró un comentario, comprobar si quedan comentarios ajenos hechos hoy
+            if (opt.tipo === 'comentario' && mEst.registroDiasActividad.comentario_ajeno && mEst.registroDiasActividad.comentario_ajeno[hoy]) {
+                const todosTem = Object.values(Object.assign({}, window.temasActivosGlobalMap || {}, window._mapaTemasComunidadV412 || {}));
+                const tieneComAjenoHoy = todosTem.some(function(t) {
+                    if (!t || t.borrado) return false;
+                    const esTemaMio = !t.autorUid || t.autorUid === 'yo' || (miUid && String(t.autorUid) === miUid);
+                    if (esTemaMio) return false;
+                    return (Array.isArray(t.comentarios) ? t.comentarios : []).some(function(c) {
+                        if (!c || c.borrado) return false;
+                        const esComMio = c.autorUid === 'yo' || (miUid && String(c.autorUid || c.uid) === miUid);
+                        return esComMio && RPG.obtenerClaveFechaDeTsV792(c.timestamp || c.fecha) === hoy;
+                    });
+                });
+                if (!tieneComAjenoHoy) {
+                    mEst.registroDiasActividad.comentario_ajeno[hoy] = false;
+                    huboCambio = true;
+                }
+            }
+
+            // Si ya no queda ningún contrato diario reclamado hoy, retirar la marca del día en el conteo de contratos
+            const quedaAlgunDiarioReclamadoHoy = Object.values(mEst.reclamadasDiarias || {}).some(Boolean);
+            if (!quedaAlgunDiarioReclamadoHoy) {
+                if (mEst.registroDiasActividad.contrato && mEst.registroDiasActividad.contrato[hoy]) {
+                    mEst.registroDiasActividad.contrato[hoy] = false;
+                    huboCambio = true;
+                }
+                const pregHechaHoy = Boolean(mEst.preguntaDelDia && mEst.preguntaDelDia.fecha === hoy && mEst.preguntaDelDia.respondida);
+                if (!pregHechaHoy && mEst.diasCompletadosMes && mEst.diasCompletadosMes[hoy]) {
+                    mEst.diasCompletadosMes[hoy] = false;
+                    huboCambio = true;
+                }
+            }
+
+            // 5) Recalcular contratos Semanales y Mensuales y revertir SOLO los ligados al tipo de contenido borrado
+            RPG.sincronizarProgresoContratosSemanalesYMensuales();
+
+            const mapaAfectados = {
+                resena:     ['sem_critico_aplaudido', 'sem_guardia_ejemplar', 'mes_critico_prestigio', 'mes_leyenda_tablon'],
+                comentario: ['sem_tertuliano_valorado', 'mes_embajador_comunidad'],
+                tema:       ['mes_tema_impacto'],
+                lista:      ['mes_lista_aclamada'],
+                unlike:     ['sem_aliado_activo', 'sem_guardia_ejemplar', 'mes_leyenda_tablon'],
+                juego:      ['sem_critico_aplaudido', 'mes_critico_prestigio']
+            };
+            const idsPermitidosRevertir = mapaAfectados[opt.tipo] || [];
+
+            (RPG.CONTRATOS_SEMANALES_LISTA || []).forEach(function(defS) {
+                if (idsPermitidosRevertir.indexOf(defS.id) === -1) return;
+                if (mEst.reclamadasSemanales[defS.id] && Number(mEst.progresoSemanal[defS.id] || 0) < defS.meta) {
+                    mEst.reclamadasSemanales[defS.id] = 0;
+                    const kS = 'mis_sem_' + sem + '_' + defS.id;
+                    if (!revertirClaveEvento(kS, defS.xpClase, 'clase')) xpClaseRestada += Number(defS.xpClase || 0);
+                    if (Number(defS.xpRec) > 0) xpRecRestada += Number(defS.xpRec);
+                    huboCambio = true;
+                }
+            });
+
+            (RPG.CONTRATOS_MENSUALES_LISTA || []).forEach(function(defM) {
+                if (idsPermitidosRevertir.indexOf(defM.id) === -1) return;
+                if (mEst.reclamadasMensuales[defM.id] && Number(mEst.progresoMensual[defM.id] || 0) < defM.meta) {
+                    mEst.reclamadasMensuales[defM.id] = 0;
+                    const kM = 'mis_mes_' + mes + '_' + defM.id;
+                    if (!revertirClaveEvento(kM, defM.xpClase, 'clase')) xpClaseRestada += Number(defM.xpClase || 0);
+                    if (Number(defM.xpRec) > 0) xpRecRestada += Number(defM.xpRec);
+                    huboCambio = true;
+                }
+            });
+
+            // 6) Aplicar bajadas de XP, recalcular Niveles, Clase y Reconocimiento de forma orgánica
+            if (xpClaseRestada > 0) {
+                st.claseXpTotal = Math.max(0, (Number(st.claseXpTotal) || 0) - xpClaseRestada);
+            }
+            if (xpRecRestada > 0) {
+                st.reconocimientoXpTotal = Math.max(0, (Number(st.reconocimientoXpTotal) || 0) - xpRecRestada);
+            }
+
+            const calcC = RPG.calcularEstadoNivelDesdeXpTotal(st.claseXpTotal || 0);
+            st.claseNivel = calcC.nivel;
+            st.claseXpActual = calcC.xpActual;
+            st.claseXpSiguiente = calcC.xpSiguiente;
+
+            const calcR = RPG.calcularEstadoNivelDesdeXpTotal(st.reconocimientoXpTotal || 0);
+            const infoR = RPG.obtenerInfoRangoReconocimiento(calcR.nivel);
+            st.reconocimientoNivel = calcR.nivel;
+            st.reconocimientoXpActual = calcR.xpActual;
+            st.reconocimientoXpSiguiente = calcR.xpSiguiente;
+            st.reconocimientoTier = infoR.tier;
+            st.reconocimientoTitulo = infoR.nombre;
+
+            if (typeof RPG.analizarComportamientoYAsignarClase === 'function') {
+                RPG.analizarComportamientoYAsignarClase(false);
+            }
+
+            // Sincronizar a la baja los hitos guardados para que al volver a subir se celebre de nuevo
+            if (miUid) {
+                try {
+                    const kHitos = 'checkpoint_rpg_hitos_vistos_v218_' + miUid;
+                    const rawH = localStorage.getItem(kHitos);
+                    if (rawH) {
+                        const vH = JSON.parse(rawH) || {};
+                        if (calcC.nivel < (Number(vH.claseNivel) || 1)) {
+                            vH.claseNivel = calcC.nivel;
+                            vH.claseTitulo = st.claseTituloActual;
+                        }
+                        if (calcR.nivel < (Number(vH.recNivel) || 1)) {
+                            vH.recNivel = calcR.nivel;
+                            vH.recTitulo = st.reconocimientoTitulo;
+                        }
+                        localStorage.setItem(kHitos, JSON.stringify(vH));
+                    }
+                    // Invalidar cachés visuales del carrusel de Perfil para que "HOY X/5" baje al instante
+                    localStorage.removeItem('checkpoint_diarias_dom_v766_' + miUid + '_' + hoy);
+                    localStorage.removeItem('checkpoint_semanales_dom_v760_' + miUid + '_' + sem);
+                    localStorage.removeItem('checkpoint_mensuales_dom_v766_' + miUid + '_' + mes);
+                } catch (e) {}
+            }
+
+            // 7) Re-evaluar Logros (revoca y desequipa logros si dejaste de cumplir el requisito)
+            if (typeof RPG.verificarCambiosEnTodosLosLogrosYNivelesV461 === 'function') {
+                RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(true);
+            }
+
+            // 8) Persistir y refrescar todas las vistas activas
+            if (huboCambio || xpClaseRestada > 0 || xpRecRestada > 0 || opt.forzarPorBorrado) {
+                await RPG.guardarEstadoEnFirebase();
+            }
+
+            if (typeof RPG.renderizarTarjetasProgresionEnPerfilDOM === 'function') {
+                RPG.renderizarTarjetasProgresionEnPerfilDOM();
+            }
+            if (typeof RPG.actualizarIndicadorMisionesEnPerfil === 'function') {
+                RPG.actualizarIndicadorMisionesEnPerfil();
+            }
+            if (typeof window.actualizarAnilloYPreviewPerfilV740 === 'function') {
+                window.actualizarAnilloYPreviewPerfilV740();
+            }
+            const tablon = document.getElementById('paginaTablonMisionesRPG');
+            if (tablon && window.getComputedStyle(tablon).display !== 'none' && typeof RPG.renderizarTablonMisiones === 'function') {
+                tablon.dataset.firmaTablonV829 = '';
+                RPG.renderizarTablonMisiones();
+            }
+        } finally {
+            RPG._enReconciliacionOrganicaV831 = false;
+        }
     };
 
     RPG.contarMisionesListasParaReclamar = function() {
@@ -80706,7 +81162,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
             try {
                 const mEst = RPG.asegurarEstadoMisionesDelDia();
-                await setDoc(doc(db, 'users', miUid, 'rpg_estado', 'control_diario'), {
+                const payloadCtrl = JSON.parse(JSON.stringify({
                     uid: miUid,
                     fechaDia: mEst.fechaDia,
                     claveSemana: mEst.claveSemana || '',
@@ -80728,7 +81184,8 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                     diasCompletadosMes: mEst.diasCompletadosMes || {},
                     preguntaDelDia: mEst.preguntaDelDia || null,
                     actualizado: Date.now()
-                }, { merge: true });
+                }));
+                await setDoc(doc(db, 'users', miUid, 'rpg_estado', 'control_diario'), payloadCtrl);
             } catch (e) {}
         }
         return true;
@@ -80754,15 +81211,17 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                     if (dCtrl.registroDiasActividad && typeof dCtrl.registroDiasActividad === 'object') {
                         mLocal.registroDiasActividad = Object.assign({}, mLocal.registroDiasActividad || {}, dCtrl.registroDiasActividad);
                     }
-                    if (dCtrl.fechaDia === hoy) {
+                    if (dCtrl.fechaDia === hoy && mLocal.fechaDia !== hoy) {
                         mLocal.fechaDia = hoy;
-                        mLocal.pasosExpedicionesHoy = Object.assign({}, mLocal.pasosExpedicionesHoy || {}, dCtrl.pasosExpedicionesHoy || {});
-                        mLocal.fichasNoMiasVistasHoyIds = Array.isArray(dCtrl.fichasNoMiasVistasHoyIds) ? dCtrl.fichasNoMiasVistasHoyIds : (mLocal.fichasNoMiasVistasHoyIds || []);
-                        mLocal.progresoDiario = Object.assign({}, mLocal.progresoDiario || {}, dCtrl.progresoDiario || {});
-                        mLocal.reclamadasDiarias = Object.assign({}, mLocal.reclamadasDiarias || {}, dCtrl.reclamadasDiarias || {});
+                        mLocal.pasosExpedicionesHoy = Object.assign({}, dCtrl.pasosExpedicionesHoy || {});
+                        mLocal.fichasNoMiasVistasHoyIds = Array.isArray(dCtrl.fichasNoMiasVistasHoyIds) ? dCtrl.fichasNoMiasVistasHoyIds.slice() : [];
+                        mLocal.progresoDiario = Object.assign({}, dCtrl.progresoDiario || {});
+                        mLocal.reclamadasDiarias = Object.assign({}, dCtrl.reclamadasDiarias || {});
                         if (dCtrl.preguntaDelDia && dCtrl.preguntaDelDia.fecha === hoy) {
                             mLocal.preguntaDelDia = dCtrl.preguntaDelDia;
                         }
+                    } else if (dCtrl.fechaDia === hoy && !mLocal.preguntaDelDia && dCtrl.preguntaDelDia && dCtrl.preguntaDelDia.fecha === hoy) {
+                        mLocal.preguntaDelDia = dCtrl.preguntaDelDia;
                     }
                     if (dCtrl.claveSemana === sem) {
                         mLocal.progresoSemanal = Object.assign({}, mLocal.progresoSemanal || {}, dCtrl.progresoSemanal || {});
@@ -81003,14 +81462,11 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         if (prev) prev.remove();
         const nodo = document.createElement('div');
         nodo.id = 'toastRachaDiariaAutomaticaV490';
+        nodo.className = 'cp-notif-glass-v834';
         nodo.style.cssText =
-            'position: fixed !important; top: 48% !important; left: 50% !important; transform: translate(-50%, -50%) !important; ' +
-            'z-index: 2147483647 !important; pointer-events: none !important; display: flex !important; align-items: center !important; ' +
-            'justify-content: center !important; gap: 11px !important; width: max-content !important; max-width: 280px !important; ' +
-            'padding: 12px 18px !important; border-radius: 20px !important; background: rgba(255, 255, 255, 0.94) !important; ' +
-            'backdrop-filter: blur(18px) saturate(165%) !important; -webkit-backdrop-filter: blur(18px) saturate(165%) !important; ' +
-            'border: 1px solid #fbcfe8 !important; box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16) !important; ' +
-            'font-family: "Outfit", sans-serif !important; animation: entradaToastBlancoGlassV472 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;';
+            'position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; ' +
+            'z-index: 2147483647 !important; pointer-events: none !important; ' +
+            'animation: entradaToastBlancoGlassV472 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;';
         nodo.innerHTML =
             '<span class="material-symbols-rounded" style="font-size: 26px !important; color: #f43f5e !important; flex-shrink: 0;">local_fire_department</span>' +
             '<div style="display: flex; flex-direction: column; align-items: flex-start; text-align: left;">' +
@@ -86804,6 +87260,9 @@ window.CheckpointRPG = window.CheckpointRPG || {};
 
                 const temaRef = window._ultimoTemaAbiertoObjV76 || window._mapaTemasComunidadV412[idT] || window.temasActivosGlobalMap[idT];
                 if (temaRef) persistirTemaEnFirebaseV414(temaRef);
+                if (RPG && typeof RPG.reconciliarProgresoOrganicoV831 === 'function') {
+                    RPG.reconciliarProgresoOrganicoV831({ clavesBorrar: ['cls_com_' + idC], tipo: 'comentario', forzarPorBorrado: true });
+                }
                 if (typeof window.renderizarSeccionTemasPerfilEstableV170 === 'function') {
                     window.renderizarSeccionTemasPerfilEstableV170(true);
                 }
@@ -87107,7 +87566,9 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                             if (typeof window.renderizarSeccionTemasPerfilEstableV170 === 'function') {
                                 window.renderizarSeccionTemasPerfilEstableV170(true);
                             }
-                            if (RPG && typeof RPG.sincronizarYNotificarCambiosDeLogrosAlInstanteV442 === 'function') {
+                            if (RPG && typeof RPG.reconciliarProgresoOrganicoV831 === 'function') {
+                                RPG.reconciliarProgresoOrganicoV831({ clavesBorrar: ['cls_tema_' + temaObj.id], tipo: 'tema', forzarPorBorrado: true });
+                            } else if (RPG && typeof RPG.sincronizarYNotificarCambiosDeLogrosAlInstanteV442 === 'function') {
                                 RPG.sincronizarYNotificarCambiosDeLogrosAlInstanteV442(true);
                             }
                             cerrarHilo();
@@ -90998,13 +91459,10 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
 
         var nodo = document.createElement('div');
         nodo.id = 'toastCampanaBlancoGlassV472';
+        nodo.className = 'cp-notif-glass-v834';
         nodo.style.cssText =
             'position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; ' +
-            'z-index: 2147483647 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; ' +
-            'gap: 10px !important; padding: 12px 20px !important; border-radius: 999px !important; ' +
-            'background: rgba(255, 255, 255, 0.92) !important; backdrop-filter: blur(18px) saturate(165%) !important; -webkit-backdrop-filter: blur(18px) saturate(165%) !important; ' +
-            'border: 1px solid rgba(15, 23, 42, 0.08) !important; box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12) !important; ' +
-            'font-family: "Outfit", sans-serif !important; pointer-events: none !important; ' +
+            'z-index: 2147483647 !important; pointer-events: none !important; ' +
             'animation: entradaToastBlancoGlassV472 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;';
 
         var svgCampana = !esDesactivado
@@ -91034,7 +91492,8 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
         var iconoMat = esTerminado ? 'emoji_events' : 'stadia_controller';
 
         var toast = document.createElement('div');
-        toast.style.cssText = 'position: relative; width: auto; min-width: 230px; max-width: 315px; background: rgba(255, 255, 255, 0.92) !important; backdrop-filter: blur(18px) saturate(165%) !important; -webkit-backdrop-filter: blur(18px) saturate(165%) !important; border: 1px solid rgba(15, 23, 42, 0.08) !important; border-radius: 999px; padding: 10px 18px 10px 14px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important; font-family: "Outfit", sans-serif; display: inline-flex; align-items: center; gap: 11px; box-sizing: border-box;';
+        toast.className = 'cp-notif-glass-v834';
+        toast.style.cssText = 'position: relative;';
         toast.innerHTML =
             '<div style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; animation: baileMandoToastDivertidoV365 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;"><span class="material-symbols-rounded" style="font-size: 22px; color: ' + colorAcento + ';">' + iconoMat + '</span></div>' +
             '<div style="flex: 1; min-width: 0; text-align: left; line-height: 1.25;"><div style="font-size: 0.56rem; font-weight: 800; color: ' + colorAcento + '; letter-spacing: 1px; text-transform: uppercase;">' + etiquetaSup + '</div><div style="font-size: 0.78rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;">' + mensajePpal + '</div></div>';
@@ -91231,13 +91690,10 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
         if (prev) prev.remove();
         var nodo = document.createElement('div');
         nodo.id = 'toastCampanaBlancoGlassV472';
+        nodo.className = 'cp-notif-glass-v834';
         nodo.style.cssText =
             'position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; ' +
-            'z-index: 2147483647 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; ' +
-            'gap: 10px !important; padding: 12px 20px !important; border-radius: 999px !important; ' +
-            'background: rgba(255, 255, 255, 0.92) !important; backdrop-filter: blur(18px) saturate(165%) !important; -webkit-backdrop-filter: blur(18px) saturate(165%) !important; ' +
-            'border: 1px solid rgba(15, 23, 42, 0.08) !important; box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12) !important; ' +
-            'font-family: "Outfit", sans-serif !important; pointer-events: none !important; ' +
+            'z-index: 2147483647 !important; pointer-events: none !important; ' +
             'animation: entradaToastBlancoGlassV472 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;';
         nodo.innerHTML =
             '<span class="material-symbols-rounded" style="font-size: 20px; color: ' + (colorIcono || '#0f172a') + ';">' + (nombreIcono || 'delete') + '</span>' +
@@ -91693,6 +92149,16 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
             await Promise.all(promesasDel);
         }
         await window.persistirColeccionYMapasEnFirestoreV483(idBase, true);
+
+        if (RPG && typeof RPG.reconciliarProgresoOrganicoV831 === 'function') {
+            var clavesJuegoQuitar = [];
+            idsParaBorrar.forEach(function(idK) {
+                if (idK) {
+                    clavesJuegoQuitar.push('cls_add_juego_' + idK, 'cls_resena_' + idK, 'cls_term_juego_' + idK, 'cls_est_juego_' + idK);
+                }
+            });
+            await RPG.reconciliarProgresoOrganicoV831({ clavesBorrar: clavesJuegoQuitar, tipo: 'juego', forzarPorBorrado: true });
+        }
 
         // 2º: Actualizar la cuadrícula inferior y los contadores
         var contCol = document.getElementById('realCollection');
@@ -93219,13 +93685,10 @@ var icDel = document.getElementById('gdIconsContainer');
         var acento = colorAcento || '#10b981';
         var nodo = document.createElement('div');
         nodo.id = 'loaderAccionColeccionGlassV485';
+        nodo.className = 'cp-notif-glass-v834';
         nodo.style.cssText =
             'position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; ' +
-            'z-index: 2147483647 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; ' +
-            'gap: 11px !important; padding: 12px 22px !important; border-radius: 999px !important; ' +
-            'background: rgba(255, 255, 255, 0.94) !important; backdrop-filter: blur(18px) saturate(170%) !important; -webkit-backdrop-filter: blur(18px) saturate(170%) !important; ' +
-            'border: 1px solid rgba(15, 23, 42, 0.08) !important; box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14) !important; ' +
-            'font-family: "Outfit", sans-serif !important; pointer-events: none !important; ' +
+            'z-index: 2147483647 !important; pointer-events: none !important; ' +
             'animation: entradaLoaderGlassV485 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;';
 
         nodo.innerHTML =
@@ -93349,32 +93812,84 @@ var icDel = document.getElementById('gdIconsContainer');
             };
         }
 
-        var _origAvisoFlotanteV442 = window.mostrarAvisoFlotanteMinimalistaSinCajaV442;
         window.mostrarAvisoFlotanteMinimalistaSinCajaV442 = function(opciones) {
             var opt = opciones || {};
-            var tit = String(opt.textoPrincipal || '').toUpperCase();
-            var sub = String(opt.subtitulo || '').toUpperCase();
-            var det = String(opt.detalle || '').toUpperCase();
+            var titRaw = String(opt.textoPrincipal || '').trim();
+            var subRaw = String(opt.subtitulo || '').trim();
+            var detRaw = String(opt.detalle || '').trim();
+            var tit = titRaw.toUpperCase();
+            var sub = subRaw.toUpperCase();
+            var det = detRaw.toUpperCase();
 
             var esLogroConseguido = Boolean(opt.esLogro && opt.esPositivo !== false) || /LOGRO\s+DESBLOQUEADO/.test(tit);
             var esLogroPerdido = Boolean(opt.esLogro && opt.esPositivo === false) || /LOGRO\s+DENEGADO/.test(tit);
             var esSubidaNivel = /NIVEL|ASCENSO|CLASE|RANGO|RECONOCIMIENTO/.test(tit + ' ' + sub);
-            var esXpPorResena = opt.esPositivo !== false && /\+\d+\s*XP/.test(tit) && /RESE[ÑN]A|CR[ÍI]TICA/.test(sub + ' ' + det);
+            var esResenaPos = opt.esPositivo !== false && /\+\d+\s*XP/.test(tit) && /RESE[ÑN]A|CR[ÍI]TICA/.test(sub + ' ' + det);
+            var esResenaNeg = opt.esPositivo === false && /RESE[ÑN]A|CR[ÍI]TICA/.test(sub + ' ' + det);
 
-            if (!esLogroConseguido && !esLogroPerdido && !esSubidaNivel && !esXpPorResena) {
+            if (!esLogroConseguido && !esLogroPerdido && !esSubidaNivel && !esResenaPos && !esResenaNeg) {
                 return;
             }
 
-            // Bloquear cualquier pop-up de logro si el usuario acaba de iniciar sesión y no ha realizado una acción directa
             var huboAccionDirecta = (Date.now() - (window._tsAccionUsuarioParaLogrosV485 || 0) < 8000) ||
                                     (Date.now() - (window._tsUltimaAccionDirectaLogrosV447 || 0) < 8000);
             if ((esLogroConseguido || esLogroPerdido) && !huboAccionDirecta) {
                 return;
             }
 
-            if (typeof _origAvisoFlotanteV442 === 'function') {
-                return _origAvisoFlotanteV442(opt);
+            // Evitar dos toasts seguidos de reseña publicada en el mismo segundo
+            var ahoraMs = Date.now();
+            if (esResenaPos) {
+                if (ahoraMs - (window._ultimoToastResenaPosV834 || 0) < 1800) return;
+                window._ultimoToastResenaPosV834 = ahoraMs;
             }
+
+            var cont = document.getElementById('contenedorToastsRPGV212');
+            if (!cont) {
+                cont = document.createElement('div');
+                cont.id = 'contenedorToastsRPGV212';
+                document.body.appendChild(cont);
+            }
+            cont.style.cssText = 'position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; z-index: 2147483647 !important; display: flex !important; flex-direction: column !important; align-items: center !important; pointer-events: none !important; width: auto !important; max-width: calc(100vw - 36px) !important;';
+            cont.innerHTML = '';
+
+            var colorAcento = (opt.esPositivo === false || esResenaNeg || esLogroPerdido) ? '#ef4444' : '#ec4899';
+            var iconoHtml = '';
+
+            if (opt.svgIcono) {
+                iconoHtml = '<div style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">' + opt.svgIcono + '</div>';
+            } else if (esResenaNeg) {
+                iconoHtml = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="' + colorAcento + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+            } else if (esResenaPos) {
+                iconoHtml = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="' + colorAcento + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+            } else {
+                iconoHtml = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="' + colorAcento + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:block; flex-shrink:0;"><path d="M12 3l2.2 5.2L19.5 10l-4.2 3.5L16.5 19 12 16l-4.5 3 1.2-5.5L4.5 10l5.3-1.8L12 3z"/></svg>';
+            }
+
+            var esc = function(s) { return String(s || '').replace(/</g, '&lt;'); };
+            var toast = document.createElement('div');
+            toast.className = 'cp-notif-glass-v834';
+            toast.style.cssText = 'opacity: 0; transform: scale(0.92); transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);';
+            toast.innerHTML =
+                '<div style="display: flex; align-items: center; justify-content: center; flex-shrink: 0;">' + iconoHtml + '</div>' +
+                '<div style="flex: 1; min-width: 0; text-align: left; line-height: 1.25;">' +
+                    '<div style="display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;">' +
+                        '<span style="font-size: 0.72rem; font-weight: 800; color: ' + colorAcento + '; letter-spacing: 0.5px; text-transform: uppercase;">' + esc(titRaw) + '</span>' +
+                        (subRaw ? '<span style="font-size: 0.56rem; font-weight: 800; color: ' + colorAcento + '; opacity: 0.85; letter-spacing: 0.8px; text-transform: uppercase;">' + esc(subRaw) + '</span>' : '') +
+                    '</div>' +
+                    (detRaw ? '<div style="font-size: 0.78rem; font-weight: 700; color: #0f172a; margin-top: 2px; line-height: 1.28;">' + esc(detRaw) + '</div>' : '') +
+                '</div>';
+
+            cont.appendChild(toast);
+            requestAnimationFrame(function() {
+                toast.style.opacity = '1';
+                toast.style.transform = 'scale(1)';
+            });
+            setTimeout(function() {
+                toast.style.opacity = '0';
+                toast.style.transform = 'scale(0.94)';
+                setTimeout(function() { if (toast.parentNode) toast.remove(); }, 240);
+            }, 2200);
         };
 
         window.otorgar50XpFijosPorEscribirResenaV340 = async function(idJuegoRaw) {
@@ -93389,9 +93904,19 @@ var icDel = document.getElementById('gdIconsContainer');
             st.eventosUnicosOtorgados = st.eventosUnicosOtorgados || {};
             var claveResena = 'cls_resena_' + idJ;
 
+            // Si es una reseña nueva recién publicada (no edición), limpiar cualquier clave residual previa de ese juego
+            var pend = window._nuevaResenaPendienteXpV836;
+            var esNuevaConfirmada = Boolean(pend && String(pend.id) === idJ && !pend.otorgada && (Date.now() - pend.ts < 5000));
+            if (esNuevaConfirmada && st.eventosUnicosOtorgados[claveResena]) {
+                delete st.eventosUnicosOtorgados[claveResena];
+            }
+
             if (st.eventosUnicosOtorgados[claveResena]) {
                 RPG.verificarCambiosEnTodosLosLogrosYNivelesV461();
                 return;
+            }
+            if (pend && String(pend.id) === idJ) {
+                pend.otorgada = true;
             }
 
             var calcAntes = RPG.calcularEstadoNivelDesdeXpTotal(st.claseXpTotal || 0);
@@ -93403,7 +93928,11 @@ var icDel = document.getElementById('gdIconsContainer');
             var gdT = document.getElementById('gdTitle');
             var nomJuego = String(colItem.nombre || colItem.name || cargItem.nombre || cargItem.name || (gdT && gdT.textContent) || '').trim();
 
-            st.eventosUnicosOtorgados[claveResena] = { xp: xpPremio, tipo: 'clase', nivelAlPublicar: nivelActualUsuario, fecha: Date.now() };
+            var ahoraResMs = Date.now();
+            if (window.miColeccionActiva && window.miColeccionActiva[idJ]) {
+                window.miColeccionActiva[idJ].fecha_reseña = ahoraResMs;
+            }
+            st.eventosUnicosOtorgados[claveResena] = { xp: xpPremio, tipo: 'clase', nivelAlPublicar: nivelActualUsuario, fecha: ahoraResMs };
             st.claseXpTotal = Math.max(0, (Number(st.claseXpTotal) || 0) + xpPremio);
 
             var calcDespues = RPG.calcularEstadoNivelDesdeXpTotal(st.claseXpTotal);
@@ -93411,12 +93940,25 @@ var icDel = document.getElementById('gdIconsContainer');
             st.claseXpActual = calcDespues.xpActual;
             st.claseXpSiguiente = calcDespues.xpSiguiente;
 
+            if (typeof RPG.marcarDiaDeActividadParaSemanalesYMensuales === 'function') {
+                RPG.marcarDiaDeActividadParaSemanalesYMensuales('resena');
+            }
+            if (typeof RPG.registrarProgresoMision === 'function') {
+                RPG.registrarProgresoMision('dia_resena', 1, false);
+            }
+            if (typeof RPG.sincronizarProgresoContratosSemanalesYMensuales === 'function') {
+                RPG.sincronizarProgresoContratosSemanalesYMensuales();
+            }
+
+            // Quitar el toast genérico "Crítica publicada" si coincide encima del aviso de XP
+            var toastGen = document.getElementById('toastCampanaBlancoGlassV472');
+            if (toastGen) toastGen.remove();
+
             window.mostrarAvisoFlotanteMinimalistaSinCajaV442({
                 esPositivo: true,
                 textoPrincipal: '+' + xpPremio + ' XP',
-                subtitulo: 'CRÍTICA PUBLICADA (NV. ' + nivelActualUsuario + ')',
-                detalle: nomJuego ? ('Por tu reseña de ' + nomJuego) : 'Experiencia de clase ganada',
-                iconoMaterial: 'auto_awesome'
+                subtitulo: 'RESEÑA PUBLICADA',
+                detalle: nomJuego ? ('Por tu reseña de ' + nomJuego) : 'Experiencia ganada'
             });
 
             if (typeof RPG.verificarYCelebrarAscensosRPG === 'function') {
@@ -93427,29 +93969,34 @@ var icDel = document.getElementById('gdIconsContainer');
             if (typeof RPG.renderizarTarjetasProgresionEnPerfilDOM === 'function') {
                 RPG.renderizarTarjetasProgresionEnPerfilDOM();
             }
+            if (typeof RPG.actualizarIndicadorMisionesEnPerfil === 'function') {
+                RPG.actualizarIndicadorMisionesEnPerfil();
+            }
+            if (typeof window.actualizarAnilloYPreviewPerfilV740 === 'function') {
+                window.actualizarAnilloYPreviewPerfilV740();
+            }
             await RPG.guardarEstadoEnFirebase();
         };
         window.otorgar30XpClasePorResenaV304 = window.otorgar50XpFijosPorEscribirResenaV340;
 
         RPG.aplicarRestaExactaXpYVerificarMisionLogroV437 = async function(xpRestar, claveEventoBorrar) {
+            if (window._enBorradoResenaControladoV836) return;
             window._tsAccionUsuarioParaLogrosV485 = Date.now();
             var st = RPG.estadoUsuario;
             if (!st) return;
-            var perdidaReal = Math.abs(Math.floor(Number(xpRestar) || 0));
-            if (claveEventoBorrar && st.eventosUnicosOtorgados && st.eventosUnicosOtorgados[claveEventoBorrar]) {
-                perdidaReal = Number(st.eventosUnicosOtorgados[claveEventoBorrar].xp) || perdidaReal;
-                delete st.eventosUnicosOtorgados[claveEventoBorrar];
+            var clave = String(claveEventoBorrar || '').trim();
+
+            if (!clave && Number(xpRestar) > 0) {
+                st.claseXpTotal = Math.max(0, (Number(st.claseXpTotal) || 0) - Math.abs(Math.floor(Number(xpRestar))));
             }
-            if (perdidaReal > 0) {
-                st.claseXpTotal = Math.max(0, (Number(st.claseXpTotal) || 0) - perdidaReal);
-                var calc = RPG.calcularEstadoNivelDesdeXpTotal(st.claseXpTotal);
-                st.claseNivel = calc.nivel;
-                st.claseXpActual = calc.xpActual;
-                st.claseXpSiguiente = calc.xpSiguiente;
+
+            if (typeof RPG.reconciliarProgresoOrganicoV831 === 'function') {
+                await RPG.reconciliarProgresoOrganicoV831({
+                    claveBorrar: clave,
+                    tipo: clave.indexOf('cls_resena_') === 0 ? 'resena' : 'general',
+                    forzarPorBorrado: true
+                });
             }
-            RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(true);
-            if (typeof RPG.renderizarTarjetasProgresionEnPerfilDOM === 'function') RPG.renderizarTarjetasProgresionEnPerfilDOM();
-            await RPG.guardarEstadoEnFirebase();
         };
 
         window._tsArranqueSesionLogrosV461 = Date.now();
@@ -96595,6 +97142,14 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
             delete window._resenasCapturadasDOMNativoV47[idS];
         }
 
+        if (!window._enBorradoResenaControladoV836 && window.CheckpointRPG && typeof window.CheckpointRPG.reconciliarProgresoOrganicoV831 === 'function') {
+            window.CheckpointRPG.reconciliarProgresoOrganicoV831({
+                claveBorrar: idS ? ('cls_resena_' + idS) : '',
+                tipo: 'resena',
+                forzarPorBorrado: true
+            });
+        }
+
         window.refrescarMediaYResenasAlInstanteV677(idS, resCan.titulo || titHint);
         setTimeout(function() { window.refrescarMediaYResenasAlInstanteV677(idS, resCan.titulo || titHint); }, 180);
         setTimeout(function() { window.refrescarMediaYResenasAlInstanteV677(idS, resCan.titulo || titHint); }, 500);
@@ -96680,10 +97235,45 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     document.addEventListener('click', function(ev) {
         const t = ev.target;
         if (!t || !t.closest) return;
-        const btnPub = t.closest('#btnPublicarCriticaV69, .btn-guardar-resena-glass');
+        let btnPub = t.closest('#btnPublicarCriticaV69, .btn-guardar-resena-glass');
+        if (!btnPub) {
+            const btnMod = t.closest('#modalEscribirResenaNuevoV69 button');
+            if (btnMod && /guardar|publicar/i.test((btnMod.textContent || '').trim())) btnPub = btnMod;
+        }
         if (btnPub) {
             const idS = String(window.juegoActualEnFichaId || window.currentGameId || '').trim();
             const titS = (document.getElementById('gdTitle') && document.getElementById('gdTitle').textContent) || '';
+
+            if (idS) {
+                const itAntes = (window.miColeccionActiva && (window.miColeccionActiva[idS] || window.miColeccionActiva[Number(idS)])) || null;
+                const borradasSet = window._idsResenasBorradasEnSesionV69 || new Set();
+                const yaTeniaResenaAntes = Boolean(
+                    itAntes && !itAntes.borrada && !borradasSet.has(idS) &&
+                    (Number(itAntes.puntuacion || itAntes.nota || 0) > 0 || String(itAntes.reseña || itAntes.resena || itAntes.textoResena || itAntes.texto || '').trim().length > 0)
+                );
+
+                if (!yaTeniaResenaAntes) {
+                    const RPG = window.CheckpointRPG;
+                    if (RPG && RPG.estadoUsuario && RPG.estadoUsuario.eventosUnicosOtorgados) {
+                        delete RPG.estadoUsuario.eventosUnicosOtorgados['cls_resena_' + idS];
+                    }
+                    window._nuevaResenaPendienteXpV836 = { id: idS, ts: Date.now(), otorgada: false };
+
+                    setTimeout(function() {
+                        const p = window._nuevaResenaPendienteXpV836;
+                        if (!p || p.id !== idS || p.otorgada) return;
+                        const itDesp = (window.miColeccionActiva && (window.miColeccionActiva[idS] || window.miColeccionActiva[Number(idS)])) || null;
+                        const guardadaAhora = Boolean(
+                            itDesp && !itDesp.borrada &&
+                            (Number(itDesp.puntuacion || itDesp.nota || 0) > 0 || String(itDesp.reseña || itDesp.resena || itDesp.textoResena || itDesp.texto || '').trim().length > 0)
+                        );
+                        if (guardadaAhora && typeof window.otorgar50XpFijosPorEscribirResenaV340 === 'function') {
+                            window.otorgar50XpFijosPorEscribirResenaV340(idS);
+                        }
+                    }, 360);
+                }
+            }
+
             setTimeout(function() { sincronizarNuevaResenaYRefrescarV677(idS, titS); }, 80);
             setTimeout(function() { sincronizarNuevaResenaYRefrescarV677(idS, titS); }, 320);
             setTimeout(function() { sincronizarNuevaResenaYRefrescarV677(idS, titS); }, 700);
@@ -98353,133 +98943,338 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     };
 
     // ---------------------------------------------------------------------
-    // 3. NOTIFICACIONES GARANTIZADAS DE +XP AL ESCRIBIR RESEÑA Y DE
-    //    "RESEÑA ELIMINADA" + -XP AL BORRARLA
+    // 3. NOTIFICACIONES UNIFICADAS GLASS SIN BORDES (LÁPIZ / PAPELERA) Y
+    //    XP ÚNICA SIN DUPLICADOS AL PUBLICAR O BORRAR RESEÑAS
     // ---------------------------------------------------------------------
     const mostrarToastXpResenaV679 = function(esPositivo, tituloPpal, subtitulo, detalle) {
-        const avPrev = document.getElementById('avisoFlotanteMinimalistaSinCajaV442');
-        if (avPrev && avPrev.getAttribute('data-es-logro') !== '1') avPrev.remove();
-        const col = esPositivo ? '#ec4899' : '#e11d48';
-        const icono = esPositivo ? 'auto_awesome' : 'delete_sweep';
-
-        const nodo = document.createElement('div');
-        nodo.id = 'toastXpResenaV679';
-        nodo.style.cssText =
-            'position: fixed !important; top: 48% !important; left: 50% !important; transform: translate(-50%, -50%) !important; ' +
-            'z-index: 2147483647 !important; pointer-events: none !important; display: flex !important; align-items: center !important; ' +
-            'gap: 10px !important; width: max-content !important; max-width: 270px !important; padding: 11px 17px !important; ' +
-            'border-radius: 18px !important; background: rgba(255, 255, 255, 0.92) !important; ' +
-            'backdrop-filter: blur(18px) saturate(165%) !important; -webkit-backdrop-filter: blur(18px) saturate(165%) !important; ' +
-            'border: 1px solid ' + (esPositivo ? '#fbcfe8' : '#fecdd3') + ' !important; ' +
-            'box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16) !important; font-family: "Outfit", sans-serif !important; ' +
-            'animation: ' + (esPositivo ? 'animAlegreSubidaXPV442 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards' : 'animTristeBajadaXPV442 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards') + ' !important;';
-
-        nodo.innerHTML =
-            '<span class="material-symbols-rounded" style="font-size: 23px !important; color: ' + col + ' !important; flex-shrink: 0;">' + icono + '</span>' +
-            '<div style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-width: 0;">' +
-                '<div style="display: flex; align-items: baseline; gap: 6px;">' +
-                    '<span style="font-family: \'Cinzel\', serif; font-size: 0.90rem; font-weight: 900; color: ' + col + ';">' + tituloPpal + '</span>' +
-                    '<span style="font-size: 0.58rem; font-weight: 800; color: ' + col + '; letter-spacing: 0.6px; text-transform: uppercase;">' + subtitulo + '</span>' +
-                '</div>' +
-                (detalle ? '<div style="font-size: 0.72rem; font-weight: 600; color: #1e293b; margin-top: 2px;">' + detalle + '</div>' : '') +
-            '</div>';
-
-        document.body.appendChild(nodo);
-        setTimeout(function() { if (nodo.parentNode) nodo.remove(); }, 2300);
+        if (typeof window.mostrarAvisoFlotanteMinimalistaSinCajaV442 === 'function') {
+            window.mostrarAvisoFlotanteMinimalistaSinCajaV442({
+                esPositivo: Boolean(esPositivo),
+                textoPrincipal: String(tituloPpal || ''),
+                subtitulo: String(subtitulo || ''),
+                detalle: String(detalle || '')
+            });
+        }
     };
 
     const RPG = window.CheckpointRPG;
 
-    // Al publicar reseña: garantizar que suma XP y muestra siempre el aviso "+X XP"
+    // Al publicar reseña: candado anti-duplicado (jamás suma XP dos veces ni lanza doble aviso)
     if (typeof window.otorgar50XpFijosPorEscribirResenaV340 === 'function' && !window.otorgar50XpFijosPorEscribirResenaV340._hookToastV679) {
         const _origOtorgarRes = window.otorgar50XpFijosPorEscribirResenaV340;
+        window._lockOtorgarResenaV835 = window._lockOtorgarResenaV835 || {};
         const wrappedOtorgarRes = async function(idJuegoRaw) {
             const idJ = String(idJuegoRaw || window.juegoActualEnFichaId || window.currentGameId || '').trim();
-            const xpAntes = (RPG && RPG.estadoUsuario) ? (Number(RPG.estadoUsuario.claseXpTotal) || 0) : 0;
-            const nivAntes = (RPG && RPG.estadoUsuario) ? (Number(RPG.estadoUsuario.claseNivel) || 1) : 1;
-
-            const r = await _origOtorgarRes.apply(this, arguments);
-
-            if (RPG && RPG.estadoUsuario) {
-                const xpDespues = Number(RPG.estadoUsuario.claseXpTotal) || 0;
-                let ganado = xpDespues - xpAntes;
-
-                // Si no se había sumado porque el evento quedó residual tras un borrado previo, otorgarlo ahora
-                if (ganado <= 0 && idJ) {
-                    const xpCalc = (typeof window.calcularXpPorResenaSegunNivelV461 === 'function')
-                        ? window.calcularXpPorResenaSegunNivelV461(nivAntes)
-                        : 150;
-                    RPG.estadoUsuario.eventosUnicosOtorgados = RPG.estadoUsuario.eventosUnicosOtorgados || {};
-                    RPG.estadoUsuario.eventosUnicosOtorgados['cls_resena_' + idJ] = { xp: xpCalc, tipo: 'clase', fecha: Date.now() };
-                    RPG.estadoUsuario.claseXpTotal = xpAntes + xpCalc;
-                    const c = RPG.calcularEstadoNivelDesdeXpTotal(RPG.estadoUsuario.claseXpTotal);
-                    RPG.estadoUsuario.claseNivel = c.nivel;
-                    RPG.estadoUsuario.claseXpActual = c.xpActual;
-                    RPG.estadoUsuario.claseXpSiguiente = c.xpSiguiente;
-                    ganado = xpCalc;
-                    if (typeof RPG.renderizarTarjetasProgresionEnPerfilDOM === 'function') RPG.renderizarTarjetasProgresionEnPerfilDOM();
-                    if (typeof RPG.guardarEstadoEnFirebase === 'function') RPG.guardarEstadoEnFirebase();
-                }
-
-                if (ganado > 0) {
-                    const gdT = document.getElementById('gdTitle');
-                    const nomJ = gdT ? (gdT.textContent || '').trim() : '';
-                    setTimeout(function() {
-                        mostrarToastXpResenaV679(true, '+' + ganado + ' XP', 'RESEÑA PUBLICADA', nomJ ? ('Por tu reseña de ' + nomJ) : 'Experiencia ganada');
-                    }, 220);
-                }
+            const ahora = Date.now();
+            if (idJ && window._lockOtorgarResenaV835[idJ] && (ahora - window._lockOtorgarResenaV835[idJ] < 2000)) {
+                return;
             }
-            return r;
+            if (idJ) window._lockOtorgarResenaV835[idJ] = ahora;
+            return await _origOtorgarRes.apply(this, arguments);
         };
         wrappedOtorgarRes._hookToastV679 = true;
         window.otorgar50XpFijosPorEscribirResenaV340 = wrappedOtorgarRes;
         window.otorgar30XpClasePorResenaV304 = wrappedOtorgarRes;
     }
 
-    // Al borrar reseña: restar XP si no se restó y mostrar siempre "RESEÑA ELIMINADA" + "-X XP"
+   // Al borrar reseña: resta controlada única (exactamente la XP ganada por esa reseña, jamás el doble)
+    window._enBorradoResenaControladoV836 = false;
     ['ejecutarBorradoDirectoResenaV18', 'borrarDesdeMiResenaPropia'].forEach(function(fnNom) {
         if (typeof window[fnNom] === 'function' && !window[fnNom]._hookToastDelV679) {
             const _origDel = window[fnNom];
             const wrappedDel = async function() {
-                const modalRes = document.getElementById('modalDetalleResenaGrandeV13');
-                const idJ = String((modalRes && modalRes.getAttribute('data-canonical-game-id')) || window._ultimoIdJuegoResenaAbierta || window.juegoActualEnFichaId || '').trim();
-                const xpAntes = (RPG && RPG.estadoUsuario) ? (Number(RPG.estadoUsuario.claseXpTotal) || 0) : 0;
-                const claveEv = idJ ? ('cls_resena_' + idJ) : '';
-                const xpEventoPrev = (RPG && RPG.estadoUsuario && RPG.estadoUsuario.eventosUnicosOtorgados && claveEv && RPG.estadoUsuario.eventosUnicosOtorgados[claveEv])
-                    ? (Number(RPG.estadoUsuario.eventosUnicosOtorgados[claveEv].xp) || 150)
-                    : 0;
-
-                const res = await _origDel.apply(this, arguments);
-
-                let perdido = 0;
-                if (RPG && RPG.estadoUsuario) {
-                    const xpDespues = Number(RPG.estadoUsuario.claseXpTotal) || 0;
-                    perdido = Math.max(0, xpAntes - xpDespues);
-                    if (perdido === 0 && xpEventoPrev > 0) {
-                        delete RPG.estadoUsuario.eventosUnicosOtorgados[claveEv];
-                        RPG.estadoUsuario.claseXpTotal = Math.max(0, xpAntes - xpEventoPrev);
-                        const c = RPG.calcularEstadoNivelDesdeXpTotal(RPG.estadoUsuario.claseXpTotal);
-                        RPG.estadoUsuario.claseNivel = c.nivel;
-                        RPG.estadoUsuario.claseXpActual = c.xpActual;
-                        RPG.estadoUsuario.claseXpSiguiente = c.xpSiguiente;
-                        perdido = xpEventoPrev;
-                        if (typeof RPG.renderizarTarjetasProgresionEnPerfilDOM === 'function') RPG.renderizarTarjetasProgresionEnPerfilDOM();
-                        if (typeof RPG.guardarEstadoEnFirebase === 'function') RPG.guardarEstadoEnFirebase();
-                    }
+                if (window._enBorradoResenaControladoV836) {
+                    return await _origDel.apply(this, arguments);
                 }
+                window._enBorradoResenaControladoV836 = true;
+                try {
+                    const arg0 = (arguments.length > 0 && (typeof arguments[0] === 'string' || typeof arguments[0] === 'number')) ? String(arguments[0]).trim() : '';
+                    const modalRes = document.getElementById('modalDetalleResenaGrandeV13');
+                    const idJ = String(
+                        arg0 ||
+                        (modalRes && (modalRes.getAttribute('data-canonical-game-id') || modalRes.getAttribute('data-id-juego-like-v683'))) ||
+                        window._ultimoIdJuegoResenaAbierta ||
+                        window.juegoActualEnFichaId ||
+                        window.currentGameId || ''
+                    ).trim();
 
-                mostrarToastXpResenaV679(
-                    false,
-                    perdido > 0 ? ('-' + perdido + ' XP') : 'ELIMINADA',
-                    'RESEÑA ELIMINADA',
-                    perdido > 0 ? 'Se ha borrado tu reseña y retirado su experiencia' : 'Tu reseña se ha eliminado correctamente'
-                );
-                return res;
+                    const st = (RPG && RPG.estadoUsuario) ? RPG.estadoUsuario : null;
+                    const xpAntes = st ? (Number(st.claseXpTotal) || 0) : 0;
+                    const claveEv = idJ ? ('cls_resena_' + idJ) : '';
+                    const xpGuardadaEv = (st && st.eventosUnicosOtorgados && claveEv && st.eventosUnicosOtorgados[claveEv])
+                        ? (Number(st.eventosUnicosOtorgados[claveEv].xp) || 0)
+                        : 0;
+                    const xpExactaResena = xpGuardadaEv > 0
+                        ? xpGuardadaEv
+                        : (typeof window.calcularXpPorResenaSegunNivelV461 === 'function'
+                            ? window.calcularXpPorResenaSegunNivelV461(st ? st.claseNivel : 1)
+                            : 150);
+
+                    const res = await _origDel.apply(this, arguments);
+
+                    let perdido = 0;
+                    if (st) {
+                        // Restaurar XP al valor previo al borrado para anular cualquier doble resta interna de _origDel
+                        st.claseXpTotal = xpAntes;
+                        st.eventosUnicosOtorgados = st.eventosUnicosOtorgados || {};
+
+                        if (claveEv) {
+                            st.eventosUnicosOtorgados[claveEv] = { xp: xpExactaResena, tipo: 'clase' };
+                            if (typeof RPG.reconciliarProgresoOrganicoV831 === 'function') {
+                                await RPG.reconciliarProgresoOrganicoV831({
+                                    claveBorrar: claveEv,
+                                    tipo: 'resena',
+                                    forzarPorBorrado: true
+                                });
+                            } else {
+                                delete st.eventosUnicosOtorgados[claveEv];
+                                st.claseXpTotal = Math.max(0, xpAntes - xpExactaResena);
+                            }
+                        } else {
+                            st.claseXpTotal = Math.max(0, xpAntes - xpExactaResena);
+                            if (typeof RPG.reconciliarProgresoOrganicoV831 === 'function') {
+                                await RPG.reconciliarProgresoOrganicoV831({ tipo: 'resena', forzarPorBorrado: true });
+                            }
+                        }
+
+                        perdido = Math.max(0, xpAntes - (Number(st.claseXpTotal) || 0));
+                    }
+
+                    mostrarToastXpResenaV679(
+                        false,
+                        perdido > 0 ? ('-' + perdido + ' XP') : 'ELIMINADA',
+                        'RESEÑA ELIMINADA',
+                        perdido > 0 ? 'Se ha borrado tu reseña y retirado su experiencia' : 'Tu reseña se ha eliminado correctamente'
+                    );
+                    return res;
+                } finally {
+                    setTimeout(function() { window._enBorradoResenaControladoV836 = false; }, 450);
+                }
             };
             wrappedDel._hookToastDelV679 = true;
             window[fnNom] = wrappedDel;
         }
     });
+})();
+
+// =========================================================================
+// COLA SECUENCIAL DE NOTIFICACIONES (1º XP -> 2º NIVEL/CLASE -> 3º LOGROS) V837
+// =========================================================================
+(function inicializarColaSecuencialNotificacionesV837() {
+    if (window._colaSecuencialNotifsV837) return;
+    window._colaSecuencialNotifsV837 = true;
+
+    const Cola = {
+        pendientes: [],
+        activa: false,
+        timerArranque: null,
+        seq: 0
+    };
+
+    const procesarSiguiente = function() {
+        if (Cola.activa || Cola.pendientes.length === 0) return;
+
+        // Orden de prioridad: 1 = XP, 2 = Nivel/Clase/Rango, 3 = Logros
+        Cola.pendientes.sort(function(a, b) {
+            if (a.prioridad !== b.prioridad) return a.prioridad - b.prioridad;
+            return a.orden - b.orden;
+        });
+
+        const tarea = Cola.pendientes.shift();
+        Cola.activa = true;
+
+        let terminada = false;
+        const finalizar = function(pausaMs) {
+            if (terminada) return;
+            terminada = true;
+            setTimeout(function() {
+                Cola.activa = false;
+                procesarSiguiente();
+            }, typeof pausaMs === 'number' ? pausaMs : 150);
+        };
+
+        try {
+            tarea.ejecutar(finalizar);
+        } catch (e) {
+            finalizar(80);
+        }
+    };
+
+    const encolar = function(prioridad, claveDedup, ejecutar) {
+        if (claveDedup && Cola.pendientes.some(function(x) { return x.claveDedup === claveDedup; })) {
+            return;
+        }
+        Cola.pendientes.push({
+            prioridad: prioridad,
+            claveDedup: claveDedup || '',
+            orden: ++Cola.seq,
+            ejecutar: ejecutar
+        });
+
+        if (!Cola.activa) {
+            // Micro-ventana de 70ms para agrupar avisos simultáneos y sacar XP siempre primero
+            if (Cola.timerArranque) clearTimeout(Cola.timerArranque);
+            Cola.timerArranque = setTimeout(function() {
+                Cola.timerArranque = null;
+                procesarSiguiente();
+            }, 70);
+        }
+    };
+
+    const esperarCierreElemento = function(idEl, onCerrado, maxMs) {
+        let resuelto = false;
+        let obs = null;
+        let timerSeg = null;
+
+        const cerrar = function() {
+            if (resuelto) return;
+            resuelto = true;
+            if (obs) { try { obs.disconnect(); } catch (e) {} obs = null; }
+            if (timerSeg) { clearTimeout(timerSeg); timerSeg = null; }
+            onCerrado(160);
+        };
+
+        const sigueVisible = function() {
+            const el = document.getElementById(idEl);
+            if (!el || !document.body.contains(el) || el.style.display === 'none' || el.classList.contains('hidden')) {
+                cerrar();
+                return false;
+            }
+            return true;
+        };
+
+        if (!sigueVisible()) return;
+
+        if (typeof MutationObserver !== 'undefined') {
+            obs = new MutationObserver(sigueVisible);
+            obs.observe(document.body, { childList: true });
+            const elAct = document.getElementById(idEl);
+            if (elAct) obs.observe(elAct, { attributes: true, attributeFilter: ['style', 'class'] });
+        }
+        if (maxMs > 0) {
+            timerSeg = setTimeout(cerrar, maxMs);
+        }
+    };
+
+    const conectarHooksColaV837 = function() {
+        const RPG = window.CheckpointRPG;
+
+        // 1. Avisos flotantes (XP de reseñas = prio 1, avisos de ascenso = prio 2, avisos de logro = prio 3)
+        if (typeof window.mostrarAvisoFlotanteMinimalistaSinCajaV442 === 'function' && !window.mostrarAvisoFlotanteMinimalistaSinCajaV442._enColaV837) {
+            const origAviso = window.mostrarAvisoFlotanteMinimalistaSinCajaV442;
+            const wrapAviso = function(opciones) {
+                const opt = Object.assign({}, opciones || {});
+                const tit = String(opt.textoPrincipal || '').toUpperCase();
+                const sub = String(opt.subtitulo || '').toUpperCase();
+                const det = String(opt.detalle || '').toUpperCase();
+
+                const esLogro = Boolean(opt.esLogro) || /LOGRO\s+(DESBLOQUEADO|DENEGADO)/.test(tit);
+                const esSubida = /NIVEL|ASCENSO|CLASE|RANGO|RECONOCIMIENTO/.test(tit + ' ' + sub);
+                const esResena = /RESE[ÑN]A|CR[ÍI]TICA/.test(sub + ' ' + det);
+                if (!esLogro && !esSubida && !esResena) return;
+
+                if (esLogro) {
+                    const huboAccion = (Date.now() - (window._tsAccionUsuarioParaLogrosV485 || 0) < 8000) ||
+                                       (Date.now() - (window._tsUltimaAccionDirectaLogrosV447 || 0) < 8000);
+                    if (!huboAccion) return;
+                }
+
+                const prio = esLogro ? 3 : (esSubida ? 2 : 1);
+                const clave = 'av_' + tit + '|' + sub + '|' + det;
+
+                encolar(prio, clave, function(done) {
+                    if (esLogro) window._tsAccionUsuarioParaLogrosV485 = Date.now();
+                    origAviso(opt);
+                    const cont = document.getElementById('contenedorToastsRPGV212');
+                    if (!cont || cont.children.length === 0) {
+                        done(20);
+                        return;
+                    }
+                    setTimeout(function() { done(150); }, 2460);
+                });
+            };
+            wrapAviso._enColaV837 = true;
+            window.mostrarAvisoFlotanteMinimalistaSinCajaV442 = wrapAviso;
+        }
+
+        if (RPG) {
+            // 2. Prioridad 1: Notificación de XP de Clase / Reconocimiento (misiones, pregunta del día, etc.)
+            if (typeof RPG.mostrarNotificacionFlotanteXP === 'function' && !RPG.mostrarNotificacionFlotanteXP._enColaV837) {
+                const origXp = RPG.mostrarNotificacionFlotanteXP.bind(RPG);
+                const wrapXp = function(cantidad, tipoXP, motivoTexto) {
+                    if (!cantidad || cantidad <= 0) return;
+                    const args = Array.prototype.slice.call(arguments);
+                    const clave = 'xp_' + cantidad + '|' + tipoXP + '|' + String(motivoTexto || '');
+                    encolar(1, clave, function(done) {
+                        const cont = document.getElementById('contenedorToastsRPGV212');
+                        if (cont) cont.innerHTML = '';
+                        origXp.apply(RPG, args);
+                        setTimeout(function() { done(150); }, 2600);
+                    });
+                };
+                wrapXp._enColaV837 = true;
+                RPG.mostrarNotificacionFlotanteXP = wrapXp;
+            }
+
+            // 3. Prioridad 1: Bono de racha diaria
+            if (typeof RPG.mostrarToastRachaDiariaAcumuladaV490 === 'function' && !RPG.mostrarToastRachaDiariaAcumuladaV490._enColaV837) {
+                const origRacha = RPG.mostrarToastRachaDiariaAcumuladaV490.bind(RPG);
+                const wrapRacha = function(xpGanada, diasRacha) {
+                    const args = Array.prototype.slice.call(arguments);
+                    encolar(1, 'racha_' + xpGanada + '_' + diasRacha, function(done) {
+                        origRacha.apply(RPG, args);
+                        esperarCierreElemento('toastRachaDiariaAutomaticaV490', done, 2550);
+                    });
+                };
+                wrapRacha._enColaV837 = true;
+                RPG.mostrarToastRachaDiariaAcumuladaV490 = wrapRacha;
+            }
+
+            // 4. Prioridad 2: Celebración de Subida de Nivel, Nueva Clase o Nuevo Rango
+            if (typeof RPG.mostrarCelebracionAscensoPantalla === 'function' && !RPG.mostrarCelebracionAscensoPantalla._enColaV837) {
+                const origAsc = RPG.mostrarCelebracionAscensoPantalla.bind(RPG);
+                const wrapAsc = function(opciones) {
+                    const optCopia = Object.assign({}, opciones || {});
+                    const clave = 'asc_' + String(optCopia.titulo || '') + '_' + String(optCopia.nivel || '');
+                    encolar(2, clave, function(done) {
+                        origAsc(optCopia);
+                        esperarCierreElemento('overlayCelebracionAscensoRPGV217', done, 0);
+                    });
+                };
+                wrapAsc._enColaV837 = true;
+                RPG.mostrarCelebracionAscensoPantalla = wrapAsc;
+            }
+        }
+
+        // 5. Prioridad 3: Celebración de Logro Desbloqueado
+        if (typeof window.mostrarCelebracionLogroTipoAscensoV821 === 'function' && !window.mostrarCelebracionLogroTipoAscensoV821._enColaV837) {
+            const origLogro = window.mostrarCelebracionLogroTipoAscensoV821;
+            const wrapLogro = function(logroObj) {
+                if (!logroObj) return;
+                const clave = 'logro_' + String(logroObj.id || logroObj.nombre || '');
+                encolar(3, clave, function(done) {
+                    window._celebrandoLogroV821 = false;
+                    window._colaCelebracionLogrosV821 = [];
+                    origLogro(logroObj);
+
+                    const btnVer = document.getElementById('btnVerLogrosDesdeCelV821');
+                    if (btnVer) {
+                        btnVer.addEventListener('click', function() {
+                            Cola.pendientes = Cola.pendientes.filter(function(x) { return x.prioridad !== 3; });
+                        }, { once: true });
+                    }
+                    esperarCierreElemento('overlayCelebracionLogroV821', done, 0);
+                });
+            };
+            wrapLogro._enColaV837 = true;
+            window.mostrarCelebracionLogroTipoAscensoV821 = wrapLogro;
+        }
+    };
+
+    conectarHooksColaV837();
+    setTimeout(conectarHooksColaV837, 400);
+    setTimeout(conectarHooksColaV837, 1500);
+    window.CheckpointNotifQueueV837 = Cola;
 })();
 // 4. GUARDADO Y RECUPERACIÓN REAL DEL QUIZ DIARIO EN FIREBASE V682
     const obtenerFechaHoyQuizV682 = function() {
