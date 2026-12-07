@@ -70985,11 +70985,18 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
         }, 900);
 
         // =========================================================================
-        // 8. COMPARTIR RESEÑA MEDIANTE IMAGEN PNG DE ALTA RESOLUCIÓN (C)
+        // 8. COMPARTIR RESEÑA RECTANGULAR EN PNG CON CANVAS 2D NATIVO (< 50ms)
+        //    + MENÚ NATIVO DE REDES AL INSTANTE Y PANEL DE RESPALDO SIN DESCARGAS
         // =========================================================================
+        window._pngFilePreGeneradoResenaV858 = null;
+        window._pngFirmaResenaV858 = '';
+        window._promesaPregenResenaV858 = null;
+        window._firmaEnCursoResenaV858 = '';
+        window._cacheImgCanvasResenaV858 = window._cacheImgCanvasResenaV858 || {};
+
         window.extraerDatosRealesResenaAbiertaV308 = function() {
             const modal = document.getElementById('modalDetalleResenaGrandeV13');
-            if (!modal) return null;
+            if (!modal || modal.classList.contains('hidden') || window.getComputedStyle(modal).display === 'none') return null;
 
             const imgs = Array.from(modal.querySelectorAll('img'));
             let portadaSrc = '';
@@ -70998,12 +71005,18 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
             let portadaElDom = null;
             imgs.forEach(function(im) {
                 const cs = window.getComputedStyle(im);
-                if (cs.borderRadius === '50%' || im.offsetWidth < 65) {
+                if (cs.borderRadius === '50%' || (im.offsetWidth > 0 && im.offsetWidth < 65)) {
                     if (!avatarSrc && im.src) { avatarSrc = im.src; avatarElDom = im; }
                 } else if (!portadaSrc && im.src) {
                     portadaSrc = im.src; portadaElDom = im;
                 }
             });
+
+            const esMia = /\bMI\s+CR[ÍI]TICA\b/i.test(modal.textContent || '');
+            if (!avatarSrc && esMia) {
+                const avPerfil = document.getElementById('profileAvatarImg');
+                avatarSrc = (avPerfil && avPerfil.src && avPerfil.style.display !== 'none') ? avPerfil.src : (window._miAvatarUrlPersistenteV168 || '');
+            }
 
             const tituloJuego = modal.getAttribute('data-canonical-game-title') ||
                 (function() {
@@ -71056,11 +71069,24 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
                 username = window._miUsernameReal;
             }
 
-            const nodoCuerpo = modal.querySelector('.texto-cuerpo-resena-v308') || candidatosTexto.find(function(el) {
-                const t = (el.textContent || '').trim();
-                return t.length >= 15 && t !== tituloJuego && !/PUNTOS|CR[ÍI]TICA|Ver\s+rese/i.test(t);
-            });
-            const textoResena = nodoCuerpo ? (nodoCuerpo.textContent || '').trim() : '';
+            let numLikes = 0;
+            const btnLikeModal = modal.querySelector('.btn-like-suelto-v71, button[onclick*="toggleLikeResena"]') ||
+                Array.from(modal.querySelectorAll('button')).find(function(b) {
+                    return /favorite/i.test(b.textContent || '');
+                });
+            if (btnLikeModal) {
+                const spNum = Array.from(btnLikeModal.querySelectorAll('span')).find(function(s) {
+                    return /^\d+$/.test((s.textContent || '').trim());
+                });
+                if (spNum) {
+                    numLikes = parseInt(spNum.textContent.trim(), 10) || 0;
+                } else {
+                    const mNum = (btnLikeModal.textContent || '').match(/\d+/);
+                    if (mNum) numLikes = parseInt(mNum[0], 10) || 0;
+                }
+            }
+
+            const notaTexto = (notaNum % 1 === 0) ? String(Math.round(notaNum)) : notaNum.toFixed(1);
 
             return {
                 portadaSrc: portadaSrc,
@@ -71068,13 +71094,502 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
                 avatarSrc: avatarSrc,
                 avatarElDom: avatarElDom,
                 tituloJuego: tituloJuego,
-                notaTexto: (notaNum % 1 === 0) ? String(Math.round(notaNum)) : notaNum.toFixed(1),
+                notaTexto: notaTexto,
                 estrellasActivas: Math.max(1, Math.min(10, Math.round(notaNum))),
                 etiquetaCalif: etiquetaCalif,
                 colorNota: colorNota,
                 username: username,
                 fechaTxt: fechaTxt,
-                textoResena: textoResena
+                numLikes: numLikes,
+                esMia: esMia,
+                firma: [tituloJuego, notaTexto, username, fechaTxt, numLikes, portadaSrc.slice(-30), avatarSrc.slice(-24)].join('|')
+            };
+        };
+
+        window.cargarImgLimpiaCanvasV858 = async function(url, w, h, domEl, esAvatarMio) {
+            if (!url) return null;
+            const key = String(url) + '|' + w + 'x' + h;
+            if (window._cacheImgCanvasResenaV858[key]) {
+                return window._cacheImgCanvasResenaV858[key];
+            }
+
+            const cargarEnImg = function(srcData) {
+                return new Promise(function(resolve) {
+                    if (!srcData) { resolve(null); return; }
+                    const im = new Image();
+                    if (!/^data:|^blob:/i.test(srcData)) im.crossOrigin = 'anonymous';
+                    im.onload = function() { resolve(im.naturalWidth > 0 ? im : null); };
+                    im.onerror = function() { resolve(null); };
+                    im.src = srcData;
+                });
+            };
+
+            let imFinal = null;
+            if (/^data:|^blob:/i.test(url)) {
+                imFinal = await cargarEnImg(url);
+            } else {
+                // 1º Intento directo con CORS (súper rápido ~30ms si el servidor lo permite)
+                imFinal = await cargarEnImg(url);
+                // 2º Respaldo con el conversor seguro de la app
+                if (!imFinal && typeof window.convertirImagenADataUrlRecortadaV53 === 'function') {
+                    try {
+                        const dataUrl = await window.convertirImagenADataUrlRecortadaV53(url, w, h, domEl, esAvatarMio);
+                        if (dataUrl) imFinal = await cargarEnImg(dataUrl);
+                    } catch (e) {}
+                }
+            }
+
+            if (imFinal) window._cacheImgCanvasResenaV858[key] = imFinal;
+            return imFinal;
+        };
+
+        window.generarArchivoPngResenaV858 = async function(datos) {
+            if (!datos) return null;
+
+            const [imgPortada, imgAvatar] = await Promise.all([
+                window.cargarImgLimpiaCanvasV858(datos.portadaSrc, 420, 560, datos.portadaElDom, false),
+                window.cargarImgLimpiaCanvasV858(datos.avatarSrc, 180, 180, datos.avatarElDom, datos.esMia)
+            ]);
+
+            if (document.fonts && document.fonts.ready) {
+                try { await document.fonts.ready; } catch (e) {}
+            }
+
+            const W = 400;
+            const PX = 28;
+            const MAX_TEXT_W = W - PX * 2;
+            const SCALE = 2.5;
+
+            // Medir líneas del título antes de fijar la altura exacta de la tarjeta rectangular
+            const tmpC = document.createElement('canvas');
+            const tmpCtx = tmpC.getContext('2d');
+            tmpCtx.font = '800 21px "Cinzel", serif';
+            const palabras = String(datos.tituloJuego || 'VIDEOJUEGO').toUpperCase().split(/\s+/).filter(Boolean);
+            const lineasTitulo = [];
+            let lineaAct = '';
+            palabras.forEach(function(pal) {
+                const prueba = lineaAct ? (lineaAct + ' ' + pal) : pal;
+                if (tmpCtx.measureText(prueba).width <= MAX_TEXT_W - 8) {
+                    lineaAct = prueba;
+                } else {
+                    if (lineaAct) lineasTitulo.push(lineaAct);
+                    lineaAct = pal;
+                }
+            });
+            if (lineaAct) lineasTitulo.push(lineaAct);
+            if (lineasTitulo.length > 3) {
+                lineasTitulo.length = 3;
+                lineasTitulo[2] = lineasTitulo[2].replace(/\s+\S*$/, '') + '…';
+            }
+
+            const yPortada = 60;
+            const wPortada = 160;
+            const hPortada = 214;
+            const yTituloStart = yPortada + hPortada + 32;
+            const altoTitulo = lineasTitulo.length * 27;
+            const yRating = yTituloStart + altoTitulo + 30;
+            const yEstrellas = yRating + 38;
+            const yDiv1 = yEstrellas + 30;
+            const yUsuarioCentro = yDiv1 + 46;
+            const yDiv2 = yUsuarioCentro + 46;
+            const yFooter = yDiv2 + 27;
+            const H = yFooter + 24;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(W * SCALE);
+            canvas.height = Math.round(H * SCALE);
+            const ctx = canvas.getContext('2d');
+            ctx.scale(SCALE, SCALE);
+
+            const drawCover = function(im, x, y, w, h) {
+                const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+                const dw = im.naturalWidth * sc;
+                const dh = im.naturalHeight * sc;
+                ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+            };
+
+            const trazarRectRedondeado = function(x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            };
+
+            // 1. Fondo rectangular completo con portada difuminada + velo cálido limpio
+            ctx.fillStyle = '#faf8f5';
+            ctx.fillRect(0, 0, W, H);
+            if (imgPortada) {
+                ctx.save();
+                try { ctx.filter = 'blur(22px) saturate(1.25)'; } catch (e) {}
+                drawCover(imgPortada, -30, -30, W + 60, H + 60);
+                ctx.restore();
+            }
+            const gradBg = ctx.createLinearGradient(0, 0, 0, H);
+            gradBg.addColorStop(0, 'rgba(255, 255, 255, 0.80)');
+            gradBg.addColorStop(0.55, 'rgba(250, 248, 245, 0.90)');
+            gradBg.addColorStop(1, 'rgba(250, 248, 245, 0.96)');
+            ctx.fillStyle = gradBg;
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Cabecera "CRÍTICA EN CHECKPOINT"
+            ctx.save();
+            ctx.fillStyle = '#64748b';
+            ctx.font = '800 11px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const hdrTxt = 'CRÍTICA EN CHECKPOINT'.split('').join('\u200A');
+            ctx.fillText(hdrTxt, W / 2, 34);
+            ctx.restore();
+
+            // 3. Portada centrada
+            if (imgPortada) {
+                const xP = (W - wPortada) / 2;
+                ctx.save();
+                trazarRectRedondeado(xP, yPortada, wPortada, hPortada, 14);
+                ctx.clip();
+                drawCover(imgPortada, xP, yPortada, wPortada, hPortada);
+                ctx.restore();
+
+                ctx.save();
+                trazarRectRedondeado(xP, yPortada, wPortada, hPortada, 14);
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 4. Título del juego
+            ctx.save();
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '800 21px "Cinzel", serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            lineasTitulo.forEach(function(lin, idx) {
+                ctx.fillText(lin, W / 2, yTituloStart + idx * 27);
+            });
+            ctx.restore();
+
+            // 5. Bloque de nota (/ 10 PUNTOS + calificación) centrado
+            ctx.save();
+            ctx.font = '900 44px "Cinzel", serif';
+            const wNota = ctx.measureText(datos.notaTexto).width;
+            ctx.font = '800 12px "Outfit", sans-serif';
+            const wSub1 = ctx.measureText('/ 10 PUNTOS').width;
+            const wSub2 = ctx.measureText(datos.etiquetaCalif).width;
+            const wDer = Math.max(wSub1, wSub2);
+            const gapRating = 11;
+            const xStartR = (W - (wNota + gapRating + wDer)) / 2;
+
+            ctx.font = '900 44px "Cinzel", serif';
+            ctx.fillStyle = datos.colorNota;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(datos.notaTexto, xStartR, yRating + 2);
+
+            ctx.font = '800 12px "Outfit", sans-serif';
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText('/ 10 PUNTOS', xStartR + wNota + gapRating, yRating - 7);
+            ctx.fillStyle = datos.colorNota;
+            ctx.fillText(datos.etiquetaCalif, xStartR + wNota + gapRating, yRating + 9);
+            ctx.restore();
+
+            // 6. Fila de 10 estrellas vectoriales
+            const dibujarEstrella = function(cx, cy, rOut, rIn, color) {
+                ctx.save();
+                ctx.beginPath();
+                for (let p = 0; p < 10; p++) {
+                    const ang = (Math.PI / 5) * p - Math.PI / 2;
+                    const rad = (p % 2 === 0) ? rOut : rIn;
+                    const px = cx + Math.cos(ang) * rad;
+                    const py = cy + Math.sin(ang) * rad;
+                    if (p === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.restore();
+            };
+
+            const pasoEst = 26;
+            const xIniEst = (W - pasoEst * 9) / 2;
+            for (let i = 0; i < 10; i++) {
+                const act = (i < datos.estrellasActivas);
+                dibujarEstrella(xIniEst + i * pasoEst, yEstrellas, act ? 9.5 : 8.5, act ? 4.3 : 3.9, act ? datos.colorNota : 'rgba(15, 23, 42, 0.18)');
+            }
+
+            // 7. Divisor superior
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.10)';
+            ctx.fillRect(PX, yDiv1, MAX_TEXT_W, 1);
+
+            // 8. Fila de Usuario + Fecha (grande y clara) + Likes en gris (#64748b)
+            const rAv = 27;
+            const cxAv = PX + rAv;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cxAv, yUsuarioCentro, rAv, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+            if (imgAvatar) {
+                drawCover(imgAvatar, cxAv - rAv, yUsuarioCentro - rAv, rAv * 2, rAv * 2);
+            } else {
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                ctx.fillRect(cxAv - rAv, yUsuarioCentro - rAv, rAv * 2, rAv * 2);
+                ctx.fillStyle = '#065f46';
+                ctx.font = '800 22px "Outfit", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(datos.username || 'J').charAt(0).toUpperCase(), cxAv, yUsuarioCentro + 1);
+            }
+            ctx.restore();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cxAv, yUsuarioCentro, rAv, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+
+            // Píldora de Likes en gris a la derecha
+            const txtLikes = String(Number(datos.numLikes || 0));
+            ctx.save();
+            ctx.font = '700 15px "Outfit", sans-serif';
+            const wNumLikes = ctx.measureText(txtLikes).width;
+            const wPill = 12 + 16 + 6 + wNumLikes + 13;
+            const hPill = 32;
+            const xPill = W - PX - wPill;
+            const yPill = yUsuarioCentro - hPill / 2;
+
+            trazarRectRedondeado(xPill, yPill, wPill, hPill, 16);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.06)';
+            ctx.fill();
+
+            // Corazón vectorial gris (#64748b)
+            const hx = xPill + 12 + 8;
+            const hy = yUsuarioCentro + 1;
+            ctx.beginPath();
+            ctx.moveTo(hx, hy + 5.6);
+            ctx.bezierCurveTo(hx - 7.8, hy + 0.6, hx - 8.2, hy - 5.6, hx - 3.8, hy - 6.0);
+            ctx.bezierCurveTo(hx - 1.4, hy - 6.2, hx - 0.3, hy - 4.4, hx, hy - 3.3);
+            ctx.bezierCurveTo(hx + 0.3, hy - 4.4, hx + 1.4, hy - 6.2, hx + 3.8, hy - 6.0);
+            ctx.bezierCurveTo(hx + 8.2, hy - 5.6, hx + 7.8, hy + 0.6, hx, hy + 5.6);
+            ctx.closePath();
+            ctx.fillStyle = '#64748b';
+            ctx.fill();
+
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txtLikes, xPill + 12 + 16 + 6, yUsuarioCentro + 1);
+            ctx.restore();
+
+            // Nombre de usuario y fecha aprovechando el espacio
+            const xUserTxt = cxAv + rAv + 14;
+            const maxUserW = Math.max(80, xPill - xUserTxt - 10);
+            ctx.save();
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.font = '800 19px "Outfit", sans-serif';
+            let nomMostrar = String(datos.username || 'Jugador');
+            while (nomMostrar.length > 3 && ctx.measureText(nomMostrar).width > maxUserW) {
+                nomMostrar = nomMostrar.slice(0, -2) + '…';
+            }
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText(nomMostrar, xUserTxt, datos.fechaTxt ? (yUsuarioCentro - 9) : yUsuarioCentro);
+            if (datos.fechaTxt) {
+                ctx.font = '500 13.5px "Outfit", sans-serif';
+                ctx.fillStyle = '#64748b';
+                ctx.fillText(datos.fechaTxt, xUserTxt, yUsuarioCentro + 13);
+            }
+            ctx.restore();
+
+            // 9. Divisor inferior y Pie
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.10)';
+            ctx.fillRect(PX, yDiv2, MAX_TEXT_W, 1);
+
+            ctx.save();
+            ctx.textBaseline = 'middle';
+            ctx.font = '800 12.5px "Cinzel", serif';
+            ctx.fillStyle = '#059669';
+            ctx.textAlign = 'left';
+            ctx.fillText('C H E C K P O I N T', PX, yFooter);
+
+            ctx.font = '600 10.5px "Outfit", sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'right';
+            ctx.fillText('TUS JUEGOS, TUS HISTORIAS', W - PX, yFooter);
+            ctx.restore();
+
+            const blobPng = await new Promise(function(resBlob) {
+                canvas.toBlob(function(b) { resBlob(b || null); }, 'image/png', 0.96);
+            });
+            if (!blobPng) return null;
+
+            const slugJuego = normStr(datos.tituloJuego).slice(0, 24) || 'juego';
+            return new File([blobPng], 'critica-' + slugJuego + '.png', { type: 'image/png' });
+        };
+
+        window.pregenerarPngResenaInstantaneoV858 = function() {
+            const datos = window.extraerDatosRealesResenaAbiertaV308();
+            if (!datos) return null;
+            if (window._pngFilePreGeneradoResenaV858 && window._pngFirmaResenaV858 === datos.firma) {
+                return Promise.resolve(window._pngFilePreGeneradoResenaV858);
+            }
+            if (window._promesaPregenResenaV858 && window._firmaEnCursoResenaV858 === datos.firma) {
+                return window._promesaPregenResenaV858;
+            }
+            const firmaObj = datos.firma;
+            window._firmaEnCursoResenaV858 = firmaObj;
+            window._promesaPregenResenaV858 = window.generarArchivoPngResenaV858(datos).then(function(archivo) {
+                if (archivo) {
+                    window._pngFilePreGeneradoResenaV858 = archivo;
+                    window._pngFirmaResenaV858 = firmaObj;
+                }
+                window._firmaEnCursoResenaV858 = '';
+                return archivo;
+            }).catch(function() {
+                window._firmaEnCursoResenaV858 = '';
+                return null;
+            });
+            return window._promesaPregenResenaV858;
+        };
+
+        // Pregenerar en el instante 0 al abrir cualquier crítica o al cambiar el like
+        if (typeof window.prepararVistaDetalleResenaActivaV308 === 'function' && !window.prepararVistaDetalleResenaActivaV308._hookPregenV858) {
+            const _origPrepResV858 = window.prepararVistaDetalleResenaActivaV308;
+            window.prepararVistaDetalleResenaActivaV308 = function() {
+                const r = _origPrepResV858.apply(this, arguments);
+                requestAnimationFrame(window.pregenerarPngResenaInstantaneoV858);
+                return r;
+            };
+            window.prepararVistaDetalleResenaActivaV308._hookPregenV858 = true;
+        }
+        document.addEventListener('click', function(ev) {
+            const t = ev.target;
+            if (!t || !t.closest) return;
+            if (t.closest('#btnTresPuntosResenaModalV18')) {
+                window.pregenerarPngResenaInstantaneoV858();
+            } else if (t.closest('#modalDetalleResenaGrandeV13 .btn-like-suelto-v71')) {
+                setTimeout(window.pregenerarPngResenaInstantaneoV858, 90);
+            }
+        }, true);
+
+        // Panel de compartir en redes (aparece solo si el navegador bloqueó el share directo o en PC)
+        window.abrirMenuCompartirResenaV858 = function(archivo, datos) {
+            const prev = document.getElementById('modalCompartirResenaV858');
+            if (prev) prev.remove();
+
+            const urlPreview = URL.createObjectURL(archivo);
+            const tituloShare = 'Mi crítica de ' + datos.tituloJuego + ' (' + datos.notaTexto + '/10) en CHECKPOINT';
+            const textoUrl = encodeURIComponent(tituloShare + ' ' + window.location.href);
+
+            const overlay = document.createElement('div');
+            overlay.id = 'modalCompartirResenaV858';
+            overlay.style.cssText =
+                'position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; ' +
+                'background: rgba(15, 23, 42, 0.58) !important; backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; ' +
+                'display: flex !important; align-items: flex-end !important; justify-content: center !important; ' +
+                'padding: 16px !important; box-sizing: border-box !important; font-family: "Outfit", sans-serif !important;';
+
+            const cerrar = function() {
+                URL.revokeObjectURL(urlPreview);
+                overlay.remove();
+            };
+            overlay.onclick = function(e) { if (e.target === overlay) cerrar(); };
+
+            const sheet = document.createElement('div');
+            sheet.style.cssText =
+                'width: 100%; max-width: 390px; background: #ffffff; border-radius: 24px; padding: 18px 18px 20px 18px; ' +
+                'box-shadow: 0 20px 50px rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; gap: 14px; box-sizing: border-box;';
+
+            sheet.innerHTML =
+                '<div style="width: 100%; display: flex; align-items: center; justify-content: space-between;">' +
+                    '<span style="font-family: \'Cinzel\', serif; font-size: 0.92rem; font-weight: 800; color: #0f172a; letter-spacing: 0.8px;">COMPARTIR CRÍTICA</span>' +
+                    '<button type="button" id="btnCerrarShareV858" style="width: 32px; height: 32px; border-radius: 50%; border: none; background: #f1f5f9; color: #0f172a; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 18px;">close</span></button>' +
+                '</div>' +
+                '<img src="' + urlPreview + '" style="width: 170px; height: auto; border: 1px solid #e2e8f0; display: block; box-shadow: 0 8px 24px rgba(15,23,42,0.14);" />' +
+                '<button type="button" id="btnShareNativoDirectoV858" style="width: 100%; height: 46px; border-radius: 14px; border: none; background: #0f172a; color: #ffffff; font-family: \'Outfit\', sans-serif; font-size: 0.86rem; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;">' +
+                    '<span class="material-symbols-rounded" style="font-size: 19px; color: #34d399;">share</span><span>Compartir imagen en redes</span>' +
+                '</button>' +
+                '<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%;">' +
+                    '<button type="button" id="btnShareWaV858" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #16a34a; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">chat</span><span>WhatsApp</span></button>' +
+                    '<button type="button" id="btnShareXV858" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span style="font-size: 17px; font-weight: 900; line-height: 20px;">𝕏</span><span>X</span></button>' +
+                    '<button type="button" id="btnShareTgV858" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0284c7; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">send</span><span>Telegram</span></button>' +
+                    '<button type="button" id="btnShareCopyV858" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">content_copy</span><span>Copiar</span></button>' +
+                '</div>';
+
+            overlay.appendChild(sheet);
+            document.body.appendChild(overlay);
+
+            sheet.querySelector('#btnCerrarShareV858').onclick = cerrar;
+
+            const btnNativo = sheet.querySelector('#btnShareNativoDirectoV858');
+            if (typeof navigator.share !== 'function') {
+                btnNativo.innerHTML = '<span class="material-symbols-rounded" style="font-size: 19px; color: #34d399;">download</span><span>Guardar tarjeta PNG</span>';
+                btnNativo.onclick = function() {
+                    const a = document.createElement('a');
+                    a.href = urlPreview;
+                    a.download = archivo.name;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    cerrar();
+                };
+            } else {
+                btnNativo.onclick = async function() {
+                    try {
+                        if (!navigator.canShare || navigator.canShare({ files: [archivo] })) {
+                            await navigator.share({ files: [archivo], title: tituloShare });
+                        } else {
+                            await navigator.share({ title: tituloShare, text: tituloShare, url: window.location.href });
+                        }
+                        cerrar();
+                    } catch (eSh) {
+                        if (eSh && eSh.name === 'AbortError') return;
+                        try {
+                            await navigator.share({ title: tituloShare, text: tituloShare, url: window.location.href });
+                            cerrar();
+                        } catch (eSh2) {}
+                    }
+                };
+            }
+
+            sheet.querySelector('#btnShareWaV858').onclick = function() {
+                window.open('https://wa.me/?text=' + textoUrl, '_blank');
+                cerrar();
+            };
+            sheet.querySelector('#btnShareXV858').onclick = function() {
+                window.open('https://twitter.com/intent/tweet?text=' + textoUrl, '_blank');
+                cerrar();
+            };
+            sheet.querySelector('#btnShareTgV858').onclick = function() {
+                window.open('https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent(tituloShare), '_blank');
+                cerrar();
+            };
+            sheet.querySelector('#btnShareCopyV858').onclick = async function() {
+                try {
+                    if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+                        await navigator.clipboard.write([new ClipboardItem({ 'image/png': archivo })]);
+                        if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
+                            window.mostrarToastGlassColeccionV40('📋 Imagen copiada al portapapeles', '#34d399', 'content_copy');
+                        }
+                        cerrar();
+                        return;
+                    }
+                } catch (eCp) {}
+                if (navigator.clipboard) navigator.clipboard.writeText(tituloShare + ' ' + window.location.href);
+                if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
+                    window.mostrarToastGlassColeccionV40('🔗 Enlace copiado', '#34d399', 'link');
+                }
+                cerrar();
             };
         };
 
@@ -71082,6 +71597,7 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
             if (ev) {
                 if (typeof ev.preventDefault === 'function') ev.preventDefault();
                 if (typeof ev.stopPropagation === 'function') ev.stopPropagation();
+                if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation();
             }
 
             const datos = window.extraerDatosRealesResenaAbiertaV308();
@@ -71094,174 +71610,39 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
                 }
             });
 
-            if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
-                window.mostrarToastGlassColeccionV40('✨ Generando tarjeta PNG de la reseña...', '#34d399', 'photo_camera');
-            }
+            const tituloShare = 'Crítica de ' + datos.tituloJuego + ' en CHECKPOINT';
+            const soportaShare = (typeof navigator.share === 'function');
 
-            if (typeof window.html2canvas !== 'function') {
-                await new Promise(function(resolve, reject) {
-                    const sc = document.createElement('script');
-                    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-                    sc.onload = resolve;
-                    sc.onerror = reject;
-                    document.head.appendChild(sc);
-                });
-            }
-
-            if (document.fonts && document.fonts.ready) {
-                try { await document.fonts.ready; } catch (e) {}
-            }
-
-            const conv = typeof window.convertirImagenADataUrlRecortadaV53 === 'function'
-                ? window.convertirImagenADataUrlRecortadaV53
-                : async function() { return ''; };
-
-            const [portadaB64, avatarB64] = await Promise.all([
-                datos.portadaSrc ? conv(datos.portadaSrc, 420, 560, datos.portadaElDom) : Promise.resolve(''),
-                datos.avatarSrc ? conv(datos.avatarSrc, 180, 180, datos.avatarElDom) : Promise.resolve('')
-            ]);
-
-            const cardW = 380;
-            const wrapOffscreen = document.createElement('div');
-            wrapOffscreen.style.cssText = 'position: fixed !important; left: -9999px !important; top: 0 !important; width: ' + cardW + 'px !important; z-index: -1 !important; pointer-events: none !important; background: transparent !important;';
-
-            const tarjeta = document.createElement('div');
-            const bgEstilo = portadaB64
-                ? "linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(250, 248, 245, 0.90) 55%, rgba(250, 248, 245, 0.96) 100%), url('" + portadaB64 + "')"
-                : 'linear-gradient(165deg, #ffffff 0%, #f1f5f9 100%)';
-
-            tarjeta.style.cssText =
-                'width: ' + cardW + 'px; box-sizing: border-box; padding: 26px 24px 22px 24px; ' +
-                'background: ' + bgEstilo + '; background-size: cover; background-position: center; ' +
-                'color: #1e293b; font-family: "Outfit", sans-serif; display: flex; flex-direction: column; align-items: center; position: relative;';
-
-            let htmlEstrellas = '';
-            for (let i = 1; i <= 10; i++) {
-                const activa = i <= datos.estrellasActivas;
-                const colorSt = activa ? datos.colorNota : 'rgba(15, 23, 42, 0.18)';
-                const escala = activa ? (datos.estrellasActivas >= 8 ? '1' : (datos.estrellasActivas >= 5 ? '0.96' : '0.92')) : '0.90';
-                htmlEstrellas +=
-                    '<svg width="19" height="19" viewBox="0 0 24 24" style="display:inline-block; margin: 0 2px; transform: scale(' + escala + ');">' +
-                        '<path fill="' + colorSt + '" d="M12 2.5l2.9 6 6.6.95-4.78 4.65 1.13 6.58L12 17.58l-5.85 3.1 1.13-6.58L2.5 9.45l6.6-.95L12 2.5z"/>' +
-                    '</svg>';
-            }
-
-            const escHtml = function(str) {
-                return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            };
-
-            const inicialUser = escHtml((datos.username || 'J').charAt(0).toUpperCase());
-            const htmlAvatar = avatarB64
-                ? '<img src="' + avatarB64 + '" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(15,23,42,0.18); flex-shrink: 0;" />'
-                : '<div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(16, 185, 129, 0.16); border: 1.5px solid #10b981; color: #065f46; font-weight: 800; font-size: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">' + inicialUser + '</div>';
-
-            const htmlPortada = portadaB64
-                ? '<img src="' + portadaB64 + '" style="width: 132px; height: 176px; object-fit: cover; border-radius: 14px; border: 1px solid rgba(15,23,42,0.12); margin-bottom: 16px; display: block;" />'
-                : '';
-
-            tarjeta.innerHTML =
-                '<div style="font-family: \'Outfit\', sans-serif; font-size: 0.66rem; font-weight: 800; letter-spacing: 2.5px; color: #64748b; text-transform: uppercase; margin-bottom: 16px;">CRÍTICA EN CHECKPOINT</div>' +
-                htmlPortada +
-                '<div style="font-family: \'Cinzel\', serif; font-size: 1.18rem; font-weight: 800; color: #1e293b; text-align: center; line-height: 1.28; letter-spacing: 0.4px; margin-bottom: 12px; padding: 0 6px;">' + escHtml(datos.tituloJuego) + '</div>' +
-                '<div style="display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px;">' +
-                    '<span style="font-family: \'Cinzel\', serif; font-size: 2.3rem; font-weight: 900; color: ' + datos.colorNota + '; line-height: 1;">' + escHtml(datos.notaTexto) + '</span>' +
-                    '<div style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.15;">' +
-                        '<span style="font-size: 0.68rem; font-weight: 800; color: #1e293b; letter-spacing: 0.6px;">/ 10 PUNTOS</span>' +
-                        '<span style="font-size: 0.66rem; font-weight: 800; color: ' + datos.colorNota + '; letter-spacing: 0.7px;">' + escHtml(datos.etiquetaCalif) + '</span>' +
-                    '</div>' +
-                '</div>' +
-                '<div style="display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">' + htmlEstrellas + '</div>' +
-                '<div style="width: 100%; height: 1px; background: rgba(15,23,42,0.10); margin-bottom: 14px;"></div>' +
-                '<div style="width: 100%; display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">' +
-                    htmlAvatar +
-                    '<div style="display: flex; flex-direction: column; align-items: flex-start;">' +
-                        '<span style="font-size: 0.90rem; font-weight: 800; color: #1e293b;">' + escHtml(datos.username) + '</span>' +
-                        (datos.fechaTxt ? '<span style="font-size: 0.70rem; font-weight: 500; color: #64748b;">' + escHtml(datos.fechaTxt) + '</span>' : '') +
-                    '</div>' +
-                '</div>' +
-                '<div style="width: 100%; font-size: 0.88rem; line-height: 1.56; color: #1e293b; font-weight: 450; text-align: left; white-space: pre-wrap; word-break: break-word; margin-bottom: 20px;">' + escHtml(datos.textoResena) + '</div>' +
-                '<div style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(15,23,42,0.10);">' +
-                    '<span style="font-family: \'Cinzel\', serif; font-size: 0.72rem; font-weight: 800; letter-spacing: 2px; color: #059669;">CHECKPOINT</span>' +
-                    '<span style="font-size: 0.65rem; font-weight: 600; color: #64748b; letter-spacing: 0.5px;">TUS JUEGOS, TUS HISTORIAS</span>' +
-                '</div>';
-
-            wrapOffscreen.appendChild(tarjeta);
-            document.body.appendChild(wrapOffscreen);
-
-            try {
-                const canvasRaw = await window.html2canvas(tarjeta, {
-                    scale: 3,
-                    useCORS: true,
-                    allowTaint: false,
-                    backgroundColor: null,
-                    logging: false
-                });
-
-                if (!canvasRaw) return;
-
-                const W = canvasRaw.width;
-                const H = canvasRaw.height;
-                const R = Math.round(26 * (W / cardW));
-
-                const canvasFinal = document.createElement('canvas');
-                canvasFinal.width = W;
-                canvasFinal.height = H;
-                const ctx = canvasFinal.getContext('2d');
-                ctx.clearRect(0, 0, W, H);
-
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(R, 0);
-                ctx.lineTo(W - R, 0);
-                ctx.quadraticCurveTo(W, 0, W, R);
-                ctx.lineTo(W, H - R);
-                ctx.quadraticCurveTo(W, H, W - R, H);
-                ctx.lineTo(R, H);
-                ctx.quadraticCurveTo(0, H, 0, H - R);
-                ctx.lineTo(0, R);
-                ctx.quadraticCurveTo(0, 0, R, 0);
-                ctx.closePath();
-                ctx.clip();
-                ctx.drawImage(canvasRaw, 0, 0);
-                ctx.restore();
-
-                const blobPng = await new Promise(function(resBlob) {
-                    canvasFinal.toBlob(function(b) { resBlob(b || null); }, 'image/png', 1.0);
-                });
-                if (!blobPng) return;
-
-                const slugJuego = normStr(datos.tituloJuego).slice(0, 24) || 'juego';
-                const nombreArchivo = 'critica-' + slugJuego + '.png';
-                const archivoPng = new File([blobPng], nombreArchivo, { type: 'image/png' });
-
-                if (typeof navigator.share === 'function') {
+            // 1. Vía ultra-rápida: si el archivo ya está pregenerado, lanzar navigator.share en el mismo tick del clic
+            if (window._pngFilePreGeneradoResenaV858 && window._pngFirmaResenaV858 === datos.firma) {
+                const archivoListo = window._pngFilePreGeneradoResenaV858;
+                if (soportaShare && (!navigator.canShare || navigator.canShare({ files: [archivoListo] }))) {
                     try {
-                        if (!navigator.canShare || navigator.canShare({ files: [archivoPng] })) {
-                            await navigator.share({
-                                files: [archivoPng],
-                                title: 'Crítica de ' + datos.tituloJuego + ' en CHECKPOINT'
-                            });
-                            return;
-                        }
+                        await navigator.share({ files: [archivoListo], title: tituloShare });
+                        return;
                     } catch (errShare) {
                         if (errShare && errShare.name === 'AbortError') return;
                     }
                 }
-
-                const urlDescarga = URL.createObjectURL(archivoPng);
-                const a = document.createElement('a');
-                a.href = urlDescarga;
-                a.download = nombreArchivo;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(function() { URL.revokeObjectURL(urlDescarga); }, 2500);
-                if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
-                    window.mostrarToastGlassColeccionV40('📸 PNG de la reseña descargado', '#34d399', 'download_done');
-                }
-            } finally {
-                wrapOffscreen.remove();
+                window.abrirMenuCompartirResenaV858(archivoListo, datos);
+                return;
             }
+
+            // 2. Generación instantánea con Canvas 2D (< 50ms)
+            const archivo = await window.pregenerarPngResenaInstantaneoV858();
+            if (!archivo) return;
+
+            if (soportaShare && (!navigator.canShare || navigator.canShare({ files: [archivo] }))) {
+                try {
+                    await navigator.share({ files: [archivo], title: tituloShare });
+                    return;
+                } catch (errLate) {
+                    if (errLate && errLate.name === 'AbortError') return;
+                }
+            }
+
+            // Respaldo garantizado: abre el menú de compartir con vista previa + botón de redes (jamás descarga a traición)
+            window.abrirMenuCompartirResenaV858(archivo, datos);
         };
 
         document.addEventListener('click', function(ev) {
