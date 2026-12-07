@@ -14265,31 +14265,52 @@ button:active:not(:disabled),
         </div>
     </div>
 
-<style id="estilosHojaFichaJuegoV842">
+<style id="estilosHojaFichaJuegoV855">
+    html body #gameDetailScreen#gameDetailScreen {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        padding-bottom: 0 !important;
+        background: #0b0e14 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        animation: none !important;
+        box-sizing: border-box !important;
+    }
+    /* Fondo fijo a pantalla completa fuera del flujo */
     html body #gameDetailScreen#gameDetailScreen #gdBackground,
     html body #gameDetailScreen#gameDetailScreen .game-detail-bg {
-        position: absolute !important;
+        position: fixed !important;
         top: 0 !important;
-        left: 0 !important;
-        right: 0 !important;
-        width: 100% !important;
+        margin: 0 !important;
+        z-index: 0 !important;
+        pointer-events: none !important;
         mask-image: none !important;
         -webkit-mask-image: none !important;
         overflow: hidden !important;
     }
+    html body #gameDetailScreen#gameDetailScreen::before,
+    html body #gameDetailScreen#gameDetailScreen::after,
+    html body #gameDetailScreen#gameDetailScreen .game-content-wrapper::before,
+    html body #gameDetailScreen#gameDetailScreen .game-content-wrapper::after,
     html body #gameDetailScreen#gameDetailScreen #gdBackground::before,
     html body #gameDetailScreen#gameDetailScreen .game-detail-bg::before,
     html body #gameDetailScreen#gameDetailScreen .glass-header-panel::before,
-    html body #gameDetailScreen#gameDetailScreen .glass-header-panel::after {
+    html body #gameDetailScreen#gameDetailScreen .glass-header-panel::after,
+    html body #gameDetailScreen#gameDetailScreen #gdSubtituloAnioDevV806::before,
+    html body #gameDetailScreen#gameDetailScreen #gdSubtituloAnioDevV806::after,
+    html body #gameDetailScreen#gameDetailScreen #gdWatermark {
         display: none !important;
         content: none !important;
         background: none !important;
         background-image: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
     }
-    html body #gameDetailScreen#gameDetailScreen {
-        overflow-x: hidden !important;
-    }
-    /* Pantalla negra uniforme SIN degradado + micro-suavizado de trazos para fondos cargados */
+    /* Velo oscuro uniforme SIN degradado + micro-suavizado */
     html body #gameDetailScreen#gameDetailScreen #gdBackground::after,
     html body #gameDetailScreen#gameDetailScreen .game-detail-bg::after {
         content: "" !important;
@@ -14298,39 +14319,13 @@ button:active:not(:disabled),
         inset: 0 !important;
         width: 100% !important;
         height: 100% !important;
-        background: rgba(8, 10, 16, 0.62) !important;
+        background: rgba(8, 10, 16, 0.60) !important;
         background-image: none !important;
         backdrop-filter: blur(2px) !important;
         -webkit-backdrop-filter: blur(2px) !important;
         pointer-events: none !important;
         z-index: 1 !important;
     }
-    /* Contraste reforzado en textos de la cabecera (título, año, nota y reseñas) */
-    html body #gameDetailScreen#gameDetailScreen .glass-header-panel h1,
-    html body #gameDetailScreen#gameDetailScreen .glass-header-panel #gdTitle,
-    html body #gameDetailScreen#gameDetailScreen .glass-header-panel p,
-    html body #gameDetailScreen#gameDetailScreen .glass-header-panel span,
-    html body #gameDetailScreen#gameDetailScreen .glass-header-panel div {
-        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95) !important;
-    }
-    /* Botones de la cabecera en cristal ahumado oscuro (máxima legibilidad sobre cualquier color) */
-    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295,
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button,
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button,
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer > div > button:not(#btnEstrellaFavFlotanteV306):not(.papelera-coleccion-roja) {
-        background: rgba(10, 14, 22, 0.50) !important;
-        backdrop-filter: blur(18px) saturate(145%) !important;
-        -webkit-backdrop-filter: blur(18px) saturate(145%) !important;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26) !important;
-    }
-    html body #gameDetailScreen#gameDetailScreen .glass-header-panel button:not(#btnEstrellaFavFlotanteV306):not(.papelera-coleccion-roja):not(#customStatusTrigger):not(#btnIndependienteJugandoAhoraV366) {
-        background: rgba(10, 14, 22, 0.48) !important;
-    }
-    html body #gameDetailScreen#gameDetailScreen .btn-atras-ficha-glass,
-    html body #gameDetailScreen#gameDetailScreen .btn-back-game {
-        background: rgba(10, 14, 22, 0.46) !important;
-    }
-    /* Respaldo atmosférico limpio (recortado dentro de su caja para que nunca invada Ficha Técnica) */
     html body #gameDetailScreen#gameDetailScreen #gdBackground[data-fondo-borroso-v843="1"] {
         filter: blur(18px) saturate(1.18) !important;
         -webkit-filter: blur(18px) saturate(1.18) !important;
@@ -14338,10 +14333,32 @@ button:active:not(:disabled),
         clip-path: inset(0) !important;
         -webkit-clip-path: inset(0) !important;
     }
-    /* Cabecera con su margen inferior limpio para no chocarse jamás con la hoja blanca */
+
+    html body #gameDetailScreen#gameDetailScreen .game-content-wrapper {
+        position: relative !important;
+        top: 0 !important;
+        bottom: auto !important;
+        transform: none !important;
+        z-index: 10 !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Cabecera: título más grande y CERO mancha ni sombreado negro detrás */
     html body #gameDetailScreen#gameDetailScreen .glass-header-panel {
         position: relative !important;
         z-index: 12 !important;
+        width: 100% !important;
+        max-width: 100% !important;
         height: auto !important;
         max-height: none !important;
         background: transparent !important;
@@ -14350,81 +14367,497 @@ button:active:not(:disabled),
         -webkit-backdrop-filter: none !important;
         border: none !important;
         box-shadow: none !important;
-        padding-bottom: 42px !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        padding-bottom: 18px !important;
         margin-bottom: 0 !important;
         overflow: visible !important;
+        box-sizing: border-box !important;
     }
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer,
+    html body #gameDetailScreen#gameDetailScreen .glass-header-panel,
+    html body #gameDetailScreen#gameDetailScreen .glass-header-panel *,
+    html body #gameDetailScreen#gameDetailScreen #gdSubtituloAnioDevV806,
+    html body #gameDetailScreen#gameDetailScreen #bloqueNotaFlotanteFichaV306 {
+        text-shadow: none !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen .glass-header-panel h1,
+    html body #gameDetailScreen#gameDetailScreen #gdTitle,
+    html body #gameDetailScreen#gameDetailScreen .game-title {
+        font-size: 1.48rem !important;
+        line-height: 1.18 !important;
+        text-shadow: none !important;
+        filter: none !important;
+        -webkit-filter: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Contenedor de botones: mismo ancho y 10px de separación uniforme */
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 320px !important;
+        margin: 14px auto 0 auto !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer > div {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row {
-        margin-bottom: 0 !important;
-        padding-bottom: 0 !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-sizing: border-box !important;
     }
-    /* Fondo uniforme blanco palo (#faf8f5) en toda la ficha, sin recuadros en blanco puro */
-    html body #gameDetailScreen#gameDetailScreen {
-        background: #faf8f5 !important;
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 14px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        box-sizing: border-box !important;
     }
-    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen {
-        background: #16171d !important;
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
     }
-    html body #gameDetailScreen#gameDetailScreen .game-tabs {
-        position: relative !important;
-        z-index: 16 !important;
-        margin-top: 36px !important;
-        padding-top: 4px !important;
-        padding-bottom: 0 !important;
-        border-radius: 24px 24px 0 0 !important;
-        background: #faf8f5 !important;
-        border-top: none !important;
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button {
+        flex: 1 1 0% !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        border-radius: 14px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-action-premium,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer > div > button:not(#btnEstrellaFavFlotanteV306):not(.papelera-coleccion-roja) {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: 46px !important;
+        min-height: 46px !important;
+        margin: 0 !important;
+        border-radius: 14px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row > .btn-action-premium {
+        grid-column: 1 / -1 !important;
+    }
+
+    /* Barra de estado: altura cómoda de 44px y las 3 rayas exactamente iguales (1px x 14px) */
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        margin: 0 !important;
+        padding: 0 4px !important;
+        border-radius: 14px !important;
+        box-sizing: border-box !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #btnIndependienteJugandoAhoraV366,
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #customStatusTrigger,
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #btnEstrellaFavFlotanteV306,
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 .papelera-coleccion-roja {
+        border: none !important;
         border-left: none !important;
         border-right: none !important;
         box-shadow: none !important;
     }
-    html body #gameDetailScreen#gameDetailScreen .game-tabs .game-tab-btn {
-        padding-top: 10px !important;
-        padding-bottom: 10px !important;
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #btnIndependienteJugandoAhoraV366::before,
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #btnIndependienteJugandoAhoraV366::after,
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #customStatusTrigger::before,
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #customStatusTrigger::after {
+        display: none !important;
+        content: none !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #btnIndependienteJugandoAhoraV366,
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #btnEstrellaFavFlotanteV306,
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 .papelera-coleccion-roja {
+        flex: 0 0 54px !important;
+        width: 54px !important;
+        min-width: 54px !important;
+        max-width: 54px !important;
+        height: 40px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 #customStatusTrigger {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: 40px !important;
+        margin: 0 !important;
+        padding: 0 8px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        box-sizing: border-box !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 .sep-estado-v855 {
+        flex: 0 0 1px !important;
+        width: 1px !important;
+        min-width: 1px !important;
+        max-width: 1px !important;
+        height: 14px !important;
+        min-height: 14px !important;
+        max-height: 14px !important;
+        background: rgba(255, 255, 255, 0.24) !important;
+        border: none !important;
+        color: transparent !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        align-self: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+    }
+
+    /* Botones glass blancos limpios sin sombreado negro exterior (como "Ver reseñas >") */
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer > div > button:not(#btnEstrellaFavFlotanteV306):not(.papelera-coleccion-roja),
+    html body #gameDetailScreen#gameDetailScreen #bloqueNotaFlotanteFichaV306 button {
+        background: rgba(255, 255, 255, 0.14) !important;
+        backdrop-filter: blur(18px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #customStatusTrigger,
+    html body #gameDetailScreen#gameDetailScreen #btnIndependienteJugandoAhoraV366,
+    html body #gameDetailScreen#gameDetailScreen #btnEstrellaFavFlotanteV306,
+    html body #gameDetailScreen#gameDetailScreen .papelera-coleccion-roja {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button:active,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button:active,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458:active {
+        background: rgba(255, 255, 255, 0.22) !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen .btn-atras-ficha-glass,
+    html body #gameDetailScreen#gameDetailScreen .btn-back-game,
+    html body #gameDetailScreen#gameDetailScreen [data-back-circulo-v307] {
+        background: rgba(255, 255, 255, 0.14) !important;
+        backdrop-filter: blur(16px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Tarjeta flotante blanca palo con márgenes laterales y 4 esquinas redondeadas */
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 {
+        position: relative !important;
+        top: 0 !important;
+        transform: none !important;
+        z-index: 16 !important;
+        width: calc(100% - 16px) !important;
+        max-width: calc(100% - 16px) !important;
+        margin: 14px auto 0 auto !important;
+        padding: 6px 0 18px 0 !important;
+        border-radius: 22px !important;
+        background: #faf8f5 !important;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22) !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 {
+        background: #16171d !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48) !important;
+    }
+
+    /* Pestañas dentro de la tarjeta: 16px de margen a cada lado, ICONOS visibles y línea deslizante única */
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-tabs,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-barra-tabs-ficha-v807="1"] {
+        position: relative !important;
+        z-index: 16 !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        align-items: center !important;
+        width: calc(100% - 32px) !important;
+        max-width: calc(100% - 32px) !important;
+        margin: 0 16px 20px 16px !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        border-top: none !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-bottom: 1px solid rgba(44, 40, 38, 0.14) !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
+    }
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-tabs,
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-barra-tabs-ficha-v807="1"] {
+        border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-tabs .game-tab-btn,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-icono-tab-ficha] {
+        position: relative !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 12px 6px 12px 6px !important;
         min-height: 0 !important;
         height: auto !important;
         line-height: 1.15 !important;
-    }
-    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen .game-tabs {
-        background: #16171d !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        white-space: nowrap !important;
+        font-size: 0.76rem !important;
+        background: transparent !important;
+        border: none !important;
+        border-bottom: none !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
+        box-sizing: border-box !important;
     }
-    html body #gameDetailScreen#gameDetailScreen .tab-section,
-    html body #gameDetailScreen#gameDetailScreen #visorGlobalResenasJuegoV12 {
-        position: relative !important;
-        z-index: 15 !important;
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-icono-tab-ficha]::before {
+        display: inline-block !important;
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        font-family: "Material Symbols Rounded" !important;
+        font-weight: normal !important;
+        font-style: normal !important;
+        font-size: 16px !important;
+        line-height: 1 !important;
+        color: inherit !important;
+        text-transform: none !important;
+        letter-spacing: normal !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-icono-tab-ficha="ficha"]::before {
+        content: "description" !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-icono-tab-ficha="multi"]::before {
+        content: "photo_library" !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-icono-tab-ficha]::after {
+        display: none !important;
+        content: none !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #cpLineaActivaTabsFichaV814 {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        bottom: -1px !important;
+        width: 50% !important;
+        height: 2px !important;
+        border-radius: 999px !important;
+        background: #2c2826 !important;
+        pointer-events: none !important;
+        z-index: 4 !important;
+    }
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #cpLineaActivaTabsFichaV814 {
+        background: #f8fafc !important;
+    }
+
+    /* Secciones internas holgadas y sin doble fondo */
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .tab-section,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #visorGlobalResenasJuegoV12,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdMeta,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-meta-grid,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .ficha-item,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdMultimediaGallery,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdReviewsContainer,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #seccionJuegosRelacionadosFichaV106 {
+        background: transparent !important;
+        box-shadow: none !important;
+        border-bottom: none !important;
         width: 100% !important;
         max-width: 100% !important;
         margin-left: 0 !important;
         margin-right: 0 !important;
         box-sizing: border-box !important;
-        background: #faf8f5 !important;
-        box-shadow: none !important;
     }
-    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen .tab-section,
-    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #visorGlobalResenasJuegoV12 {
-        background: #16171d !important;
-        box-shadow: none !important;
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #tab-ficha,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #seccionJuegosRelacionadosFichaV106 {
+        padding-top: 2px !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
     }
-    html body #gameDetailScreen#gameDetailScreen #gdMeta,
-    html body #gameDetailScreen#gameDetailScreen .game-meta-grid,
-    html body #gameDetailScreen#gameDetailScreen .ficha-item,
-    html body #gameDetailScreen#gameDetailScreen #gdDescription,
-    html body #gameDetailScreen#gameDetailScreen #gdMultimediaGallery,
-    html body #gameDetailScreen#gameDetailScreen #gdReviewsContainer {
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #tab-multimedia {
+        padding-top: 2px !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdMeta,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-meta-grid,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #seccionJuegosRelacionadosFichaV106 {
+        padding-bottom: 4px !important;
+        margin-bottom: 0 !important;
+    }
+
+    /* Crédito IGDB flotando fuera de la tarjeta blanca, marcando el final real del scroll */
+    html body #gameDetailScreen#gameDetailScreen #pieExternoIgdbFichaV855 {
+        position: relative !important;
+        z-index: 20 !important;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        width: calc(100% - 16px) !important;
+        margin: 12px auto 0 auto !important;
+        padding: 2px 12px 14px 12px !important;
+        text-align: center !important;
         background: transparent !important;
+        border: none !important;
         box-shadow: none !important;
+        color: rgba(255, 255, 255, 0.80) !important;
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 0.74rem !important;
+        font-weight: 500 !important;
+        line-height: 1.4 !important;
+        letter-spacing: 0.2px !important;
+        text-shadow: none !important;
+        box-sizing: border-box !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #pieExternoIgdbFichaV855 strong {
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        cursor: pointer !important;
     }
 </style>
-<script id="scriptLimpiarDegradadoFichaV842">
-    (function inicializarHojaRedondeadaFichaV842() {
-        if (window._hojaFichaSinDegradadoV842) return;
-        window._hojaFichaSinDegradadoV842 = true;
+<script id="scriptHojaFlotanteFichaV855">
+    (function inicializarTarjetaFlotanteFichaV855() {
+        if (window._tarjetaFlotanteFichaV855) return;
+        window._tarjetaFlotanteFichaV855 = true;
+
+        function blindarScrollLibreFichaV855(gds) {
+            if (!gds || gds._scrollLibreBlindadoV855) return;
+            gds._scrollLibreBlindadoV855 = true;
+            gds._hookTopeScrollV295 = true;
+
+            var origAddEvt = gds.addEventListener.bind(gds);
+            gds.addEventListener = function(tipo, fn, opts) {
+                if (tipo === 'scroll' && typeof fn === 'function') {
+                    var src = '';
+                    try { src = Function.prototype.toString.call(fn); } catch (e) {}
+                    if (/scrollTop\s*>|maxS|bloqueJuegosRelacionados|seccionJuegosRelacionados/i.test(src)) {
+                        return;
+                    }
+                }
+                return origAddEvt(tipo, fn, opts);
+            };
+        }
+
+        (function vigilarCreacionGdsV855() {
+            var yaExiste = document.getElementById('gameDetailScreen');
+            if (yaExiste) {
+                blindarScrollLibreFichaV855(yaExiste);
+                return;
+            }
+            if (typeof MutationObserver === 'undefined') return;
+            var obsInit = new MutationObserver(function() {
+                var el = document.getElementById('gameDetailScreen');
+                if (el) {
+                    obsInit.disconnect();
+                    blindarScrollLibreFichaV855(el);
+                }
+            });
+            obsInit.observe(document.documentElement || document, { childList: true, subtree: true });
+        })();
 
         var enAjuste = false;
+        var REGEX_CREDITO_IGDB = /(?:datos\s+e\s+im[áa]genes.*igdb|proporcionados\s+por\s+igdb|informaci[óo]n.*igdb)/i;
+        var IDS_MODALES_EXTERNOS = ['visorImagenes', 'deleteConfirmModal', 'reviewModal', 'imageViewer', 'favGameModalOverlay'];
 
-        function ajustarFondoYHojaFicha() {
+        function asegurarPrioridadHojaEstilos() {
+            var st = document.getElementById('estilosHojaFichaJuegoV855');
+            if (st && document.head && document.head.lastElementChild !== st) {
+                document.head.appendChild(st);
+            }
+        }
+
+        function setPropSiCambia(el, prop, val) {
+            if (!el || !el.style) return;
+            if (el.style.getPropertyValue(prop) !== val || el.style.getPropertyPriority(prop) !== 'important') {
+                el.style.setProperty(prop, val, 'important');
+            }
+        }
+
+        function estilizarSeparador14px(el) {
+            el.classList.add('sep-estado-v855');
+            setPropSiCambia(el, 'flex', '0 0 1px');
+            setPropSiCambia(el, 'width', '1px');
+            setPropSiCambia(el, 'min-width', '1px');
+            setPropSiCambia(el, 'max-width', '1px');
+            setPropSiCambia(el, 'height', '14px');
+            setPropSiCambia(el, 'min-height', '14px');
+            setPropSiCambia(el, 'max-height', '14px');
+            setPropSiCambia(el, 'background', 'rgba(255, 255, 255, 0.24)');
+            setPropSiCambia(el, 'border', 'none');
+            setPropSiCambia(el, 'color', 'transparent');
+            setPropSiCambia(el, 'font-size', '0px');
+            setPropSiCambia(el, 'line-height', '0');
+            setPropSiCambia(el, 'align-self', 'center');
+            setPropSiCambia(el, 'margin', '0');
+            setPropSiCambia(el, 'padding', '0');
+            setPropSiCambia(el, 'display', 'block');
+        }
+
+        function sincronizarTarjetaFlotanteYFondo() {
             if (enAjuste) return;
             var gds = document.getElementById('gameDetailScreen');
             var bg = document.getElementById('gdBackground');
@@ -14432,7 +14865,10 @@ button:active:not(:disabled),
 
             enAjuste = true;
             try {
-                // Dejar únicamente la imagen url(...) sin ningún linear-gradient (la capa negra plana va en ::after)
+                asegurarPrioridadHojaEstilos();
+                blindarScrollLibreFichaV855(gds);
+
+                // 1. Mantener el fondo solo con url(...) y clavado al viewport exacto de #gameDetailScreen
                 var bgRaw = bg.style.backgroundImage || window.getComputedStyle(bg).backgroundImage || '';
                 var urls = bgRaw.match(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi);
                 if (urls && urls.length > 0) {
@@ -14443,46 +14879,230 @@ button:active:not(:disabled),
                         bg.style.setProperty('background-position', 'center top', 'important');
                     }
                 }
+                var rectGds = gds.getBoundingClientRect();
+                if (rectGds.width > 100 && rectGds.height > 100) {
+                    setPropSiCambia(bg, 'top', Math.round(rectGds.top) + 'px');
+                    setPropSiCambia(bg, 'left', Math.round(rectGds.left) + 'px');
+                    setPropSiCambia(bg, 'width', Math.round(rectGds.width) + 'px');
+                    setPropSiCambia(bg, 'height', Math.round(rectGds.height) + 'px');
+                    setPropSiCambia(bg, 'margin-bottom', '0px');
+                }
+                setPropSiCambia(gds, 'padding-bottom', '0px');
 
-                // Extender el fondo 40px por debajo del inicio de .game-tabs para que asome detrás de las esquinas curvas
-                var tabs = gds.querySelector('.game-tabs');
-                if (tabs && tabs.offsetHeight > 0) {
-                    var rGds = gds.getBoundingClientRect();
-                    var rTabs = tabs.getBoundingClientRect();
-                    var altoNecesario = Math.round((rTabs.top - rGds.top) + gds.scrollTop + 40);
-                    if (altoNecesario > 260) {
-                        bg.style.setProperty('height', altoNecesario + 'px', 'important');
+                // 2. Título más grande y limpio sin sombreado
+                var gdTit = document.getElementById('gdTitle');
+                if (gdTit) {
+                    setPropSiCambia(gdTit, 'font-size', '1.48rem');
+                    setPropSiCambia(gdTit, 'line-height', '1.18');
+                    setPropSiCambia(gdTit, 'text-shadow', 'none');
+                    setPropSiCambia(gdTit, 'filter', 'none');
+                    setPropSiCambia(gdTit, '-webkit-filter', 'none');
+                }
+
+                // 3. Igualar las 3 rayitas de #filaEstadoYPapeleraV295 a 1px x 14px (eliminando bordes largos)
+                var filaEst = document.getElementById('filaEstadoYPapeleraV295');
+                if (filaEst && !filaEst.querySelector('#panelAnimadoEstadosVerdeV295')) {
+                    setPropSiCambia(filaEst, 'height', '44px');
+                    setPropSiCambia(filaEst, 'min-height', '44px');
+
+                    var hijosFila = Array.from(filaEst.children);
+                    hijosFila.forEach(function(ch) {
+                        var esStatus = (ch.id === 'customStatusTrigger') || Boolean(ch.querySelector && ch.querySelector('#customStatusTrigger'));
+                        var esIcono = (ch.id === 'btnIndependienteJugandoAhoraV366' || ch.id === 'btnEstrellaFavFlotanteV306' || ch.classList.contains('papelera-coleccion-roja')) ||
+                                      Boolean(ch.querySelector && ch.querySelector('#btnIndependienteJugandoAhoraV366, #btnEstrellaFavFlotanteV306, .papelera-coleccion-roja'));
+                        var txtCh = (ch.textContent || '').trim();
+                        var esSeparador = !esStatus && !esIcono && (txtCh === '' || txtCh === '|');
+
+                        if (esSeparador) {
+                            estilizarSeparador14px(ch);
+                        } else if (esStatus) {
+                            setPropSiCambia(ch, 'flex', '1 1 auto');
+                            setPropSiCambia(ch, 'min-width', '0');
+                            setPropSiCambia(ch, 'height', '40px');
+                            setPropSiCambia(ch, 'margin', '0');
+                            setPropSiCambia(ch, 'border', 'none');
+                            setPropSiCambia(ch, 'display', 'inline-flex');
+                            setPropSiCambia(ch, 'align-items', 'center');
+                            setPropSiCambia(ch, 'justify-content', 'center');
+                        } else if (esIcono) {
+                            setPropSiCambia(ch, 'flex', '0 0 54px');
+                            setPropSiCambia(ch, 'width', '54px');
+                            setPropSiCambia(ch, 'min-width', '54px');
+                            setPropSiCambia(ch, 'height', '40px');
+                            setPropSiCambia(ch, 'margin', '0');
+                            setPropSiCambia(ch, 'padding', '0');
+                            setPropSiCambia(ch, 'border', 'none');
+                            setPropSiCambia(ch, 'display', 'inline-flex');
+                            setPropSiCambia(ch, 'align-items', 'center');
+                            setPropSiCambia(ch, 'justify-content', 'center');
+                        }
+                    });
+
+                    // Si existía alguna rayita interna anidada (p. ej. dentro de un wrapper del mando), encogerla también a 14px
+                    Array.from(filaEst.querySelectorAll('span, div')).forEach(function(sub) {
+                        if (sub.id === 'customStatusTrigger' || sub.id === 'currentStatusText' || sub.querySelector('svg, button, span.material-symbols-rounded')) return;
+                        var tSub = (sub.textContent || '').trim();
+                        var rSub = sub.getBoundingClientRect();
+                        if (tSub === '|' || (tSub === '' && rSub.width > 0 && rSub.width <= 4 && rSub.height > 10)) {
+                            estilizarSeparador14px(sub);
+                        }
+                    });
+
+                    // Si el mando y el estado quedaron juntos tras quitar border-right, asegurar una rayita de 14px entre ambos
+                    var btnMando = filaEst.querySelector('#btnIndependienteJugandoAhoraV366');
+                    var btnTrig = filaEst.querySelector('#customStatusTrigger');
+                    if (btnMando && btnTrig && btnMando.parentElement === filaEst && btnTrig.parentElement === filaEst && btnMando.nextElementSibling === btnTrig) {
+                        var sepNuevo = document.createElement('span');
+                        sepNuevo.className = 'sep-estado-v855';
+                        estilizarSeparador14px(sepNuevo);
+                        btnMando.insertAdjacentElement('afterend', sepNuevo);
                     }
                 }
+
+                // 4. Igualar ancho y márgenes de RESEÑAR / AVISAR DEL ESTRENO con el resto de botones
+                var iconsBox = document.getElementById('gdIconsContainer');
+                if (iconsBox) {
+                    var botonesFull = iconsBox.querySelectorAll('.btn-action-premium, .btn-resenar-protagonista-v458, button[onclick*="abrirModalRese"], button[onclick*="avisar"], button[onclick*="Aviso"], button[onclick*="añadirAlInventario"]');
+                    for (var b = 0; b < botonesFull.length; b++) {
+                        var btn = botonesFull[b];
+                        if (btn.closest('.action-buttons-row') || btn.closest('.barra-split-anadir-v662') || btn.closest('#filaEstadoYPapeleraV295')) continue;
+                        setPropSiCambia(btn, 'width', '100%');
+                        setPropSiCambia(btn, 'max-width', '100%');
+                        setPropSiCambia(btn, 'min-width', '0');
+                        setPropSiCambia(btn, 'margin-left', '0');
+                        setPropSiCambia(btn, 'margin-right', '0');
+                        setPropSiCambia(btn, 'box-sizing', 'border-box');
+                    }
+                }
+
+                // 5. Sacar los modales internos fijos al <body> para que no contaminen la altura de .game-content-wrapper
+                IDS_MODALES_EXTERNOS.forEach(function(idM) {
+                    var modEl = document.getElementById(idM);
+                    if (modEl && gds.contains(modEl)) {
+                        document.body.appendChild(modEl);
+                    }
+                });
+
+                // 6. Crear tarjeta flotante y pie externo de IGDB (eliminando versiones viejas)
+                ['pieExternoIgdbFichaV848', 'pieExternoIgdbFichaV850', 'pieExternoIgdbFichaV851', 'pieExternoIgdbFichaV852', 'pieExternoIgdbFichaV853', 'espaciadorFinalFichaV852'].forEach(function(idViejo) {
+                    var elV = document.getElementById(idViejo);
+                    if (elV) elV.remove();
+                });
+
+                var contentWrap = gds.querySelector('.game-content-wrapper');
+                var headerPanel = contentWrap ? contentWrap.querySelector('.glass-header-panel') : null;
+                if (!contentWrap || !headerPanel) return;
+
+                var tarjeta = document.getElementById('tarjetaFlotanteFichaV848');
+                if (!tarjeta) {
+                    tarjeta = document.createElement('div');
+                    tarjeta.id = 'tarjetaFlotanteFichaV848';
+                    headerPanel.insertAdjacentElement('afterend', tarjeta);
+                } else if (tarjeta.previousElementSibling !== headerPanel) {
+                    headerPanel.insertAdjacentElement('afterend', tarjeta);
+                }
+
+                var pieIgdb = document.getElementById('pieExternoIgdbFichaV855');
+                if (!pieIgdb) {
+                    pieIgdb = document.createElement('div');
+                    pieIgdb.id = 'pieExternoIgdbFichaV855';
+                    pieIgdb.innerHTML = 'Datos e imágenes proporcionados por <strong onclick="window.open(\'https://www.igdb.com\', \'_blank\')">IGDB</strong>';
+                    tarjeta.insertAdjacentElement('afterend', pieIgdb);
+                } else {
+                    if (!pieIgdb.textContent || !/IGDB/i.test(pieIgdb.textContent)) {
+                        pieIgdb.innerHTML = 'Datos e imágenes proporcionados por <strong onclick="window.open(\'https://www.igdb.com\', \'_blank\')">IGDB</strong>';
+                    }
+                    if (pieIgdb.previousElementSibling !== tarjeta) {
+                        tarjeta.insertAdjacentElement('afterend', pieIgdb);
+                    }
+                }
+                setPropSiCambia(pieIgdb, 'display', 'block');
+                setPropSiCambia(pieIgdb, 'visibility', 'visible');
+                setPropSiCambia(pieIgdb, 'opacity', '1');
+                setPropSiCambia(pieIgdb, 'background', 'transparent');
+
+                // 7. Meter pestañas, secciones y Juegos Relacionados dentro de la tarjeta flotante
+                ['.game-tabs', '#tab-ficha', '#tab-multimedia', '#tab-resenas', '#visorGlobalResenasJuegoV12', '#seccionJuegosRelacionadosFichaV106'].forEach(function(sel) {
+                    var nodo = gds.querySelector(sel);
+                    if (nodo && !tarjeta.contains(nodo)) {
+                        tarjeta.appendChild(nodo);
+                    }
+                });
+
+                var barraTabs = tarjeta.querySelector('.game-tabs');
+                if (barraTabs) {
+                    setPropSiCambia(barraTabs, 'margin-left', '16px');
+                    setPropSiCambia(barraTabs, 'margin-right', '16px');
+                    setPropSiCambia(barraTabs, 'width', 'calc(100% - 32px)');
+                }
+
+                // 8. Ocultar cualquier copia del texto de IGDB dentro de la tarjeta blanca
+                var candidatos = Array.from(tarjeta.querySelectorAll('div, p, span, footer, small'));
+                for (var i = 0; i < candidatos.length; i++) {
+                    var el = candidatos[i];
+                    var tx = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                    if (!tx || tx.length > 90 || !REGEX_CREDITO_IGDB.test(tx)) continue;
+
+                    var bloque = el;
+                    while (
+                        bloque.parentElement &&
+                        bloque.parentElement !== tarjeta &&
+                        bloque.parentElement.id !== 'tab-ficha' &&
+                        bloque.parentElement.id !== 'seccionJuegosRelacionadosFichaV106' &&
+                        (bloque.parentElement.textContent || '').replace(/\s+/g, ' ').trim().length <= 90 &&
+                        REGEX_CREDITO_IGDB.test((bloque.parentElement.textContent || '').replace(/\s+/g, ' ').trim())
+                    ) {
+                        bloque = bloque.parentElement;
+                    }
+
+                    var ant = bloque.previousElementSibling;
+                    if (ant && (ant.tagName === 'HR' || ((ant.textContent || '').trim() === '' && ant.offsetHeight <= 4))) {
+                        setPropSiCambia(ant, 'display', 'none');
+                    }
+                    setPropSiCambia(bloque, 'display', 'none');
+                }
+
+                // 9. Eliminar cualquier bloque vacío o residual que alargue el scroll por debajo del texto de IGDB
+                Array.from(contentWrap.children).forEach(function(ch) {
+                    if (ch === headerPanel || ch === tarjeta || ch === pieIgdb) return;
+                    var csCh = window.getComputedStyle(ch);
+                    if (csCh.position === 'fixed' && csCh.display !== 'none') return;
+                    setPropSiCambia(ch, 'display', 'none');
+                    setPropSiCambia(ch, 'height', '0px');
+                    setPropSiCambia(ch, 'min-height', '0px');
+                });
+
+                Array.from(gds.children).forEach(function(ch) {
+                    if (ch === bg || ch === contentWrap) return;
+                    if (ch.classList.contains('btn-back-game') || ch.hasAttribute('data-back-circulo-v307')) return;
+                    var csCh = window.getComputedStyle(ch);
+                    if (csCh.position === 'fixed' && csCh.display !== 'none') return;
+                    setPropSiCambia(ch, 'display', 'none');
+                    setPropSiCambia(ch, 'height', '0px');
+                    setPropSiCambia(ch, 'min-height', '0px');
+                });
             } finally {
                 enAjuste = false;
             }
         }
 
         function conectarObservadoresFicha() {
+            asegurarPrioridadHojaEstilos();
             var gds = document.getElementById('gameDetailScreen');
             var bg = document.getElementById('gdBackground');
-            var icons = document.getElementById('gdIconsContainer');
             if (!gds || !bg || typeof MutationObserver === 'undefined') return;
 
             new MutationObserver(function() {
-                if (!enAjuste) ajustarFondoYHojaFicha();
+                if (!enAjuste) sincronizarTarjetaFlotanteYFondo();
             }).observe(bg, { attributes: true, attributeFilter: ['style'] });
 
-            if (icons) {
-                new MutationObserver(function() {
-                    requestAnimationFrame(ajustarFondoYHojaFicha);
-                    setTimeout(ajustarFondoYHojaFicha, 80);
-                }).observe(icons, { childList: true, subtree: true });
-            }
-
             new MutationObserver(function() {
-                if (!gds.classList.contains('hidden') && gds.style.display !== 'none') {
-                    requestAnimationFrame(ajustarFondoYHojaFicha);
-                    setTimeout(ajustarFondoYHojaFicha, 120);
-                    setTimeout(ajustarFondoYHojaFicha, 380);
+                if (!enAjuste && !gds.classList.contains('hidden') && gds.style.display !== 'none') {
+                    requestAnimationFrame(sincronizarTarjetaFlotanteYFondo);
                 }
-            }).observe(gds, { attributes: true, attributeFilter: ['class', 'style'] });
+            }).observe(gds, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+
+            window.addEventListener('resize', sincronizarTarjetaFlotanteYFondo, { passive: true });
         }
 
         if (document.readyState === 'loading') {
@@ -73649,43 +74269,12 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
         }
     };
 
-    // Ajustar el final del scroll exactamente 24px por debajo del bloque de Juegos Relacionados
+    // Permitir scroll libre hasta el pie de IGDB fuera de la tarjeta flotante (sin rebote)
     const ajustarFinalFichaEnJuegosRelacionados = function() {
-        const gds = document.getElementById('gameDetailScreen');
-        if (!gds) return;
-        gds.style.setProperty('padding-bottom', '24px', 'important');
-
-        // Limpiar margenes/paddings excesivos en elementos internos
-        Array.from(gds.querySelectorAll('div, section')).forEach(function(d) {
-            const cs = window.getComputedStyle(d);
-            if (parseFloat(cs.paddingBottom) > 24) d.style.setProperty('padding-bottom', '4px', 'important');
-            if (parseFloat(cs.marginBottom) > 24) d.style.setProperty('margin-bottom', '4px', 'important');
-        });
-
         const rel = document.getElementById('bloqueJuegosRelacionadosFichaV106') || document.getElementById('seccionJuegosRelacionadosFichaV106');
         if (rel) {
             rel.style.setProperty('margin-bottom', '0px', 'important');
-            rel.style.setProperty('padding-bottom', '12px', 'important');
-            let sig = rel.nextElementSibling;
-            while (sig) {
-                if (!sig.querySelector('img')) {
-                    sig.style.setProperty('display', 'none', 'important');
-                    sig.style.setProperty('height', '0px', 'important');
-                }
-                sig = sig.nextElementSibling;
-            }
-        }
-
-        if (!gds._hookTopeScrollV295) {
-            gds._hookTopeScrollV295 = true;
-            gds.addEventListener('scroll', function() {
-                const ultimoBloq = document.getElementById('bloqueJuegosRelacionadosFichaV106') || document.getElementById('seccionJuegosRelacionadosFichaV106');
-                if (!ultimoBloq || ultimoBloq.offsetHeight === 0) return;
-                const rectG = gds.getBoundingClientRect();
-                const rectU = ultimoBloq.getBoundingClientRect();
-                const maxS = Math.max(0, Math.round((rectU.bottom - rectG.top) + gds.scrollTop + 24 - gds.clientHeight));
-                if (gds.scrollTop > maxS) gds.scrollTop = maxS;
-            }, { passive: true });
+            rel.style.setProperty('padding-bottom', '4px', 'important');
         }
     };
 
@@ -74545,26 +75134,10 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
                 }
             });
 
-            // 2. Línea de pestañas de borde a borde lateral sin márgenes
-            barra.style.setProperty('margin-left', '0px', 'important');
-            barra.style.setProperty('margin-right', '0px', 'important');
-            barra.style.setProperty('width', '100%', 'important');
-
-            const rG = gds.getBoundingClientRect();
-            const rB = barra.getBoundingClientRect();
-            const izq = Math.max(0, Math.round(rB.left - rG.left));
-            const der = Math.max(0, Math.round(rG.right - rB.right));
-
-            if (barra.parentElement && barra.parentElement !== gds) {
-                barra.parentElement.style.setProperty('overflow-x', 'visible', 'important');
-            }
-            barra.style.setProperty('margin-left', '-' + izq + 'px', 'important');
-            barra.style.setProperty('margin-right', '-' + der + 'px', 'important');
-            barra.style.setProperty('width', 'calc(100% + ' + (izq + der) + 'px)', 'important');
-
-            // 3. Cortar la imagen exactamente donde empieza la barra de pestañas
-            const corteY = Math.max(220, Math.round((rB.top - rG.top) + gds.scrollTop));
-            gds.style.setProperty('--cp-alto-corte-ficha-v810', corteY + 'px');
+            // 2. Línea de pestañas recogida dentro de la tarjeta flotante (16px de margen a cada lado)
+            barra.style.setProperty('margin-left', '16px', 'important');
+            barra.style.setProperty('margin-right', '16px', 'important');
+            barra.style.setProperty('width', 'calc(100% - 32px)', 'important');
 
             // 4. Barra deslizante única fluida + colores en blanco roto / modo oscuro + marcado de Juegos Relacionados
             let lineaAct = document.getElementById('cpLineaActivaTabsFichaV814');
@@ -90402,12 +90975,12 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
 
         const origSetProp = btn.style.setProperty.bind(btn.style);
         const aplicarEstiloLimpio = function() {
-            origSetProp('background', 'rgba(10, 14, 22, 0.54)', 'important');
-            origSetProp('backdrop-filter', 'blur(18px) saturate(145%)', 'important');
-            origSetProp('-webkit-backdrop-filter', 'blur(18px) saturate(145%)', 'important');
+            origSetProp('background', 'rgba(255, 255, 255, 0.16)', 'important');
+            origSetProp('backdrop-filter', 'blur(18px) saturate(160%)', 'important');
+            origSetProp('-webkit-backdrop-filter', 'blur(18px) saturate(160%)', 'important');
             origSetProp('border', 'none', 'important');
             origSetProp('border-radius', '14px', 'important');
-            origSetProp('box-shadow', '0 6px 20px rgba(0, 0, 0, 0.26)', 'important');
+            origSetProp('box-shadow', 'none', 'important');
             origSetProp('color', '#ffffff', 'important');
         };
         aplicarEstiloLimpio();
