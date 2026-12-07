@@ -14561,18 +14561,26 @@ button:active:not(:disabled),
         display: block !important;
     }
 
-    /* Botones glass blancos limpios sin sombreado negro exterior (como "Ver reseñas >") */
+    /* MODO CLARO: botones en cristal luminoso con mayor presencia y brillo especular superior */
     html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295,
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button,
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button,
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458,
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer > div > button:not(#btnEstrellaFavFlotanteV306):not(.papelera-coleccion-roja),
     html body #gameDetailScreen#gameDetailScreen #bloqueNotaFlotanteFichaV306 button {
-        background: rgba(255, 255, 255, 0.14) !important;
-        backdrop-filter: blur(18px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+        background: rgba(255, 255, 255, 0.22) !important;
+        backdrop-filter: blur(20px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
         border: none !important;
-        box-shadow: none !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.10) !important;
+        transition: background 0.18s ease, transform 0.14s ease !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458 {
+        background: rgba(255, 255, 255, 0.26) !important;
+        backdrop-filter: blur(20px) saturate(185%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+        border: none !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+        transition: background 0.18s ease, transform 0.14s ease !important;
     }
     html body #gameDetailScreen#gameDetailScreen #customStatusTrigger,
     html body #gameDetailScreen#gameDetailScreen #btnIndependienteJugandoAhoraV366,
@@ -14586,41 +14594,49 @@ button:active:not(:disabled),
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button:active,
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button:active,
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458:active {
-        background: rgba(255, 255, 255, 0.22) !important;
+        background: rgba(255, 255, 255, 0.32) !important;
+        transform: scale(0.975) !important;
     }
     html body #gameDetailScreen#gameDetailScreen .btn-atras-ficha-glass,
     html body #gameDetailScreen#gameDetailScreen .btn-back-game,
     html body #gameDetailScreen#gameDetailScreen [data-back-circulo-v307] {
-        background: rgba(255, 255, 255, 0.14) !important;
-        backdrop-filter: blur(16px) saturate(160%) !important;
-        -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+        background: rgba(255, 255, 255, 0.20) !important;
+        backdrop-filter: blur(18px) saturate(175%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
         border: none !important;
-        box-shadow: none !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 0 0 1px rgba(255, 255, 255, 0.10) !important;
     }
 
-    /* MODO OSCURO: todos los botones de la cabecera en cristal oscuro ahumado */
+    /* MODO OSCURO: botones en cristal ahumado más firme y filo especular sutil */
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button,
-    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer > div > button:not(#btnEstrellaFavFlotanteV306):not(.papelera-coleccion-roja),
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #bloqueNotaFlotanteFichaV306 button,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen .btn-atras-ficha-glass,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen .btn-back-game,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen [data-back-circulo-v307] {
-        background: rgba(14, 15, 19, 0.56) !important;
-        backdrop-filter: blur(18px) saturate(140%) !important;
-        -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+        background: rgba(14, 15, 20, 0.72) !important;
+        backdrop-filter: blur(20px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
         border: none !important;
-        box-shadow: none !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+    }
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458 {
+        background: rgba(18, 20, 27, 0.78) !important;
+        backdrop-filter: blur(20px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+        border: none !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
     }
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button:active,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button:active,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458:active {
-        background: rgba(24, 26, 32, 0.72) !important;
+        background: rgba(26, 28, 36, 0.86) !important;
+        transform: scale(0.975) !important;
     }
 
-    /* Tarjeta flotante con márgenes laterales y 4 esquinas redondeadas */
+    /* Tarjeta flotante en cristal esmerilado claro (deja respirar suavemente el color del juego) */
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 {
         position: relative !important;
         top: 0 !important;
@@ -14631,18 +14647,25 @@ button:active:not(:disabled),
         margin: 14px auto 0 auto !important;
         padding: 6px 0 18px 0 !important;
         border-radius: 22px !important;
-        background: #faf8f5 !important;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22) !important;
+        background: rgba(250, 248, 245, 0.72) !important;
+        background-color: rgba(250, 248, 245, 0.72) !important;
+        backdrop-filter: blur(22px) saturate(185%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), inset 0 0 0 1px rgba(255, 255, 255, 0.36), 0 14px 36px rgba(0, 0, 0, 0.18) !important;
         overflow: hidden !important;
         box-sizing: border-box !important;
     }
-    /* MODO OSCURO: un único tono negro neutro (#141414) en toda la tarjeta flotante */
+    /* MODO OSCURO: tarjeta flotante en cristal obsidiana ahumado uniforme */
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 {
-        background: #141414 !important;
-        background-color: #141414 !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52) !important;
+        background: rgba(18, 18, 22, 0.80) !important;
+        background-color: rgba(18, 18, 22, 0.80) !important;
+        backdrop-filter: blur(28px) saturate(165%) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 16px 40px rgba(0, 0, 0, 0.50) !important;
     }
-    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-bloque-relacionados-ficha-v814="1"] {
+    /* Garantizar transparencia en bloques internos de la tarjeta en AMBOS modos */
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-barra-tabs-ficha-v807="1"] ~ *,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-bloque-relacionados-ficha-v814="1"] {
         background: transparent !important;
         background-color: transparent !important;
     }
@@ -14849,7 +14872,12 @@ button:active:not(:disabled),
 
         var enAjuste = false;
         var REGEX_CREDITO_IGDB = /(?:datos\s+e\s+im[áa]genes.*igdb|proporcionados\s+por\s+igdb|informaci[óo]n.*igdb)/i;
-        var IDS_MODALES_EXTERNOS = ['visorImagenes', 'deleteConfirmModal', 'reviewModal', 'imageViewer', 'favGameModalOverlay'];
+        var IDS_MODALES_EXTERNOS = [
+            'visorImagenes', 'deleteConfirmModal', 'reviewModal', 'imageViewer', 'favGameModalOverlay',
+            'comunidadJuegoOverlay', 'modalCrearTemaComunidad', 'avisoIronicoNoEstrenado',
+            'sagaJuegoOverlay', 'listasJuegoOverlay', 'detalleListaOverlay', 'crearListaOverlay',
+            'explorePanel', 'modalVerTodoProximos'
+        ];
 
         function asegurarPrioridadHojaEstilos() {
             var st = document.getElementById('estilosHojaFichaJuegoV855');
@@ -15073,10 +15101,23 @@ button:active:not(:disabled),
                     }
                 });
 
-                // Sincronizar botón principal (RESEÑAR / AVISAR) con el tema claro u oscuro
+                // Sincronizar botón principal (RESEÑAR / AVISAR) y píldora "Ver reseñas >" con el nuevo cristal
                 var esOscuroAhora = document.documentElement.classList.contains('cp-dark-mode');
+                var bgHero = esOscuroAhora ? 'rgba(18, 20, 27, 0.78)' : 'rgba(255, 255, 255, 0.26)';
+                var brilloHero = esOscuroAhora
+                    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08)'
+                    : 'inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.14)';
                 Array.from(gds.querySelectorAll('.btn-resenar-protagonista-v458')).forEach(function(btnP) {
-                    setPropSiCambia(btnP, 'background', esOscuroAhora ? 'rgba(14, 15, 19, 0.56)' : 'rgba(255, 255, 255, 0.14)');
+                    setPropSiCambia(btnP, 'background', bgHero);
+                    setPropSiCambia(btnP, 'box-shadow', brilloHero);
+                });
+                var bgPill = esOscuroAhora ? 'rgba(14, 15, 20, 0.72)' : 'rgba(255, 255, 255, 0.22)';
+                var brilloPill = esOscuroAhora
+                    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.06)'
+                    : 'inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.10)';
+                Array.from(gds.querySelectorAll('#bloqueNotaFlotanteFichaV306 button')).forEach(function(btnR) {
+                    setPropSiCambia(btnR, 'background', bgPill);
+                    setPropSiCambia(btnR, 'box-shadow', brilloPill);
                 });
 
                 // 8. Ocultar cualquier copia del texto de IGDB dentro de la tarjeta blanca
@@ -91019,12 +91060,14 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
         const origSetProp = btn.style.setProperty.bind(btn.style);
         const aplicarEstiloLimpio = function() {
             const esOscuro = document.documentElement.classList.contains('cp-dark-mode');
-            origSetProp('background', esOscuro ? 'rgba(14, 15, 19, 0.56)' : 'rgba(255, 255, 255, 0.14)', 'important');
-            origSetProp('backdrop-filter', esOscuro ? 'blur(18px) saturate(140%)' : 'blur(18px) saturate(160%)', 'important');
-            origSetProp('-webkit-backdrop-filter', esOscuro ? 'blur(18px) saturate(140%)' : 'blur(18px) saturate(160%)', 'important');
+            origSetProp('background', esOscuro ? 'rgba(18, 20, 27, 0.78)' : 'rgba(255, 255, 255, 0.26)', 'important');
+            origSetProp('backdrop-filter', esOscuro ? 'blur(20px) saturate(165%)' : 'blur(20px) saturate(185%)', 'important');
+            origSetProp('-webkit-backdrop-filter', esOscuro ? 'blur(20px) saturate(165%)' : 'blur(20px) saturate(185%)', 'important');
             origSetProp('border', 'none', 'important');
             origSetProp('border-radius', '14px', 'important');
-            origSetProp('box-shadow', 'none', 'important');
+            origSetProp('box-shadow', esOscuro
+                ? 'inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08)'
+                : 'inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.14)', 'important');
             origSetProp('color', '#ffffff', 'important');
         };
         aplicarEstiloLimpio();
