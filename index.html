@@ -10748,78 +10748,37 @@ button:active:not(:disabled),
                 var uidAct = String((st && st.uid) || window._ultimoUidSesionActivaV670 || '').trim();
                 if (!uidAct || uidAct === 'yo' || uidAct === 'anon') return;
 
-                var keyVistos = 'checkpoint_logros_vistos_btn_v749_' + uidAct;
                 var keyPend = 'checkpoint_logro_nuevo_pend_v749_' + uidAct;
-                var actualIds = [];
-
-                if (RPG && RPG._hidratadoDesdeFirestore && typeof RPG.evaluarEstadoTodosLosLogros === 'function') {
-                    try {
-                        var evLog = RPG.evaluarEstadoTodosLosLogros();
-                        if (evLog && evLog.desbloqueadosIds) {
-                            actualIds = Array.from(evLog.desbloqueadosIds).map(String);
-                        }
-                    } catch (e) {}
-                }
 
                 if (marcarComoVisto === true) {
-                    try {
-                        localStorage.setItem(keyPend, '0');
-                        if (actualIds.length > 0 || (RPG && RPG._hidratadoDesdeFirestore)) {
-                            localStorage.setItem(keyVistos, JSON.stringify(actualIds));
-                        }
-                    } catch (e) {}
+                    try { localStorage.setItem(keyPend, '0'); } catch (e) {}
                     if (btnLog) btnLog.classList.remove('cp-v747-notif-activa');
                     return;
                 }
 
-                var hayNuevo = false;
-                try {
-                    if (forzarNuevo === true) {
-                        localStorage.setItem(keyPend, '1');
-                        hayNuevo = true;
-                    } else if (localStorage.getItem(keyPend) === '1') {
-                        hayNuevo = true;
-                    }
+                var nuevosIds = (RPG && typeof RPG.obtenerLogrosNuevosSinVerV869 === 'function')
+                    ? RPG.obtenerLogrosNuevosSinVerV869()
+                    : [];
 
-                    var rawVistos = localStorage.getItem(keyVistos);
-                    if (rawVistos === null) {
-                        // Primera vez: registrar los logros que ya tenía para no saltar en falso
-                        if (RPG && RPG._hidratadoDesdeFirestore && window.miColeccionActiva && Object.keys(window.miColeccionActiva).length > 0) {
-                            localStorage.setItem(keyVistos, JSON.stringify(actualIds));
-                        }
-                    } else if (actualIds.length > 0) {
-                        var vistosArr = JSON.parse(rawVistos) || [];
-                        var vistosSet = new Set(vistosArr.map(String));
-                        var encontroNuevo = actualIds.some(function(idL) { return !vistosSet.has(idL); });
-                        if (encontroNuevo) {
-                            localStorage.setItem(keyPend, '1');
-                            hayNuevo = true;
-                            if (RPG && typeof RPG.verificarYCelebrarNuevosLogrosDesbloqueadosV435 === 'function') {
-                                RPG.verificarYCelebrarNuevosLogrosDesbloqueadosV435(true);
-                            }
-                        }
-                    }
-                } catch (e) {}
+                if (forzarNuevo === true) {
+                    try { localStorage.setItem(keyPend, '1'); } catch (e) {}
+                }
 
+                var hayNuevo = (nuevosIds.length > 0) || (forzarNuevo === true);
+                try { localStorage.setItem(keyPend, hayNuevo ? '1' : '0'); } catch (e) {}
                 if (btnLog) btnLog.classList.toggle('cp-v747-notif-activa', hayNuevo);
             };
 
             window.abrirLogrosPerfilV741 = function(ev) {
                 if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-                window.actualizarNotifBotonLogrosV749(true);
+                // Quitamos el puntito del botón, pero mantenemos los badges NEW visibles dentro hasta que los veas o cierres Logros
+                var btnLog = document.getElementById('cpV740BtnLogrosIcon');
+                if (btnLog) btnLog.classList.remove('cp-v747-notif-activa');
 
                 var RPG = window.CheckpointRPG;
-                if (RPG) {
-                    var pref = ['abrirVitrinaLogros', 'abrirModalVitrinaLogros', 'abrirModalLogros', 'abrirPanelLogros', 'abrirGaleriaLogros', 'mostrarVitrinaLogros'];
-                    for (var i = 0; i < pref.length; i++) {
-                        if (typeof RPG[pref[i]] === 'function') { RPG[pref[i]](); return; }
-                    }
-                    var fnVitrina = Object.keys(RPG).find(function(k) {
-                        return typeof RPG[k] === 'function' &&
-                            /^(abrir|mostrar).*(vitrina|logros|medallas)/i.test(k) &&
-                            !/(slot|detalle|selector|equipar|editar|bloqueado)/i.test(k);
-                    });
-                    if (fnVitrina) { RPG[fnVitrina](); return; }
+                if (RPG && typeof RPG.abrirPaginaCompletaLogros === 'function') {
+                    RPG.abrirPaginaCompletaLogros('desbloqueados', 'todas');
+                    return;
                 }
                 if (typeof window.showAchievementsPopup === 'function') {
                     window.showAchievementsPopup();
@@ -11563,43 +11522,144 @@ button:active:not(:disabled),
                         var h = m ? m[1] : s.replace(/[^a-z0-9_]/gi, '');
                         return h ? ('https://images.igdb.com/igdb/image/upload/t_cover_big/' + h + '.jpg') : '';
                     }
-                    function cpUidCarruselV818(uidParam) {
-                        var u = String(uidParam || (window.CheckpointRPG && window.CheckpointRPG.estadoUsuario && window.CheckpointRPG.estadoUsuario.uid) || window._ultimoUidSesionActivaV670 || 'local').trim();
-                        return (u && u !== 'yo' && u !== 'anon') ? u : 'local';
+                    // Eliminar claves compartidas antiguas para que ningún usuario herede el carrusel de otro
+                    ['checkpoint_carrusel_cfg_v818_local', 'checkpoint_orden_carrusel_v757_local', 'checkpoint_carrusel_cfg_v818_yo', 'checkpoint_carrusel_cfg_v818_anon'].forEach(function(kOld) {
+                        try { localStorage.removeItem(kOld); } catch (e) {}
+                    });
+
+                    window._cfgCarruselPorUidV871 = window._cfgCarruselPorUidV871 || {};
+                    window._uidCarruselHidratadoFsV871 = window._uidCarruselHidratadoFsV871 || '';
+
+                    function cpCrearCfgDefaultCarruselV871() {
+                        return {
+                            order: ['cpV740CardClase', 'cpV740CardRec', 'cpV740CardLogros', 'cpV740CardMisiones'],
+                            hidden: ['cpV740CardMisiones'],
+                            custom: [],
+                            colors: {}
+                        };
                     }
+
+                    function cpNormalizarCfgCarruselV871(rawCfg) {
+                        var def = cpCrearCfgDefaultCarruselV871();
+                        if (!rawCfg || typeof rawCfg !== 'object') return def;
+                        var ord = Array.isArray(rawCfg.order) ? rawCfg.order.filter(Boolean).map(String) : [];
+                        if (ord.length === 0) ord = def.order.slice();
+                        return {
+                            order: ord,
+                            hidden: Array.isArray(rawCfg.hidden) ? Array.from(new Set(rawCfg.hidden.filter(Boolean).map(String))) : def.hidden.slice(),
+                            custom: Array.isArray(rawCfg.custom) ? rawCfg.custom.filter(function(x) { return x && x.id; }) : [],
+                            colors: (rawCfg.colors && typeof rawCfg.colors === 'object') ? Object.assign({}, rawCfg.colors) : {}
+                        };
+                    }
+
+                    function cpUidCarruselV818(uidParam) {
+                        var uAuth = (typeof auth !== 'undefined' && auth && auth.currentUser && auth.currentUser.uid)
+                            ? String(auth.currentUser.uid).trim()
+                            : '';
+                        if (uAuth && uAuth !== 'yo' && uAuth !== 'anon') return uAuth;
+                        var u = String(uidParam || (window.CheckpointRPG && window.CheckpointRPG.estadoUsuario && window.CheckpointRPG.estadoUsuario.uid) || '').trim();
+                        return (u && u !== 'yo' && u !== 'anon' && u !== 'local') ? u : '';
+                    }
+
                     function cpCargarCfgCarruselV818(uidParam) {
                         var u = cpUidCarruselV818(uidParam);
-                        var key = 'checkpoint_carrusel_cfg_v818_' + u;
-                        var cfg = null;
-                        try {
-                            var raw = localStorage.getItem(key) || localStorage.getItem('checkpoint_carrusel_cfg_v818_local');
-                            if (raw) cfg = JSON.parse(raw);
-                        } catch (e) {}
-                        if (!cfg || typeof cfg !== 'object') {
-                            var oldOrd = [];
-                            try {
-                                var rawOld = localStorage.getItem('checkpoint_orden_carrusel_v757_' + u) || localStorage.getItem('checkpoint_orden_carrusel_v757_local');
-                                if (rawOld) oldOrd = JSON.parse(rawOld) || [];
-                            } catch (e) {}
-                            cfg = { order: Array.isArray(oldOrd) ? oldOrd : [], hidden: [], custom: [], colors: {} };
+                        if (!u) return cpCrearCfgDefaultCarruselV871();
+
+                        if (window._cfgCarruselPorUidV871[u]) {
+                            return cpNormalizarCfgCarruselV871(window._cfgCarruselPorUidV871[u]);
                         }
-                        cfg.order = Array.isArray(cfg.order) ? cfg.order : [];
-                        cfg.hidden = Array.isArray(cfg.hidden) ? cfg.hidden : [];
-                        cfg.custom = Array.isArray(cfg.custom) ? cfg.custom : [];
-                        cfg.colors = (cfg.colors && typeof cfg.colors === 'object') ? cfg.colors : {};
-                        return cfg;
+
+                        var key = 'checkpoint_carrusel_cfg_v871_' + u;
+                        try {
+                            var raw = localStorage.getItem(key);
+                            if (raw) {
+                                var parsed = cpNormalizarCfgCarruselV871(JSON.parse(raw));
+                                window._cfgCarruselPorUidV871[u] = parsed;
+                                return cpNormalizarCfgCarruselV871(parsed);
+                            }
+                        } catch (e) {}
+
+                        return cpCrearCfgDefaultCarruselV871();
                     }
+
                     function cpGuardarCfgCarruselV818(cfg, uidParam) {
                         var u = cpUidCarruselV818(uidParam);
+                        if (!u) return;
+
+                        var cfgLimpio = cpNormalizarCfgCarruselV871(cfg);
+                        window._cfgCarruselPorUidV871[u] = cfgLimpio;
+                        window._uidCarruselHidratadoFsV871 = u;
+
                         try {
-                            var txt = JSON.stringify(cfg);
-                            localStorage.setItem('checkpoint_carrusel_cfg_v818_' + u, txt);
-                            localStorage.setItem('checkpoint_carrusel_cfg_v818_local', txt);
-                            localStorage.setItem('checkpoint_orden_carrusel_v757_' + u, JSON.stringify(cfg.order || []));
+                            localStorage.setItem('checkpoint_carrusel_cfg_v871_' + u, JSON.stringify(cfgLimpio));
                         } catch (e) {}
-                        if (u !== 'local' && typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
-                            try { setDoc(doc(db, 'users', u), { carruselPerfilCfgV818: cfg }, { merge: true }); } catch (e) {}
+
+                        if (typeof db !== 'undefined' && typeof doc === 'function') {
+                            try {
+                                var refU = doc(db, 'users', u);
+                                var payload = JSON.parse(JSON.stringify({ carruselPerfilCfgV818: cfgLimpio }));
+                                if (typeof updateDoc === 'function') {
+                                    updateDoc(refU, payload).catch(function() {
+                                        if (typeof setDoc === 'function') return setDoc(refU, payload, { merge: true });
+                                    });
+                                } else if (typeof setDoc === 'function') {
+                                    setDoc(refU, payload, { merge: true });
+                                }
+                            } catch (e) {}
                         }
+                    }
+
+                    function cpHidratarCfgCarruselDesdeFirestoreV871(uidParam, forzar) {
+                        var u = cpUidCarruselV818(uidParam);
+                        if (!u) return;
+                        if (!forzar && window._uidCarruselHidratadoFsV871 === u) return;
+                        if (window._cargandoCarruselFsUidV871 === u) return;
+                        if (typeof db === 'undefined' || typeof doc !== 'function' || typeof getDoc !== 'function') return;
+
+                        window._cargandoCarruselFsUidV871 = u;
+                        getDoc(doc(db, 'users', u)).then(function(snap) {
+                            if (window._cargandoCarruselFsUidV871 === u) window._cargandoCarruselFsUidV871 = '';
+                            if (cpUidCarruselV818() !== u) return;
+
+                            var dU = (snap && snap.exists()) ? (snap.data() || {}) : {};
+                            var cfgRemoto = (dU.carruselPerfilCfgV818 && typeof dU.carruselPerfilCfgV818 === 'object')
+                                ? cpNormalizarCfgCarruselV871(dU.carruselPerfilCfgV818)
+                                : cpCrearCfgDefaultCarruselV871();
+
+                            window._cfgCarruselPorUidV871[u] = cfgRemoto;
+                            window._uidCarruselHidratadoFsV871 = u;
+                            try {
+                                localStorage.setItem('checkpoint_carrusel_cfg_v871_' + u, JSON.stringify(cfgRemoto));
+                            } catch (e) {}
+
+                            if (typeof window.sincronizarCarruselPersonalizadoV818 === 'function') {
+                                window.sincronizarCarruselPersonalizadoV818(u);
+                            }
+                        }).catch(function() {
+                            if (window._cargandoCarruselFsUidV871 === u) window._cargandoCarruselFsUidV871 = '';
+                        });
+                    }
+
+                    if (typeof auth !== 'undefined' && typeof auth.onAuthStateChanged === 'function' && !window._hookAuthCarruselUidV871) {
+                        window._hookAuthCarruselUidV871 = true;
+                        auth.onAuthStateChanged(function(user) {
+                            if (typeof window.activarModoEdicionCarruselV818 === 'function') {
+                                window.activarModoEdicionCarruselV818(false);
+                            }
+                            var car = document.getElementById('carruselTarjetasPerfilV740');
+                            if (car) car.scrollLeft = 0;
+
+                            if (user && user.uid) {
+                                var uidNuevo = String(user.uid).trim();
+                                window._uidCarruselHidratadoFsV871 = '';
+                                if (typeof window.sincronizarCarruselPersonalizadoV818 === 'function') {
+                                    window.sincronizarCarruselPersonalizadoV818(uidNuevo);
+                                }
+                                cpHidratarCfgCarruselDesdeFirestoreV871(uidNuevo, true);
+                            } else {
+                                window._uidCarruselHidratadoFsV871 = '';
+                            }
+                        });
                     }
 
                     function cpAsegurarControlesTarjetaV818(cardEl) {
@@ -12040,7 +12100,11 @@ button:active:not(:disabled),
                     window.sincronizarCarruselPersonalizadoV818 = function(uidParam) {
                         var carrusel = document.getElementById('carruselTarjetasPerfilV740');
                         if (!carrusel) return;
-                        var cfg = cpCargarCfgCarruselV818(uidParam);
+                        var uAct = cpUidCarruselV818(uidParam);
+                        if (uAct && window._uidCarruselHidratadoFsV871 !== uAct) {
+                            cpHidratarCfgCarruselDesdeFirestoreV871(uAct, false);
+                        }
+                        var cfg = cpCargarCfgCarruselV818(uAct);
 
                         // 1. Barra superior discreta de Modo Edición
                         var editBar = document.getElementById('cpCarruselEditBarV818');
@@ -78750,10 +78814,9 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             : Math.max(Number(RPG.estadoUsuario.reconocimientoXpTotal || 0), sumaXpRecEventos);
 
         if (RPG._hidratadoDesdeFirestore && tieneRecRem && xpRec < recAntes) {
-            window._tsAccionUsuarioParaLogrosV485 = Date.now();
             setTimeout(function() {
                 if (typeof RPG.verificarCambiosEnTodosLosLogrosYNivelesV461 === 'function') {
-                    RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(true);
+                    RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(false);
                 }
             }, 180);
         }
@@ -78851,113 +78914,6 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             RPG.sincronizarDOMLogrosEnPerfilYEditar();
         }
         return true;
-    };
-
-    RPG.guardarEstadoEnFirebase = async function() {
-        const miUid = RPG.resolverMiUidUnificado();
-        if (!miUid || miUid === 'yo' || miUid === 'anon') return;
-
-        // Bloquear cualquier guardado en Firebase si el móvil aún no ha descargado primero el estado real de Firestore
-        if (!RPG._hidratadoDesdeFirestore) {
-            await RPG.cargarEstadoDesdeFirebase(miUid);
-            if (!RPG._hidratadoDesdeFirestore) return;
-        }
-
-        const st = RPG.estadoUsuario;
-        if (st.eventosUnicosOtorgados && typeof st.eventosUnicosOtorgados === 'object') {
-            Object.keys(st.eventosUnicosOtorgados).forEach(function(k) {
-                const v = st.eventosUnicosOtorgados[k];
-                if (!v || typeof v !== 'object') delete st.eventosUnicosOtorgados[k];
-            });
-        }
-        const calcClase = RPG.calcularEstadoNivelDesdeXpTotal(st.claseXpTotal);
-        const calcRec = RPG.calcularEstadoNivelDesdeXpTotal(st.reconocimientoXpTotal);
-        const infoClase = RPG.obtenerInfoClaseActual(st.claseFamiliaId, calcClase.nivel);
-        const infoRec = RPG.obtenerInfoRangoReconocimiento(calcRec.nivel);
-
-        st.claseNivel = calcClase.nivel;
-        st.claseXpActual = calcClase.xpActual;
-        st.claseXpSiguiente = calcClase.xpSiguiente;
-        st.claseTier = infoClase.tier;
-        st.claseTituloActual = infoClase.tituloActual;
-
-        st.reconocimientoNivel = calcRec.nivel;
-        st.reconocimientoXpActual = calcRec.xpActual;
-        st.reconocimientoXpSiguiente = calcRec.xpSiguiente;
-        st.reconocimientoTier = infoRec.tier;
-        st.reconocimientoTitulo = infoRec.nombre;
-
-        const destacados5 = Array.isArray(RPG._misLogrosDestacados5) ? RPG._misLogrosDestacados5 : [null, null, null, null, null];
-
-        try {
-            localStorage.setItem('checkpoint_rpg_estado_' + miUid, JSON.stringify(st));
-            localStorage.setItem('checkpoint_logros_destacados_5_' + miUid, JSON.stringify(destacados5));
-        } catch (e) {}
-
-        if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
-            try {
-                const payloadGuardar = {
-                    nivel: st.claseNivel,
-                    level: st.claseNivel,
-                    logosDestacados: destacados5,
-                    logrosDestacadosRPG: destacados5,
-                    rpg: {
-                        claseNivel: st.claseNivel,
-                        claseXpActual: st.claseXpActual,
-                        claseXpSiguiente: st.claseXpSiguiente,
-                        claseXpTotal: st.claseXpTotal,
-                        claseFamiliaId: st.claseFamiliaId,
-                        claseTituloActual: st.claseTituloActual,
-                        claseTier: st.claseTier,
-                        claseMotivo: st.claseMotivo,
-                        reconocimientoNivel: st.reconocimientoNivel,
-                        reconocimientoXpActual: st.reconocimientoXpActual,
-                        reconocimientoXpSiguiente: st.reconocimientoXpSiguiente,
-                        reconocimientoXpTotal: st.reconocimientoXpTotal,
-                        reconocimientoTier: st.reconocimientoTier,
-                        reconocimientoTitulo: st.reconocimientoTitulo,
-                        rachaDias: st.rachaDias || 1,
-                        ultimaFechaActiva: st.ultimaFechaActiva || RPG.obtenerClaveFechaHoySegura(),
-                        eventosUnicosOtorgados: st.eventosUnicosOtorgados || {},
-                        contadoresDiarios: st.contadoresDiarios || {},
-                        misionesEstado: st.misionesEstado || {},
-                        logrosDestacadosRPG: destacados5,
-                        actualizado: Date.now()
-                    }
-                };
-
-                // Conservar nombre, avatar y banner reales en Firebase si están cargados en el DOM para que el móvil no los pierda
-                const elName = document.getElementById('profileUsername');
-                const txtName = elName ? (elName.textContent || '').trim() : '';
-                if (txtName && !/^jugador$/i.test(txtName)) {
-                    payloadGuardar.nombre = txtName;
-                }
-               const elAv = document.getElementById('profileAvatarImg') || document.getElementById('profileAvatar');
-                if (elAv && elAv.src && elAv.src.indexOf('http') === 0 && !/default|placeholder/i.test(elAv.src)) {
-                    payloadGuardar.avatarUrl = elAv.src;
-                }
-
-                RPG._pausarRenderTablonHastaV797 = Math.max(RPG._pausarRenderTablonHastaV797 || 0, Date.now() + 2500);
-                RPG._ignorarSnapshotHastaV838 = Math.max(RPG._ignorarSnapshotHastaV838 || 0, Date.now() + 2800);
-                const payloadLimpio = JSON.parse(JSON.stringify(payloadGuardar));
-                const refUserSave = doc(db, 'users', miUid);
-                if (typeof updateDoc === 'function') {
-                    await updateDoc(refUserSave, payloadLimpio).catch(function() {
-                        return setDoc(refUserSave, payloadLimpio, { mergeFields: Object.keys(payloadLimpio) }).catch(function() {
-                            return setDoc(refUserSave, payloadLimpio, { merge: true });
-                        });
-                    });
-                } else {
-                    await setDoc(refUserSave, payloadLimpio, { mergeFields: Object.keys(payloadLimpio) }).catch(function() {
-                        return setDoc(refUserSave, payloadLimpio, { merge: true });
-                    });
-                }
-            } catch (err) {
-                console.warn('Error guardando progreso RPG en Firestore:', err);
-            }
-        }
-
-        RPG.sincronizarUIconEstadoActual();
     };
 
     RPG.sincronizarUIconEstadoActual = function() {};
@@ -80738,6 +80694,9 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         const st = RPG.estadoUsuario;
         const miUid = String(st.uid || (typeof window.obtenerMiUidSeguroV186 === 'function' ? window.obtenerMiUidSeguroV186() : '') || '').trim();
         if (!miUid || miUid === 'yo' || miUid === 'anon') return;
+
+        // No celebrar ascensos de nivel, clase ni reconocimiento hasta terminar la carga del inicio de sesión
+        if (!RPG._hidratadoDesdeFirestore || !window._logrosListosParaNotificarSesionV868 || window._uidLogrosHidratadosV868 !== miUid) return;
 
         // Esperar a que la experiencia real esté cargada para no comparar contra el estado vacío inicial
         if ((Number(st.claseXpTotal) || 0) === 0 && (Number(st.reconocimientoXpTotal) || 0) === 0) return;
@@ -82871,7 +82830,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
 
             // 7) Re-evaluar Logros (revoca y desequipa logros si dejaste de cumplir el requisito)
             if (typeof RPG.verificarCambiosEnTodosLosLogrosYNivelesV461 === 'function') {
-                RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(true);
+                RPG.verificarCambiosEnTodosLosLogrosYNivelesV461('BORRADO_MANUAL');
             }
 
             // 8) Persistir y refrescar todas las vistas activas
@@ -85516,7 +85475,42 @@ window.CheckpointRPG = window.CheckpointRPG || {};
     window.pintarLogosDestacadosEnPerfilDOMV251 = function() {
         RPG.sincronizarDOMLogrosEnPerfilYEditar();
     };
+// Gestor de etiquetas "NEW" para logros recién conseguidos
+    RPG.obtenerLogrosNuevosSinVerV869 = function() {
+        const miUid = String((RPG.estadoUsuario && RPG.estadoUsuario.uid) || (typeof window.obtenerMiUidSeguroV186 === 'function' ? window.obtenerMiUidSeguroV186() : '') || '').trim();
+        if (!miUid || miUid === 'yo' || miUid === 'anon') return [];
+        try {
+            const arr = JSON.parse(localStorage.getItem('checkpoint_logros_nuevos_badge_v869_' + miUid) || '[]');
+            return Array.isArray(arr) ? Array.from(new Set(arr.map(String).filter(Boolean))) : [];
+        } catch (e) { return []; }
+    };
 
+    RPG.marcarLogrosComoNuevosV869 = function(idsNuevos) {
+        const miUid = String((RPG.estadoUsuario && RPG.estadoUsuario.uid) || (typeof window.obtenerMiUidSeguroV186 === 'function' ? window.obtenerMiUidSeguroV186() : '') || '').trim();
+        if (!miUid || miUid === 'yo' || miUid === 'anon' || !Array.isArray(idsNuevos) || idsNuevos.length === 0) return;
+        const actuales = RPG.obtenerLogrosNuevosSinVerV869();
+        const unidos = Array.from(new Set([].concat(idsNuevos, actuales).map(String).filter(Boolean)));
+        try { localStorage.setItem('checkpoint_logros_nuevos_badge_v869_' + miUid, JSON.stringify(unidos)); } catch (e) {}
+        if (typeof window.actualizarNotifBotonLogrosV749 === 'function') window.actualizarNotifBotonLogrosV749(false, true);
+    };
+
+    RPG.quitarBadgeNewLogroV869 = function(idLogro) {
+        const miUid = String((RPG.estadoUsuario && RPG.estadoUsuario.uid) || (typeof window.obtenerMiUidSeguroV186 === 'function' ? window.obtenerMiUidSeguroV186() : '') || '').trim();
+        if (!miUid || !idLogro) return;
+        const restantes = RPG.obtenerLogrosNuevosSinVerV869().filter(function(x) { return x !== String(idLogro); });
+        try { localStorage.setItem('checkpoint_logros_nuevos_badge_v869_' + miUid, JSON.stringify(restantes)); } catch (e) {}
+        if (restantes.length === 0 && typeof window.actualizarNotifBotonLogrosV749 === 'function') {
+            window.actualizarNotifBotonLogrosV749(true);
+        }
+    };
+
+    RPG.limpiarTodosLosNewLogrosV869 = function() {
+        const miUid = String((RPG.estadoUsuario && RPG.estadoUsuario.uid) || (typeof window.obtenerMiUidSeguroV186 === 'function' ? window.obtenerMiUidSeguroV186() : '') || '').trim();
+        if (miUid) {
+            try { localStorage.setItem('checkpoint_logros_nuevos_badge_v869_' + miUid, '[]'); } catch (e) {}
+        }
+        if (typeof window.actualizarNotifBotonLogrosV749 === 'function') window.actualizarNotifBotonLogrosV749(true);
+    };
     // 6. EQUIPAR O QUITAR UN LOGRO EN LAS 5 RANURAS DESTACADAS
     RPG.alternarLogroEnRanuraDestacada = async function(idLogro) {
         const estadoLogros = RPG.evaluarEstadoTodosLosLogros();
@@ -85546,7 +85540,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                 }
             }
         }
-
+        RPG.quitarBadgeNewLogroV869(idLogro);
         await RPG.guardarMisCincoLogrosDestacados(actuales);
         RPG.renderizarPaginaCompletaLogros();
     };
@@ -85740,7 +85734,8 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             RPG.sacudirLogroSecretoBloqueado(null);
             return;
         }
-
+RPG.quitarBadgeNewLogroV869(logro.id);
+        RPG.renderizarPaginaCompletaLogros();
         const destacados = RPG.obtenerMisCincoLogrosDestacados();
         const posEq = destacados.indexOf(logro.id);
         const estaEquipado = (posEq !== -1);
@@ -85843,6 +85838,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
     };
 
     RPG.cerrarPaginaCompletaLogros = function() {
+        RPG.limpiarTodosLosNewLogrosV869();
         const pagina = document.getElementById('paginaCompletaLogrosRPG');
         if (pagina) pagina.style.display = 'none';
         RPG.sincronizarDOMLogrosEnPerfilYEditar();
@@ -85861,12 +85857,23 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         const mapaLogros = {};
         estadoLogros.lista.forEach(function(l) { mapaLogros[l.id] = l; });
 
+        const setNuevosV869 = new Set(typeof RPG.obtenerLogrosNuevosSinVerV869 === 'function' ? RPG.obtenerLogrosNuevosSinVerV869() : []);
+
         const listaFiltrada = estadoLogros.lista.filter(function(l) {
             if (tabAct === 'desbloqueados' && !l.desbloqueado) return false;
             if (tabAct === 'bloqueados' && l.desbloqueado) return false;
             if (difAct !== 'todas' && l.dificultad !== difAct) return false;
             return true;
         });
+
+        // Colocar los logros NEW arriba del todo para verlos y equiparlos al instante
+        if (tabAct === 'desbloqueados' && setNuevosV869.size > 0) {
+            listaFiltrada.sort(function(a, b) {
+                const aNew = setNuevosV869.has(String(a.id)) ? 1 : 0;
+                const bNew = setNuevosV869.has(String(b.id)) ? 1 : 0;
+                return bNew - aNew;
+            });
+        }
 
         const slotsDestacadosHTML = [0, 1, 2, 3, 4].map(function(i) {
             const idEq = destacados[i];
@@ -85900,12 +85907,16 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             : listaFiltrada.map(function(l, idx) {
                 const infoD = etqDificultad[l.dificultad] || etqDificultad.iniciado;
 
-                // A) SI ESTÁ DESBLOQUEADO: muestra icono real, título, frase, botón de equipar y abre historia al pulsar
+                // A) SI ESTÁ DESBLOQUEADO: muestra icono real, etiqueta NEW si es reciente, título, frase y botón de equipar
                 if (l.desbloqueado) {
                     const estaEquipado = destacados.indexOf(l.id) !== -1;
                     const numRanura = estaEquipado ? (destacados.indexOf(l.id) + 1) : 0;
+                    const esNuevo = setNuevosV869.has(String(l.id));
+                    const badgeNewHtml = esNuevo
+                        ? '<span style="display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; background: linear-gradient(135deg, #ec4899, #f472b6); color: #ffffff; font-family: \'Outfit\', sans-serif; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; flex-shrink: 0; box-shadow: 0 2px 8px rgba(236, 72, 153, 0.30);">NEW</span>'
+                        : '';
 
-                    return '<div class="anim-item-pastel-rpg" onclick="window.CheckpointRPG.abrirDetalleHistoriaLogro(\'' + l.id + '\')" style="animation-delay: ' + (Math.min(idx, 12) * 0.025) + 's; display: flex; align-items: flex-start; gap: 13px; padding: 14px 4px; border-bottom: 1px solid rgba(0,0,0,0.06); text-align: left; cursor: pointer;">' +
+                    return '<div class="anim-item-pastel-rpg" onclick="window.CheckpointRPG.abrirDetalleHistoriaLogro(\'' + l.id + '\')" style="animation-delay: ' + (Math.min(idx, 12) * 0.025) + 's; display: flex; align-items: flex-start; gap: 13px; padding: 14px 8px; border-bottom: 1px solid rgba(0,0,0,0.06); text-align: left; cursor: pointer; border-radius: ' + (esNuevo ? '14px' : '0') + '; background: ' + (esNuevo ? 'rgba(244, 114, 182, 0.07)' : 'transparent') + ';">' +
                         '<div class="svg-logro-animado-v225 rareza-' + l.dificultad + '" style="width: 48px; height: 48px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">' +
                             l.svg +
                         '</div>' +
@@ -85913,6 +85924,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                             '<div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px;">' +
                                 '<div style="display: flex; align-items: center; gap: 6px; min-width: 0;">' +
                                     '<span style="font-family: \'Cinzel\', serif; font-size: 0.86rem; font-weight: 800; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + l.nombre + '</span>' +
+                                    badgeNewHtml +
                                     '<span style="font-size: 0.58rem; font-weight: 800; color: ' + infoD.col + '; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;">• ' + infoD.txt + '</span>' +
                                 '</div>' +
                                 '<button type="button" onclick="event.stopPropagation(); window.CheckpointRPG.alternarLogroEnRanuraDestacada(\'' + l.id + '\')" style="background: ' + (estaEquipado ? '#fdf2f8' : 'transparent') + '; border: 1px solid ' + (estaEquipado ? '#f9a8d4' : '#e5e0d8') + '; color: ' + (estaEquipado ? '#db2777' : '#78716c') + '; font-family: \'Outfit\', sans-serif; font-size: 0.62rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex-shrink: 0;">' +
@@ -88400,7 +88412,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         window._celebrandoLogroV821 = false;
 
         window.mostrarCelebracionLogroTipoAscensoV821 = function(logroObj) {
-            if (!logroObj) return;
+            if (!logroObj || !window._logrosListosParaNotificarSesionV868) return;
             if (window._celebrandoLogroV821) {
                 if (!window._colaCelebracionLogrosV821.some(function(x) { return x && x.id === logroObj.id; })) {
                     window._colaCelebracionLogrosV821.push(logroObj);
@@ -88472,9 +88484,88 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             document.body.appendChild(ov);
         };
 
+        window._logrosListosParaNotificarSesionV868 = false;
+        window._uidLogrosHidratadosV868 = '';
+        RPG._logrosVistosRemotosV868 = [];
+
+        RPG.consolidarBaseLogrosTrasLoginV868 = function(uidParam) {
+            const miUid = String(uidParam || obtenerUidUsuarioActualV399() || '').trim();
+            if (!miUid || !RPG._hidratadoDesdeFirestore) return;
+
+            const storageKey = 'checkpoint_logros_vistos_notif_v435_' + miUid;
+            let localesArr = [];
+            try { localesArr = JSON.parse(localStorage.getItem(storageKey) || '[]') || []; } catch (e) { localesArr = []; }
+
+            const remotosArr = Array.isArray(RPG._logrosVistosRemotosV868) ? RPG._logrosVistosRemotosV868 : [];
+            const estadoLogros = RPG.evaluarEstadoTodosLosLogros();
+            const actualesDesbloqueados = Array.from(estadoLogros.desbloqueadosIds || []).map(String);
+
+            const setBase = new Set([].concat(localesArr, remotosArr, actualesDesbloqueados).map(String).filter(Boolean));
+            const listaBase = Array.from(setBase);
+
+            window._setLogrosBaseSesionV442 = setBase;
+            try { localStorage.setItem(storageKey, JSON.stringify(listaBase)); } catch (e) {}
+
+            // Si en Firestore faltaba algún logro ya desbloqueado, subirlo en silencio para futuros inicios de sesión
+            const setRemotos = new Set(remotosArr.map(String));
+            const faltaEnRemoto = listaBase.some(function(idL) { return !setRemotos.has(idL); });
+            if (faltaEnRemoto && typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
+                RPG._logrosVistosRemotosV868 = listaBase.slice();
+                try {
+                    setDoc(doc(db, 'users', miUid), { rpg: { logrosDesbloqueadosVistos: listaBase } }, { merge: true });
+                } catch (e) {}
+            }
+
+            window._uidLogrosHidratadosV868 = miUid;
+            window._logrosListosParaNotificarSesionV868 = true;
+            window._tsUltimaAccionDirectaLogrosV447 = 0;
+        };
+
+        RPG.programarConsolidacionSilenciosaTrasLoginV868 = function(uidParam) {
+            const miUid = String(uidParam || obtenerUidUsuarioActualV399() || '').trim();
+            if (!miUid) return;
+            if (window._uidLogrosHidratadosV868 === miUid && window._logrosListosParaNotificarSesionV868) return;
+
+            if (window._timerEsperaBaseLogrosV868) clearInterval(window._timerEsperaBaseLogrosV868);
+            let intentos = 0;
+            window._timerEsperaBaseLogrosV868 = setInterval(function() {
+                intentos++;
+                const uidAhora = String(obtenerUidUsuarioActualV399() || '').trim();
+                if (!uidAhora || uidAhora !== miUid) {
+                    clearInterval(window._timerEsperaBaseLogrosV868);
+                    window._timerEsperaBaseLogrosV868 = null;
+                    return;
+                }
+
+                const enAuth = ['initialPanel', 'loginPanel', 'registerPanel'].some(function(idP) {
+                    const p = document.getElementById(idP);
+                    return p && !p.classList.contains('hidden') && window.getComputedStyle(p).display !== 'none';
+                });
+                const splash = document.getElementById('splashCargaLoginCheckpointV795');
+                const splashVis = Boolean(splash && window.getComputedStyle(splash).display !== 'none' && !splash.classList.contains('splash-ocultando'));
+
+                const datosCargados = Boolean(
+                    RPG._hidratadoDesdeFirestore &&
+                    !enAuth &&
+                    !splashVis &&
+                    (window._sincronizacionGlobalCompletaV196 === true || intentos >= 18)
+                );
+
+                if (datosCargados || intentos >= 28) {
+                    clearInterval(window._timerEsperaBaseLogrosV868);
+                    window._timerEsperaBaseLogrosV868 = null;
+                    RPG.consolidarBaseLogrosTrasLoginV868(miUid);
+                }
+            }, 300);
+        };
+
         let _timerCheckLogroClickV821 = null;
         document.addEventListener('click', function(ev) {
-            if (!ev.isTrusted) return;
+            if (!ev.isTrusted || !window._logrosListosParaNotificarSesionV868) return;
+            const tgt = ev.target;
+            if (tgt && tgt.closest && tgt.closest('#loginPanel, #initialPanel, #registerPanel, #splashCargaLoginCheckpointV795, #notificationsPanel')) {
+                return;
+            }
             window._tsUltimaAccionDirectaLogrosV447 = Date.now();
             clearTimeout(_timerCheckLogroClickV821);
             _timerCheckLogroClickV821 = setTimeout(function() {
@@ -88485,34 +88576,31 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         }, true);
 
         RPG.verificarYCelebrarNuevosLogrosDesbloqueadosV435 = function(forzarDirecto) {
-            const miUid = obtenerUidUsuarioActualV399();
+            const miUid = String(obtenerUidUsuarioActualV399() || '').trim();
             if (!miUid || !RPG._hidratadoDesdeFirestore) return;
-            if (!window.miColeccionActiva || Object.keys(window.miColeccionActiva).length === 0) return;
+
+            // Mientras no haya terminado la hidratación del inicio de sesión, nunca mostrar popups ni notificaciones
+            if (!window._logrosListosParaNotificarSesionV868 || window._uidLogrosHidratadosV868 !== miUid) {
+                return;
+            }
+
+            const esAccionReciente = Boolean(forzarDirecto === true || (Date.now() - (window._tsUltimaAccionDirectaLogrosV447 || 0) < 12000));
+            if (!esAccionReciente) return;
 
             const estadoLogros = RPG.evaluarEstadoTodosLosLogros();
-            const actualesDesbloqueados = Array.from(estadoLogros.desbloqueadosIds || []).map(String);
             const storageKey = 'checkpoint_logros_vistos_notif_v435_' + miUid;
-
-            const rawStorage = localStorage.getItem(storageKey);
             let vistosArr = [];
-            try { vistosArr = rawStorage ? (JSON.parse(rawStorage) || []) : []; } catch (e) { vistosArr = []; }
+            try { vistosArr = JSON.parse(localStorage.getItem(storageKey) || '[]') || []; } catch (e) { vistosArr = []; }
 
-            // Solo en el primer arranque absoluto (sin registro previo) sincronizar en silencio
-            if (rawStorage === null) {
-                try { localStorage.setItem(storageKey, JSON.stringify(actualesDesbloqueados)); } catch (e) {}
-                return;
-            }
+            const setVistos = new Set([].concat(
+                vistosArr,
+                Array.isArray(RPG._logrosVistosRemotosV868) ? RPG._logrosVistosRemotosV868 : [],
+                window._setLogrosBaseSesionV442 ? Array.from(window._setLogrosBaseSesionV442) : []
+            ).map(String));
 
-            const esAccionReciente = Boolean(forzarDirecto === true || (Date.now() - (window._tsUltimaAccionDirectaLogrosV447 || 0) < 15000));
-            if (!esAccionReciente) {
-                return;
-            }
-
-            const setVistos = new Set(vistosArr.map(String));
             const nuevosLogros = estadoLogros.lista.filter(function(l) {
                 return l && l.desbloqueado && !setVistos.has(String(l.id));
             });
-
             if (nuevosLogros.length === 0) return;
 
             window.misNotificacionesGenerales = Array.isArray(window.misNotificacionesGenerales) ? window.misNotificacionesGenerales : [];
@@ -88530,7 +88618,6 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                     try { RPG.registrarNotificacionAscensoEnPanelApp(idNotifLogro, titNotif, msgNotif, logro.svg, 'logro'); } catch (e) {}
                 }
 
-                // Asegurar su presencia inmediata en el panel de Notificaciones (campana)
                 const yaExiste = window.misNotificacionesGenerales.some(function(n) { return n && String(n.id) === idNotifLogro; });
                 if (!yaExiste) {
                     window.misNotificacionesGenerales.unshift({
@@ -88549,10 +88636,12 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             });
 
             const listaActualizada = Array.from(setVistos);
+            window._setLogrosBaseSesionV442 = setVistos;
+            RPG._logrosVistosRemotosV868 = listaActualizada.slice();
             try { localStorage.setItem(storageKey, JSON.stringify(listaActualizada)); } catch (e) {}
             if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
                 try {
-                    setDoc(doc(db, 'users', String(miUid)), { rpg: { logrosDesbloqueadosVistos: listaActualizada } }, { merge: true });
+                    setDoc(doc(db, 'users', miUid), { rpg: { logrosDesbloqueadosVistos: listaActualizada } }, { merge: true });
                 } catch (e) {}
             }
 
@@ -90944,6 +91033,11 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
 
             if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
                 try {
+                    const logrosVistosGuardar = Array.from(new Set([].concat(
+                        window._setLogrosBaseSesionV442 ? Array.from(window._setLogrosBaseSesionV442) : [],
+                        Array.isArray(RPG._logrosVistosRemotosV868) ? RPG._logrosVistosRemotosV868 : []
+                    ).map(String).filter(Boolean)));
+
                     const payloadLimpio = sanitizarObjetoParaFirestoreV452({
                         nivel: st.claseNivel,
                         level: st.claseNivel,
@@ -90970,6 +91064,7 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
                             contadoresDiarios: st.contadoresDiarios || {},
                             misionesEstado: st.misionesEstado || {},
                             logrosDestacadosRPG: destacados5,
+                            logrosDesbloqueadosVistos: logrosVistosGuardar,
                             actualizado: Date.now()
                         }
                     });
@@ -91060,8 +91155,13 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
         window._setLogrosBaseSesionV442 = null;
 
         RPG.sincronizarYNotificarCambiosDeLogrosAlInstanteV442 = function(esAccionEnDirecto, esBorradoManual) {
-            const miUid = obtenerUidUsuarioActualV399();
-            if (!miUid) return { ganados: [], perdidos: [] };
+            const miUid = String(obtenerUidUsuarioActualV399() || '').trim();
+            if (!miUid || !RPG._hidratadoDesdeFirestore) return { ganados: [], perdidos: [] };
+
+            // Si aún estamos hidratando el login, no lanzar nunca popups ni notificaciones
+            if (!window._logrosListosParaNotificarSesionV868 || window._uidLogrosHidratadosV868 !== miUid) {
+                return { ganados: [], perdidos: [] };
+            }
 
             const evalActual = RPG.evaluarEstadoTodosLosLogros(esBorradoManual ? 'BORRADO_MANUAL_DIRECTO' : false);
             const setActual = evalActual.desbloqueadosIds || new Set();
@@ -91104,28 +91204,27 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
 
             window._setLogrosBaseSesionV442 = new Set(Array.from(setActual).map(String));
             const listaActualizada = Array.from(window._setLogrosBaseSesionV442);
+            RPG._logrosVistosRemotosV868 = listaActualizada.slice();
             try { localStorage.setItem(storageKey, JSON.stringify(listaActualizada)); } catch (e) {}
+
+            if ((ganados.length > 0 || perdidos.length > 0) && typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
+                try {
+                    setDoc(doc(db, 'users', miUid), { rpg: { logrosDesbloqueadosVistos: listaActualizada } }, { merge: true });
+                } catch (e) {}
+            }
 
             if (ganados.length > 0) {
                 ganados.forEach(function(logro) {
                     if (typeof RPG.registrarNotificacionAscensoEnPanelApp === 'function') {
                         RPG.registrarNotificacionAscensoEnPanelApp(
                             'rpg_logro_' + logro.id,
-                            '🏆 ¡Logro Desbloqueado: ' + logro.nombre + '!',
-                            'Has conseguido la insignia <strong>' + logro.nombre + '</strong>: ' + logro.requisito,
+                            '🏆 Logro desbloqueado: ' + logro.nombre,
+                            'Has conseguido la insignia <strong>' + logro.nombre + '</strong> · ' + (logro.requisito || ''),
                             logro.svg,
                             'logro'
                         );
                     }
-                });
-                const primeroG = ganados[0];
-                window.mostrarAvisoFlotanteMinimalistaSinCajaV442({
-                    esPositivo: true,
-                    esLogro: true,
-                    textoPrincipal: '¡LOGRO DESBLOQUEADO!',
-                    subtitulo: primeroG.nombre,
-                    detalle: primeroG.requisito,
-                    svgIcono: primeroG.svg
+                    window.mostrarCelebracionLogroTipoAscensoV821(logro);
                 });
                 if (typeof RPG.sincronizarDOMLogrosEnPerfilYEditar === 'function') {
                     RPG.sincronizarDOMLogrosEnPerfilYEditar();
@@ -91162,12 +91261,8 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
             return { ganados: ganados, perdidos: perdidos };
         };
 
-        RPG.verificarYCelebrarNuevosLogrosDesbloqueadosV435 = function() {
-            if (!RPG._hidratadoDesdeFirestore || !window.miColeccionActiva || Object.keys(window.miColeccionActiva).length === 0) return;
-            RPG.sincronizarYNotificarCambiosDeLogrosAlInstanteV442(false, false);
-        };
         RPG.vigilarPerdidaDeLogrosYResenasEnVivoV441 = function() {
-            if (!RPG._hidratadoDesdeFirestore || !window.miColeccionActiva || Object.keys(window.miColeccionActiva).length === 0) return;
+            if (!window._logrosListosParaNotificarSesionV868) return;
             RPG.sincronizarYNotificarCambiosDeLogrosAlInstanteV442(false, false);
         };
 
@@ -91435,7 +91530,11 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
                             localStorage.setItem('checkpoint_quiz_recomendados_hist_' + uid, JSON.stringify(dU.juegosRecomendadosQuizIds));
                         }
                         if (dU.rpg && Array.isArray(dU.rpg.logrosDesbloqueadosVistos)) {
-                            localStorage.setItem('checkpoint_logros_vistos_notif_v435_' + uid, JSON.stringify(dU.rpg.logrosDesbloqueadosVistos));
+                            if (RPG) RPG._logrosVistosRemotosV868 = dU.rpg.logrosDesbloqueadosVistos.map(String);
+                            let prevLoc = [];
+                            try { prevLoc = JSON.parse(localStorage.getItem('checkpoint_logros_vistos_notif_v435_' + uid) || '[]') || []; } catch (e) { prevLoc = []; }
+                            const unidos = Array.from(new Set([].concat(prevLoc, dU.rpg.logrosDesbloqueadosVistos).map(String)));
+                            try { localStorage.setItem('checkpoint_logros_vistos_notif_v435_' + uid, JSON.stringify(unidos)); } catch (e) {}
                         }
                         if (dU.jugandoAhoraMapV365 && typeof dU.jugandoAhoraMapV365 === 'object') {
                             window._mapaJugandoAhoraV365 = Object.assign({}, window._mapaJugandoAhoraV365 || {}, dU.jugandoAhoraMapV365);
@@ -91443,6 +91542,27 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
                         if (RPG && typeof RPG.aplicarDatosRemotosEnMemoria === 'function') {
                             RPG.aplicarDatosRemotosEnMemoria(dU, uid);
                             RPG._hidratadoDesdeFirestore = true;
+
+                            // Mientras dura el inicio de sesión, fijar el nivel/clase/rango actual en silencio para que no salte ningún popup al entrar
+                            if (!window._logrosListosParaNotificarSesionV868) {
+                                const stH = RPG.estadoUsuario || {};
+                                const cC = RPG.calcularEstadoNivelDesdeXpTotal(stH.claseXpTotal || 0);
+                                const cR = RPG.calcularEstadoNivelDesdeXpTotal(stH.reconocimientoXpTotal || 0);
+                                const iC = RPG.obtenerInfoClaseActual(stH.claseFamiliaId || 'campesino', cC.nivel);
+                                const iR = RPG.obtenerInfoRangoReconocimiento(cR.nivel);
+                                try {
+                                    localStorage.setItem('checkpoint_rpg_hitos_vistos_v218_' + uid, JSON.stringify({
+                                        claseNivel: cC.nivel,
+                                        claseTitulo: iC.tituloActual,
+                                        recNivel: cR.nivel,
+                                        recTitulo: iR.nombre
+                                    }));
+                                } catch (e) {}
+                            }
+
+                            if (typeof RPG.programarConsolidacionSilenciosaTrasLoginV868 === 'function') {
+                                RPG.programarConsolidacionSilenciosaTrasLoginV868(uid);
+                            }
                         }
                     }
                 }
@@ -91468,6 +91588,13 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
             if (user && user.uid) {
                 const nuevoUid = String(user.uid).trim();
                 const prevUid = localStorage.getItem('checkpoint_ultimo_uid_activo_v644') || '';
+
+                if (window._uidLogrosHidratadosV868 !== nuevoUid) {
+                    window._logrosListosParaNotificarSesionV868 = false;
+                    window._setLogrosBaseSesionV442 = null;
+                    window._tsUltimaAccionDirectaLogrosV447 = 0;
+                    window._colaCelebracionLogrosV821 = [];
+                }
 
                 // Eliminar siempre claves legadas sin UID para que jamás mezclen fotos ni datos entre cuentas
                 [
@@ -91497,6 +91624,12 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
                 window._verificandoQuizFirestoreHoyV439 = false;
                 setTimeout(window.sincronizarTodoDesdeFirebaseMultiDispositivoV435, 200);
                 setTimeout(window.sincronizarTodoDesdeFirebaseMultiDispositivoV435, 1600);
+            } else {
+                window._logrosListosParaNotificarSesionV868 = false;
+                window._uidLogrosHidratadosV868 = '';
+                window._setLogrosBaseSesionV442 = null;
+                window._tsUltimaAccionDirectaLogrosV447 = 0;
+                window._colaCelebracionLogrosV821 = [];
             }
         });
     }
@@ -95596,12 +95729,14 @@ var icDel = document.getElementById('gdIconsContainer');
         return 150 + (Math.floor(niv / 20) * 100);
     };
 
-    // Registrar cuándo el usuario hace una acción real (incluye favoritos, colección, reseñas, listas, temas y misiones)
+    // Registrar solo acciones reales del usuario una vez ha terminado de cargar la sesión
     window._tsAccionUsuarioParaLogrosV485 = 0;
     if (!window._hookDetectorAccionRealLogrosV485) {
         window._hookDetectorAccionRealLogrosV485 = true;
         document.addEventListener('click', function(ev) {
-            if (!ev.isTrusted) return;
+            if (!ev.isTrusted || !window._logrosListosParaNotificarSesionV868) return;
+            var tgt = ev.target;
+            if (tgt && tgt.closest && tgt.closest('#loginPanel, #initialPanel, #registerPanel, #splashCargaLoginCheckpointV795, #notificationsPanel')) return;
             window._tsAccionUsuarioParaLogrosV485 = Date.now();
         }, true);
     }
@@ -95855,10 +95990,14 @@ var icDel = document.getElementById('gdIconsContainer');
             };
         };
 
-        RPG.verificarCambiosEnTodosLosLogrosYNivelesV461 = function(permitirEvaluarPerdida) {
+        RPG.verificarCambiosEnTodosLosLogrosYNivelesV461 = function(permitirEvaluarPerdida, forzarDirecto) {
             var miUid = obtenerMiUidSeguroV464();
             if (!miUid || !RPG._hidratadoDesdeFirestore) return;
-            if (!window.miColeccionActiva || Object.keys(window.miColeccionActiva).length === 0) return;
+
+            // Prohibido evaluar o mostrar logros/denegaciones mientras la sesión aún está arrancando
+            if (!window._logrosListosParaNotificarSesionV868 || window._uidLogrosHidratadosV868 !== miUid) {
+                return;
+            }
 
             if (typeof RPG.verificarYCelebrarAscensosRPG === 'function') {
                 RPG.verificarYCelebrarAscensosRPG();
@@ -95867,21 +96006,21 @@ var icDel = document.getElementById('gdIconsContainer');
             var storageKey = 'checkpoint_logros_estado_real_v461_' + miUid;
             var storageKeyLegacy = 'checkpoint_logros_vistos_notif_v435_' + miUid;
 
-            if (!window._baselineLogrosFijadaV461) {
-                if (Date.now() - window._tsArranqueSesionLogrosV461 < 2200) return;
+            if (!window._baselineLogrosFijadaV461 || !window._setLogrosActivosPreviosV461) {
                 window._baselineLogrosFijadaV461 = true;
-
-                // Unir logros guardados en localStorage + logros equipados + logros evaluados ahora mismo
                 var guardadosPrevios = [];
                 var guardadosLegacy = [];
                 try { guardadosPrevios = JSON.parse(localStorage.getItem(storageKey) || '[]') || []; } catch (e) {}
                 try { guardadosLegacy = JSON.parse(localStorage.getItem(storageKeyLegacy) || '[]') || []; } catch (e) {}
                 var equipados5 = (RPG.obtenerMisCincoLogrosDestacados ? RPG.obtenerMisCincoLogrosDestacados() : []).filter(Boolean);
+                var remotosBase = Array.isArray(RPG._logrosVistosRemotosV868) ? RPG._logrosVistosRemotosV868 : [];
+                var baseSesion = window._setLogrosBaseSesionV442 ? Array.from(window._setLogrosBaseSesionV442) : [];
                 var evalInicial = RPG.evaluarEstadoTodosLosLogros();
 
                 window._setLogrosActivosPreviosV461 = new Set(
-                    [].concat(guardadosPrevios, guardadosLegacy, equipados5, Array.from(evalInicial.desbloqueadosIds)).map(String)
+                    [].concat(guardadosPrevios, guardadosLegacy, remotosBase, baseSesion, equipados5, Array.from(evalInicial.desbloqueadosIds)).map(String)
                 );
+                window._setLogrosBaseSesionV442 = new Set(window._setLogrosActivosPreviosV461);
                 try {
                     var arrUnido = Array.from(window._setLogrosActivosPreviosV461);
                     localStorage.setItem(storageKey, JSON.stringify(arrUnido));
@@ -95894,11 +96033,10 @@ var icDel = document.getElementById('gdIconsContainer');
             var setActual = new Set(Array.from(evalActual.desbloqueadosIds).map(String));
             var setPrevio = window._setLogrosActivosPreviosV461 || new Set();
 
-            var huboAccionDirecta = (Date.now() - (window._tsAccionUsuarioParaLogrosV485 || 0) < 8000) ||
-                                    (Date.now() - (window._tsUltimaAccionDirectaLogrosV447 || 0) < 8000);
+            var huboAccionDirecta = Boolean(forzarDirecto === true) ||
+                                    (Date.now() - (window._tsAccionUsuarioParaLogrosV485 || 0) < 9000) ||
+                                    (Date.now() - (window._tsUltimaAccionDirectaLogrosV447 || 0) < 9000);
 
-            // Si no ha habido acción directa del usuario (ej. acaban de cargarse las listas o temas desde Firebase al iniciar sesión),
-            // registrar los logros ya existentes en silencio sin mostrar ningún pop-up
             if (!huboAccionDirecta) {
                 var cambioSilencioso = false;
                 setActual.forEach(function(idAct) {
@@ -95909,6 +96047,7 @@ var icDel = document.getElementById('gdIconsContainer');
                 });
                 if (cambioSilencioso) {
                     window._setLogrosActivosPreviosV461 = setPrevio;
+                    window._setLogrosBaseSesionV442 = new Set(setPrevio);
                     try {
                         var arrSil = Array.from(setPrevio);
                         localStorage.setItem(storageKey, JSON.stringify(arrSil));
@@ -95919,8 +96058,6 @@ var icDel = document.getElementById('gdIconsContainer');
             }
 
             var ganados = [];
-            var perdidos = [];
-
             setActual.forEach(function(idAct) {
                 if (!setPrevio.has(idAct)) {
                     var objG = (RPG.CATALOGO_LOGROS || []).find(function(x) { return x && String(x.id) === idAct; });
@@ -95928,24 +96065,38 @@ var icDel = document.getElementById('gdIconsContainer');
                 }
             });
 
-            setPrevio.forEach(function(idPrev) {
-                if (!setActual.has(idPrev)) {
-                    var objP = (RPG.CATALOGO_LOGROS || []).find(function(x) { return x && String(x.id) === idPrev; });
-                    if (objP) perdidos.push(objP);
-                }
-            });
+            // Solo evaluar pérdida de logro si fue explícitamente un borrado manual (nunca en intervalos ni en carga)
+            var perdidos = [];
+            if (permitirEvaluarPerdida === 'BORRADO_MANUAL') {
+                setPrevio.forEach(function(idPrev) {
+                    if (!setActual.has(idPrev)) {
+                        var objP = (RPG.CATALOGO_LOGROS || []).find(function(x) { return x && String(x.id) === idPrev; });
+                        if (objP) perdidos.push(objP);
+                    }
+                });
+            }
 
             if (ganados.length === 0 && perdidos.length === 0) return;
 
-            window._setLogrosActivosPreviosV461 = setActual;
+            var nuevoSetFinal = new Set(setPrevio);
+            ganados.forEach(function(lg) { nuevoSetFinal.add(String(lg.id)); });
+            perdidos.forEach(function(lp) { nuevoSetFinal.delete(String(lp.id)); });
+
+            window._setLogrosActivosPreviosV461 = nuevoSetFinal;
+            window._setLogrosBaseSesionV442 = new Set(nuevoSetFinal);
+            var arrNuevo = Array.from(nuevoSetFinal);
+            RPG._logrosVistosRemotosV868 = arrNuevo.slice();
             try {
-                var arrNuevo = Array.from(setActual);
                 localStorage.setItem(storageKey, JSON.stringify(arrNuevo));
                 localStorage.setItem(storageKeyLegacy, JSON.stringify(arrNuevo));
             } catch (e) {}
 
             if (ganados.length > 0) {
                 window.misNotificacionesGenerales = Array.isArray(window.misNotificacionesGenerales) ? window.misNotificacionesGenerales : [];
+
+                if (typeof RPG.marcarLogrosComoNuevosV869 === 'function') {
+                    RPG.marcarLogrosComoNuevosV869(ganados.map(function(g) { return g.id; }));
+                }
 
                 ganados.forEach(function(logro) {
                     var idNotifLog = 'rpg_logro_ganado_' + logro.id;
@@ -95994,20 +96145,11 @@ var icDel = document.getElementById('gdIconsContainer');
                 ganados.forEach(function(logroG) {
                     if (typeof window.mostrarCelebracionLogroTipoAscensoV821 === 'function') {
                         window.mostrarCelebracionLogroTipoAscensoV821(logroG);
-                    } else if (typeof window.mostrarAvisoFlotanteMinimalistaSinCajaV442 === 'function') {
-                        window.mostrarAvisoFlotanteMinimalistaSinCajaV442({
-                            esPositivo: true,
-                            esLogro: true,
-                            textoPrincipal: '¡LOGRO DESBLOQUEADO!',
-                            subtitulo: logroG.nombre,
-                            detalle: logroG.requisito,
-                            svgIcono: logroG.svg
-                        });
                     }
                 });
             }
 
-            if (perdidos.length > 0 && (permitirEvaluarPerdida !== false)) {
+            if (perdidos.length > 0) {
                 var destacados = RPG.obtenerMisCincoLogrosDestacados ? RPG.obtenerMisCincoLogrosDestacados().slice() : [];
                 var huboCambioDest = false;
                 perdidos.forEach(function(logroP) {
@@ -96015,6 +96157,9 @@ var icDel = document.getElementById('gdIconsContainer');
                     if (idx !== -1) {
                         destacados[idx] = null;
                         huboCambioDest = true;
+                    }
+                    if (typeof RPG.quitarBadgeNewLogroV869 === 'function') {
+                        RPG.quitarBadgeNewLogroV869(logroP.id);
                     }
                     if (Array.isArray(window.misNotificacionesGenerales)) {
                         window.misNotificacionesGenerales = window.misNotificacionesGenerales.filter(function(n) {
@@ -96025,15 +96170,6 @@ var icDel = document.getElementById('gdIconsContainer');
                 if (huboCambioDest && typeof RPG.guardarMisCincoLogrosDestacados === 'function') {
                     RPG.guardarMisCincoLogrosDestacados(destacados);
                 }
-                var primeroP = perdidos[0];
-                window.mostrarAvisoFlotanteMinimalistaSinCajaV442({
-                    esPositivo: false,
-                    esLogro: true,
-                    textoPrincipal: 'LOGRO DENEGADO',
-                    subtitulo: primeroP.nombre,
-                    detalle: 'Has dejado de cumplir el requisito: ' + primeroP.requisito,
-                    svgIcono: primeroP.svg
-                });
             }
 
             if (typeof RPG.sincronizarDOMLogrosEnPerfilYEditar === 'function') {
@@ -96044,8 +96180,8 @@ var icDel = document.getElementById('gdIconsContainer');
             }
         };
 
-        RPG.verificarYCelebrarNuevosLogrosDesbloqueadosV435 = function() {
-            RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(true);
+        RPG.verificarYCelebrarNuevosLogrosDesbloqueadosV435 = function(forzarDirecto) {
+            RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(false, forzarDirecto === true);
         };
     }
 
@@ -96774,7 +96910,7 @@ var icDel = document.getElementById('gdIconsContainer');
             window.asegurarPestanaJugandoAhoraEnColeccionV365();
         }
         if (RPG && typeof RPG.verificarCambiosEnTodosLosLogrosYNivelesV461 === 'function') {
-            RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(true);
+            RPG.verificarCambiosEnTodosLosLogrosYNivelesV461(false);
         }
     }, 4000);
 })();
@@ -106940,6 +107076,241 @@ async function cargarDatosComunidadCompraDesdeFirestore(idJuego) {
     hidratarAlertasDesdeFirestoreUnaVez();
     window.verificarAlertasPrecioGuardadasV802(false);
   }, 3500);
+})();
+</script>
+<!-- PANTALLA DE CARGA ANIMADA AL INICIAR SESIÓN (V870) -->
+<script>
+(function inicializarAnimacionCargaLoginV870() {
+    if (window._splashAnimadoLoginV870) return;
+    window._splashAnimadoLoginV870 = true;
+
+    if (!document.getElementById('estilosSplashCargaLoginV870')) {
+        const st = document.createElement('style');
+        st.id = 'estilosSplashCargaLoginV870';
+        st.textContent =
+            '@keyframes cpGiroAroSplashV870 { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }' +
+            '@keyframes cpPulsoEmblemaV870 { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.06); opacity: 1; } }' +
+            '@keyframes cpBarraCargaV870 { 0% { transform: translateX(-100%); } 50% { transform: translateX(40%); } 100% { transform: translateX(220%); } }' +
+            '@keyframes cpHaloSuaveV870 { 0%, 100% { transform: scale(0.92); opacity: 0.45; } 50% { transform: scale(1.12); opacity: 0.85; } }' +
+            'html body #splashCargaLoginCheckpointV795 {' +
+                'position: fixed !important; top: 0 !important; left: 50% !important; transform: translateX(-50%) !important; ' +
+                'width: 100% !important; max-width: 450px !important; height: 100dvh !important; ' +
+                'background: #faf8f5 !important; z-index: 2147483640 !important; ' +
+                'display: none; flex-direction: column !important; align-items: center !important; justify-content: center !important; ' +
+                'padding: 24px !important; box-sizing: border-box !important; ' +
+                'opacity: 1; transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;' +
+            '}' +
+            'html.cp-dark-mode body #splashCargaLoginCheckpointV795 {' +
+                'background: #14151a !important;' +
+            '}' +
+            'html body #splashCargaLoginCheckpointV795.splash-activo-v870 {' +
+                'display: flex !important; opacity: 1 !important; pointer-events: auto !important;' +
+            '}' +
+            'html body #splashCargaLoginCheckpointV795.splash-ocultando {' +
+                'opacity: 0 !important; pointer-events: none !important;' +
+            '}' +
+            '#cpSplashTituloV870 {' +
+                'font-family: "Cinzel", serif !important; font-size: 1.05rem !important; font-weight: 800 !important; ' +
+                'letter-spacing: 4px !important; color: #1c1917 !important; margin-top: 22px !important;' +
+            '}' +
+            'html.cp-dark-mode #cpSplashTituloV870 { color: #f4f4f6 !important; }' +
+            '#cpSplashEstadoTxtV870 {' +
+                'font-family: "Outfit", sans-serif !important; font-size: 0.76rem !important; font-weight: 500 !important; ' +
+                'color: #78716c !important; margin-top: 8px !important; min-height: 18px !important; ' +
+                'transition: opacity 0.2s ease !important;' +
+            '}' +
+            'html.cp-dark-mode #cpSplashEstadoTxtV870 { color: #94a3b8 !important; }' +
+            '.cp-splash-bar-track-v870 {' +
+                'width: 124px; height: 2.5px; border-radius: 999px; overflow: hidden; margin-top: 16px; ' +
+                'background: rgba(244, 114, 182, 0.16); position: relative;' +
+            '}' +
+            '.cp-splash-bar-fill-v870 {' +
+                'width: 48%; height: 100%; border-radius: 999px; ' +
+                'background: linear-gradient(90deg, #fbcfe8 0%, #f472b6 55%, #ec4899 100%); ' +
+                'animation: cpBarraCargaV870 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;' +
+            '}';
+        document.head.appendChild(st);
+    }
+
+    const MENSAJES_CARGA = [
+        'Iniciando tu sesión...',
+        'Cargando tu colección...',
+        'Sincronizando perfil y logros...',
+        'Preparando portada...'
+    ];
+
+    let _activo = false;
+    let _timerTexto = null;
+    let _timerCheck = null;
+    let _timerMax = null;
+    let _tsInicioSplash = 0;
+
+    function estaVisible(el) {
+        if (!el || el.classList.contains('hidden')) return false;
+        const cs = window.getComputedStyle(el);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05;
+    }
+
+    function estaEnAuth() {
+        return ['initialPanel', 'loginPanel', 'registerPanel'].some(function(id) {
+            return estaVisible(document.getElementById(id));
+        });
+    }
+
+    function hayContenidoListoEnApp() {
+        const onb = document.getElementById('modalOnboardingObligatorioV203');
+        if (estaVisible(onb)) return true;
+
+        const otroPanel = ['profilePanel', 'explorePanel', 'activityPanel', 'notificationsPanel'].some(function(id) {
+            const el = document.getElementById(id);
+            return estaVisible(el) && el.offsetHeight > 120;
+        });
+        if (otroPanel) return true;
+
+        const dash = document.getElementById('dashboardPanel');
+        if (!estaVisible(dash)) return false;
+
+        // Comprobar que ya haya portadas o tarjetas visibles en Home
+        const imgs = dash.querySelectorAll('img');
+        for (let i = 0; i < imgs.length; i++) {
+            if (imgs[i].offsetWidth > 36 && imgs[i].offsetHeight > 36) return true;
+        }
+        const tarjetas = dash.querySelectorAll('#popularGrid > *, #carruselPopularesBannerHomeV765 > *, #carruselProximamenteHomeV765 > *');
+        return tarjetas.length > 0 && dash.offsetHeight > 150;
+    }
+
+    function asegurarDomSplash() {
+        let el = document.getElementById('splashCargaLoginCheckpointV795');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'splashCargaLoginCheckpointV795';
+            document.body.appendChild(el);
+        }
+        if (!el.querySelector('#contenidoSplashAnimadoV870')) {
+            el.innerHTML =
+                '<div id="contenidoSplashAnimadoV870" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">' +
+                    '<div style="position:relative; width:76px; height:76px; display:flex; align-items:center; justify-content:center;">' +
+                        '<div style="position:absolute; inset:4px; border-radius:50%; background:radial-gradient(circle, rgba(244,114,182,0.22) 0%, rgba(244,114,182,0) 70%); animation:cpHaloSuaveV870 2.2s ease-in-out infinite;"></div>' +
+                        '<svg width="76" height="76" viewBox="0 0 76 76" fill="none" style="position:absolute; inset:0; animation:cpGiroAroSplashV870 1.15s linear infinite;">' +
+                            '<circle cx="38" cy="38" r="33" stroke="rgba(244, 114, 182, 0.16)" stroke-width="2.2"></circle>' +
+                            '<path d="M38 5 A33 33 0 0 1 71 38" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"></path>' +
+                        '</svg>' +
+                        '<div style="width:42px; height:42px; display:flex; align-items:center; justify-content:center; animation:cpPulsoEmblemaV870 1.8s ease-in-out infinite;">' +
+                            '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+                                '<rect x="2" y="6" width="20" height="12" rx="5"></rect>' +
+                                '<line x1="6" y1="12" x2="10" y2="12"></line>' +
+                                '<line x1="8" y1="10" x2="8" y2="14"></line>' +
+                                '<circle cx="15.5" cy="10.8" r="0.9" fill="#f472b6" stroke="none"></circle>' +
+                                '<circle cx="17.8" cy="13.2" r="0.9" fill="#f472b6" stroke="none"></circle>' +
+                            '</svg>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div id="cpSplashTituloV870">CHECKPOINT</div>' +
+                    '<div id="cpSplashEstadoTxtV870">Iniciando tu sesión...</div>' +
+                    '<div class="cp-splash-bar-track-v870"><div class="cp-splash-bar-fill-v870"></div></div>' +
+                '</div>';
+        }
+        return el;
+    }
+
+    function ocultarSplash(inmediato) {
+        clearInterval(_timerTexto);
+        clearInterval(_timerCheck);
+        clearTimeout(_timerMax);
+        _timerTexto = null;
+        _timerCheck = null;
+        _timerMax = null;
+
+        const el = document.getElementById('splashCargaLoginCheckpointV795');
+        if (!el) { _activo = false; return; }
+
+        if (inmediato) {
+            _activo = false;
+            el.classList.remove('splash-activo-v870', 'splash-ocultando');
+            el.style.display = 'none';
+            return;
+        }
+
+        el.classList.add('splash-ocultando');
+        setTimeout(function() {
+            _activo = false;
+            el.classList.remove('splash-activo-v870', 'splash-ocultando');
+            el.style.display = 'none';
+        }, 380);
+    }
+
+    function mostrarSplash() {
+        if (_activo || estaEnAuth() || hayContenidoListoEnApp()) return;
+        _activo = true;
+        _tsInicioSplash = Date.now();
+
+        const el = asegurarDomSplash();
+        el.classList.remove('splash-ocultando');
+        el.style.display = 'flex';
+        el.classList.add('splash-activo-v870');
+
+        let idxMsg = 0;
+        const txtEl = el.querySelector('#cpSplashEstadoTxtV870');
+        if (txtEl) txtEl.textContent = MENSAJES_CARGA[0];
+
+        clearInterval(_timerTexto);
+        _timerTexto = setInterval(function() {
+            if (!_activo) return;
+            idxMsg = (idxMsg + 1) % MENSAJES_CARGA.length;
+            const t = document.getElementById('cpSplashEstadoTxtV870');
+            if (t) {
+                t.style.opacity = '0';
+                setTimeout(function() {
+                    if (t && _activo) {
+                        t.textContent = MENSAJES_CARGA[idxMsg];
+                        t.style.opacity = '1';
+                    }
+                }, 180);
+            }
+        }, 1450);
+
+        clearInterval(_timerCheck);
+        _timerCheck = setInterval(function() {
+            if (estaEnAuth()) {
+                ocultarSplash(true);
+                return;
+            }
+            const tiempoPasado = Date.now() - _tsInicioSplash;
+            if (hayContenidoListoEnApp() && tiempoPasado >= 350) {
+                ocultarSplash(false);
+            }
+        }, 160);
+
+        // Tope de seguridad: nunca se queda bloqueado más de 9 segundos
+        clearTimeout(_timerMax);
+        _timerMax = setTimeout(function() {
+            ocultarSplash(false);
+        }, 9000);
+    }
+
+    // Vigilar el instante exacto en que se ocultan los paneles de login/registro
+    const evaluarEstado = function() {
+        if (estaEnAuth()) {
+            if (_activo) ocultarSplash(true);
+            return;
+        }
+        if (!hayContenidoListoEnApp()) {
+            mostrarSplash();
+        }
+    };
+
+    if (typeof MutationObserver !== 'undefined') {
+        ['initialPanel', 'loginPanel', 'registerPanel', 'dashboardPanel'].forEach(function(id) {
+            const nodo = document.getElementById(id);
+            if (nodo) {
+                new MutationObserver(evaluarEstado).observe(nodo, { attributes: true, attributeFilter: ['class', 'style'] });
+            }
+        });
+    }
+
+    // Comprobar también en el arranque por si la sesión ya venía abierta
+    evaluarEstado();
+    setTimeout(evaluarEstado, 120);
 })();
 </script>
 </body>
