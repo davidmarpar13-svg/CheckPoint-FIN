@@ -26735,6 +26735,7 @@ window.abrirModalMasActivosMesV760 = function(modoParam, ev) {
             if (u.stats.listas > 0) logrosMes.push(u.stats.listas + (u.stats.listas === 1 ? ' lista' : ' listas'));
             if (u.stats.temas > 0) logrosMes.push(u.stats.temas + (u.stats.temas === 1 ? ' tema' : ' temas'));
             if (u.stats.juegos > 0) logrosMes.push(u.stats.juegos + (u.stats.juegos === 1 ? ' juego' : ' juegos'));
+            if (u.stats.ofertas > 0) logrosMes.push(u.stats.ofertas + (u.stats.ofertas === 1 ? ' oferta' : ' ofertas'));
             if (u.stats.misiones > 0) logrosMes.push(u.stats.misiones + (u.stats.misiones === 1 ? ' misión' : ' misiones'));
             if (u.stats.logros > 0) logrosMes.push(u.stats.logros + (u.stats.logros === 1 ? ' logro' : ' logros'));
             if (u.stats.racha > 1) logrosMes.push('Racha ' + u.stats.racha + 'd');
@@ -27148,6 +27149,17 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
         const coleccionesPorUid = Object.assign({}, window._cacheColeccionesActividadV697.porUid || {});
         if (miUid) coleccionesPorUid[miUid] = window.miColeccionActiva || {};
 
+        const ofertasListaAct = (function() {
+            const mapaOf = {};
+            Object.values(window._ofertasPorJuegoActividadV875 || {}).forEach(function(arr) {
+                if (!Array.isArray(arr)) return;
+                arr.forEach(function(of) {
+                    if (of && of.id && !mapaOf[of.id]) mapaOf[of.id] = of;
+                });
+            });
+            return Object.values(mapaOf);
+        })();
+
         let top10 = [];
         if (modoPane === 'amigos' || modoPane === 'global') {
             const hace30Dias = Date.now() - (30 * 24 * 60 * 60 * 1000);
@@ -27158,7 +27170,7 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
                 if (!mapaStats[u]) {
                     mapaStats[u] = {
                         uid: u, puntos: 0, resenas: 0, comentarios: 0, listas: 0,
-                        temas: 0, juegos: 0, misiones: 0, logros: 0, diasActivo: 0, racha: 0, extras: 0
+                        temas: 0, juegos: 0, ofertas: 0, misiones: 0, logros: 0, diasActivo: 0, racha: 0, extras: 0
                     };
                 }
                 return mapaStats[u];
@@ -27245,9 +27257,17 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
                 b.diasActivo = Math.max(diasUnicos.size, b.racha > 0 ? Math.min(b.racha, 30) : 0);
             });
 
+            ofertasListaAct.forEach(function(of) {
+                if (!of || of.retiradaPorFalsa) return;
+                const tsO = Number(of.fecha || 0);
+                if (tsO < hace30Dias) return;
+                const bO = obtenerBucket(of.autorUid);
+                if (bO) { bO.ofertas = (bO.ofertas || 0) + 1; bO.puntos += 16; }
+            });
+
             const rankingMes = Object.values(mapaStats).map(function(b) {
                 const perfil = resolverPerfilAutor(b.uid, '', '');
-                const totalAcciones = b.resenas + b.comentarios + b.listas + b.temas + b.juegos + b.misiones + b.logros + b.extras;
+                const totalAcciones = b.resenas + b.comentarios + b.listas + b.temas + b.juegos + (b.ofertas || 0) + b.misiones + b.logros + b.extras;
                 return {
                     uid: b.uid, nombre: perfil.nombre, avatar: perfil.avatar, bannerCss: perfil.bannerCss,
                     nivelTotal: perfil.nivelTotal, claseTitulo: perfil.claseTitulo, repTitulo: perfil.repTitulo,
@@ -27345,8 +27365,135 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
             });
         });
 
-        eventos.sort(function(a, b) { return (b.fecha || 0) - (a.fecha || 0); });
-        const topEventos = eventos.slice(0, 40);
+        ofertasListaAct.forEach(function(of) {
+            if (!of || of.retiradaPorFalsa) return;
+            const uO = (String(of.autorUid || '').trim() === 'yo' || !of.autorUid) ? miUid : String(of.autorUid).trim();
+            if (!cumpleAutor(uO)) return;
+            const tsO = Number(of.fecha || 0) || 0;
+            if (tsO <= 0) return;
+            const vOk = Array.isArray(of.votosActivo) ? of.votosActivo.length : 0;
+            const vKo = Array.isArray(of.votosAgotado) ? of.votosAgotado.length : 0;
+            const rFal = Array.isArray(of.reportesFalso) ? of.reportesFalso.length : 0;
+            const agotada = (vKo >= 3 && vKo > vOk) || (rFal >= 3);
+            const caducada = (Date.now() - tsO) > (15 * 24 * 60 * 60 * 1000);
+            if (modoPane === 'global' && (agotada || caducada)) return;
+            eventos.push({
+                tipo: 'oferta',
+                fecha: tsO,
+                uid: uO,
+                idJuego: String(of.idJuego || '').trim(),
+                data: Object.assign({}, of, { autorUid: uO, _agotada: agotada, _caducada: caducada })
+            });
+        });
+
+        let topEventos = [];
+        if (modoPane === 'global') {
+            const ahoraMsG = Date.now();
+            const hace30DiasG = ahoraMsG - (30 * 24 * 60 * 60 * 1000);
+            const mapaActMesPorUid = {};
+            ((window._ultimosActivosMesPorModoV760 && Array.isArray(window._ultimosActivosMesPorModoV760.global))
+                ? window._ultimosActivosMesPorModoV760.global
+                : []
+            ).forEach(function(uAct) {
+                if (uAct && uAct.uid) mapaActMesPorUid[uAct.uid] = uAct;
+            });
+
+            const obtenerUidEvG = function(ev) {
+                return String(ev.uid || (ev.data && (ev.data.autorUid || ev.data.uid)) || '').trim();
+            };
+
+            // 1. Priorizar solo perfiles con uso real de la app durante los últimos 30 días
+            const eventosMesG = eventos.filter(function(ev) { return (Number(ev.fecha) || 0) >= hace30DiasG; });
+            let candidatosG = eventosMesG.filter(function(ev) {
+                const stU = mapaActMesPorUid[obtenerUidEvG(ev)];
+                return Boolean(stU && (stU.totalAcciones >= 2 || stU.puntos >= 12));
+            });
+            // Respaldo suave para no dejar GLOBAL vacío si hay pocos usuarios activos a principio de mes
+            if (candidatosG.length < 6) {
+                candidatosG = eventosMesG.filter(function(ev) {
+                    const stU = mapaActMesPorUid[obtenerUidEvG(ev)];
+                    return Boolean(stU && (stU.totalAcciones >= 1 || stU.puntos > 0));
+                });
+            }
+            if (candidatosG.length === 0) candidatosG = eventos.slice();
+
+            // 2. Puntuación justa: valor del aporte + interacción real + actividad mensual (con tope) + frescura
+            const puntuadosG = candidatosG.map(function(ev) {
+                const uidEv = obtenerUidEvG(ev);
+                const stU = mapaActMesPorUid[uidEv] || { puntos: 0, totalAcciones: 0 };
+                const d = ev.data || {};
+                let pesoContenido = 14;
+                let interacciones = 0;
+
+                if (ev.tipo === 'resena') {
+                    pesoContenido = String(d.texto || '').trim().length >= 40 ? 36 : 30;
+                    const stLkR = (typeof window.obtenerEstadoLikeResenaV186 === 'function')
+                        ? window.obtenerEstadoLikeResenaV186(d.idJuego || d.id, uidEv, d)
+                        : { count: Number(d.numLikes || 0) || 0 };
+                    interacciones = Number(stLkR.count || 0);
+                } else if (ev.tipo === 'oferta') {
+                    pesoContenido = 34;
+                    interacciones = Math.max(0, (Array.isArray(d.votosActivo) ? d.votosActivo.length : 1) - 1);
+                } else if (ev.tipo === 'lista') {
+                    pesoContenido = 28;
+                    const stLkL = (typeof window.obtenerEstadoLikeItemV164 === 'function')
+                        ? window.obtenerEstadoLikeItemV164('lista', d.id, d)
+                        : { count: Number(d.likesCount || d.numLikes || 0) || 0 };
+                    interacciones = Number(stLkL.count || 0);
+                } else if (ev.tipo === 'tema') {
+                    pesoContenido = 28;
+                    const nLkT = Array.isArray(d.likes) ? d.likes.length : 0;
+                    const nComT = Array.isArray(d.comentarios) ? d.comentarios.length : (Array.isArray(d.respuestas) ? d.respuestas.length : 0);
+                    interacciones = nLkT + (nComT * 1.5);
+                } else if (ev.tipo === 'logro') {
+                    pesoContenido = 22;
+                } else if (ev.tipo === 'nivel_clase' || ev.tipo === 'nivel_reputacion') {
+                    pesoContenido = 20;
+                } else if (ev.tipo === 'juego') {
+                    const estL = String(d.estado || '').trim().toLowerCase();
+                    pesoContenido = (estL === 'terminado' || estL === 'completado' || estL === 'jugando') ? 16 : 12;
+                }
+
+                const bonusInteraccion = Math.min(28, interacciones * 5);
+                const bonusConstancia = Math.min(22, Math.round(Math.sqrt(Math.max(0, stU.puntos || 0)) * 2.1) + Math.min(6, stU.totalAcciones || 0));
+                const horas = Math.max(0, (ahoraMsG - (Number(ev.fecha) || 0)) / 3600000);
+                const factorFrescura = 1 / Math.pow(1 + (horas / 36), 0.72);
+
+                return {
+                    ev: ev,
+                    uid: uidEv,
+                    scoreBase: (pesoContenido + bonusInteraccion + bonusConstancia) * factorFrescura
+                };
+            });
+
+            // 3. Intercalado justo anti-monopolio para que ningún usuario acapare varios puestos seguidos
+            const restantesG = puntuadosG.slice();
+            const conteoAutorG = {};
+            let ultimoUidG = '';
+            while (restantesG.length > 0 && topEventos.length < 40) {
+                let mejorIdx = 0;
+                let mejorScore = -1;
+                for (let i = 0; i < restantesG.length; i++) {
+                    const cand = restantesG[i];
+                    const veces = conteoAutorG[cand.uid] || 0;
+                    let scoreEf = cand.scoreBase / (1 + (veces * 0.40));
+                    if (cand.uid && cand.uid === ultimoUidG) scoreEf *= 0.52;
+                    if (scoreEf > mejorScore) {
+                        mejorScore = scoreEf;
+                        mejorIdx = i;
+                    }
+                }
+                const elegido = restantesG.splice(mejorIdx, 1)[0];
+                topEventos.push(elegido.ev);
+                if (elegido.uid) {
+                    conteoAutorG[elegido.uid] = (conteoAutorG[elegido.uid] || 0) + 1;
+                    ultimoUidG = elegido.uid;
+                }
+            }
+        } else {
+            eventos.sort(function(a, b) { return (b.fecha || 0) - (a.fecha || 0); });
+            topEventos = eventos.slice(0, 40);
+        }
 
         const cargandoInicialAct = Boolean(
             !miUid ||
@@ -27699,6 +27846,57 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
                     );
                     const generosTop2 = Array.from(new Set(rawGens.map(traducirGeneroCortoV702).filter(Boolean))).slice(0, 2);
 
+                    let anioJuego = '';
+                    const rawRelJ = jFull.first_release_date || jFull.release_date || jFull.lanzamiento || jFull.fecha_lanzamiento || '';
+                    if (rawRelJ) {
+                        const nRel = Number(rawRelJ);
+                        if (!isNaN(nRel) && nRel > 0) {
+                            const dRel = new Date(nRel < 10000000000 ? nRel * 1000 : nRel);
+                            if (!isNaN(dRel.getTime())) anioJuego = String(dRel.getFullYear());
+                        } else {
+                            const mAnio = String(rawRelJ).match(/\b(19\d{2}|20\d{2})\b/);
+                            if (mAnio) anioJuego = mAnio[1];
+                        }
+                    }
+
+                    const acortarPlatAct = function(pRaw) {
+                        const s = String(pRaw || '').trim();
+                        if (!s || /^\d+$/.test(s) || /^(desconocido|no especificado|n\/a|-)$/i.test(s)) return '';
+                        if (/microsoft windows|\bpc\b/i.test(s)) return 'PC';
+                        if (/playstation\s*5/i.test(s)) return 'PS5';
+                        if (/playstation\s*4/i.test(s)) return 'PS4';
+                        if (/playstation\s*3/i.test(s)) return 'PS3';
+                        if (/playstation\s*2/i.test(s)) return 'PS2';
+                        if (/nintendo\s*switch\s*2/i.test(s)) return 'Switch 2';
+                        if (/nintendo\s*switch/i.test(s)) return 'Switch';
+                        if (/xbox\s*series/i.test(s)) return 'Xbox Series';
+                        if (/xbox\s*one/i.test(s)) return 'Xbox One';
+                        return s;
+                    };
+
+                    const rawPlatsJ = [];
+                    if (Array.isArray(jFull.platforms)) {
+                        jFull.platforms.forEach(function(p) {
+                            if (typeof p === 'string') rawPlatsJ.push(p);
+                            else if (p && typeof p === 'object') rawPlatsJ.push(p.name || p.abbreviation || '');
+                        });
+                    }
+                    if (Array.isArray(jFull.plataformas)) {
+                        jFull.plataformas.forEach(function(p) { rawPlatsJ.push(typeof p === 'string' ? p : (p && p.name) || ''); });
+                    } else if (typeof jFull.plataformas === 'string') {
+                        jFull.plataformas.split(',').forEach(function(p) { rawPlatsJ.push(p); });
+                    }
+                    if (typeof jFull.plataforma === 'string') {
+                        jFull.plataforma.split(',').forEach(function(p) { rawPlatsJ.push(p); });
+                    }
+                    const platsTop2 = Array.from(new Set(rawPlatsJ.map(acortarPlatAct).filter(Boolean))).slice(0, 2);
+
+                    const infoJuegoLinea1 = [marcaPrincipal, generosTop2.join(', ')].filter(Boolean).join(' · ');
+                    const infoJuegoLinea2 = platsTop2.length > 0
+                        ? platsTop2.join(' · ')
+                        : String(jFull.sinopsis || jFull.summary || jFull.descripcion || '').replace(/\s+/g, ' ').trim();
+                    const kickerEstadoTxt = anioJuego ? ('ESTADO · ' + anioJuego) : 'ESTADO EN COLECCIÓN';
+
                     let metaIzquierdaHtml = '';
                     if (marcaPrincipal && generosTop2.length > 0) metaIzquierdaHtml = '<strong style="color: #2c2826; font-weight: 700;">' + esc(marcaPrincipal) + '</strong> <span style="color: #cbd5e1;">·</span> <span>' + esc(generosTop2.join(', ')) + '</span>';
                     else if (marcaPrincipal) metaIzquierdaHtml = '<strong style="color: #2c2826; font-weight: 700;">' + esc(marcaPrincipal) + '</strong>';
@@ -27708,13 +27906,21 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
 
                     return '<article class="post-ig-actividad-v698">' +
                         construirCabeceraPost(autor, ev.fecha) +
-                        '<div class="post-ig-media-v698" onclick="' + abrirJuegoJs + '" style="height: 256px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; background: #141414;">' +
-                            (bgUrl ? '<img src="' + esc(bgUrl) + '" loading="lazy" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.28; transform: scale(1.06); pointer-events: none;">' : '') +
-                            '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,20,20,0.22) 0%, rgba(20,20,20,0.88) 100%); pointer-events: none;"></div>' +
-                            (carUrl ? '<img src="' + esc(carUrl) + '" loading="lazy" style="position: relative; z-index: 2; width: 120px; height: 162px; border-radius: 12px; object-fit: cover; box-shadow: 0 14px 28px rgba(0,0,0,0.58); border: 1px solid rgba(255,255,255,0.18); display: block;">' : '') +
-                            '<div style="position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; text-shadow: 0 2px 10px rgba(0,0,0,0.85);">' +
-                                '<span class="material-symbols-rounded" style="font-size: 18px; color: ' + colorEstado + '; font-variation-settings: \'FILL\' 1;">' + iconoEstado + '</span>' +
-                                '<span style="font-size: 0.72rem; font-weight: 800; letter-spacing: 1.1px; color: ' + colorEstado + '; text-transform: uppercase;">' + labelEstado + '</span>' +
+                        '<div class="post-ig-media-v698" onclick="' + abrirJuegoJs + '" style="height: 256px; display: flex; align-items: center; justify-content: center; padding: 20px 18px; background: #141414;">' +
+                            (bgUrl ? '<img src="' + esc(bgUrl) + '" loading="lazy" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.24; transform: scale(1.08); pointer-events: none;">' : '') +
+                            '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,20,20,0.28) 0%, rgba(20,20,20,0.88) 100%); pointer-events: none;"></div>' +
+                            '<div style="position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; width: 100%; max-width: 360px;">' +
+                                (carUrl ? '<img src="' + esc(carUrl) + '" loading="lazy" style="width: 112px; height: 152px; border-radius: 12px; object-fit: cover; flex-shrink: 0; box-shadow: 0 12px 26px rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.16); display: block;">' : '') +
+                                '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;">' +
+                                    '<div style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.9px; color: ' + colorEstado + '; text-transform: uppercase;">' +
+                                        '<span class="material-symbols-rounded" style="font-size: 14px; font-variation-settings: \'FILL\' 1;">' + iconoEstado + '</span>' +
+                                        '<span>' + esc(kickerEstadoTxt) + '</span>' +
+                                    '</div>' +
+                                    '<div style="font-family: \'Outfit\', sans-serif; font-size: clamp(1.18rem, 4.8vw, 1.48rem); font-weight: 900; color: ' + colorEstado + '; line-height: 1.05; letter-spacing: -0.2px; text-transform: uppercase;">' + esc(labelEstado) + '</div>' +
+                                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.90rem; font-weight: 800; color: #ffffff; line-height: 1.24; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">' + esc(nomJ.toUpperCase()) + '</div>' +
+                                    (infoJuegoLinea1 ? '<div style="font-size: 0.73rem; font-weight: 600; color: rgba(255,255,255,0.90); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">' + esc(infoJuegoLinea1) + '</div>' : '') +
+                                    (infoJuegoLinea2 ? '<div style="font-size: 0.67rem; font-weight: 500; color: rgba(255,255,255,0.68); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.32; max-width: 100%;">' + esc(infoJuegoLinea2) + '</div>' : '') +
+                                '</div>' +
                             '</div>' +
                         '</div>' +
                         '<div class="post-ig-actions-v698" style="gap: 10px;">' +
@@ -27806,7 +28012,98 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
                         '</div>' +
                     '</article>';
                 }
+if (ev.tipo === 'oferta') {
+                    const of = ev.data;
+                    const idJ = String(ev.idJuego || of.idJuego || '').trim();
+                    const autor = resolverPerfilAutor(of.autorUid, of.autorNombre, of.autorAvatar);
 
+                    let jRef = (idJ && (
+                        (window.juegosCargados && (window.juegosCargados[idJ] || window.juegosCargados[Number(idJ)])) ||
+                        (window.miColeccionActiva && (window.miColeccionActiva[idJ] || window.miColeccionActiva[Number(idJ)])) ||
+                        (window._bovedaJuegosIgdbV40 && (window._bovedaJuegosIgdbV40[idJ] || window._bovedaJuegosIgdbV40[Number(idJ)]))
+                    )) || null;
+                    if (!jRef && idJ) {
+                        const colsArr = Object.values(coleccionesPorUid || {});
+                        for (let ci = 0; ci < colsArr.length; ci++) {
+                            if (colsArr[ci] && (colsArr[ci][idJ] || colsArr[ci][Number(idJ)])) {
+                                jRef = colsArr[ci][idJ] || colsArr[ci][Number(idJ)];
+                                break;
+                            }
+                        }
+                    }
+
+                    const nomJ = String(of.juegoNombre || (jRef && (jRef.nombre || jRef.name)) || of._tituloNormDoc || 'Videojuego').trim();
+                    const carUrl = resolverPortadaJuego(of.caratula || (jRef && (jRef.caratulaUrl || jRef.caratula || (jRef.cover && (jRef.cover.url || jRef.cover.image_id)))), idJ);
+                    const bgUrl = resolverFondoJuego(idJ, carUrl);
+
+                    const precioTxt = (Number(of.precio) || 0).toFixed(2).replace('.', ',') + ' €';
+                    const tiendaTxt = String(of.tienda || 'Tienda').trim();
+                    const platTxt = String(of.plataformaLabel || 'Multiplataforma').trim();
+                    const formatoTxt = String(of.formato || 'Oferta').trim();
+                    const agotada = Boolean(of._agotada);
+                    const votosAct = Array.isArray(of.votosActivo) ? of.votosActivo.length : 1;
+                    const colPrecio = agotada ? '#fbbf24' : '#34d399';
+                    const etqOferta = agotada ? 'OFERTA AGOTADA' : ('OFERTA · ' + formatoTxt.toUpperCase());
+
+                    if (!window.abrirOfertaDesdeActividadV875) {
+                        window.abrirOfertaDesdeActividadV875 = function(idJuegoP, nomJuegoP, carUrlP, urlExtP, eClick) {
+                            if (eClick) { eClick.preventDefault(); eClick.stopPropagation(); }
+                            const idS = String(idJuegoP || '').trim();
+                            if (idS) {
+                                window.juegosCargados = window.juegosCargados || {};
+                                if (!window.juegosCargados[idS]) {
+                                    window.juegosCargados[idS] = { id: idS, nombre: nomJuegoP || 'Videojuego', name: nomJuegoP || 'Videojuego', caratula: carUrlP || '', caratulaUrl: carUrlP || '' };
+                                }
+                                if (typeof window.abrirPaginaComprarJuegoV802 === 'function') {
+                                    window.abrirPaginaComprarJuegoV802(idS, nomJuegoP || '');
+                                    return;
+                                }
+                                if (typeof window.openGameDetail === 'function') {
+                                    window.openGameDetail(idS);
+                                    return;
+                                }
+                            }
+                            if (urlExtP) window.open(urlExtP, '_blank', 'noopener,noreferrer');
+                        };
+                    }
+
+                    const abrirOfertaJs = "window.abrirOfertaDesdeActividadV875('" + escJs(idJ) + "', '" + escJs(nomJ) + "', '" + escJs(carUrl) + "', '" + escJs(of.url || '') + "', event)";
+
+                    return '<article class="post-ig-actividad-v698">' +
+                        construirCabeceraPost(autor, ev.fecha) +
+                        '<div class="post-ig-media-v698" onclick="' + abrirOfertaJs + '" style="height: 256px; display: flex; align-items: center; justify-content: center; padding: 20px 18px; background: #141414;">' +
+                            (bgUrl ? '<img src="' + esc(bgUrl) + '" loading="lazy" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.24; transform: scale(1.08); pointer-events: none;">' : '') +
+                            '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,20,20,0.28) 0%, rgba(20,20,20,0.88) 100%); pointer-events: none;"></div>' +
+                            '<div style="position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; width: 100%; max-width: 360px;">' +
+                                (carUrl ? '<img src="' + esc(carUrl) + '" loading="lazy" style="width: 112px; height: 152px; border-radius: 12px; object-fit: cover; flex-shrink: 0; box-shadow: 0 12px 26px rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.16); display: block;' + (agotada ? ' opacity: 0.6; filter: grayscale(0.5);' : '') + '">' : '') +
+                                '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;">' +
+                                    '<div style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.9px; color: ' + colPrecio + '; text-transform: uppercase;">' +
+                                        '<span class="material-symbols-rounded" style="font-size: 14px;">local_offer</span>' +
+                                        '<span>' + esc(etqOferta) + '</span>' +
+                                    '</div>' +
+                                    '<div style="font-family: \'Outfit\', sans-serif; font-size: 1.85rem; font-weight: 900; color: ' + colPrecio + '; line-height: 1; letter-spacing: -0.5px;' + (agotada ? ' text-decoration: line-through;' : '') + '">' + esc(precioTxt) + '</div>' +
+                                    '<div style="font-size: 0.75rem; font-weight: 700; color: rgba(255,255,255,0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">' + esc(tiendaTxt) + ' · ' + esc(platTxt) + '</div>' +
+                                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.90rem; font-weight: 800; color: #ffffff; line-height: 1.24; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">' + esc(nomJ.toUpperCase()) + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="post-ig-actions-v698" style="gap: 10px;">' +
+                            '<div style="flex: 1; min-width: 0; text-align: left; font-size: 0.72rem; font-weight: 600; color: #78716c; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' +
+                                '<span class="material-symbols-rounded" style="font-size: 15px; color: #10b981;">thumb_up</span>' +
+                                '<span style="color: #2c2826; font-weight: 700;">' + votosAct + '</span>' +
+                                '<span style="color: #cbd5e1;">·</span>' +
+                                '<span style="overflow: hidden; text-overflow: ellipsis;">' + esc(tiendaTxt) + '</span>' +
+                            '</div>' +
+                            '<button type="button" class="post-ig-btn-accion-v698" onclick="' + abrirOfertaJs + '" style="font-size: 0.72rem; font-weight: 600; color: #78716c; flex-shrink: 0;">' +
+                                '<span>Ver oferta</span><span class="material-symbols-rounded" style="font-size: 16px;">chevron_right</span>' +
+                            '</button>' +
+                        '</div>' +
+                        '<div class="post-ig-caption-v698 post-ig-caption-clamp-v698" onclick="' + abrirOfertaJs + '" style="cursor: pointer;">' +
+                            '<strong>' + esc(autor.nombre) + '</strong> ha publicado una oferta de <strong style="font-family: \'Cinzel\', serif;">' + esc(nomJ) + '</strong> a <strong>' + esc(precioTxt) + '</strong> en <strong>' + esc(tiendaTxt) + '</strong>' +
+                            (of.nota ? (' — <span style="color: #57534e;">"' + esc(of.nota) + '"</span>') : '.') +
+                        '</div>' +
+                    '</article>';
+                }
                 return '';
             }).filter(Boolean).join('');
         }
@@ -28092,7 +28389,52 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
             const uidsValidos = new Set();
             const nuevoPorUid = {};
             const tareasCol = [];
+tareasCol.push(
+                getDocs(collection(db, 'comunidades_juegos')).then(function(snapCom) {
+                    const porIdOferta = {};
+                    const borradosGlob = new Set();
+                    const docsOfertas = [];
 
+                    snapCom.forEach(function(dCom) {
+                        const cid = String(dCom.id || '').trim();
+                        if (!cid || cid === '_indice_global_app_' || cid === '_notificaciones_globales_') return;
+                        const dataC = dCom.data() || {};
+                        if (Array.isArray(dataC.chollosBorradosIds)) {
+                            dataC.chollosBorradosIds.forEach(function(idB) {
+                                if (idB) borradosGlob.add(String(idB));
+                            });
+                        }
+                        if (Array.isArray(dataC.chollosCompraV803) && dataC.chollosCompraV803.length > 0) {
+                            docsOfertas.push({ docId: cid, esNumerico: /^\d+$/.test(cid), data: dataC });
+                        }
+                    });
+
+                    // Procesar primero los documentos con ID numérico para heredar siempre el idJuego real
+                    docsOfertas.sort(function(a, b) { return (b.esNumerico ? 1 : 0) - (a.esNumerico ? 1 : 0); });
+                    docsOfertas.forEach(function(entry) {
+                        entry.data.chollosCompraV803.forEach(function(ch) {
+                            if (!ch || !ch.id || borradosGlob.has(String(ch.id))) return;
+                            const k = String(ch.id);
+                            const prev = porIdOferta[k] || {};
+                            porIdOferta[k] = Object.assign({}, prev, ch, {
+                                id: k,
+                                idJuego: String(ch.idJuego || prev.idJuego || (entry.esNumerico ? entry.docId : '')).trim(),
+                                juegoNombre: String(ch.juegoNombre || prev.juegoNombre || entry.data.juegoNombre || '').trim(),
+                                caratula: String(ch.caratula || prev.caratula || '').trim(),
+                                _tituloNormDoc: String(entry.data.tituloNorm || prev._tituloNormDoc || '')
+                            });
+                        });
+                    });
+
+                    const porJuego = {};
+                    Object.values(porIdOferta).forEach(function(of) {
+                        const claveJ = of.idJuego || of._tituloNormDoc || of.id;
+                        porJuego[claveJ] = porJuego[claveJ] || [];
+                        porJuego[claveJ].push(of);
+                    });
+                    window._ofertasPorJuegoActividadV875 = porJuego;
+                }).catch(function() {})
+            );
             snapUsers.forEach(function(uDoc) {
                 const uid = String(uDoc.id).trim();
                 const dU = uDoc.data() || {};
@@ -106878,6 +107220,9 @@ var unsubChollosTiempoRealV874 = null;
       var avSeguro = /^https?:\/\//i.test(avRaw) ? avRaw : '';
       return JSON.parse(JSON.stringify({
         id: String(c.id),
+        idJuego: String(c.idJuego || ''),
+        juegoNombre: String(c.juegoNombre || ''),
+        caratula: String(c.caratula || ''),
         plataformaId: String(c.plataformaId || 'multi'),
         plataformaLabel: String(c.plataformaLabel || 'General'),
         tienda: String(c.tienda || 'Tienda'),
@@ -106952,7 +107297,18 @@ var unsubChollosTiempoRealV874 = null;
       return { ok: false, error: 'Firebase no está inicializado en esta vista.' };
     }
 
-    var limpia = sanearListaChollosParaFirestoreV874(listaChollos);
+    var carAct = (estadoActualCompra && estadoActualCompra.datos && String(estadoActualCompra.datos.id) === String(idJuego))
+      ? String(estadoActualCompra.datos.caratula || '')
+      : '';
+    var listaEnriquecida = (Array.isArray(listaChollos) ? listaChollos : []).map(function(c) {
+      if (!c || typeof c !== 'object') return c;
+      return Object.assign({}, c, {
+        idJuego: String(c.idJuego || idJuego || ''),
+        juegoNombre: String(c.juegoNombre || tituloJuego || ''),
+        caratula: String(c.caratula || carAct || '')
+      });
+    });
+    var limpia = sanearListaChollosParaFirestoreV874(listaEnriquecida);
     var docTitId = obtenerDocIdOfertasPorTituloV874(tituloJuego);
 
     var borradosPrev = [];
@@ -106997,6 +107353,13 @@ var unsubChollosTiempoRealV874 = null;
       var msgErr = ultimoErr ? (ultimoErr.code || ultimoErr.message || String(ultimoErr)) : 'error desconocido';
       console.error('[Comprar] Error guardando ofertas en Firestore:', ultimoErr);
       return { ok: false, error: msgErr };
+    }
+    window._ofertasPorJuegoActividadV875 = window._ofertasPorJuegoActividadV875 || {};
+    window._ofertasPorJuegoActividadV875[String(idJuego)] = limpia;
+    if (typeof window._pintarPaneActividadDesdeMemoriaV787 === 'function') {
+      ['amigos', 'global', 'yo'].forEach(function(m) {
+        try { window._pintarPaneActividadDesdeMemoriaV787(m, true); } catch (e) {}
+      });
     }
     return { ok: true, error: '' };
   }
