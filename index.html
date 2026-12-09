@@ -48192,40 +48192,6 @@ window.obtenerBannerRealDeListaV88 = function(l) {
     return b || '';
 };
 
-window.generarHTMLTarjetaListaUnificadaV64 = function(l) {
-    if (typeof window.esListaValidaConTituloRealV73 === 'function' && !window.esListaValidaConTituloRealV73(l)) return '';
-    if (!l || !l.titulo) return '';
-    const idLSafe = String(l.id || '').replace(/'/g, "\\'");
-    const juegosArr = Array.isArray(l.juegos) ? l.juegos : [];
-    const numJ = juegosArr.length;
-    const bannerLista = window.obtenerBannerRealDeListaV88(l);
-
-    const maxMini = 4;
-    const miniPortadasHTML = juegosArr.slice(0, maxMini).map(function(itemJ) {
-        const resJ = (typeof window.resolverPortadaYNombreJuegoEnListaV64 === 'function')
-            ? window.resolverPortadaYNombreJuegoEnListaV64(itemJ, l)
-            : { nombre: 'Juego', caratula: '' };
-        return '<img src="' + resJ.caratula + '" alt="' + String(resJ.nombre).replace(/"/g, '&quot;') + '" style="width: 38px; height: 52px; border-radius: 7px; object-fit: cover; box-shadow: 0 3px 8px rgba(0,0,0,0.14); flex-shrink: 0; background: #0f172a; display: block; border: none !important;">';
-    }).join('') + (numJ > maxMini ? '<div style="width: 32px; height: 52px; border-radius: 7px; background: #f1f5f9; color: #475569; font-size: 0.72rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">+' + (numJ - maxMini) + '</div>' : '');
-
-    return '<div data-card-lista-v5="' + idLSafe + '" data-card-lista-v61="true" onclick="window.abrirListaEnVisorCheckpointV5(\'' + idLSafe + '\')" style="border-radius: 22px; overflow: hidden; background: #ffffff; border: 1px solid #f1f5f9; box-shadow: 0 8px 24px rgba(15,23,42,0.07); margin-bottom: 14px; cursor: pointer; text-align: left; font-family: \'Outfit\', sans-serif; width: 100%; box-sizing: border-box;">' +
-        '<div style="position: relative; width: 100%; height: 122px; background-color: #334155; ' + (bannerLista ? ('background-image: url(\'' + String(bannerLista).replace(/'/g, "\\'") + '\'); background-size: cover; background-position: center;') : '') + ' overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; box-sizing: border-box;">' +
-            (bannerLista ? '<img src="' + bannerLista + '" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">' : '') +
-            '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,0.14) 0%, rgba(15,23,42,0.78) 100%); pointer-events: none;"></div>' +
-            '<div style="position: relative; z-index: 2;">' +
-                '<div style="font-family: \'Cinzel\', serif; font-size: 1.20rem; font-weight: 800; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.65); line-height: 1.2;">' + String(l.titulo || 'Lista').toUpperCase().replace(/</g, '&lt;') + '</div>' +
-                (l.descripcion ? '<div style="font-size: 0.80rem; color: rgba(255,255,255,0.92); margin-top: 2px; text-shadow: 0 1px 4px rgba(0,0,0,0.6);">' + String(l.descripcion).replace(/</g, '&lt;') + '</div>' : '') +
-            '</div>' +
-        '</div>' +
-        '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 14px; background: #ffffff; box-sizing: border-box;">' +
-            '<span style="display: inline-flex; align-items: center; gap: 5px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; color: #0f172a; flex-shrink: 0;">' +
-                '<span>' + numJ + '</span><span class="material-symbols-rounded" style="font-size: 15px; color: #475569;">stadia_controller</span>' +
-            '</span>' +
-            '<div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; overflow: hidden; flex-shrink: 0;">' + miniPortadasHTML + '</div>' +
-        '</div>' +
-    '</div>';
-};
-
 window.cerrarModalVistaListaV47 = function() {
     const modal = document.getElementById('modalVistaListaCheckpointV5');
     if (modal) {
@@ -51492,42 +51458,6 @@ window.recolectarTodasResenasDelMesHomeV95 = function() {
     return window.filtrarYOrdenarUltimos30DiasV99(Array.from(mapaResMes.values()));
 };
 
-window.generarHTMLTarjetaResenaHomeV95 = function(r) {
-    const yo = (typeof window.obtenerDatosMiUsuarioActual === 'function') ? window.obtenerDatosMiUsuarioActual() : {};
-    const idJSafe = String(r.idJuego || '').replace(/'/g, "\\'");
-    const uidSafe = String(r.autorUid || yo.uid || '').replace(/'/g, "\\'");
-    const notaNum = Math.round(Number(r.nota || r.puntuacion) || 7);
-    const fechaStr = window.obtenerFechaCalendarioFijaTemaV75(r.fecha);
-    const pAutor = (typeof window.obtenerPerfilUsuarioPorUidV10 === 'function') ? window.obtenerPerfilUsuarioPorUidV10(r.autorUid, r.autorNombre, r.autorAvatar) : { nombre: r.autorNombre || 'Jugador', avatar: r.autorAvatar || '' };
-    const carSegura = window.asegurarUrlPortadaIgdbCompletaV108(r.caratula);
-    let estrellasHTML = '';
-    for (let i = 1; i <= 10; i++) {
-        estrellasHTML += '<span class="material-symbols-rounded" style="font-size: 13px; font-variation-settings: \'FILL\' 1; color: ' + (i <= notaNum ? '#f59e0b' : '#e2e8f0') + ';">star</span>';
-    }
-    return '<div onclick="window.abrirModalDetalleResenaGrandeV13(\'' + idJSafe + '\', \'' + uidSafe + '\')" style="background: #ffffff; border-radius: 22px; border: 1px solid #f1f5f9; box-shadow: 0 6px 20px rgba(15,23,42,0.05); padding: 14px; margin-bottom: 12px; display: flex; gap: 14px; cursor: pointer; text-align: left;">' +
-        '<div style="position: relative; width: 70px; height: 96px; border-radius: 10px; overflow: hidden; flex-shrink: 0; background: #0f172a;">' +
-            '<img src="' + carSegura + '" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
-            '<div style="position: absolute; top: 5px; left: 5px; background: rgba(15,23,42,0.85); color: #fbbf24; font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 7px;">★ ' + notaNum + '</div>' +
-        '</div>' +
-        '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;">' +
-            '<div>' +
-                '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
-                    '<h4 style="margin: 0; font-family: \'Cinzel\', serif; font-size: 0.94rem; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + String(r.juegoNombre || 'Juego').toUpperCase() + '</h4>' +
-                    '<button type="button" class="btn-like-suelto-v71" onclick="window.toggleLikeResenaJuegoV9(\'' + idJSafe + '\', \'' + uidSafe + '\', event)" style="display: inline-flex; align-items: center; gap: 3px; color: ' + (r.leDiLike ? '#e11d48' : '#94a3b8') + '; font-size: 0.80rem; font-weight: 700; cursor: pointer;">' +
-                        '<span class="material-symbols-rounded" style="font-size: 17px; ' + (r.leDiLike ? 'color:#e11d48; font-variation-settings:\'FILL\' 1;' : 'color:#94a3b8;') + '">' + (r.leDiLike ? 'favorite' : 'favorite_border') + '</span><span>' + (r.numLikes || 0) + '</span>' +
-                    '</button>' +
-                '</div>' +
-                '<div style="display: flex; align-items: center; gap: 1px; margin: 3px 0 6px 0;">' + estrellasHTML + '</div>' +
-                '<div style="background: #f8fafc; border-left: 3px solid #f59e0b; border-radius: 0 10px 10px 0; padding: 6px 10px; font-size: 0.81rem; font-style: italic; color: #334155; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">"' + String(r.texto || '').replace(/</g, '&lt;') + '"</div>' +
-            '</div>' +
-            '<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 7px;">' +
-                '<div style="display: inline-flex; align-items: center; gap: 6px;"><img src="' + pAutor.avatar + '" style="width: 18px; height: 18px; border-radius: 50%; object-fit: cover;"><span style="font-size: 0.72rem; font-weight: 600; color: #475569;">' + pAutor.nombre + '</span></div>' +
-                '<span style="font-size: 0.70rem; font-weight: 500; color: #94a3b8;">' + fechaStr + '</span>' +
-            '</div>' +
-        '</div>' +
-    '</div>';
-};
-
 window.recolectarTodosTemasDelMesHomeV95 = function() {
     if (typeof window.sincronizarTemasEntreLocalStorageComunidadYMapaGlobalV50 === 'function') window.sincronizarTemasEntreLocalStorageComunidadYMapaGlobalV50();
     const arr = Object.values(window.temasActivosGlobalMap || {}).filter(function(t) {
@@ -53733,12 +53663,15 @@ window.obtenerPrimeraDesarrolladoraLimpiaV847 = function(jObj) {
     if (!jObj || typeof jObj !== 'object') return '';
 
     const limpiarNombreDev = function(raw) {
-        let s = String(raw || '').trim();
+        let s = String(raw || '').replace(/\.{2,}$/, '').trim();
         if (!s || /^(desconocido|no\s+especificado|unknown|n\/a|-|multiplataforma)$/i.test(s)) return '';
 
-        // Quitar subdivisiones internas (Nintendo EPD, Capcom Production Studio 1, etc.)
-        s = s.replace(/\s+(?:EPD|EAD|SPD|R&D\d*|Production\s+Studio\s*\d*|Production\s+Group\s*\d*|Development\s+Division\s*\d*|Creative\s+Business\s+Unit\s*[IVX\d]+|Studio\s*\d+)\b.*$/i, '');
-        // Quitar sufijos societarios innecesarios
+        if (typeof window.limpiarNombreDesarrolladorPrincipalV809 === 'function') {
+            const principal = window.limpiarNombreDesarrolladorPrincipalV809(s);
+            if (principal) return principal;
+        }
+
+        s = s.replace(/\s+(?:EPD|EAD|SPD|R&D\d*|Production\s+Studio\s*\d*|Production\s+Group\s*\d*|Production\b|Development\s+Division\s*\d*|Creative\s+Business\s+Unit\s*[IVX\d]+|Studio\s*\d+)\b.*$/i, '');
         s = s.replace(/,?\s*\b(?:Co\.?,?\s*Ltd\.?|Ltd\.?|Inc\.?|Corp\.?|Corporation|LLC|S\.?A\.?|S\.?L\.?|GmbH|K\.?K\.?|Interactive\s+Entertainment|Computer\s+Entertainment|Entertainment\s+America|Entertainment\s+Europe)\b\.?$/i, '');
         return s.replace(/\s+/g, ' ').trim();
     };
@@ -55416,42 +55349,151 @@ window.generarCardEspecialCarruselResenaV730 = function(r) {
     const fechaStr = (typeof window.obtenerFechaCalendarioFijaTemaV75 === 'function') ? window.obtenerFechaCalendarioFijaTemaV75(r.fecha) : '';
     const textoCita = String(r.texto || '').trim() || 'Valoración publicada por la comunidad.';
 
-    return '<div class="card-featured-pop-v730" style="background: #141720 !important;" onclick="window.abrirModalDetalleResenaGrandeV13(\'' + idJSafe + '\', \'' + uidSafe + '\')">' +
-        '<div data-bg-artwork-game-id="' + esc(idS) + '" style="position: absolute; inset: 0; background-image: url(\'' + String(bgUrl).replace(/'/g, "\\'") + '\'); background-size: cover; background-position: center; ' + (artInfo.esArtworkReal ? 'transform: scale(1.02);' : 'filter: blur(2px) saturate(1.15); transform: scale(1.08);') + ' pointer-events: none;"></div>' +
-        '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 14, 22, 0.30) 0%, rgba(10, 14, 22, 0.58) 50%, rgba(8, 11, 18, 0.88) 100%); pointer-events: none;"></div>' +
-        '<div style="position: relative; z-index: 2; height: 100%; padding: 12px 13px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; text-align: left;">' +
-            '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
+    return '<div class="card-featured-pop-v730" data-card-resena-carrusel-v865="1" style="background: #141720 !important;" onclick="window.abrirModalDetalleResenaGrandeV13(\'' + idJSafe + '\', \'' + uidSafe + '\')">' +
+        '<div data-bg-artwork-game-id="' + esc(idS) + '" style="position: absolute; inset: 0; background-image: url(\'' + String(bgUrl).replace(/'/g, "\\'") + '\'); background-size: cover; background-position: center; ' + (artInfo.esArtworkReal ? 'filter: saturate(1.12); transform: scale(1.02);' : 'filter: blur(3px) saturate(1.18); transform: scale(1.08);') + ' pointer-events: none;"></div>' +
+        '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 18, 28, 0.24) 0%, rgba(14, 18, 28, 0.38) 44%, rgba(10, 14, 22, 0.82) 100%); pointer-events: none;"></div>' +
+        '<div style="position: relative; z-index: 2; height: 100%; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; text-align: left;">' +
+            '<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">' +
                 '<div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">' +
-                    '<img src="' + esc(car) + '" style="width: 26px; height: 35px; border-radius: 5px; object-fit: cover; flex-shrink: 0; box-shadow: 0 3px 8px rgba(0,0,0,0.45); border: none;">' +
-                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.78rem; font-weight: 800; color: #ffffff; letter-spacing: 0.35px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 6px rgba(0,0,0,0.8);">' + esc(String(r.juegoNombre || 'JUEGO').toUpperCase()) + '</div>' +
+                    '<img src="' + esc(car) + '" style="width: 26px; height: 36px; border-radius: 6px; object-fit: cover; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.34); border: none !important; outline: none !important;">' +
+                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.78rem; font-weight: 800; color: #ffffff; letter-spacing: 0.35px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0,0,0,0.75);">' + esc(String(r.juegoNombre || 'JUEGO').toUpperCase()) + '</div>' +
                 '</div>' +
-                '<span role="button" onclick="window.toggleLikeResenaJuegoV9(\'' + idJSafe + '\', \'' + uidSafe + '\', event); setTimeout(function(){ var s=document.getElementById(\'seccionPopularesDelMesHomeV718\'); if(s) s.dataset.firmaPopMesHomeV718=\'\'; window.gestionarHomeMenuYSeccionesDelMesV92(); }, 180);" style="display: inline-flex !important; align-items: center !important; gap: 3px !important; padding: 3px 9px !important; border-radius: 999px !important; border: none !important; background: rgba(15, 20, 28, 0.32) !important; background-color: rgba(15, 20, 28, 0.32) !important; backdrop-filter: blur(5px) !important; -webkit-backdrop-filter: blur(5px) !important; color: #ffffff !important; font-size: 0.68rem !important; font-weight: 800 !important; cursor: pointer !important; flex-shrink: 0 !important;">' +
-                    '<span class="material-symbols-rounded" style="font-size: 13px; font-variation-settings: \'FILL\' 1; color: #f472b6;">favorite</span>' +
+                '<span role="button" onclick="window.toggleLikeResenaJuegoV9(\'' + idJSafe + '\', \'' + uidSafe + '\', event); setTimeout(function(){ var s=document.getElementById(\'seccionPopularesDelMesHomeV718\'); if(s) s.dataset.firmaPopMesHomeV718=\'\'; window.gestionarHomeMenuYSeccionesDelMesV92(); }, 180);" style="display: inline-flex !important; align-items: center !important; gap: 4px !important; padding: 0 !important; border: none !important; background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; text-shadow: none !important; color: #ffffff !important; font-size: 0.74rem !important; font-weight: 800 !important; cursor: pointer !important; flex-shrink: 0 !important;">' +
+                    '<span class="material-symbols-rounded" style="font-size: 15px; font-variation-settings: \'FILL\' 1; color: #f472b6; filter: none !important;">favorite</span>' +
                     '<span>' + (r.numLikes || 0) + '</span>' +
                 '</span>' +
             '</div>' +
-            '<div style="display: flex; align-items: center; gap: 10px; margin: 4px 0; min-width: 0;">' +
-                '<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 76px; height: 76px; border-radius: 20px; background: rgba(255, 255, 255, 0.16) !important; background-color: rgba(255, 255, 255, 0.16) !important; border: 1px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(14px) saturate(130%); -webkit-backdrop-filter: blur(14px) saturate(130%); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22); flex-shrink: 0; box-sizing: border-box;">' +
+            '<div style="display: flex; align-items: center; gap: 12px; margin: 2px 0; min-width: 0;">' +
+                '<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 18px; background: rgba(255, 255, 255, 0.24) !important; background-color: rgba(255, 255, 255, 0.24) !important; border: none !important; backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 8px 20px rgba(0, 0, 0, 0.16); flex-shrink: 0; box-sizing: border-box;">' +
                     '<div style="display: inline-flex; align-items: baseline; gap: 1px; line-height: 1;">' +
-                        '<span style="font-family: \'Outfit\', sans-serif; font-size: 2.15rem; font-weight: 900; letter-spacing: -1px; color: #ffffff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.30);">' + notaTxt + '</span>' +
-                        '<span style="font-family: \'Outfit\', sans-serif; font-size: 0.72rem; font-weight: 700; color: rgba(255, 255, 255, 0.82);">/10</span>' +
+                        '<span style="font-family: \'Outfit\', sans-serif; font-size: 1.95rem; font-weight: 900; letter-spacing: -1px; color: #ffffff; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);">' + notaTxt + '</span>' +
+                        '<span style="font-family: \'Outfit\', sans-serif; font-size: 0.68rem; font-weight: 700; color: rgba(255, 255, 255, 0.88);">/10</span>' +
                     '</div>' +
-                    '<div style="width: 28px; height: 3.5px; border-radius: 999px; background: ' + colAcento + '; box-shadow: 0 0 10px ' + glowGlass + '; margin-top: 6px;"></div>' +
+                    '<div style="width: 26px; height: 3.5px; border-radius: 999px; background: ' + colAcento + '; box-shadow: 0 0 10px ' + glowGlass + '; margin-top: 5px;"></div>' +
                 '</div>' +
-                '<div style="flex: 1; min-width: 0; min-height: 76px; display: flex; align-items: center; padding: 10px 12px; border-radius: 18px; background: rgba(255, 255, 255, 0.13) !important; background-color: rgba(255, 255, 255, 0.13) !important; border: 1px solid rgba(255, 255, 255, 0.22); backdrop-filter: blur(14px) saturate(130%); -webkit-backdrop-filter: blur(14px) saturate(130%); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.18); box-sizing: border-box;">' +
-                    '<div style="font-family: \'Outfit\', sans-serif; font-size: 0.84rem; font-style: italic; font-weight: 600; color: #ffffff; line-height: 1.32; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);">"' + esc(textoCita) + '"</div>' +
+                '<div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 0; background: transparent !important; border: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; box-sizing: border-box;">' +
+                    '<div style="width: 2.5px; align-self: stretch; max-height: 50px; margin: auto 0; border-radius: 999px; background: ' + colAcento + '; opacity: 0.92; flex-shrink: 0; box-shadow: 0 0 8px ' + glowGlass + ';"></div>' +
+                    '<div style="font-family: \'Outfit\', sans-serif; font-size: 0.85rem; font-style: italic; font-weight: 600; color: #ffffff; line-height: 1.34; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.84), 0 1px 3px rgba(0, 0, 0, 0.78);">"' + esc(textoCita) + '"</div>' +
                 '</div>' +
             '</div>' +
-            '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
-                '<div style="display: inline-flex; align-items: center; gap: 6px; min-width: 0;">' +
-                    (pAutor.avatar ? '<img src="' + esc(pAutor.avatar) + '" style="width: 19px; height: 19px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.45); flex-shrink: 0;">' : '') +
-                    '<span style="font-size: 0.71rem; font-weight: 700; color: #ffffff; text-shadow: 0 1px 4px rgba(0,0,0,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + esc(pAutor.nombre || 'Jugador') + '</span>' +
+            '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.15);">' +
+                '<div style="display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">' +
+                    (pAutor.avatar ? '<img src="' + esc(pAutor.avatar) + '" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.55); flex-shrink: 0;">' : '') +
+                    '<span style="font-size: 0.72rem; font-weight: 700; color: #ffffff; text-shadow: 0 1px 4px rgba(0,0,0,0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + esc(pAutor.nombre || 'Jugador') + '</span>' +
                 '</div>' +
-                '<span style="font-size: 0.65rem; font-weight: 500; color: rgba(255,255,255,0.78); text-shadow: 0 1px 4px rgba(0,0,0,0.7); flex-shrink: 0;">' + esc(fechaStr) + '</span>' +
+                '<span style="font-size: 0.66rem; font-weight: 500; color: rgba(255,255,255,0.84); text-shadow: 0 1px 4px rgba(0,0,0,0.68); white-space: nowrap; flex-shrink: 0;">' + esc(fechaStr) + '</span>' +
             '</div>' +
         '</div>' +
     '</div>';
 };
+
+(function pulirCarruselHomeSinBordesYDesarrolladoraV863() {
+    if (window._pulidoCarruselHomeV863) return;
+    window._pulidoCarruselHomeV863 = true;
+
+    if (!document.getElementById('estilosPulidoCarruselHomeV863')) {
+        const st = document.createElement('style');
+        st.id = 'estilosPulidoCarruselHomeV863';
+        st.textContent =
+            'html body #dashboardPanel #seccionPopularesDelMesHomeV718 img:not([style*="50%"]), ' +
+            'html body #dashboardPanel #seccionPopularesDelMesHomeV718 div:has(> img:not([style*="50%"])), ' +
+            'html body #dashboardPanel #carruselPopularesBannerHomeV765 img:not([style*="50%"]), ' +
+            'html body #dashboardPanel #carruselPopularesBannerHomeV765 div:has(> img:not([style*="50%"])), ' +
+            'html body #dashboardPanel #carruselProximamenteHomeV765 img:not([style*="50%"]), ' +
+            'html body #dashboardPanel #carruselProximamenteHomeV765 div:has(> img:not([style*="50%"])), ' +
+            'html body #dashboardPanel .carrusel-portadas-limpias-v765 img:not([style*="50%"]), ' +
+            'html body #dashboardPanel .carrusel-portadas-limpias-v765 div:has(> img:not([style*="50%"])), ' +
+            'html body #dashboardPanel .carrusel-populares-social-v730 img:not([style*="50%"]) {' +
+                'border: none !important; outline: none !important;' +
+            '}';
+        document.head.appendChild(st);
+    }
+
+    let enPulido = false;
+    const REGEX_DEV_SUCIA = /\b(epd|ead|spd|r&d|production|development|division|group|creative\s+business|entertainment\s+planning|entertainment\s+analysis|software\s+planning|studio\s*\d+|co\.?,?\s*ltd|inc\.?|corp\.?|corporation|llc|ltd\.?|limited|gmbh)\b/i;
+
+    const limpiarTextoDevSeguro = function(txt) {
+        const base = String(txt || '').replace(/\.{2,}$/, '').trim();
+        if (!base) return '';
+        if (typeof window.limpiarNombreDesarrolladorPrincipalV809 === 'function') {
+            const res = window.limpiarNombreDesarrolladorPrincipalV809(base);
+            if (res) return res;
+        }
+        if (/^nintendo\b/i.test(base)) return 'Nintendo';
+        if (/^capcom\b/i.test(base)) return 'Capcom';
+        if (/^square\s*enix\b/i.test(base)) return 'Square Enix';
+        if (/^konami\b/i.test(base)) return 'Konami';
+        if (/^bandai\s*namco\b/i.test(base)) return 'Bandai Namco';
+        if (/^sega\b/i.test(base)) return 'Sega';
+        if (/^ubisoft\b/i.test(base)) return 'Ubisoft';
+        return base.replace(/\s+(?:epd|ead|spd|production|development|division|group)\b.*$/i, '').trim();
+    };
+
+    const limpiarBannerHomeV863 = function() {
+        if (enPulido) return;
+        const dash = document.getElementById('dashboardPanel');
+        if (!dash) return;
+
+        enPulido = true;
+        try {
+            const zonas = [
+                document.getElementById('carruselPopularesBannerHomeV765'),
+                document.getElementById('seccionPopularesDelMesHomeV718')
+            ].filter(Boolean);
+
+            zonas.forEach(function(zona) {
+                // 1. Quitar borde (border, outline y anillos de box-shadow 1px) en portadas del carrusel
+                zona.querySelectorAll('img').forEach(function(im) {
+                    const csIm = window.getComputedStyle(im);
+                    if (csIm.borderRadius === '50%') return;
+                    im.style.setProperty('border', 'none', 'important');
+                    im.style.setProperty('outline', 'none', 'important');
+                    if (/\b0px\s+0px\s+0px\s+[12]px\b/.test(csIm.boxShadow || '')) {
+                        im.style.setProperty('box-shadow', '0 10px 24px rgba(0, 0, 0, 0.36)', 'important');
+                    }
+                    const p = im.parentElement;
+                    if (p && p !== zona && p.querySelectorAll('img').length === 1) {
+                        const csP = window.getComputedStyle(p);
+                        p.style.setProperty('border', 'none', 'important');
+                        p.style.setProperty('outline', 'none', 'important');
+                        if (/\b0px\s+0px\s+0px\s+[12]px\b/.test(csP.boxShadow || '')) {
+                            p.style.setProperty('box-shadow', '0 10px 24px rgba(0, 0, 0, 0.36)', 'important');
+                        }
+                    }
+                });
+
+                // 2. Limpiar desarrolladoras con subdivisiones ("Nintendo EPD Production ..." -> "Nintendo")
+                zona.querySelectorAll('div, span, p').forEach(function(el) {
+                    if (el.children.length > 0) return;
+                    const tx = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                    if (!tx || tx.length < 4 || tx.length > 85) return;
+                    if (!REGEX_DEV_SUCIA.test(tx)) return;
+                    const cs = window.getComputedStyle(el);
+                    if (/cinzel/i.test(cs.fontFamily || '')) return;
+
+                    const limpio = limpiarTextoDevSeguro(tx);
+                    if (limpio && limpio !== tx) {
+                        el.textContent = limpio;
+                    }
+                });
+            });
+        } finally {
+            enPulido = false;
+        }
+    };
+
+    const conectar = function() {
+        const dash = document.getElementById('dashboardPanel');
+        if (!dash || typeof MutationObserver === 'undefined') return;
+        limpiarBannerHomeV863();
+        new MutationObserver(function() {
+            if (!enPulido) requestAnimationFrame(limpiarBannerHomeV863);
+        }).observe(dash, { childList: true, subtree: true });
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', conectar);
+    else conectar();
+})();
 
 // Deja las notas de "ÚLTIMAS RESEÑAS" sin marco ni caja: solo número flotante más grande y texto
 window.aplicarEstiloGlassCajasNotaHomeV732 = function(contenedor) {
@@ -55504,7 +55546,6 @@ window.aplicarEstiloGlassCajasNotaHomeV732 = function(contenedor) {
     });
 };
 
-// Tarjeta de carrusel LISTAS: imagen real si tiene, fondo blanco si no tiene, y carátulas grandes como protagonistas
 window.generarCardEspecialCarruselListaV730 = function(l) {
     const esc = function(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
     const idSafe = String(l.id || '').replace(/'/g, "\\'");
@@ -55516,7 +55557,6 @@ window.generarCardEspecialCarruselListaV730 = function(l) {
         if (mOc && mOc[1]) onclickAttr = mOc[1];
     }
 
-    // Comprobar si la lista tiene una imagen real (URL o data:image); si no tiene, fondo blanco
     const rawImgCand = [l.banner, l.bannerUrl, l.imagen, l.portada, l.foto, l.fondo, l.cover].find(function(v) {
         if (!v || typeof v !== 'string') return false;
         const s = v.trim();
@@ -55551,8 +55591,8 @@ window.generarCardEspecialCarruselListaV730 = function(l) {
         if (!urlC) return '';
 
         const mostrarMas = (idx === 3 && extras > 0);
-        return '<div style="position: relative; width: 58px; height: 80px; border-radius: 9px; overflow: hidden; flex-shrink: 0; background: #1e293b; border: none; box-shadow: 0 2px 6px rgba(0,0,0,' + (tieneImg ? '0.24' : '0.09') + ');">' +
-            '<img src="' + esc(urlC) + '" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
+        return '<div style="position: relative; width: 58px; height: 80px; border-radius: 9px; overflow: hidden; flex-shrink: 0; background: #1e293b; border: none !important; box-shadow: 0 2px 6px rgba(0,0,0,' + (tieneImg ? '0.24' : '0.09') + ');">' +
+            '<img src="' + esc(urlC) + '" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; border: none !important;">' +
             (mostrarMas ? '<div style="position: absolute; inset: 0; background: rgba(15,23,42,0.62); display: flex; align-items: center; justify-content: center; color: #ffffff; font-family: \'Outfit\', sans-serif; font-size: 0.78rem; font-weight: 800;">+' + extras + '</div>' : '') +
         '</div>';
     }).filter(Boolean).join('');
@@ -55563,36 +55603,42 @@ window.generarCardEspecialCarruselListaV730 = function(l) {
 
     const colTitulo = tieneImg ? '#ffffff' : '#2c2826';
     const colSub = tieneImg ? 'rgba(255,255,255,0.84)' : '#6b7280';
-    const colMeta = tieneImg ? 'rgba(255,255,255,0.90)' : '#4b5563';
-    const pillBg = tieneImg ? 'rgba(15, 20, 28, 0.58)' : '#f5f2ec';
-    const pillBorder = tieneImg ? 'transparent' : 'rgba(44,40,38,0.08)';
-    const sombraTxt = tieneImg ? 'text-shadow: 0 1px 5px rgba(0,0,0,0.75);' : '';
+    const colMeta = tieneImg ? 'rgba(255,255,255,0.92)' : '#4b5563';
+    const colFecha = tieneImg ? 'rgba(255, 255, 255, 0.84)' : '#6b7280';
+    const colLineaDiv = tieneImg ? 'rgba(255, 255, 255, 0.15)' : 'rgba(44, 40, 38, 0.10)';
+    const sombraTxt = tieneImg ? 'text-shadow: 0 1px 6px rgba(0,0,0,0.80);' : '';
+
+    const fechaMsLista = l._fechaMsV730 || (typeof window.extraerFechaItemMesHomeV724 === 'function' ? window.extraerFechaItemMesHomeV724(l, null) : 0) || l.fechaCreacion || l.createdAt || l.fecha || 0;
+    const fechaListaStr = fechaMsLista
+        ? ((typeof window.obtenerFechaCalendarioFijaTemaV75 === 'function' ? window.obtenerFechaCalendarioFijaTemaV75(fechaMsLista) : '') ||
+           new Date(fechaMsLista).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', ''))
+        : '';
 
     return '<div class="card-featured-pop-v730" style="background: #ffffff !important; border: 1px solid ' + (tieneImg ? 'transparent' : 'rgba(44, 40, 38, 0.09)') + ' !important;" onclick="' + onclickAttr + '">' +
         (tieneImg
             ? '<div style="position: absolute; inset: 0; background-image: url(\'' + imgListaUrl.replace(/'/g, "\\'") + '\'); background-size: cover; background-position: center; pointer-events: none;"></div>' +
               '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,20,28,0.34) 0%, rgba(15,20,28,0.48) 52%, rgba(12,16,24,0.82) 100%); pointer-events: none;"></div>'
             : '') +
-        '<div style="position: relative; z-index: 2; height: 100%; padding: 12px 13px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; text-align: left;">' +
-            '<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">' +
+        '<div style="position: relative; z-index: 2; height: 100%; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; text-align: left;">' +
+            '<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">' +
                 '<div style="min-width: 0; flex: 1;">' +
-                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.88rem; font-weight: 800; color: ' + colTitulo + '; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ' + sombraTxt + '">' + esc(l.titulo) + '</div>' +
+                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.86rem; font-weight: 800; color: ' + colTitulo + '; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ' + sombraTxt + '">' + esc(String(l.titulo || '').toUpperCase()) + '</div>' +
                     (l.descripcion ? '<div style="font-size: 0.70rem; color: ' + colSub + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; ' + sombraTxt + '">' + esc(l.descripcion) + '</div>' : '') +
                 '</div>' +
-                '<span style="display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 999px; background: ' + pillBg + '; border: 1px solid ' + pillBorder + '; backdrop-filter: blur(6px); color: ' + colTitulo + '; font-size: 0.68rem; font-weight: 800; flex-shrink: 0;">' +
-                    '<span class="material-symbols-rounded" style="font-size: 13px; font-variation-settings: \'FILL\' 1; color: #f472b6;">favorite</span>' +
-                    '<span>' + (l._likesV730 || 0) + '</span>' +
-                '</span>' +
+                '<div style="display: inline-flex; align-items: center; gap: 10px; color: ' + colTitulo + '; font-size: 0.74rem; font-weight: 800; flex-shrink: 0; text-shadow: none;">' +
+                    '<span style="display: inline-flex; align-items: center; gap: 4px;"><span class="material-symbols-rounded" style="font-size: 15px; font-variation-settings: \'FILL\' 1; color: #f472b6; filter: none !important;">favorite</span><span>' + (l._likesV730 || 0) + '</span></span>' +
+                    '<span style="display: inline-flex; align-items: center; gap: 3px;"><span class="material-symbols-rounded" style="font-size: 15px; opacity: 0.92; filter: none !important;">sports_esports</span><span>' + totalJuegos + '</span></span>' +
+                '</div>' +
             '</div>' +
-            '<div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; margin: 6px 0;">' +
+            '<div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; margin: 2px 0;">' +
                 (coversGrandesHtml || '<div style="font-size: 0.74rem; color: ' + colSub + ';">Sin juegos añadidos todavía</div>') +
             '</div>' +
-            '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">' +
-                '<div style="display: inline-flex; align-items: center; gap: 6px; min-width: 0;">' +
-                    (pAutor.avatar ? '<img src="' + esc(pAutor.avatar) + '" style="width: 18px; height: 18px; border-radius: 50%; object-fit: cover; border: 1px solid ' + (tieneImg ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.08)') + '; flex-shrink: 0;">' : '') +
-                    '<span style="font-size: 0.70rem; font-weight: 700; color: ' + colMeta + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ' + sombraTxt + '">' + esc(pAutor.nombre || 'Jugador') + '</span>' +
+            '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 7px; border-top: 1px solid ' + colLineaDiv + ';">' +
+                '<div style="display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">' +
+                    (pAutor.avatar ? '<img src="' + esc(pAutor.avatar) + '" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: 1.5px solid ' + (tieneImg ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.08)') + '; flex-shrink: 0;">' : '') +
+                    '<span style="font-size: 0.72rem; font-weight: 700; color: ' + colMeta + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ' + sombraTxt + '">' + esc(pAutor.nombre || 'Jugador') + '</span>' +
                 '</div>' +
-                '<span style="padding: 2px 8px; border-radius: 999px; background: ' + pillBg + '; border: 1px solid ' + pillBorder + '; color: ' + colMeta + '; font-size: 0.63rem; font-weight: 700; letter-spacing: 0.35px; flex-shrink: 0;">' + totalJuegos + (totalJuegos === 1 ? ' JUEGO' : ' JUEGOS') + '</span>' +
+                (fechaListaStr ? '<span style="font-size: 0.66rem; font-weight: 500; color: ' + colFecha + '; white-space: nowrap; flex-shrink: 0; ' + sombraTxt + '">' + esc(fechaListaStr) + '</span>' : '') +
             '</div>' +
         '</div>' +
     '</div>';
@@ -55621,7 +55667,6 @@ window.abrirTemaDesdeCarruselHomeV791 = function(idJuegoRaw, idTemaRaw, tituloRa
     }
 };
 
-// Tarjeta de carrusel TEMAS: título grande protagonista ocupando el centro y mini ficha del juego abajo
 window.generarCardEspecialCarruselTemaV730 = function(t) {
     const esc = function(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
     const escJs = function(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); };
@@ -55631,7 +55676,6 @@ window.generarCardEspecialCarruselTemaV730 = function(t) {
     const titTema = String(t.titulo || 'Tema').trim();
     const nomJuego = String(t.juegoTitulo || t.tituloJuego || '').trim();
 
-    // 1. Priorizar SIEMPRE la imagen subida por el usuario al tema
     let imgUsuario = (typeof window.obtenerImagenSubidaRealDeTemaV72 === 'function')
         ? window.obtenerImagenSubidaRealDeTemaV72(t)
         : '';
@@ -55648,7 +55692,6 @@ window.generarCardEspecialCarruselTemaV730 = function(t) {
         ? window.asegurarUrlPortadaIgdbCompletaV108(window.obtenerPortadaVerticalDeTemaV88(t, idJ))
         : (t.juegoCover || '');
 
-    // Solo si el tema NO tiene foto subida, usar el fondo oficial del juego como respaldo
     let bgUrl = imgUsuario;
     if (!tieneImgUsuario) {
         const artInfo = window.resolverArtworkFondoJuegoV731(idJ, nomJuego, t.juegoArtwork || t.banner || coverUrl);
@@ -55660,32 +55703,39 @@ window.generarCardEspecialCarruselTemaV730 = function(t) {
         : { nombre: t.autorNombre || 'Jugador', avatar: t.autorAvatar || '' };
     const descTxt = String(t.descripcion || t.contenido || t.mensaje || t.texto || '').trim();
 
+    const fechaMsTema = t._fechaMsV730 || (typeof window.extraerFechaItemMesHomeV724 === 'function' ? window.extraerFechaItemMesHomeV724(t, null) : 0) || t.fechaCreacion || t.createdAt || t.fecha || 0;
+    const fechaTemaStr = fechaMsTema
+        ? ((typeof window.obtenerFechaCalendarioFijaTemaV75 === 'function' ? window.obtenerFechaCalendarioFijaTemaV75(fechaMsTema) : '') ||
+           new Date(fechaMsTema).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', ''))
+        : '';
+
     const onclickDirecto = "window.abrirTemaDesdeCarruselHomeV791('" + escJs(idJ) + "', '" + escJs(idT) + "', '" + escJs(titTema) + "', event)";
 
     return '<div class="card-featured-pop-v730" data-card-tema-id="' + esc(idT) + '" data-id-tema-v412="' + esc(idT) + '" style="background: #141720 !important;" onclick="' + onclickDirecto + '">' +
         '<div ' + (tieneImgUsuario ? '' : ('data-bg-artwork-game-id="' + esc(idJ) + '" ')) + 'style="position: absolute; inset: 0; background-image: url(\'' + escJs(bgUrl || '') + '\'); background-size: cover; background-position: ' + (tieneImgUsuario ? posEncuadre : 'center') + '; pointer-events: none;"></div>' +
         '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,13,20,0.34) 0%, rgba(10,13,20,0.58) 48%, rgba(10,13,20,0.90) 100%); pointer-events: none;"></div>' +
         '<div style="position: relative; z-index: 2; height: 100%; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; text-align: left;">' +
-            '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;">' +
-                '<div style="display: inline-flex; align-items: center; gap: 6px; min-width: 0;">' +
-                    (pAutor.avatar ? '<img src="' + esc(pAutor.avatar) + '" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,0.55); flex-shrink: 0;">' : '') +
-                    '<span style="font-size: 0.70rem; font-weight: 700; color: rgba(255,255,255,0.92); text-shadow: 0 1px 4px rgba(0,0,0,0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + esc(pAutor.nombre || 'Jugador') + '</span>' +
+            '<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;">' +
+                '<div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">' +
+                    (coverUrl ? '<img src="' + esc(coverUrl) + '" style="width: 26px; height: 36px; border-radius: 6px; object-fit: cover; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.34); border: none !important; outline: none !important;">' : '') +
+                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.78rem; font-weight: 800; color: #ffffff; letter-spacing: 0.35px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0,0,0,0.75);">' + esc(String(nomJuego || 'COMUNIDAD').toUpperCase()) + '</div>' +
                 '</div>' +
-                '<div style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(15,20,28,0.58); border: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #ffffff; font-size: 0.67rem; font-weight: 800; flex-shrink: 0;">' +
-                    '<span style="display: inline-flex; align-items: center; gap: 3px;"><span class="material-symbols-rounded" style="font-size: 13px; font-variation-settings: \'FILL\' 1; color: #f472b6;">favorite</span>' + (t._likesV730 || 0) + '</span>' +
-                    '<span style="display: inline-flex; align-items: center; gap: 3px;"><span class="material-symbols-rounded" style="font-size: 12px; color: rgba(255,255,255,0.92);">chat_bubble_outline</span>' + (t._comentsV730 || 0) + '</span>' +
+                '<div style="display: inline-flex; align-items: center; gap: 10px; color: #ffffff; font-size: 0.74rem; font-weight: 800; text-shadow: none; flex-shrink: 0;">' +
+                    '<span style="display: inline-flex; align-items: center; gap: 4px;"><span class="material-symbols-rounded" style="font-size: 15px; font-variation-settings: \'FILL\' 1; color: #f472b6; filter: none !important;">favorite</span><span>' + (t._likesV730 || 0) + '</span></span>' +
+                    '<span style="display: inline-flex; align-items: center; gap: 3px;"><span class="material-symbols-rounded" style="font-size: 14px; color: rgba(255,255,255,0.95); filter: none !important;">chat_bubble_outline</span><span>' + (t._comentsV730 || 0) + '</span></span>' +
                 '</div>' +
             '</div>' +
-            '<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 100%; min-width: 0; padding: 4px 0;">' +
-                '<div style="font-family: \'Cinzel\', serif; font-size: 1.42rem; font-weight: 900; color: #ffffff; line-height: 1.14; letter-spacing: 0.35px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 3px 14px rgba(0,0,0,0.92);">' + esc(titTema) + '</div>' +
-                (descTxt ? '<div style="font-size: 0.76rem; font-weight: 500; color: rgba(255,255,255,0.88); line-height: 1.32; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 6px rgba(0,0,0,0.85);">' + esc(descTxt) + '</div>' : '') +
+            '<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-width: 0; padding: 2px 0;">' +
+                '<div style="font-family: \'Cinzel\', serif; font-size: 1.24rem; font-weight: 900; color: #ffffff; line-height: 1.15; letter-spacing: 0.35px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 3px 14px rgba(0,0,0,0.92);">' + esc(titTema) + '</div>' +
+                (descTxt ? '<div style="font-size: 0.75rem; font-weight: 500; color: rgba(255,255,255,0.88); line-height: 1.30; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 6px rgba(0,0,0,0.85);">' + esc(descTxt) + '</div>' : '') +
             '</div>' +
-            (coverUrl || nomJuego
-                ? '<div style="display: inline-flex; align-items: center; gap: 7px; min-width: 0; flex-shrink: 0;">' +
-                      (coverUrl ? '<img src="' + esc(coverUrl) + '" style="width: 19px; height: 26px; border-radius: 4px; object-fit: cover; flex-shrink: 0; border: none; box-shadow: 0 2px 6px rgba(0,0,0,0.5);">' : '') +
-                      (nomJuego ? '<span style="font-size: 0.68rem; font-weight: 600; color: rgba(255,255,255,0.82); letter-spacing: 0.25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 4px rgba(0,0,0,0.8);">' + esc(nomJuego) + '</span>' : '') +
-                  '</div>'
-                : '<div style="height: 2px;"></div>') +
+            '<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.15); flex-shrink: 0;">' +
+                '<div style="display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1;">' +
+                    (pAutor.avatar ? '<img src="' + esc(pAutor.avatar) + '" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.55); flex-shrink: 0;">' : '') +
+                    '<span style="font-size: 0.72rem; font-weight: 700; color: #ffffff; text-shadow: 0 1px 4px rgba(0,0,0,0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + esc(pAutor.nombre || 'Jugador') + '</span>' +
+                '</div>' +
+                (fechaTemaStr ? '<span style="font-size: 0.66rem; font-weight: 500; color: rgba(255,255,255,0.84); text-shadow: 0 1px 4px rgba(0,0,0,0.68); white-space: nowrap; flex-shrink: 0;">' + esc(fechaTemaStr) + '</span>' : '') +
+            '</div>' +
         '</div>' +
     '</div>';
 };
@@ -63216,14 +63266,14 @@ window.generarHTMLTarjetaListaCompletaV148 = function(l) {
                 '<span style="font-size: 0.76rem; font-weight: 800; color: #ffffff !important; text-shadow: 0 1px 4px rgba(0,0,0,0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + autorNombre.replace(/</g, '&lt;') + '</span>' +
                 '<span style="font-size: 0.68rem; font-weight: 500; color: rgba(255,255,255,0.92) !important; text-shadow: 0 1px 4px rgba(0,0,0,0.75); white-space: nowrap; flex-shrink: 0;">· ' + fechaStr + '</span>' +
             '</div>' +
-            '<div style="position: absolute; top: 9px; right: 12px; z-index: 6; display: inline-flex; align-items: center; gap: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.68);">' +
-                '<button type="button" data-like-en-banner-lista="1" class="btn-like-lista-sinc-v183 ' + (stLike.liked ? 'liked' : '') + '" data-btn-like-lista="' + idLista.replace(/"/g, '&quot;') + '" onclick="event.stopPropagation(); window.toggleLikeListaSincronizadoTotalV183(\'' + idListaSafe + '\', event, this);" style="display: inline-flex; align-items: center; gap: 4px; background: transparent !important; border: none !important; padding: 0 !important; margin: 0 !important; color: #ffffff !important; font-size: 0.71rem; font-weight: 800; cursor: pointer;">' +
-                    '<span class="material-symbols-rounded" style="font-size: 14px !important; color: ' + colorIconoLike + ' !important; font-variation-settings: ' + fillLike + ' !important;">' + iconoLike + '</span>' +
-                    '<span class="num-like-lista-v183" style="color: #ffffff !important; font-weight: 800 !important;">' + stLike.count + '</span>' +
+            '<div style="position: absolute; top: 10px; right: 12px; z-index: 6; display: inline-flex; align-items: center; gap: 10px; padding: 0; border-radius: 0; background: transparent; border: none; box-shadow: none; text-shadow: none;">' +
+                '<button type="button" data-like-en-banner-lista="1" class="btn-like-lista-sinc-v183 ' + (stLike.liked ? 'liked' : '') + '" data-btn-like-lista="' + idLista.replace(/"/g, '&quot;') + '" onclick="event.stopPropagation(); window.toggleLikeListaSincronizadoTotalV183(\'' + idListaSafe + '\', event, this);" style="display: inline-flex; align-items: center; gap: 4px; background: transparent !important; border: none !important; box-shadow: none !important; text-shadow: none !important; padding: 0 !important; margin: 0 !important; color: #ffffff !important; font-size: 0.74rem; font-weight: 800; cursor: pointer;">' +
+                    '<span class="material-symbols-rounded" style="font-size: 15px !important; color: ' + colorIconoLike + ' !important; font-variation-settings: ' + fillLike + ' !important; filter: none !important;">' + iconoLike + '</span>' +
+                    '<span class="num-like-lista-v183" style="color: #ffffff !important; font-weight: 800 !important; text-shadow: none !important;">' + stLike.count + '</span>' +
                 '</button>' +
-                '<div style="display: inline-flex; align-items: center; gap: 4px; color: #ffffff; font-size: 0.71rem; font-weight: 800; pointer-events: none;">' +
-                    '<span class="material-symbols-rounded" style="font-size: 14px !important; color: #ffffff !important;">stadia_controller</span>' +
-                    '<span style="color: #ffffff !important; font-weight: 800 !important;">' + juegosArr.length + '</span>' +
+                '<div style="display: inline-flex; align-items: center; gap: 4px; color: #ffffff; font-size: 0.74rem; font-weight: 800; pointer-events: none; text-shadow: none;">' +
+                    '<span class="material-symbols-rounded" style="font-size: 15px !important; color: #ffffff !important; filter: none !important;">stadia_controller</span>' +
+                    '<span style="color: #ffffff !important; font-weight: 800 !important; text-shadow: none !important;">' + juegosArr.length + '</span>' +
                 '</div>' +
             '</div>' +
         '</div>' +
@@ -63507,9 +63557,9 @@ window.generarHTMLTarjetaResenaConNotaDerechaV148 = function(r) {
                         '<span style="font-size: 0.66rem; font-weight: 500; color: #94a3b8; white-space: nowrap;">' + fechaStr + '</span>' +
                     '</div>' +
                 '</div>' +
-                '<button type="button" class="btn-like-suelto-v71 btn-like-exclusivo-v166 ' + (stLike.liked ? 'liked' : '') + '" data-id-juego="' + idJ.replace(/"/g, '&quot;') + '" data-autor-uid="' + uidAttr + '" onclick="event.stopPropagation(); window.toggleLikeResenaSincronizadoTotalV186(\'' + idJSafe + '\', \'' + uidSafe + '\', event, this);" style="display: inline-flex; align-items: center; gap: 4px; background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 999px; padding: 3px 9px; color: ' + colorCorazon + '; font-size: 0.74rem; font-weight: 700; cursor: pointer; flex-shrink: 0;">' +
-                    '<span class="material-symbols-rounded" style="font-size: 15px; color: ' + colorCorazon + ' !important; font-variation-settings: ' + fillCorazon + ' !important;">' + iconoCorazon + '</span>' +
-                    '<span style="color: ' + colorCorazon + ' !important;">' + stLike.count + '</span>' +
+                '<button type="button" class="btn-like-suelto-v71 btn-like-exclusivo-v166 ' + (stLike.liked ? 'liked' : '') + '" data-id-juego="' + idJ.replace(/"/g, '&quot;') + '" data-autor-uid="' + uidAttr + '" onclick="event.stopPropagation(); window.toggleLikeResenaSincronizadoTotalV186(\'' + idJSafe + '\', \'' + uidSafe + '\', event, this);" style="display: inline-flex; align-items: center; gap: 4px; background: transparent !important; border: none !important; box-shadow: none !important; text-shadow: none !important; border-radius: 0; padding: 0 !important; color: ' + colorCorazon + '; font-size: 0.74rem; font-weight: 700; cursor: pointer; flex-shrink: 0;">' +
+                    '<span class="material-symbols-rounded" style="font-size: 15px; color: ' + colorCorazon + ' !important; font-variation-settings: ' + fillCorazon + ' !important; filter: none !important;">' + iconoCorazon + '</span>' +
+                    '<span style="color: ' + colorCorazon + ' !important; text-shadow: none !important;">' + stLike.count + '</span>' +
                 '</button>' +
             '</div>' +
         '</div>' +
@@ -70985,14 +71035,72 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
         }, 900);
 
         // =========================================================================
-        // 8. COMPARTIR RESEÑA RECTANGULAR EN PNG CON CANVAS 2D NATIVO (< 50ms)
-        //    + MENÚ NATIVO DE REDES AL INSTANTE Y PANEL DE RESPALDO SIN DESCARGAS
+        // 8. COMPARTIR RESEÑA RECTANGULAR EN PNG (PORTADA + AVATAR + LIKES SUTILES)
         // =========================================================================
-        window._pngFilePreGeneradoResenaV858 = null;
-        window._pngFirmaResenaV858 = '';
-        window._promesaPregenResenaV858 = null;
-        window._firmaEnCursoResenaV858 = '';
-        window._cacheImgCanvasResenaV858 = window._cacheImgCanvasResenaV858 || {};
+        window._pngFilePreGeneradoResenaV860 = null;
+        window._pngClaveResenaV860 = '';
+        window._promesaPregenResenaV860 = null;
+        window._claveEnCursoResenaV860 = '';
+        window._cacheImgCanvasResenaV860 = window._cacheImgCanvasResenaV860 || {};
+
+        const limpiarSlugResenaV860 = function(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '')
+                .slice(0, 24) || 'juego';
+        };
+
+        const conTimeoutResenaV860 = function(promesa, ms) {
+            return new Promise(function(resolve) {
+                let terminado = false;
+                const tId = setTimeout(function() {
+                    if (!terminado) { terminado = true; resolve(null); }
+                }, ms);
+                Promise.resolve(promesa).then(function(val) {
+                    if (!terminado) { terminado = true; clearTimeout(tId); resolve(val); }
+                }).catch(function() {
+                    if (!terminado) { terminado = true; clearTimeout(tId); resolve(null); }
+                });
+            });
+        };
+
+        const primeraImagenValidaV860 = function(promesas, timeoutMs) {
+            return new Promise(function(resolve) {
+                if (!promesas || promesas.length === 0) { resolve(null); return; }
+                let resuelto = false;
+                let pendientes = promesas.length;
+                const tId = setTimeout(function() {
+                    if (!resuelto) { resuelto = true; resolve(null); }
+                }, timeoutMs || 5000);
+
+                promesas.forEach(function(p) {
+                    Promise.resolve(p).then(function(im) {
+                        if (!resuelto && im && im.naturalWidth > 0) {
+                            resuelto = true;
+                            clearTimeout(tId);
+                            resolve(im);
+                            return;
+                        }
+                        pendientes--;
+                        if (!resuelto && pendientes <= 0) {
+                            resuelto = true;
+                            clearTimeout(tId);
+                            resolve(null);
+                        }
+                    }).catch(function() {
+                        pendientes--;
+                        if (!resuelto && pendientes <= 0) {
+                            resuelto = true;
+                            clearTimeout(tId);
+                            resolve(null);
+                        }
+                    });
+                });
+            });
+        };
 
         window.extraerDatosRealesResenaAbiertaV308 = function() {
             const modal = document.getElementById('modalDetalleResenaGrandeV13');
@@ -71004,18 +71112,41 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
             let avatarElDom = null;
             let portadaElDom = null;
             imgs.forEach(function(im) {
+                const srcVal = im.currentSrc || im.src || im.getAttribute('src') || '';
+                if (!srcVal) return;
                 const cs = window.getComputedStyle(im);
-                if (cs.borderRadius === '50%' || (im.offsetWidth > 0 && im.offsetWidth < 65)) {
-                    if (!avatarSrc && im.src) { avatarSrc = im.src; avatarElDom = im; }
-                } else if (!portadaSrc && im.src) {
-                    portadaSrc = im.src; portadaElDom = im;
+                const esAvatar = cs.borderRadius === '50%' ||
+                    (im.offsetWidth > 0 && im.offsetWidth < 65) ||
+                    /avatar|firebasestorage/i.test(srcVal);
+                if (esAvatar) {
+                    if (!avatarSrc) { avatarSrc = srcVal; avatarElDom = im; }
+                } else {
+                    if (!portadaSrc) { portadaSrc = srcVal; portadaElDom = im; }
                 }
             });
 
-            const esMia = /\bMI\s+CR[ÍI]TICA\b/i.test(modal.textContent || '');
-            if (!avatarSrc && esMia) {
-                const avPerfil = document.getElementById('profileAvatarImg');
-                avatarSrc = (avPerfil && avPerfil.src && avPerfil.style.display !== 'none') ? avPerfil.src : (window._miAvatarUrlPersistenteV168 || '');
+            // Respaldo de portada desde el fondo del modal o desde el catálogo en memoria
+            if (!portadaSrc) {
+                const divBg = Array.from(modal.querySelectorAll('div')).find(function(d) {
+                    return /url\(/i.test(d.style.backgroundImage || '');
+                });
+                if (divBg) {
+                    const mBg = (divBg.style.backgroundImage || '').match(/url\(\s*['"]?([^'")]+)['"]?\s*\)/i);
+                    if (mBg && mBg[1]) portadaSrc = mBg[1];
+                }
+            }
+            const idCanon = modal.getAttribute('data-canonical-game-id') || modal.getAttribute('data-id-juego') || '';
+            if (!portadaSrc && idCanon) {
+                const jRef = (window.juegosCargados && (window.juegosCargados[idCanon] || window.juegosCargados[Number(idCanon)])) ||
+                             (window.miColeccionActiva && (window.miColeccionActiva[idCanon] || window.miColeccionActiva[Number(idCanon)])) || null;
+                if (jRef) {
+                    const rawC = jRef.caratulaUrl || (jRef.cover && (jRef.cover.url || jRef.cover.image_id)) || jRef.caratula || '';
+                    if (rawC) {
+                        portadaSrc = /^https?:|^data:/i.test(rawC)
+                            ? rawC
+                            : ('https://images.igdb.com/igdb/image/upload/t_cover_big/' + String(rawC).replace(/^.*\/([a-z0-9_]+)\.(jpg|png|webp).*$/i, '$1') + '.jpg');
+                    }
+                }
             }
 
             const tituloJuego = modal.getAttribute('data-canonical-game-title') ||
@@ -71069,6 +71200,20 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
                 username = window._miUsernameReal;
             }
 
+            const esMia = /\bMI\s+CR[ÍI]TICA\b/i.test(modal.textContent || '') ||
+                          Boolean(window._miUsernameReal && username.toLowerCase() === String(window._miUsernameReal).toLowerCase());
+
+            if (!avatarSrc && esMia) {
+                const avPerfil = document.getElementById('profileAvatarImg');
+                avatarSrc = (avPerfil && avPerfil.src && avPerfil.style.display !== 'none')
+                    ? avPerfil.src
+                    : (window._miAvatarUrlPersistenteV168 || window._miAvatarCacheEstableV185 || '');
+                if (!avatarSrc) {
+                    try { avatarSrc = localStorage.getItem('checkpoint_avatar') || ''; } catch (e) {}
+                }
+                if (avPerfil && avPerfil.src === avatarSrc) avatarElDom = avPerfil;
+            }
+
             let numLikes = 0;
             const btnLikeModal = modal.querySelector('.btn-like-suelto-v71, button[onclick*="toggleLikeResena"]') ||
                 Array.from(modal.querySelectorAll('button')).find(function(b) {
@@ -71102,389 +71247,450 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
                 fechaTxt: fechaTxt,
                 numLikes: numLikes,
                 esMia: esMia,
-                firma: [tituloJuego, notaTexto, username, fechaTxt, numLikes, portadaSrc.slice(-30), avatarSrc.slice(-24)].join('|')
+                claveRapida: [tituloJuego, notaTexto, username, fechaTxt, numLikes, portadaSrc.slice(-28), avatarSrc.slice(-24)].join('|')
             };
         };
 
-        window.cargarImgLimpiaCanvasV858 = async function(url, w, h, domEl, esAvatarMio) {
+        window.cargarImgRapidaCorsV860 = async function(url, w, h, domEl) {
             if (!url) return null;
             const key = String(url) + '|' + w + 'x' + h;
-            if (window._cacheImgCanvasResenaV858[key]) {
-                return window._cacheImgCanvasResenaV858[key];
+            if (window._cacheImgCanvasResenaV860[key]) {
+                return window._cacheImgCanvasResenaV860[key];
             }
 
-            const cargarEnImg = function(srcData) {
+            // 1. Prueba instantánea (0 ms) si el <img> del DOM ya está limpio para canvas
+            if (domEl && domEl.complete && domEl.naturalWidth > 0) {
+                try {
+                    const tc = document.createElement('canvas');
+                    tc.width = 2; tc.height = 2;
+                    const tctx = tc.getContext('2d');
+                    tctx.drawImage(domEl, 0, 0, 2, 2);
+                    tctx.getImageData(0, 0, 1, 1);
+                    window._cacheImgCanvasResenaV860[key] = domEl;
+                    return domEl;
+                } catch (e) {}
+            }
+
+            const cargarImg = function(srcUrl, usarCors) {
                 return new Promise(function(resolve) {
-                    if (!srcData) { resolve(null); return; }
+                    if (!srcUrl) { resolve(null); return; }
                     const im = new Image();
-                    if (!/^data:|^blob:/i.test(srcData)) im.crossOrigin = 'anonymous';
+                    if (usarCors && !/^data:|^blob:/i.test(srcUrl)) im.crossOrigin = 'anonymous';
                     im.onload = function() { resolve(im.naturalWidth > 0 ? im : null); };
                     im.onerror = function() { resolve(null); };
-                    im.src = srcData;
+                    im.src = srcUrl;
                 });
             };
 
             let imFinal = null;
             if (/^data:|^blob:/i.test(url)) {
-                imFinal = await cargarEnImg(url);
+                imFinal = await conTimeoutResenaV860(cargarImg(url, false), 1500);
             } else {
-                // 1º Intento directo con CORS (súper rápido ~30ms si el servidor lo permite)
-                imFinal = await cargarEnImg(url);
-                // 2º Respaldo con el conversor seguro de la app
-                if (!imFinal && typeof window.convertirImagenADataUrlRecortadaV53 === 'function') {
-                    try {
-                        const dataUrl = await window.convertirImagenADataUrlRecortadaV53(url, w, h, domEl, esAvatarMio);
-                        if (dataUrl) imFinal = await cargarEnImg(dataUrl);
-                    } catch (e) {}
+                // 2. Probar primero con tu conversor oficial en base64 (sin errores CORS ni 404 en consola)
+                if (typeof window.convertirImagenADataUrlRecortadaV53 === 'function') {
+                    imFinal = await conTimeoutResenaV860(
+                        Promise.resolve(window.convertirImagenADataUrlRecortadaV53(url, w, h, domEl))
+                            .then(function(b64) { return b64 ? cargarImg(b64, false) : null; })
+                            .catch(function() { return null; }),
+                        4500
+                    );
+                }
+
+                // 3. Respaldo único y limpio con wsrv.nl solo si el conversor no devolvió nada
+                if (!imFinal) {
+                    imFinal = await conTimeoutResenaV860(
+                        cargarImg('https://wsrv.nl/?url=' + encodeURIComponent(url) + '&w=' + w + '&output=jpg', true),
+                        3000
+                    );
                 }
             }
 
-            if (imFinal) window._cacheImgCanvasResenaV858[key] = imFinal;
+            if (imFinal) window._cacheImgCanvasResenaV860[key] = imFinal;
             return imFinal;
         };
 
-        window.generarArchivoPngResenaV858 = async function(datos) {
+        window.canvasAArchivoPngV860 = async function(canvas, nombreArchivo) {
+            const blobDesdeToBlob = await new Promise(function(resolve) {
+                try {
+                    if (typeof canvas.toBlob === 'function') {
+                        canvas.toBlob(function(b) { resolve(b || null); }, 'image/png', 0.96);
+                    } else {
+                        resolve(null);
+                    }
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+
+            let blobFinal = blobDesdeToBlob;
+            if (!blobFinal) {
+                try {
+                    const dataUrl = canvas.toDataURL('image/png');
+                    const partes = dataUrl.split(',');
+                    const bin = atob(partes[1]);
+                    const arr = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                    blobFinal = new Blob([arr], { type: 'image/png' });
+                } catch (e) {
+                    return null;
+                }
+            }
+            if (!blobFinal) return null;
+
+            try {
+                return new File([blobFinal], nombreArchivo, { type: 'image/png' });
+            } catch (e) {
+                blobFinal.name = nombreArchivo;
+                return blobFinal;
+            }
+        };
+
+        window.generarArchivoPngResenaV860 = async function(datos) {
             if (!datos) return null;
 
             const [imgPortada, imgAvatar] = await Promise.all([
-                window.cargarImgLimpiaCanvasV858(datos.portadaSrc, 420, 560, datos.portadaElDom, false),
-                window.cargarImgLimpiaCanvasV858(datos.avatarSrc, 180, 180, datos.avatarElDom, datos.esMia)
+                window.cargarImgRapidaCorsV860(datos.portadaSrc, 420, 560, datos.portadaElDom),
+                window.cargarImgRapidaCorsV860(datos.avatarSrc, 180, 180, datos.avatarElDom)
             ]);
 
             if (document.fonts && document.fonts.ready) {
-                try { await document.fonts.ready; } catch (e) {}
+                await conTimeoutResenaV860(document.fonts.ready, 250);
             }
 
-            const W = 400;
-            const PX = 28;
-            const MAX_TEXT_W = W - PX * 2;
-            const SCALE = 2.5;
+            const dibujarTarjeta = function(portadaIm, avatarIm) {
+                const W = 400;
+                const PX = 28;
+                const MAX_TEXT_W = W - PX * 2;
+                const SCALE = 2.5;
 
-            // Medir líneas del título antes de fijar la altura exacta de la tarjeta rectangular
-            const tmpC = document.createElement('canvas');
-            const tmpCtx = tmpC.getContext('2d');
-            tmpCtx.font = '800 21px "Cinzel", serif';
-            const palabras = String(datos.tituloJuego || 'VIDEOJUEGO').toUpperCase().split(/\s+/).filter(Boolean);
-            const lineasTitulo = [];
-            let lineaAct = '';
-            palabras.forEach(function(pal) {
-                const prueba = lineaAct ? (lineaAct + ' ' + pal) : pal;
-                if (tmpCtx.measureText(prueba).width <= MAX_TEXT_W - 8) {
-                    lineaAct = prueba;
-                } else {
-                    if (lineaAct) lineasTitulo.push(lineaAct);
-                    lineaAct = pal;
+                const tmpC = document.createElement('canvas');
+                const tmpCtx = tmpC.getContext('2d');
+                tmpCtx.font = '800 21px "Cinzel", serif';
+                const palabras = String(datos.tituloJuego || 'VIDEOJUEGO').toUpperCase().split(/\s+/).filter(Boolean);
+                const lineasTitulo = [];
+                let lineaAct = '';
+                palabras.forEach(function(pal) {
+                    const prueba = lineaAct ? (lineaAct + ' ' + pal) : pal;
+                    if (tmpCtx.measureText(prueba).width <= MAX_TEXT_W - 8) {
+                        lineaAct = prueba;
+                    } else {
+                        if (lineaAct) lineasTitulo.push(lineaAct);
+                        lineaAct = pal;
+                    }
+                });
+                if (lineaAct) lineasTitulo.push(lineaAct);
+                if (lineasTitulo.length > 3) {
+                    lineasTitulo.length = 3;
+                    lineasTitulo[2] = lineasTitulo[2].replace(/\s+\S*$/, '') + '…';
                 }
-            });
-            if (lineaAct) lineasTitulo.push(lineaAct);
-            if (lineasTitulo.length > 3) {
-                lineasTitulo.length = 3;
-                lineasTitulo[2] = lineasTitulo[2].replace(/\s+\S*$/, '') + '…';
-            }
 
-            const yPortada = 60;
-            const wPortada = 160;
-            const hPortada = 214;
-            const yTituloStart = yPortada + hPortada + 32;
-            const altoTitulo = lineasTitulo.length * 27;
-            const yRating = yTituloStart + altoTitulo + 30;
-            const yEstrellas = yRating + 38;
-            const yDiv1 = yEstrellas + 30;
-            const yUsuarioCentro = yDiv1 + 46;
-            const yDiv2 = yUsuarioCentro + 46;
-            const yFooter = yDiv2 + 27;
-            const H = yFooter + 24;
+                const yPortada = 60;
+                const wPortada = 160;
+                const hPortada = 214;
+                const yTituloStart = yPortada + hPortada + 32;
+                const altoTitulo = lineasTitulo.length * 27;
+                const yRating = yTituloStart + altoTitulo + 30;
+                const yEstrellas = yRating + 38;
+                const yDiv1 = yEstrellas + 30;
+                const yUsuarioCentro = yDiv1 + 46;
+                const yDiv2 = yUsuarioCentro + 46;
+                const yFooter = yDiv2 + 27;
+                const H = yFooter + 24;
 
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(W * SCALE);
-            canvas.height = Math.round(H * SCALE);
-            const ctx = canvas.getContext('2d');
-            ctx.scale(SCALE, SCALE);
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(W * SCALE);
+                canvas.height = Math.round(H * SCALE);
+                const ctx = canvas.getContext('2d');
+                ctx.scale(SCALE, SCALE);
 
-            const drawCover = function(im, x, y, w, h) {
-                const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight);
-                const dw = im.naturalWidth * sc;
-                const dh = im.naturalHeight * sc;
-                ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
-            };
+                const drawCover = function(im, x, y, w, h) {
+                    const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+                    const dw = im.naturalWidth * sc;
+                    const dh = im.naturalHeight * sc;
+                    ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+                };
 
-            const trazarRectRedondeado = function(x, y, w, h, r) {
-                ctx.beginPath();
-                ctx.moveTo(x + r, y);
-                ctx.lineTo(x + w - r, y);
-                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-                ctx.lineTo(x + w, y + h - r);
-                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-                ctx.lineTo(x + r, y + h);
-                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-                ctx.lineTo(x, y + r);
-                ctx.quadraticCurveTo(x, y, x + r, y);
-                ctx.closePath();
-            };
+                const trazarRectRedondeado = function(x, y, w, h, r) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + r, y);
+                    ctx.lineTo(x + w - r, y);
+                    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                    ctx.lineTo(x + w, y + h - r);
+                    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                    ctx.lineTo(x + r, y + h);
+                    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                    ctx.lineTo(x, y + r);
+                    ctx.quadraticCurveTo(x, y, x + r, y);
+                    ctx.closePath();
+                };
 
-            // 1. Fondo rectangular completo con portada difuminada + velo cálido limpio
-            ctx.fillStyle = '#faf8f5';
-            ctx.fillRect(0, 0, W, H);
-            if (imgPortada) {
-                ctx.save();
-                try { ctx.filter = 'blur(22px) saturate(1.25)'; } catch (e) {}
-                drawCover(imgPortada, -30, -30, W + 60, H + 60);
-                ctx.restore();
-            }
-            const gradBg = ctx.createLinearGradient(0, 0, 0, H);
-            gradBg.addColorStop(0, 'rgba(255, 255, 255, 0.80)');
-            gradBg.addColorStop(0.55, 'rgba(250, 248, 245, 0.90)');
-            gradBg.addColorStop(1, 'rgba(250, 248, 245, 0.96)');
-            ctx.fillStyle = gradBg;
-            ctx.fillRect(0, 0, W, H);
-
-            // 2. Cabecera "CRÍTICA EN CHECKPOINT"
-            ctx.save();
-            ctx.fillStyle = '#64748b';
-            ctx.font = '800 11px "Outfit", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            const hdrTxt = 'CRÍTICA EN CHECKPOINT'.split('').join('\u200A');
-            ctx.fillText(hdrTxt, W / 2, 34);
-            ctx.restore();
-
-            // 3. Portada centrada
-            if (imgPortada) {
-                const xP = (W - wPortada) / 2;
-                ctx.save();
-                trazarRectRedondeado(xP, yPortada, wPortada, hPortada, 14);
-                ctx.clip();
-                drawCover(imgPortada, xP, yPortada, wPortada, hPortada);
-                ctx.restore();
-
-                ctx.save();
-                trazarRectRedondeado(xP, yPortada, wPortada, hPortada, 14);
-                ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-                ctx.restore();
-            }
-
-            // 4. Título del juego
-            ctx.save();
-            ctx.fillStyle = '#1e293b';
-            ctx.font = '800 21px "Cinzel", serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            lineasTitulo.forEach(function(lin, idx) {
-                ctx.fillText(lin, W / 2, yTituloStart + idx * 27);
-            });
-            ctx.restore();
-
-            // 5. Bloque de nota (/ 10 PUNTOS + calificación) centrado
-            ctx.save();
-            ctx.font = '900 44px "Cinzel", serif';
-            const wNota = ctx.measureText(datos.notaTexto).width;
-            ctx.font = '800 12px "Outfit", sans-serif';
-            const wSub1 = ctx.measureText('/ 10 PUNTOS').width;
-            const wSub2 = ctx.measureText(datos.etiquetaCalif).width;
-            const wDer = Math.max(wSub1, wSub2);
-            const gapRating = 11;
-            const xStartR = (W - (wNota + gapRating + wDer)) / 2;
-
-            ctx.font = '900 44px "Cinzel", serif';
-            ctx.fillStyle = datos.colorNota;
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(datos.notaTexto, xStartR, yRating + 2);
-
-            ctx.font = '800 12px "Outfit", sans-serif';
-            ctx.fillStyle = '#1e293b';
-            ctx.fillText('/ 10 PUNTOS', xStartR + wNota + gapRating, yRating - 7);
-            ctx.fillStyle = datos.colorNota;
-            ctx.fillText(datos.etiquetaCalif, xStartR + wNota + gapRating, yRating + 9);
-            ctx.restore();
-
-            // 6. Fila de 10 estrellas vectoriales
-            const dibujarEstrella = function(cx, cy, rOut, rIn, color) {
-                ctx.save();
-                ctx.beginPath();
-                for (let p = 0; p < 10; p++) {
-                    const ang = (Math.PI / 5) * p - Math.PI / 2;
-                    const rad = (p % 2 === 0) ? rOut : rIn;
-                    const px = cx + Math.cos(ang) * rad;
-                    const py = cy + Math.sin(ang) * rad;
-                    if (p === 0) ctx.moveTo(px, py);
-                    else ctx.lineTo(px, py);
+                // 1. Fondo rectangular completo con portada difuminada
+                ctx.fillStyle = '#faf8f5';
+                ctx.fillRect(0, 0, W, H);
+                if (portadaIm) {
+                    ctx.save();
+                    try { ctx.filter = 'blur(22px) saturate(1.25)'; } catch (e) {}
+                    drawCover(portadaIm, -30, -30, W + 60, H + 60);
+                    ctx.restore();
                 }
-                ctx.closePath();
-                ctx.fillStyle = color;
-                ctx.fill();
-                ctx.restore();
-            };
+                const gradBg = ctx.createLinearGradient(0, 0, 0, H);
+                gradBg.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
+                gradBg.addColorStop(0.55, 'rgba(250, 248, 245, 0.88)');
+                gradBg.addColorStop(1, 'rgba(250, 248, 245, 0.95)');
+                ctx.fillStyle = gradBg;
+                ctx.fillRect(0, 0, W, H);
 
-            const pasoEst = 26;
-            const xIniEst = (W - pasoEst * 9) / 2;
-            for (let i = 0; i < 10; i++) {
-                const act = (i < datos.estrellasActivas);
-                dibujarEstrella(xIniEst + i * pasoEst, yEstrellas, act ? 9.5 : 8.5, act ? 4.3 : 3.9, act ? datos.colorNota : 'rgba(15, 23, 42, 0.18)');
-            }
-
-            // 7. Divisor superior
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.10)';
-            ctx.fillRect(PX, yDiv1, MAX_TEXT_W, 1);
-
-            // 8. Fila de Usuario + Fecha (grande y clara) + Likes en gris (#64748b)
-            const rAv = 27;
-            const cxAv = PX + rAv;
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(cxAv, yUsuarioCentro, rAv, 0, Math.PI * 2);
-            ctx.closePath();
-            ctx.clip();
-            if (imgAvatar) {
-                drawCover(imgAvatar, cxAv - rAv, yUsuarioCentro - rAv, rAv * 2, rAv * 2);
-            } else {
-                ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
-                ctx.fillRect(cxAv - rAv, yUsuarioCentro - rAv, rAv * 2, rAv * 2);
-                ctx.fillStyle = '#065f46';
-                ctx.font = '800 22px "Outfit", sans-serif';
+                // 2. Cabecera
+                ctx.save();
+                ctx.fillStyle = '#64748b';
+                ctx.font = '800 11px "Outfit", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(String(datos.username || 'J').charAt(0).toUpperCase(), cxAv, yUsuarioCentro + 1);
-            }
-            ctx.restore();
+                ctx.fillText('CRÍTICA EN CHECKPOINT'.split('').join('\u200A'), W / 2, 34);
+                ctx.restore();
 
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(cxAv, yUsuarioCentro, rAv, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-            ctx.restore();
+                // 3. Portada centrada
+                if (portadaIm) {
+                    const xP = (W - wPortada) / 2;
+                    ctx.save();
+                    trazarRectRedondeado(xP, yPortada, wPortada, hPortada, 14);
+                    ctx.clip();
+                    drawCover(portadaIm, xP, yPortada, wPortada, hPortada);
+                    ctx.restore();
 
-            // Píldora de Likes en gris a la derecha
-            const txtLikes = String(Number(datos.numLikes || 0));
-            ctx.save();
-            ctx.font = '700 15px "Outfit", sans-serif';
-            const wNumLikes = ctx.measureText(txtLikes).width;
-            const wPill = 12 + 16 + 6 + wNumLikes + 13;
-            const hPill = 32;
-            const xPill = W - PX - wPill;
-            const yPill = yUsuarioCentro - hPill / 2;
+                    ctx.save();
+                    trazarRectRedondeado(xP, yPortada, wPortada, hPortada, 14);
+                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.12)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.restore();
+                }
 
-            trazarRectRedondeado(xPill, yPill, wPill, hPill, 16);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.06)';
-            ctx.fill();
+                // 4. Título
+                ctx.save();
+                ctx.fillStyle = '#1e293b';
+                ctx.font = '800 21px "Cinzel", serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                lineasTitulo.forEach(function(lin, idx) {
+                    ctx.fillText(lin, W / 2, yTituloStart + idx * 27);
+                });
+                ctx.restore();
 
-            // Corazón vectorial gris (#64748b)
-            const hx = xPill + 12 + 8;
-            const hy = yUsuarioCentro + 1;
-            ctx.beginPath();
-            ctx.moveTo(hx, hy + 5.6);
-            ctx.bezierCurveTo(hx - 7.8, hy + 0.6, hx - 8.2, hy - 5.6, hx - 3.8, hy - 6.0);
-            ctx.bezierCurveTo(hx - 1.4, hy - 6.2, hx - 0.3, hy - 4.4, hx, hy - 3.3);
-            ctx.bezierCurveTo(hx + 0.3, hy - 4.4, hx + 1.4, hy - 6.2, hx + 3.8, hy - 6.0);
-            ctx.bezierCurveTo(hx + 8.2, hy - 5.6, hx + 7.8, hy + 0.6, hx, hy + 5.6);
-            ctx.closePath();
-            ctx.fillStyle = '#64748b';
-            ctx.fill();
+                // 5. Nota (/ 10 PUNTOS + calificación)
+                ctx.save();
+                ctx.font = '900 44px "Cinzel", serif';
+                const wNota = ctx.measureText(datos.notaTexto).width;
+                ctx.font = '800 12px "Outfit", sans-serif';
+                const wDer = Math.max(ctx.measureText('/ 10 PUNTOS').width, ctx.measureText(datos.etiquetaCalif).width);
+                const gapRating = 11;
+                const xStartR = (W - (wNota + gapRating + wDer)) / 2;
 
-            ctx.fillStyle = '#64748b';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(txtLikes, xPill + 12 + 16 + 6, yUsuarioCentro + 1);
-            ctx.restore();
+                ctx.font = '900 44px "Cinzel", serif';
+                ctx.fillStyle = datos.colorNota;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(datos.notaTexto, xStartR, yRating + 2);
 
-            // Nombre de usuario y fecha aprovechando el espacio
-            const xUserTxt = cxAv + rAv + 14;
-            const maxUserW = Math.max(80, xPill - xUserTxt - 10);
-            ctx.save();
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'middle';
-            ctx.font = '800 19px "Outfit", sans-serif';
-            let nomMostrar = String(datos.username || 'Jugador');
-            while (nomMostrar.length > 3 && ctx.measureText(nomMostrar).width > maxUserW) {
-                nomMostrar = nomMostrar.slice(0, -2) + '…';
-            }
-            ctx.fillStyle = '#1e293b';
-            ctx.fillText(nomMostrar, xUserTxt, datos.fechaTxt ? (yUsuarioCentro - 9) : yUsuarioCentro);
-            if (datos.fechaTxt) {
-                ctx.font = '500 13.5px "Outfit", sans-serif';
+                ctx.font = '800 12px "Outfit", sans-serif';
+                ctx.fillStyle = '#1e293b';
+                ctx.fillText('/ 10 PUNTOS', xStartR + wNota + gapRating, yRating - 7);
+                ctx.fillStyle = datos.colorNota;
+                ctx.fillText(datos.etiquetaCalif, xStartR + wNota + gapRating, yRating + 9);
+                ctx.restore();
+
+                // 6. Estrellas
+                const dibujarEstrella = function(cx, cy, rOut, rIn, color) {
+                    ctx.save();
+                    ctx.beginPath();
+                    for (let p = 0; p < 10; p++) {
+                        const ang = (Math.PI / 5) * p - Math.PI / 2;
+                        const rad = (p % 2 === 0) ? rOut : rIn;
+                        const px = cx + Math.cos(ang) * rad;
+                        const py = cy + Math.sin(ang) * rad;
+                        if (p === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                    ctx.restore();
+                };
+
+                const pasoEst = 26;
+                const xIniEst = (W - pasoEst * 9) / 2;
+                for (let i = 0; i < 10; i++) {
+                    const act = (i < datos.estrellasActivas);
+                    dibujarEstrella(xIniEst + i * pasoEst, yEstrellas, act ? 9.5 : 8.5, act ? 4.3 : 3.9, act ? datos.colorNota : 'rgba(15, 23, 42, 0.18)');
+                }
+
+                // 7. Separador
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.10)';
+                ctx.fillRect(PX, yDiv1, MAX_TEXT_W, 1);
+
+                // 8. Avatar + Usuario + Fecha + Likes sutiles SIN marco (corazón solo en gris suave)
+                const rAv = 27;
+                const cxAv = PX + rAv;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cxAv, yUsuarioCentro, rAv, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                if (avatarIm) {
+                    drawCover(avatarIm, cxAv - rAv, yUsuarioCentro - rAv, rAv * 2, rAv * 2);
+                } else {
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                    ctx.fillRect(cxAv - rAv, yUsuarioCentro - rAv, rAv * 2, rAv * 2);
+                    ctx.fillStyle = '#065f46';
+                    ctx.font = '800 22px "Outfit", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(String(datos.username || 'J').charAt(0).toUpperCase(), cxAv, yUsuarioCentro + 1);
+                }
+                ctx.restore();
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cxAv, yUsuarioCentro, rAv, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+
+                // Likes sutiles sin marco ni cápsula
+                const txtLikes = String(Number(datos.numLikes || 0));
+                ctx.save();
+                ctx.font = '500 13px "Outfit", sans-serif';
+                const wNumLikes = ctx.measureText(txtLikes).width;
+                ctx.fillStyle = '#94a3b8';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(txtLikes, W - PX, yUsuarioCentro + 1);
+
+                const hx = W - PX - wNumLikes - 11;
+                const hy = yUsuarioCentro + 1;
+                ctx.beginPath();
+                ctx.moveTo(hx, hy + 4.3);
+                ctx.bezierCurveTo(hx - 6.0, hy + 0.5, hx - 6.3, hy - 4.3, hx - 2.9, hy - 4.6);
+                ctx.bezierCurveTo(hx - 1.1, hy - 4.8, hx - 0.2, hy - 3.4, hx, hy - 2.5);
+                ctx.bezierCurveTo(hx + 0.2, hy - 3.4, hx + 1.1, hy - 4.8, hx + 2.9, hy - 4.6);
+                ctx.bezierCurveTo(hx + 6.3, hy - 4.3, hx + 6.0, hy + 0.5, hx, hy + 4.3);
+                ctx.closePath();
+                ctx.fillStyle = '#94a3b8';
+                ctx.fill();
+                ctx.restore();
+
+                // Usuario y fecha
+                const xUserTxt = cxAv + rAv + 14;
+                const maxUserW = Math.max(90, (hx - 16) - xUserTxt);
+                ctx.save();
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.font = '800 19px "Outfit", sans-serif';
+                let nomMostrar = String(datos.username || 'Jugador');
+                while (nomMostrar.length > 3 && ctx.measureText(nomMostrar).width > maxUserW) {
+                    nomMostrar = nomMostrar.slice(0, -2) + '…';
+                }
+                ctx.fillStyle = '#1e293b';
+                ctx.fillText(nomMostrar, xUserTxt, datos.fechaTxt ? (yUsuarioCentro - 9) : yUsuarioCentro);
+                if (datos.fechaTxt) {
+                    ctx.font = '500 13.5px "Outfit", sans-serif';
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText(datos.fechaTxt, xUserTxt, yUsuarioCentro + 13);
+                }
+                ctx.restore();
+
+                // 9. Pie
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.10)';
+                ctx.fillRect(PX, yDiv2, MAX_TEXT_W, 1);
+
+                ctx.save();
+                ctx.textBaseline = 'middle';
+                ctx.font = '800 12.5px "Cinzel", serif';
+                ctx.fillStyle = '#059669';
+                ctx.textAlign = 'left';
+                ctx.fillText('C H E C K P O I N T', PX, yFooter);
+
+                ctx.font = '600 10.5px "Outfit", sans-serif';
                 ctx.fillStyle = '#64748b';
-                ctx.fillText(datos.fechaTxt, xUserTxt, yUsuarioCentro + 13);
+                ctx.textAlign = 'right';
+                ctx.fillText('TUS JUEGOS, TUS HISTORIAS', W - PX, yFooter);
+                ctx.restore();
+
+                return canvas;
+            };
+
+            const nombreArchivo = 'critica-' + limpiarSlugResenaV860(datos.tituloJuego) + '.png';
+            let archivo = await window.canvasAArchivoPngV860(dibujarTarjeta(imgPortada, imgAvatar), nombreArchivo);
+            let completo = (!datos.portadaSrc || Boolean(imgPortada)) && (!datos.avatarSrc || Boolean(imgAvatar));
+            if (!archivo) {
+                archivo = await window.canvasAArchivoPngV860(dibujarTarjeta(null, null), nombreArchivo);
+                completo = false;
             }
-            ctx.restore();
-
-            // 9. Divisor inferior y Pie
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.10)';
-            ctx.fillRect(PX, yDiv2, MAX_TEXT_W, 1);
-
-            ctx.save();
-            ctx.textBaseline = 'middle';
-            ctx.font = '800 12.5px "Cinzel", serif';
-            ctx.fillStyle = '#059669';
-            ctx.textAlign = 'left';
-            ctx.fillText('C H E C K P O I N T', PX, yFooter);
-
-            ctx.font = '600 10.5px "Outfit", sans-serif';
-            ctx.fillStyle = '#64748b';
-            ctx.textAlign = 'right';
-            ctx.fillText('TUS JUEGOS, TUS HISTORIAS', W - PX, yFooter);
-            ctx.restore();
-
-            const blobPng = await new Promise(function(resBlob) {
-                canvas.toBlob(function(b) { resBlob(b || null); }, 'image/png', 0.96);
-            });
-            if (!blobPng) return null;
-
-            const slugJuego = normStr(datos.tituloJuego).slice(0, 24) || 'juego';
-            return new File([blobPng], 'critica-' + slugJuego + '.png', { type: 'image/png' });
+            return archivo ? { archivo: archivo, completo: completo } : null;
         };
 
-        window.pregenerarPngResenaInstantaneoV858 = function() {
+        window.pregenerarPngResenaInstantaneoV860 = function() {
             const datos = window.extraerDatosRealesResenaAbiertaV308();
-            if (!datos) return null;
-            if (window._pngFilePreGeneradoResenaV858 && window._pngFirmaResenaV858 === datos.firma) {
-                return Promise.resolve(window._pngFilePreGeneradoResenaV858);
+            if (!datos) return Promise.resolve(null);
+            if (window._pngFilePreGeneradoResenaV860 && window._pngClaveResenaV860 === datos.claveRapida) {
+                return Promise.resolve(window._pngFilePreGeneradoResenaV860);
             }
-            if (window._promesaPregenResenaV858 && window._firmaEnCursoResenaV858 === datos.firma) {
-                return window._promesaPregenResenaV858;
+            if (window._promesaPregenResenaV860 && window._claveEnCursoResenaV860 === datos.claveRapida) {
+                return window._promesaPregenResenaV860;
             }
-            const firmaObj = datos.firma;
-            window._firmaEnCursoResenaV858 = firmaObj;
-            window._promesaPregenResenaV858 = window.generarArchivoPngResenaV858(datos).then(function(archivo) {
-                if (archivo) {
-                    window._pngFilePreGeneradoResenaV858 = archivo;
-                    window._pngFirmaResenaV858 = firmaObj;
+            const claveObj = datos.claveRapida;
+            window._claveEnCursoResenaV860 = claveObj;
+            window._promesaPregenResenaV860 = window.generarArchivoPngResenaV860(datos).then(function(res) {
+                window._claveEnCursoResenaV860 = '';
+                if (res && res.archivo) {
+                    // Solo cachear definitivamente si cargaron portada y avatar
+                    if (res.completo) {
+                        window._pngFilePreGeneradoResenaV860 = res.archivo;
+                        window._pngClaveResenaV860 = claveObj;
+                    }
+                    return res.archivo;
                 }
-                window._firmaEnCursoResenaV858 = '';
-                return archivo;
+                return null;
             }).catch(function() {
-                window._firmaEnCursoResenaV858 = '';
+                window._claveEnCursoResenaV860 = '';
                 return null;
             });
-            return window._promesaPregenResenaV858;
+            return window._promesaPregenResenaV860;
         };
 
-        // Pregenerar en el instante 0 al abrir cualquier crítica o al cambiar el like
-        if (typeof window.prepararVistaDetalleResenaActivaV308 === 'function' && !window.prepararVistaDetalleResenaActivaV308._hookPregenV858) {
-            const _origPrepResV858 = window.prepararVistaDetalleResenaActivaV308;
-            window.prepararVistaDetalleResenaActivaV308 = function() {
-                const r = _origPrepResV858.apply(this, arguments);
-                requestAnimationFrame(window.pregenerarPngResenaInstantaneoV858);
-                return r;
-            };
-            window.prepararVistaDetalleResenaActivaV308._hookPregenV858 = true;
-        }
-        document.addEventListener('click', function(ev) {
-            const t = ev.target;
-            if (!t || !t.closest) return;
-            if (t.closest('#btnTresPuntosResenaModalV18')) {
-                window.pregenerarPngResenaInstantaneoV858();
-            } else if (t.closest('#modalDetalleResenaGrandeV13 .btn-like-suelto-v71')) {
-                setTimeout(window.pregenerarPngResenaInstantaneoV858, 90);
-            }
-        }, true);
+        // Pregenerar automáticamente al abrir la crítica o al tocar cualquier botón dentro de ella
+        (function conectarPregenAutomaticoModalResenaV860() {
+            if (window._obsPregenModalResenaV860) return;
+            window._obsPregenModalResenaV860 = true;
 
-        // Panel de compartir en redes (aparece solo si el navegador bloqueó el share directo o en PC)
-        window.abrirMenuCompartirResenaV858 = function(archivo, datos) {
-            const prev = document.getElementById('modalCompartirResenaV858');
+            const intentarEnganchar = function() {
+                const mod = document.getElementById('modalDetalleResenaGrandeV13');
+                if (!mod || mod._obsPregenConectadoV860 || typeof MutationObserver === 'undefined') return;
+                mod._obsPregenConectadoV860 = true;
+                new MutationObserver(function() {
+                    if (!mod.classList.contains('hidden') && window.getComputedStyle(mod).display !== 'none') {
+                        setTimeout(window.pregenerarPngResenaInstantaneoV860, 140);
+                        setTimeout(window.pregenerarPngResenaInstantaneoV860, 650);
+                    }
+                }).observe(mod, { attributes: true, attributeFilter: ['class', 'style'], childList: true });
+            };
+            intentarEnganchar();
+            setTimeout(intentarEnganchar, 800);
+
+            document.addEventListener('pointerdown', function(ev) {
+                const t = ev.target;
+                if (!t || !t.closest) return;
+                const mod = document.getElementById('modalDetalleResenaGrandeV13');
+                if (mod && mod.contains(t) && t.closest('button')) {
+                    window.pregenerarPngResenaInstantaneoV860();
+                }
+            }, true);
+        })();
+
+        // Menú visual de compartir en redes (respaldo sin descargas automáticas)
+        window.abrirMenuCompartirResenaV860 = function(archivo, datos) {
+            const prev = document.getElementById('modalCompartirResenaV860');
             if (prev) prev.remove();
 
             const urlPreview = URL.createObjectURL(archivo);
@@ -71492,7 +71698,7 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
             const textoUrl = encodeURIComponent(tituloShare + ' ' + window.location.href);
 
             const overlay = document.createElement('div');
-            overlay.id = 'modalCompartirResenaV858';
+            overlay.id = 'modalCompartirResenaV860';
             overlay.style.cssText =
                 'position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; ' +
                 'background: rgba(15, 23, 42, 0.58) !important; backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; ' +
@@ -71513,25 +71719,25 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
             sheet.innerHTML =
                 '<div style="width: 100%; display: flex; align-items: center; justify-content: space-between;">' +
                     '<span style="font-family: \'Cinzel\', serif; font-size: 0.92rem; font-weight: 800; color: #0f172a; letter-spacing: 0.8px;">COMPARTIR CRÍTICA</span>' +
-                    '<button type="button" id="btnCerrarShareV858" style="width: 32px; height: 32px; border-radius: 50%; border: none; background: #f1f5f9; color: #0f172a; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 18px;">close</span></button>' +
+                    '<button type="button" id="btnCerrarShareV860" style="width: 32px; height: 32px; border-radius: 50%; border: none; background: #f1f5f9; color: #0f172a; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 18px;">close</span></button>' +
                 '</div>' +
-                '<img src="' + urlPreview + '" style="width: 170px; height: auto; border: 1px solid #e2e8f0; display: block; box-shadow: 0 8px 24px rgba(15,23,42,0.14);" />' +
-                '<button type="button" id="btnShareNativoDirectoV858" style="width: 100%; height: 46px; border-radius: 14px; border: none; background: #0f172a; color: #ffffff; font-family: \'Outfit\', sans-serif; font-size: 0.86rem; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;">' +
+                '<img src="' + urlPreview + '" style="width: 175px; height: auto; border: 1px solid #e2e8f0; display: block; box-shadow: 0 8px 24px rgba(15,23,42,0.14);" />' +
+                '<button type="button" id="btnShareNativoDirectoV860" style="width: 100%; height: 46px; border-radius: 14px; border: none; background: #0f172a; color: #ffffff; font-family: \'Outfit\', sans-serif; font-size: 0.86rem; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;">' +
                     '<span class="material-symbols-rounded" style="font-size: 19px; color: #34d399;">share</span><span>Compartir imagen en redes</span>' +
                 '</button>' +
                 '<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%;">' +
-                    '<button type="button" id="btnShareWaV858" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #16a34a; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">chat</span><span>WhatsApp</span></button>' +
-                    '<button type="button" id="btnShareXV858" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span style="font-size: 17px; font-weight: 900; line-height: 20px;">𝕏</span><span>X</span></button>' +
-                    '<button type="button" id="btnShareTgV858" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0284c7; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">send</span><span>Telegram</span></button>' +
-                    '<button type="button" id="btnShareCopyV858" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">content_copy</span><span>Copiar</span></button>' +
+                    '<button type="button" id="btnShareWaV860" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #16a34a; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">chat</span><span>WhatsApp</span></button>' +
+                    '<button type="button" id="btnShareXV860" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span style="font-size: 17px; font-weight: 900; line-height: 20px;">𝕏</span><span>X</span></button>' +
+                    '<button type="button" id="btnShareTgV860" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #0284c7; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">send</span><span>Telegram</span></button>' +
+                    '<button type="button" id="btnShareCopyV860" style="padding: 10px 4px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc; color: #475569; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">content_copy</span><span>Copiar</span></button>' +
                 '</div>';
 
             overlay.appendChild(sheet);
             document.body.appendChild(overlay);
 
-            sheet.querySelector('#btnCerrarShareV858').onclick = cerrar;
+            sheet.querySelector('#btnCerrarShareV860').onclick = cerrar;
 
-            const btnNativo = sheet.querySelector('#btnShareNativoDirectoV858');
+            const btnNativo = sheet.querySelector('#btnShareNativoDirectoV860');
             if (typeof navigator.share !== 'function') {
                 btnNativo.innerHTML = '<span class="material-symbols-rounded" style="font-size: 19px; color: #34d399;">download</span><span>Guardar tarjeta PNG</span>';
                 btnNativo.onclick = function() {
@@ -71562,19 +71768,10 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
                 };
             }
 
-            sheet.querySelector('#btnShareWaV858').onclick = function() {
-                window.open('https://wa.me/?text=' + textoUrl, '_blank');
-                cerrar();
-            };
-            sheet.querySelector('#btnShareXV858').onclick = function() {
-                window.open('https://twitter.com/intent/tweet?text=' + textoUrl, '_blank');
-                cerrar();
-            };
-            sheet.querySelector('#btnShareTgV858').onclick = function() {
-                window.open('https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent(tituloShare), '_blank');
-                cerrar();
-            };
-            sheet.querySelector('#btnShareCopyV858').onclick = async function() {
+            sheet.querySelector('#btnShareWaV860').onclick = function() { window.open('https://wa.me/?text=' + textoUrl, '_blank'); cerrar(); };
+            sheet.querySelector('#btnShareXV860').onclick = function() { window.open('https://twitter.com/intent/tweet?text=' + textoUrl, '_blank'); cerrar(); };
+            sheet.querySelector('#btnShareTgV860').onclick = function() { window.open('https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent(tituloShare), '_blank'); cerrar(); };
+            sheet.querySelector('#btnShareCopyV860').onclick = async function() {
                 try {
                     if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
                         await navigator.clipboard.write([new ClipboardItem({ 'image/png': archivo })]);
@@ -71604,6 +71801,7 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
             if (!datos) return;
 
             Array.from(document.querySelectorAll('div, ul')).forEach(function(m) {
+                if (m.id === 'modalCompartirResenaV860') return;
                 const t = (m.textContent || '');
                 if (/Ir\s+al\s+juego/i.test(t) && /Compartir/i.test(t) && m.offsetWidth < 320) {
                     m.style.setProperty('display', 'none', 'important');
@@ -71613,36 +71811,42 @@ if (visibleAhora) engancharSetterInnerHtmlModalResena(modal);
             const tituloShare = 'Crítica de ' + datos.tituloJuego + ' en CHECKPOINT';
             const soportaShare = (typeof navigator.share === 'function');
 
-            // 1. Vía ultra-rápida: si el archivo ya está pregenerado, lanzar navigator.share en el mismo tick del clic
-            if (window._pngFilePreGeneradoResenaV858 && window._pngFirmaResenaV858 === datos.firma) {
-                const archivoListo = window._pngFilePreGeneradoResenaV858;
-                if (soportaShare && (!navigator.canShare || navigator.canShare({ files: [archivoListo] }))) {
+            // 1. Si ya está pregenerada completa -> lanzar navigator.share de inmediato
+            if (window._pngFilePreGeneradoResenaV860 && window._pngClaveResenaV860 === datos.claveRapida) {
+                const archivoListo = window._pngFilePreGeneradoResenaV860;
+                if (soportaShare) {
                     try {
-                        await navigator.share({ files: [archivoListo], title: tituloShare });
-                        return;
+                        if (!navigator.canShare || navigator.canShare({ files: [archivoListo] })) {
+                            await navigator.share({ files: [archivoListo], title: tituloShare });
+                            return;
+                        }
                     } catch (errShare) {
                         if (errShare && errShare.name === 'AbortError') return;
                     }
                 }
-                window.abrirMenuCompartirResenaV858(archivoListo, datos);
+                window.abrirMenuCompartirResenaV860(archivoListo, datos);
                 return;
             }
 
-            // 2. Generación instantánea con Canvas 2D (< 50ms)
-            const archivo = await window.pregenerarPngResenaInstantaneoV858();
+            // 2. Generar asegurando portada y avatar antes de abrir compartir
+            if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
+                window.mostrarToastGlassColeccionV40('✨ Preparando tarjeta...', '#34d399', 'photo_camera');
+            }
+            const archivo = await window.pregenerarPngResenaInstantaneoV860();
             if (!archivo) return;
 
-            if (soportaShare && (!navigator.canShare || navigator.canShare({ files: [archivo] }))) {
+            if (soportaShare) {
                 try {
-                    await navigator.share({ files: [archivo], title: tituloShare });
-                    return;
+                    if (!navigator.canShare || navigator.canShare({ files: [archivo] })) {
+                        await navigator.share({ files: [archivo], title: tituloShare });
+                        return;
+                    }
                 } catch (errLate) {
                     if (errLate && errLate.name === 'AbortError') return;
                 }
             }
 
-            // Respaldo garantizado: abre el menú de compartir con vista previa + botón de redes (jamás descarga a traición)
-            window.abrirMenuCompartirResenaV858(archivo, datos);
+            window.abrirMenuCompartirResenaV860(archivo, datos);
         };
 
         document.addEventListener('click', function(ev) {
@@ -104023,464 +104227,6 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     display: none;
     flex-direction: column !important;
     overflow: hidden !important;
-    background: #faf8f5 !important;
-    color: #2c2826 !important;
-    font-family: 'Outfit', sans-serif !important;
-    box-sizing: border-box !important;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay {
-    background: #16171d !important;
-    color: #f4f4f6 !important;
-  }
-
-  #comprarJuegoOverlay .cp-buy-topbar {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 16px 10px 16px;
-    border-bottom: 1px solid rgba(44, 40, 38, 0.08);
-    background: #faf8f5;
-    flex-shrink: 0;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-topbar {
-    background: #16171d;
-    border-bottom-color: rgba(255, 255, 255, 0.08);
-  }
-
-  #comprarJuegoOverlay .cp-buy-back-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: none;
-    background: transparent;
-    color: #2c2826;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 0;
-    outline: none;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-back-btn {
-    color: #f4f4f6;
-  }
-
-  #comprarJuegoOverlay .cp-buy-title-top {
-    font-family: 'Cinzel', serif;
-    font-size: 0.94rem;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    color: #2c2826;
-    margin: 0;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-title-top {
-    color: #f4f4f6;
-  }
-
-  #comprarJuegoOverlay .cp-buy-scroll {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    padding: 14px 16px 42px 16px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  #comprarJuegoOverlay .cp-buy-card {
-    background: #ffffff;
-    border: 1px solid rgba(44, 40, 38, 0.07);
-    border-radius: 18px;
-    padding: 14px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    box-sizing: border-box;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-card {
-    background: #20222b;
-    border-color: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-  }
-
-  #comprarJuegoOverlay .cp-buy-game-hero {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  #comprarJuegoOverlay .cp-buy-cover {
-    width: 58px;
-    height: 78px;
-    border-radius: 10px;
-    object-fit: cover;
-    flex-shrink: 0;
-    background: #1e293b;
-  }
-  #comprarJuegoOverlay .cp-buy-game-name {
-    font-family: 'Cinzel', serif;
-    font-size: 0.98rem;
-    font-weight: 800;
-    color: #1c1917;
-    line-height: 1.22;
-    margin: 0 0 4px 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-game-name {
-    color: #f4f4f6;
-  }
-  #comprarJuegoOverlay .cp-buy-plats {
-    font-size: 0.72rem;
-    color: #78716c;
-    font-weight: 500;
-    line-height: 1.3;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-plats {
-    color: #9ca3af;
-  }
-
-  #comprarJuegoOverlay .cp-buy-sec-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin: 0 0 10px 0;
-  }
-  #comprarJuegoOverlay .cp-buy-kicker {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 1.1px;
-    text-transform: uppercase;
-    color: #78716c;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-kicker {
-    color: #9ca3af;
-  }
-
-  #comprarJuegoOverlay .cp-buy-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.64rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  #comprarJuegoOverlay .cp-buy-badge.green {
-    background: rgba(16, 185, 129, 0.13);
-    color: #059669;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-badge.green {
-    background: rgba(52, 211, 153, 0.16);
-    color: #34d399;
-  }
-  #comprarJuegoOverlay .cp-buy-badge.pink {
-    background: rgba(236, 72, 153, 0.12);
-    color: #db2777;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-badge.pink {
-    background: rgba(244, 114, 182, 0.16);
-    color: #f9a8d4;
-  }
-  #comprarJuegoOverlay .cp-buy-badge.amber {
-    background: rgba(245, 158, 11, 0.14);
-    color: #b45309;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-badge.amber {
-    background: rgba(251, 191, 36, 0.16);
-    color: #fbbf24;
-  }
-
-  /* Resumen de precios en vivo */
-  #comprarJuegoOverlay .cp-buy-price-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  #comprarJuegoOverlay .cp-buy-stat-box {
-    background: #faf8f5;
-    border: 1px solid rgba(44, 40, 38, 0.06);
-    border-radius: 13px;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-stat-box {
-    background: #16171d;
-    border-color: rgba(255, 255, 255, 0.06);
-  }
-  #comprarJuegoOverlay .cp-buy-stat-lbl {
-    font-size: 0.62rem;
-    font-weight: 600;
-    color: #78716c;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-stat-lbl {
-    color: #9ca3af;
-  }
-  #comprarJuegoOverlay .cp-buy-stat-val {
-    font-family: 'Cinzel', serif;
-    font-size: 1.18rem;
-    font-weight: 800;
-    color: #1c1917;
-    line-height: 1.15;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-stat-val {
-    color: #f4f4f6;
-  }
-  #comprarJuegoOverlay .cp-buy-stat-sub {
-    font-size: 0.66rem;
-    color: #9ca3af;
-  }
-
-  /* Filas de tiendas y ofertas */
-  #comprarJuegoOverlay .cp-buy-store-list {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-  }
-  #comprarJuegoOverlay .cp-buy-store-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 13px;
-    background: #faf8f5;
-    border: 1px solid rgba(44, 40, 38, 0.06);
-    color: #1c1917;
-    text-decoration: none;
-    cursor: pointer;
-    box-sizing: border-box;
-    transition: transform 0.15s ease, border-color 0.18s ease;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-store-row {
-    background: #16171d;
-    border-color: rgba(255, 255, 255, 0.07);
-    color: #f4f4f6;
-  }
-  #comprarJuegoOverlay .cp-buy-store-row:active {
-    transform: scale(0.98);
-  }
-  #comprarJuegoOverlay .cp-buy-store-ico {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    background: rgba(44, 40, 38, 0.05);
-    color: #2c2826;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-store-ico {
-    background: rgba(255, 255, 255, 0.07);
-    color: #f4f4f6;
-  }
-
-  /* Radar de bajada de precio */
-  #comprarJuegoOverlay .cp-buy-chips-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 8px 0 10px 0;
-  }
-  #comprarJuegoOverlay .cp-buy-chip {
-    height: 28px;
-    padding: 0 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(44, 40, 38, 0.10);
-    background: #faf8f5;
-    color: #57534e;
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.70rem;
-    font-weight: 600;
-    cursor: pointer;
-    outline: none;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-chip {
-    background: #16171d;
-    border-color: rgba(255, 255, 255, 0.11);
-    color: #d1d5db;
-  }
-  #comprarJuegoOverlay .cp-buy-chip.activo {
-    background: rgba(236, 72, 153, 0.14);
-    border-color: rgba(236, 72, 153, 0.45);
-    color: #db2777;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-chip.activo {
-    background: rgba(244, 114, 182, 0.18);
-    border-color: rgba(244, 114, 182, 0.50);
-    color: #f9a8d4;
-  }
-
-  #comprarJuegoOverlay .cp-buy-input-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  #comprarJuegoOverlay .cp-buy-input-wrap {
-    flex: 1;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 12px;
-    border-radius: 12px;
-    background: #faf8f5;
-    border: 1px solid rgba(44, 40, 38, 0.12);
-    box-sizing: border-box;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-input-wrap {
-    background: #16171d;
-    border-color: rgba(255, 255, 255, 0.14);
-  }
-  #comprarJuegoOverlay .cp-buy-input-wrap input {
-    width: 100%;
-    border: none;
-    background: transparent;
-    outline: none;
-    color: #1c1917;
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.88rem;
-    font-weight: 700;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-input-wrap input {
-    color: #f4f4f6;
-  }
-
-  #comprarJuegoOverlay .cp-buy-cta {
-    height: 40px;
-    padding: 0 16px;
-    border-radius: 12px;
-    border: none;
-    background: #2c2826;
-    color: #ffffff;
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-cta {
-    background: #f472b6;
-    color: #16171d;
-  }
-
-  /* Termómetro comunitario */
-  #comprarJuegoOverlay .cp-buy-vote-btn {
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 13px;
-    border: 1px solid rgba(44, 40, 38, 0.08);
-    background: #faf8f5;
-    color: #1c1917;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    cursor: pointer;
-    text-align: left;
-    box-sizing: border-box;
-    outline: none;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-vote-btn {
-    background: #16171d;
-    border-color: rgba(255, 255, 255, 0.08);
-    color: #f4f4f6;
-  }
-  #comprarJuegoOverlay .cp-buy-vote-btn.votado {
-    border-color: rgba(236, 72, 153, 0.55);
-  }
-  #comprarJuegoOverlay .cp-buy-vote-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    pointer-events: none;
-    opacity: 0.16;
-    transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  #comprarJuegoOverlay .cp-buy-vote-content {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  #comprarJuegoOverlay .cp-buy-vote-pct {
-    position: relative;
-    z-index: 2;
-    font-size: 0.76rem;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-
-  #comprarJuegoOverlay .cp-buy-stores-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-    box-sizing: border-box;
-  }
-  #comprarJuegoOverlay .cp-buy-mini-store {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 11px;
-    border-radius: 13px;
-    background: #faf8f5;
-    border: 1px solid rgba(44, 40, 38, 0.06);
-    color: #1c1917;
-    text-decoration: none;
-    cursor: pointer;
-    box-sizing: border-box;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-mini-store {
-    background: #16171d;
-    border-color: rgba(255, 255, 255, 0.07);
-    color: #f4f4f6;
-  }
-  #comprarJuegoOverlay .cp-buy-mini-store:active {
-    transform: scale(0.97);
-  }
-
-  #comprarJuegoOverlay .cp-buy-legal {
-    font-size: 0.66rem;
-    line-height: 1.45;
-    color: #9ca3af;
-    text-align: center;
-    padding: 4px 8px 12px 8px;
-  }
-</style>
-
-<style id="estilosPaginaComprarV802">
-  #comprarJuegoOverlay {
-    position: fixed !important;
-    top: 0 !important;
-    bottom: 0 !important;
-    height: 100dvh !important;
-    z-index: 2147483646 !important;
-    display: none;
-    flex-direction: column !important;
-    overflow: hidden !important;
     background: linear-gradient(165deg, #f6f4f0 0%, #edeae4 52%, #f4f2ee 100%) !important;
     color: #18181b !important;
     font-family: 'Outfit', sans-serif !important;
@@ -105193,62 +104939,6 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     color: #111319;
   }
 
-  /* Termómetro comunitario */
-  #comprarJuegoOverlay .cp-buy-vote-btn {
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid rgba(24, 24, 27, 0.08);
-    background: rgba(24, 24, 27, 0.028);
-    color: #18181b;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    cursor: pointer;
-    text-align: left;
-    box-sizing: border-box;
-    outline: none;
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-vote-btn {
-    background: rgba(255, 255, 255, 0.035);
-    border-color: rgba(255, 255, 255, 0.08);
-    color: #f4f4f6;
-  }
-  #comprarJuegoOverlay .cp-buy-vote-btn.votado {
-    border-color: rgba(24, 24, 27, 0.32);
-  }
-  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-vote-btn.votado {
-    border-color: rgba(255, 255, 255, 0.30);
-  }
-  #comprarJuegoOverlay .cp-buy-vote-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    pointer-events: none;
-    opacity: 0.14;
-    transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  #comprarJuegoOverlay .cp-buy-vote-content {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  #comprarJuegoOverlay .cp-buy-vote-pct {
-    position: relative;
-    z-index: 2;
-    font-size: 0.76rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
-  }
-
   #comprarJuegoOverlay .cp-buy-stores-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -105337,8 +105027,81 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     { nombre: 'Otra tienda oficial', dominio: null }
   ];
 
-  // Dominios de mercados grises y acortadores opacos bloqueados (100 % comercializable)
-  var DOMINIOS_BLOQUEADOS_GRIS = /(eneba|instant-gaming|g2a|kinguin|cdkeys|gamivo|hrkgame|allkeyshop|clavecd|driffle|yuplay|bit\.ly|tinyurl|t\.co|goo\.gl)/i;
+  // Filtros estrictos anti-spam, malware, piratería, porno, apuestas, acortadores y mercados grises
+  var DOMINIOS_BLOQUEADOS_GRIS = /(eneba|instant-gaming|g2a|kinguin|cdkeys|gamivo|hrkgame|allkeyshop|clavecd|driffle|yuplay|bit\.ly|tinyurl|t\.co|goo\.gl|cutt\.ly|rb\.gy|shorturl|is\.gd|ow\.ly|rebrand\.ly|amzn\.to|t\.me|telegram\.me|wa\.me|whatsapp\.com|discord\.gg|linktr\.ee)/i;
+  var REGEX_CONTENIDO_PROHIBIDO_V807 = /(pornhub|xvideos|xnxx|onlyfans|chaturbate|stripchat|brazzers|redtube|youporn|rule34|nhentai|hentai|\bxxx\b|\bporn\b|\bporno\b|\bnsfw\b|camgirl|escort|fitgirl|elamigos|pivigames|igg-games|steamunlocked|skidrow|codex|dodi-repacks|piratebay|1337x|rutracker|nsw2u|ziperto|romsfun|cdromance|\btorrent\b|\bcrack\b|\bkeygen\b|\bwarez\b|\brepack\b|descargar\s+gratis|casino|bet365|1xbet|slots|airdrop|giftcard-free|free-money)/i;
+  var REGEX_EXT_PELIGROSA_V807 = /\.(exe|msi|apk|bat|cmd|scr|dmg|pkg|sh|zip|rar|7z|iso|torrent|vbs|ps1)(?:$|[?#])/i;
+  var REGEX_TLD_SPAM_V807 = /\.(ru|tk|ml|ga|cf|gq|xyz|top|click|zip|mov|loan|buzz|work|icu|vip|cam|porn|xxx|adult|sex)$/i;
+
+  function normalizarTokenTiendaV807(s) {
+    return String(s || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]/g, '');
+  }
+
+  function validarEnlaceOfertaClienteV807(urlRaw, tiendaNombre, nombreOtraTienda) {
+    var s = String(urlRaw || '').trim();
+    if (!s) return { ok: false, motivo: 'El enlace oficial de la oferta es obligatorio.' };
+    if (!/^https:\/\//i.test(s)) return { ok: false, motivo: 'El enlace debe empezar obligatoriamente por https://' };
+    if (/[\s<>"'`]/.test(s)) return { ok: false, motivo: 'El enlace contiene espacios o caracteres no válidos.' };
+
+    var u;
+    try { u = new URL(s); } catch (e) {
+      return { ok: false, motivo: 'El formato del enlace no es válido.' };
+    }
+
+    if (u.username || u.password) return { ok: false, motivo: 'Enlace sospechoso bloqueado.' };
+    var host = u.hostname.toLowerCase().replace(/^www\./, '');
+    if (!host || host.indexOf('.') === -1 || /^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host === 'localhost' || host.indexOf('xn--') !== -1) {
+      return { ok: false, motivo: 'No se permiten direcciones IP ni dominios ofuscados.' };
+    }
+    if (REGEX_TLD_SPAM_V807.test(host)) {
+      return { ok: false, motivo: 'Dominio bloqueado por política anti-spam.' };
+    }
+    if (REGEX_EXT_PELIGROSA_V807.test(u.pathname + u.search)) {
+      return { ok: false, motivo: 'No se permiten enlaces de descarga directa de archivos.' };
+    }
+    if (DOMINIOS_BLOQUEADOS_GRIS.test(s) || REGEX_CONTENIDO_PROHIBIDO_V807.test(s)) {
+      return { ok: false, motivo: 'Enlace bloqueado: no se permiten acortadores, redes, piratería, contenido adulto ni tiendas no oficiales.' };
+    }
+
+    var rutaLimpia = String(u.pathname || '').replace(/\/+$/, '');
+    if (rutaLimpia.length < 3 && !u.search) {
+      return { ok: false, motivo: 'Pega el enlace directo al juego, no la portada principal de la tienda.' };
+    }
+
+    var esOtra = (tiendaNombre === 'Otra tienda oficial');
+    if (esOtra) {
+      var nomOtra = String(nombreOtraTienda || '').trim();
+      if (nomOtra.length < 3) {
+        return { ok: false, motivo: 'Escribe el nombre real de la tienda (mínimo 3 letras).' };
+      }
+      if (REGEX_CONTENIDO_PROHIBIDO_V807.test(nomOtra)) {
+        return { ok: false, motivo: 'El nombre de la tienda contiene términos no permitidos.' };
+      }
+
+      // El nombre de la tienda debe coincidir con el dominio raíz del enlace (ej. "Xtralife" -> xtralife.com)
+      var partesHost = host.split('.');
+      var cuerpoDominio = (partesHost.length >= 3 && /^(co|com|org|net)$/.test(partesHost[partesHost.length - 2]))
+        ? partesHost[partesHost.length - 3]
+        : partesHost[partesHost.length - 2];
+      var tokTienda = normalizarTokenTiendaV807(nomOtra);
+      var tokDom = normalizarTokenTiendaV807(cuerpoDominio);
+
+      if (tokTienda.length < 3 || tokDom.length < 3 || (tokDom.indexOf(tokTienda) === -1 && tokTienda.indexOf(tokDom) === -1)) {
+        return { ok: false, motivo: 'El nombre de la tienda ("' + nomOtra + '") debe coincidir con el dominio del enlace (' + host + ').' };
+      }
+      return { ok: true, urlLimpia: u.toString(), tiendaFinal: nomOtra, esOtra: true };
+    }
+
+    var cfgTienda = TIENDAS_CHOLLOS_COMUNIDAD.find(function(t) { return t.nombre === tiendaNombre; });
+    if (cfgTienda && cfgTienda.dominio && !cfgTienda.dominio.test(host)) {
+      return { ok: false, motivo: 'El enlace (' + host + ') no corresponde a ' + tiendaNombre + '.' };
+    }
+
+    return { ok: true, urlLimpia: u.toString(), tiendaFinal: tiendaNombre, esOtra: false };
+  }
 
   var MAX_EDAD_OFERTA_MS = 14 * 24 * 60 * 60 * 1000; // Caducidad automática: 14 días
   var COOLDOWN_PUBLICAR_MS = 2 * 60 * 1000;          // Anti-spam: 2 min entre publicaciones
@@ -105749,10 +105512,44 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
         })
         .sort(function(a, b) { return a.price - b.price; });
 
+      // Consultar precio oficial exacto de Steam España (EUR) desde Código.gs si el juego tiene steamAppID
+      var steamAppID = det && det.info && det.info.steamAppID ? String(det.info.steamAppID).trim() : '';
+      if (steamAppID && window.google && window.google.script && window.google.script.run && typeof window.google.script.run.obtenerPrecioRealSteamES === 'function') {
+        var precioSteamES = await new Promise(function(resolve) {
+          var listo = false;
+          var tOut = setTimeout(function() { if (!listo) { listo = true; resolve(null); } }, 3500);
+          window.google.script.run
+            .withSuccessHandler(function(r) { if (!listo) { listo = true; clearTimeout(tOut); resolve(r || null); } })
+            .withFailureHandler(function() { if (!listo) { listo = true; clearTimeout(tOut); resolve(null); } })
+            .obtenerPrecioRealSteamES(steamAppID);
+        });
+
+        if (precioSteamES && precioSteamES.ok && precioSteamES.price > 0) {
+          var idxSteam = dealsFiltrados.findIndex(function(d) { return d.storeID === '1'; });
+          var itemSteamReal = {
+            storeID: '1',
+            storeName: 'Steam',
+            storeIcon: 'computer',
+            dealID: 'steam_es_' + steamAppID,
+            url: precioSteamES.url,
+            price: precioSteamES.price,
+            retailPrice: precioSteamES.retailPrice,
+            savings: precioSteamES.savings,
+            esOficialES: true
+          };
+          if (idxSteam !== -1) dealsFiltrados[idxSteam] = itemSteamReal;
+          else dealsFiltrados.push(itemSteamReal);
+          dealsFiltrados.sort(function(a, b) { return a.price - b.price; });
+        }
+      }
+
       var mejorOferta = dealsFiltrados[0] || null;
       var minHist = (det.cheapestPriceEver && det.cheapestPriceEver.price !== undefined)
         ? usdAEur(det.cheapestPriceEver.price)
         : (mejorOferta ? mejorOferta.price : 0);
+      if (mejorOferta && mejorOferta.esOficialES && mejorOferta.price > 0 && mejorOferta.price < minHist) {
+        minHist = mejorOferta.price;
+      }
       var fechaMinHist = (det.cheapestPriceEver && det.cheapestPriceEver.date)
         ? new Date(Number(det.cheapestPriceEver.date) * 1000).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })
         : '';
@@ -105998,12 +105795,15 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
               '</select>' +
             '</div>' +
             '<div class="cp-buy-field">' +
-              '<select id="cpDealTiendaV803">' +
+              '<select id="cpDealTiendaV803" onchange="window.toggleCampoOtraTiendaV807()">' +
                 TIENDAS_CHOLLOS_COMUNIDAD.map(function(t) {
                   return '<option value="' + escHtml(t.nombre) + '">' + escHtml(t.nombre) + '</option>';
                 }).join('') +
               '</select>' +
             '</div>' +
+          '</div>' +
+          '<div id="cpDealOtraTiendaWrapV807" class="cp-buy-field" style="display: none;">' +
+            '<input type="text" id="cpDealOtraTiendaNombreV807" maxlength="32" placeholder="Nombre de la tienda (debe coincidir con el enlace, ej. Xtralife)">' +
           '</div>' +
           '<div class="cp-buy-form-grid2">' +
             '<div class="cp-buy-field">' +
@@ -106019,14 +105819,14 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
             '</div>' +
           '</div>' +
           '<div class="cp-buy-field">' +
-            '<input type="url" id="cpDealUrlV803" placeholder="Enlace oficial https://... (evita duplicados)">' +
+            '<input type="url" id="cpDealUrlV803" required placeholder="Enlace oficial obligatorio https://...">' +
           '</div>' +
           '<div class="cp-buy-field">' +
             '<input type="text" id="cpDealNotaV803" maxlength="75" placeholder="Detalle útil (ej. Envío gratis / edición física)">' +
           '</div>' +
           '<div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 2px;">' +
             '<button type="button" class="cp-buy-chip" style="height: 36px; padding: 0 13px;" onclick="window.toggleFormCholloComunidadV803()">Cancelar</button>' +
-            '<button type="button" class="cp-buy-cta" style="height: 36px;" onclick="window.publicarCholloComunidadV803()">Publicar</button>' +
+            '<button type="button" id="btnPublicarCholloV807" class="cp-buy-cta" style="height: 36px;" onclick="window.publicarCholloComunidadV803()">Publicar</button>' +
           '</div>' +
         '</div>'
       : '';
@@ -106180,7 +105980,12 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     estadoActualCompra.formCholloAbierto = !estadoActualCompra.formCholloAbierto;
     renderizarBloqueChollosComunidad();
   };
-
+window.toggleCampoOtraTiendaV807 = function() {
+    var sel = document.getElementById('cpDealTiendaV803');
+    var wrap = document.getElementById('cpDealOtraTiendaWrapV807');
+    if (!sel || !wrap) return;
+    wrap.style.display = (sel.value === 'Otra tienda oficial') ? 'flex' : 'none';
+  };
   window.publicarCholloComunidadV803 = async function() {
     if (!estadoActualCompra) return;
     var uid = obtenerMiUid();
@@ -106221,26 +106026,48 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     var tiendaNombre = selTienda ? selTienda.value : 'Otra tienda oficial';
     var formato = selFormato ? selFormato.value : 'Físico';
     var notaTxt = String(inpNota ? inpNota.value : '').trim().slice(0, 75);
-    var urlRaw = String(inpUrl ? inpUrl.value : '').trim();
-    var urlLimpia = '';
-    var urlNorm = '';
+    if (notaTxt && (REGEX_CONTENIDO_PROHIBIDO_V807.test(notaTxt) || /https?:\/\/|www\./i.test(notaTxt))) {
+      mostrarErrorFormularioOferta('El detalle contiene términos prohibidos o enlaces externos.');
+      return;
+    }
 
-    if (urlRaw) {
-      if (!/^https:\/\//i.test(urlRaw)) {
-        mostrarErrorFormularioOferta('El enlace debe empezar por https://');
+    var inpOtraTienda = document.getElementById('cpDealOtraTiendaNombreV807');
+    var nombreOtraTienda = inpOtraTienda ? inpOtraTienda.value.trim() : '';
+    var urlRaw = String(inpUrl ? inpUrl.value : '').trim();
+
+    var valUrl = validarEnlaceOfertaClienteV807(urlRaw, tiendaNombre, nombreOtraTienda);
+    if (!valUrl.ok) {
+      mostrarErrorFormularioOferta(valUrl.motivo);
+      return;
+    }
+
+    tiendaNombre = valUrl.tiendaFinal;
+    var urlLimpia = valUrl.urlLimpia;
+    var urlNorm = normalizarUrlParaDuplicados(urlLimpia);
+
+    // Verificación extra en servidor (estado real de la web, redirecciones, contenido y coincidencia con el juego)
+    if (window.google && window.google.script && window.google.script.run && typeof window.google.script.run.verificarEnlaceOfertaServidor === 'function') {
+      var btnPub = document.getElementById('btnPublicarCholloV807');
+      if (btnPub) { btnPub.disabled = true; btnPub.textContent = 'Verificando...'; }
+      var verifSrv = await new Promise(function(resolve) {
+        var hecho = false;
+        var tOut = setTimeout(function() { if (!hecho) { hecho = true; resolve({ ok: !valUrl.esOtra, motivo: 'Tiempo de verificación agotado.' }); } }, 6500);
+        window.google.script.run
+          .withSuccessHandler(function(r) { if (!hecho) { hecho = true; clearTimeout(tOut); resolve(r || { ok: false, motivo: 'No se pudo verificar el enlace.' }); } })
+          .withFailureHandler(function() { if (!hecho) { hecho = true; clearTimeout(tOut); resolve({ ok: !valUrl.esOtra, motivo: 'Error verificando el enlace.' }); } })
+          .verificarEnlaceOfertaServidor({
+            url: urlLimpia,
+            nombreJuego: estadoActualCompra.datos.nombre,
+            esOtraTienda: valUrl.esOtra,
+            nombreTienda: tiendaNombre
+          });
+      });
+      if (btnPub) { btnPub.disabled = false; btnPub.textContent = 'Publicar'; }
+
+      if (!verifSrv || !verifSrv.ok) {
+        mostrarErrorFormularioOferta((verifSrv && verifSrv.motivo) || 'Enlace rechazado por seguridad.');
         return;
       }
-      if (DOMINIOS_BLOQUEADOS_GRIS.test(urlRaw)) {
-        mostrarErrorFormularioOferta('No se permiten acortadores ni tiendas de claves no oficiales.');
-        return;
-      }
-      var cfgTienda = TIENDAS_CHOLLOS_COMUNIDAD.find(function(t) { return t.nombre === tiendaNombre; });
-      if (cfgTienda && cfgTienda.dominio && !cfgTienda.dominio.test(urlRaw)) {
-        mostrarErrorFormularioOferta('El enlace no coincide con la tienda elegida (' + tiendaNombre + ').');
-        return;
-      }
-      urlLimpia = urlRaw;
-      urlNorm = normalizarUrlParaDuplicados(urlRaw);
     }
 
     var idJuego = estadoActualCompra.datos.id;
@@ -106528,7 +106355,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
                 '<span class="cp-buy-store-ico"><span class="material-symbols-rounded" style="font-size: 18px;">' + d.storeIcon + '</span></span>' +
                 '<div style="min-width: 0;">' +
                   '<div style="font-size: 0.84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + escHtml(d.storeName) + '</div>' +
-                  '<div style="font-size: 0.67rem; color: #71717a;">Tienda online oficial PC</div>' +
+                  '<div style="font-size: 0.67rem; color: #71717a;">' + (d.esOficialES ? 'Precio oficial España (EUR)' : 'Tienda oficial PC · aprox. EUR') + '</div>' +
                 '</div>' +
               '</div>' +
               '<div style="display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;">' +
@@ -106577,13 +106404,13 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
             pintarGridTiendas(ctx.digitales) +
           '</div>';
       }
-      if (ctx.fisicas.length > 0) {
-        htmlTiendas +=
-          '<div class="cp-buy-card">' +
-            '<div class="cp-buy-sec-head"><span class="cp-buy-kicker">TIENDAS FÍSICAS Y ONLINE</span></div>' +
-            pintarGridTiendas(ctx.fisicas) +
-          '</div>';
-      }
+      htmlTiendas +=
+        '<div class="cp-buy-card">' +
+          '<div class="cp-buy-sec-head"><span class="cp-buy-kicker">TIENDAS FÍSICAS Y ONLINE</span></div>' +
+          (ctx.fisicas.length > 0
+            ? pintarGridTiendas(ctx.fisicas)
+            : '<div style="padding: 12px; border-radius: 12px; background: rgba(24,24,27,0.03); text-align: center; font-size: 0.74rem; color: #71717a;">Por ahora no hay en tiendas físicas.</div>') +
+        '</div>';
       if (ctx.segundaMano.length > 0) {
         htmlTiendas +=
           '<div class="cp-buy-card">' +
@@ -106723,99 +106550,6 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     }
   };
 
-  function renderizarTermometroComunidad(idJuego, votosMap) {
-    var box = document.getElementById('cpBuyTermometroBoxV802');
-    if (!box) return;
-
-    var uid = obtenerMiUid() || 'anon';
-    var votos = (votosMap && typeof votosMap === 'object') ? votosMap : {};
-    var miVoto = votos[uid] || '';
-
-    var counts = { completo: 0, oferta: 0, suscripcion: 0 };
-    Object.keys(votos).forEach(function(k) {
-      if (counts[votos[k]] !== undefined) counts[votos[k]]++;
-    });
-    var total = counts.completo + counts.oferta + counts.suscripcion;
-
-    var opciones = [
-      { id: 'completo',    label: 'Lo vale a precio completo', ico: 'bolt',          color: '#059669' },
-      { id: 'oferta',      label: 'Mejor esperar a rebajas',   ico: 'sell',          color: '#2563eb' },
-      { id: 'suscripcion', label: 'Ideal en Game Pass / Plus', ico: 'subscriptions', color: '#7c3aed' }
-    ];
-
-    var filasHtml = opciones.map(function(op) {
-      var pct = total > 0 ? Math.round((counts[op.id] / total) * 100) : 0;
-      var esMio = (miVoto === op.id);
-      return '<button type="button" class="cp-buy-vote-btn ' + (esMio ? 'votado' : '') + '" onclick="window.votarTermometroCompraV802(\'' + op.id + '\')">' +
-        '<div class="cp-buy-vote-fill" style="width: ' + pct + '%; background: ' + op.color + ';"></div>' +
-        '<div class="cp-buy-vote-content">' +
-          '<span class="material-symbols-rounded" style="font-size: 18px; color: ' + op.color + '; font-variation-settings: \'FILL\' ' + (esMio ? 1 : 0) + ';">' + op.ico + '</span>' +
-          '<span style="font-size: 0.78rem; font-weight: ' + (esMio ? '700' : '500') + ';">' + op.label + '</span>' +
-        '</div>' +
-        '<span class="cp-buy-vote-pct" style="color: ' + (esMio ? op.color : 'inherit') + ';">' + (total > 0 ? (pct + '%') : '—') + '</span>' +
-      '</button>';
-    }).join('');
-
-    box.innerHTML =
-      '<div class="cp-buy-sec-head">' +
-        '<span class="cp-buy-kicker">¿MERECE LA PENA COMPRARLO YA?</span>' +
-        '<span style="font-size: 0.67rem; color: #71717a; font-weight: 600;">' + total + (total === 1 ? ' voto' : ' votos') + '</span>' +
-      '</div>' +
-      '<div class="cp-buy-store-list">' + filasHtml + '</div>';
-  }
-
-  async function cargarDatosComunidadCompraDesdeFirestore(idJuego) {
-    if (!idJuego) return;
-    if (cacheTermometroRAM[idJuego]) {
-      renderizarTermometroComunidad(idJuego, cacheTermometroRAM[idJuego]);
-    }
-    if (cacheChollosRAM[idJuego]) {
-      renderizarBloqueChollosComunidad();
-    }
-    if (typeof db === 'undefined' || typeof doc !== 'function' || typeof getDoc !== 'function') return;
-    try {
-      var snap = await getDoc(doc(db, 'comunidades_juegos', String(idJuego)));
-      var dataDoc = (snap && snap.exists() && snap.data()) || {};
-      var votos = (dataDoc.termometroCompraV802 && dataDoc.termometroCompraV802.votos) || {};
-      var chollos = Array.isArray(dataDoc.chollosCompraV803) ? dataDoc.chollosCompraV803 : [];
-
-      cacheTermometroRAM[idJuego] = votos;
-      cacheChollosRAM[idJuego] = chollos;
-
-      if (estadoActualCompra && estadoActualCompra.datos.id === idJuego) {
-        renderizarTermometroComunidad(idJuego, votos);
-        renderizarBloqueChollosComunidad();
-      }
-    } catch (e) {}
-  }
-
-  window.votarTermometroCompraV802 = async function(opcion) {
-    if (!estadoActualCompra) return;
-    var idJuego = estadoActualCompra.datos.id;
-    var uid = obtenerMiUid();
-    if (!uid) {
-      if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
-        window.mostrarToastGlassColeccionV40('Inicia sesión para votar', '#f59e0b', 'login');
-      }
-      return;
-    }
-
-    var actual = Object.assign({}, cacheTermometroRAM[idJuego] || {});
-    if (actual[uid] === opcion) delete actual[uid];
-    else actual[uid] = opcion;
-
-    cacheTermometroRAM[idJuego] = actual;
-    renderizarTermometroComunidad(idJuego, actual);
-
-    if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
-      try {
-        await setDoc(doc(db, 'comunidades_juegos', String(idJuego)), {
-          termometroCompraV802: { votos: actual, actualizado: Date.now() }
-        }, { merge: true });
-      } catch (e) {}
-    }
-  };
-
   var preciosConsultadosFichaRAM = {};
 
   function pintarMinPrecioEnBotonFicha(idJuego) {
@@ -106949,7 +106683,6 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
 
         '<div class="cp-buy-card" id="cpBuyChollosComunidadBoxV802"></div>' +
         '<div id="cpBuyDinamicoPreciosBoxV802" style="display: flex; flex-direction: column; gap: 12px;"></div>' +
-        '<div class="cp-buy-card" id="cpBuyTermometroBoxV802"></div>' +
         '<div id="cpBuyDinamicoTiendasBoxV802" style="display: flex; flex-direction: column; gap: 12px;"></div>' +
 
         '<div class="cp-buy-legal">' +
@@ -106961,7 +106694,6 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     ov.style.setProperty('display', 'flex', 'important');
 
     renderizarSeccionesPorPlataforma();
-    renderizarTermometroComunidad(datos.id, cacheTermometroRAM[datos.id] || {});
     cargarDatosComunidadCompraDesdeFirestore(datos.id);
     cargarStrikesModeracion();
 
