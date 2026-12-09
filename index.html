@@ -41311,6 +41311,24 @@ window.toggleSeguirUsuarioV19 = async function(uidDestino) {
     }
 
     try {
+        if (typeof window.gestionarNotificacionInteraccionFirebaseV186 === 'function') {
+            const remSeg = (typeof window.obtenerIdentidadVerificadaRemitenteV207 === 'function')
+                ? await window.obtenerIdentidadVerificadaRemitenteV207()
+                : { nombre: yo.nombre || 'Jugador' };
+            const uDestObj = (window.catalogoGlobalUsuarios && window.catalogoGlobalUsuarios[uidTarget]) || {};
+            await window.gestionarNotificacionInteraccionFirebaseV186({
+                id: 'seguir_usuario_' + uidTarget + '_' + yo.uid,
+                tipo: 'seguir_usuario',
+                destinatarioUid: uidTarget,
+                destinatarioNombre: uDestObj.nombre || uDestObj.username || '',
+                categoria: 'usuarios',
+                idObjeto: yo.uid,
+                titulo: '👤 Nuevo seguidor en tu perfil',
+                mensaje: '<strong>' + (remSeg.nombre || yo.nombre || 'Jugador') + '</strong> ha empezado a seguir tu perfil.',
+                caratula: '',
+                eliminar: yaLoSigo
+            });
+        }
         await window.registrarEventoNotificacionGlobalV10({
             tipo: 'seguir_usuario',
             destinatarioUid: uidTarget,
@@ -65393,11 +65411,11 @@ window.OnboardingAppV203 = {
         modal.style.cssText =
             'position: fixed !important; top: 0 !important; bottom: 0 !important; ' +
             'left: ' + leftCss + ' !important; transform: ' + transCss + ' !important; ' +
-            'width: ' + widthCss + ' !important; height: 100vh !important; ' +
+            'width: ' + widthCss + ' !important; height: 100dvh !important; max-height: 100dvh !important; ' +
             'background: #faf8f5 !important; z-index: 2147483645 !important; ' +
             'display: flex !important; flex-direction: column !important; ' +
             'box-sizing: border-box !important; font-family: \'Outfit\', sans-serif !important; ' +
-            'overflow-y: auto !important; overflow-x: hidden !important;';
+            'overflow: hidden !important;';
 
         const p = this.pasoActual;
         const cargandoAhora = Boolean(this.subiendoImagen);
@@ -65535,10 +65553,12 @@ window.OnboardingAppV203 = {
 
         modal.innerHTML =
             barraProgreso +
-            '<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; box-sizing: border-box; width: 100%;">' +
-                htmlCuerpo +
+            '<div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; padding: 20px 24px; box-sizing: border-box; width: 100%;">' +
+                '<div style="margin: auto 0; width: 100%;">' +
+                    htmlCuerpo +
+                '</div>' +
             '</div>' +
-            '<div style="width: 100%; padding: 14px 24px 28px 24px; box-sizing: border-box; flex-shrink: 0;">' +
+            '<div style="width: 100%; padding: 12px 24px calc(22px + env(safe-area-inset-bottom, 0px)) 24px; box-sizing: border-box; flex-shrink: 0; background: #faf8f5;">' +
                 htmlFooter +
             '</div>';
     },
