@@ -42927,10 +42927,10 @@ window.abrirPaginaEditarPerfilDedicadaV251 = function(slotLogoInicial) {
     modal.classList.remove('hidden');
     if (modal.dataset) delete modal.dataset.cerrandoV682;
     modal.style.cssText =
-        'position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; ' +
+        'position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; ' +
         'background: #faf8f5 !important; z-index: 2147483645 !important; display: flex !important; ' +
         'visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; ' +
-        'flex-direction: column !important; font-family: \'Outfit\', sans-serif !important; overflow-y: auto !important; box-sizing: border-box !important;';
+        'flex-direction: column !important; font-family: \'Outfit\', sans-serif !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; box-sizing: border-box !important;';
 
     const estiloBannerPrev = bannerActual
         ? ("background-image: url('" + bannerActual.replace(/'/g, "\\'") + "'); background-size: cover; background-position: center;")
@@ -42941,7 +42941,7 @@ window.abrirPaginaEditarPerfilDedicadaV251 = function(slotLogoInicial) {
         : 'background: linear-gradient(160deg, #1e293b 0%, #334155 100%);';
 
     modal.innerHTML =
-        '<div class="anim-cambio-subtab-perfil-v245" style="max-width: 450px; width: 100%; margin: 0 auto; min-height: 100vh; background: #faf8f5; display: flex; flex-direction: column; padding-bottom: 48px; box-sizing: border-box;">' +
+        '<div class="anim-cambio-subtab-perfil-v245" style="max-width: 450px; width: 100%; margin: 0 auto; min-height: 100dvh; background: #faf8f5; display: flex; flex-direction: column; padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;">' +
             /* Cabecera fija con el único botón Guardar arriba a la derecha */
             '<div style="position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: rgba(250, 248, 245, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.07);">' +
                 '<button type="button" onclick="window.cerrarPaginaEditarPerfilDedicadaV251()" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.08); background: #ffffff; color: #2c2826; display: flex; align-items: center; justify-content: center; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">arrow_back</span></button>' +
@@ -106413,7 +106413,12 @@ window.toggleCampoOtraTiendaV807 = function() {
 
     try { localStorage.setItem('checkpoint_ultimo_post_oferta_v805_' + uid, String(Date.now())); } catch (e) {}
 
-    cacheChollosRAM[idJuego] = listaAct;
+    // Fusionar con las ofertas frescas de Firestore antes de subir para no pisar las de otros usuarios
+    var remotosPrev = await leerChollosCompartidosFirestoreV874(idJuego, estadoActualCompra.datos.nombre);
+    var listaFinalSubir = fusionarListasChollosV874([nuevoChollo], remotosPrev.chollos, remotosPrev.borrados);
+    listaFinalSubir = sanearListaChollosParaFirestoreV874(listaFinalSubir);
+
+    cacheChollosRAM[idJuego] = listaFinalSubir;
     estadoActualCompra.formCholloAbierto = false;
     estadoActualCompra.ultimoCholloPublicadoId = nuevoChollo.id;
 
@@ -106423,17 +106428,14 @@ window.toggleCampoOtraTiendaV807 = function() {
 
     renderizarSeccionesPorPlataforma();
 
-    if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
-      try {
-        await setDoc(doc(db, 'comunidades_juegos', String(idJuego)), {
-          chollosCompraV803: listaAct,
-          actualizadoChollos: Date.now()
-        }, { merge: true });
-      } catch (e) {}
-    }
+    var guardadoOk = await guardarChollosCompartidosFirestoreV874(idJuego, estadoActualCompra.datos.nombre, listaFinalSubir, null);
 
     if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
-      window.mostrarToastGlassColeccionV40('Oferta publicada · ' + fmtEur(precio) + ' en ' + tiendaNombre, '#10b981', 'local_offer');
+      if (guardadoOk) {
+        window.mostrarToastGlassColeccionV40('Oferta publicada · ' + fmtEur(precio) + ' en ' + tiendaNombre, '#10b981', 'local_offer');
+      } else {
+        window.mostrarToastGlassColeccionV40('Error al guardar en la nube (revisa conexión o permisos)', '#ef4444', 'cloud_off');
+      }
     }
   };
 
@@ -106466,17 +106468,12 @@ window.toggleCampoOtraTiendaV807 = function() {
     item.votosAgotado = koArr;
     lista[idx] = item;
 
+    lista = sanearListaChollosParaFirestoreV874(lista);
     cacheChollosRAM[idJuego] = lista;
     estadoActualCompra.confirmarFalsoId = '';
     renderizarBloqueChollosComunidad();
 
-    if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
-      try {
-        await setDoc(doc(db, 'comunidades_juegos', String(idJuego)), {
-          chollosCompraV803: lista
-        }, { merge: true });
-      } catch (e) {}
-    }
+    await guardarChollosCompartidosFirestoreV874(idJuego, estadoActualCompra.datos.nombre, lista, null);
   };
 
   // Denuncia por precio falso con doble toque de confirmación y penalización automática al autor
@@ -106506,7 +106503,6 @@ window.toggleCampoOtraTiendaV807 = function() {
       return;
     }
 
-    // Primer toque: pide confirmación inline sin abrir alert feo
     if (estadoActualCompra.confirmarFalsoId !== idChollo) {
       estadoActualCompra.confirmarFalsoId = idChollo;
       renderizarBloqueChollosComunidad();
@@ -106535,16 +106531,11 @@ window.toggleCampoOtraTiendaV807 = function() {
       lista[idx] = item;
     }
 
+    lista = sanearListaChollosParaFirestoreV874(lista);
     cacheChollosRAM[idJuego] = lista;
     renderizarBloqueChollosComunidad();
 
-    if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
-      try {
-        await setDoc(doc(db, 'comunidades_juegos', String(idJuego)), {
-          chollosCompraV803: lista
-        }, { merge: true });
-      } catch (e) {}
-    }
+    await guardarChollosCompartidosFirestoreV874(idJuego, estadoActualCompra.datos.nombre, lista, retiradaAhora ? idChollo : null);
 
     if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
       window.mostrarToastGlassColeccionV40(
@@ -106563,16 +106554,11 @@ window.toggleCampoOtraTiendaV807 = function() {
       return c && !(c.id === idChollo && c.autorUid === uid);
     });
 
+    lista = sanearListaChollosParaFirestoreV874(lista);
     cacheChollosRAM[idJuego] = lista;
     renderizarBloqueChollosComunidad();
 
-    if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
-      try {
-        await setDoc(doc(db, 'comunidades_juegos', String(idJuego)), {
-          chollosCompraV803: lista
-        }, { merge: true });
-      } catch (e) {}
-    }
+    await guardarChollosCompartidosFirestoreV874(idJuego, estadoActualCompra.datos.nombre, lista, idChollo);
   };
 
   function renderizarSeccionesPorPlataforma() {
@@ -106865,22 +106851,171 @@ window.toggleCampoOtraTiendaV807 = function() {
       window.mostrarToastGlassColeccionV40('Alerta de precio eliminada', '#71717a', 'notifications_off');
     }
   };
-async function cargarDatosComunidadCompraDesdeFirestore(idJuego) {
+var unsubChollosTiempoRealV874 = null;
+
+  function obtenerDocIdOfertasPorTituloV874(titulo) {
+    var base = normTit(titulo || '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80);
+    return base ? ('ofertas_tit_' + base) : '';
+  }
+
+  function sanearListaChollosParaFirestoreV874(lista) {
+    return (Array.isArray(lista) ? lista : []).filter(function(c) {
+      return c && typeof c === 'object' && c.id;
+    }).map(function(c) {
+      var avRaw = String(c.autorAvatar || '').trim();
+      var avSeguro = /^https?:\/\//i.test(avRaw) ? avRaw : '';
+      return JSON.parse(JSON.stringify({
+        id: String(c.id),
+        plataformaId: String(c.plataformaId || 'multi'),
+        plataformaLabel: String(c.plataformaLabel || 'General'),
+        tienda: String(c.tienda || 'Tienda'),
+        formato: String(c.formato || 'Físico'),
+        precio: Number(c.precio) || 0,
+        url: String(c.url || ''),
+        urlNorm: String(c.urlNorm || ''),
+        nota: String(c.nota || ''),
+        autorUid: String(c.autorUid || ''),
+        autorNombre: String(c.autorNombre || 'Jugador'),
+        autorAvatar: avSeguro,
+        fecha: Number(c.fecha) || Date.now(),
+        votosActivo: Array.isArray(c.votosActivo) ? c.votosActivo.map(String) : [],
+        votosAgotado: Array.isArray(c.votosAgotado) ? c.votosAgotado.map(String) : [],
+        reportesFalso: Array.isArray(c.reportesFalso) ? c.reportesFalso.map(String) : []
+      }));
+    }).slice(0, 25);
+  }
+
+  function fusionarListasChollosV874(listaA, listaB, idsBorradosArr) {
+    var setBorr = new Set((Array.isArray(idsBorradosArr) ? idsBorradosArr : []).map(String));
+    var mapa = new Map();
+    [].concat(Array.isArray(listaA) ? listaA : [], Array.isArray(listaB) ? listaB : []).forEach(function(c) {
+      if (!c || !c.id || setBorr.has(String(c.id))) return;
+      var k = String(c.id);
+      if (!mapa.has(k)) mapa.set(k, c);
+    });
+    return Array.from(mapa.values()).sort(function(a, b) {
+      return Number(b.fecha || 0) - Number(a.fecha || 0);
+    }).slice(0, 25);
+  }
+
+  async function leerChollosCompartidosFirestoreV874(idJuego, tituloJuego) {
+    var res = { chollos: [], borrados: [] };
+    if (typeof db === 'undefined' || typeof doc !== 'function' || typeof getDoc !== 'function') return res;
+
+    var docTitId = obtenerDocIdOfertasPorTituloV874(tituloJuego);
+    var promesas = [];
+    if (docTitId) {
+      promesas.push(getDoc(doc(db, 'comunidades_juegos', docTitId)).catch(function() { return null; }));
+    } else {
+      promesas.push(Promise.resolve(null));
+    }
+    if (idJuego) {
+      promesas.push(getDoc(doc(db, 'comunidades_juegos', String(idJuego))).catch(function() { return null; }));
+    } else {
+      promesas.push(Promise.resolve(null));
+    }
+
+    var snaps = await Promise.all(promesas);
+    var dTit = (snaps[0] && snaps[0].exists() && snaps[0].data()) || {};
+    var dId = (snaps[1] && snaps[1].exists() && snaps[1].data()) || {};
+
+    var borrados = Array.from(new Set([].concat(
+      Array.isArray(dTit.chollosBorradosIds) ? dTit.chollosBorradosIds : [],
+      Array.isArray(dId.chollosBorradosIds) ? dId.chollosBorradosIds : []
+    ).map(String)));
+
+    var listaTit = Array.isArray(dTit.chollosCompraV803) ? dTit.chollosCompraV803 : [];
+    var listaId = Array.isArray(dId.chollosCompraV803) ? dId.chollosCompraV803 : [];
+
+    res.borrados = borrados;
+    res.chollos = fusionarListasChollosV874(listaTit, listaId, borrados);
+    return res;
+  }
+
+  async function guardarChollosCompartidosFirestoreV874(idJuego, tituloJuego, listaChollos, idBorradoOpcional) {
+    if (typeof db === 'undefined' || typeof doc !== 'function' || typeof setDoc !== 'function') return false;
+
+    var limpia = sanearListaChollosParaFirestoreV874(listaChollos);
+    var docTitId = obtenerDocIdOfertasPorTituloV874(tituloJuego);
+
+    var borradosPrev = [];
+    if (idBorradoOpcional) {
+      try {
+        var prevRem = await leerChollosCompartidosFirestoreV874(idJuego, tituloJuego);
+        borradosPrev = prevRem.borrados.slice();
+      } catch (e) {}
+      if (borradosPrev.indexOf(String(idBorradoOpcional)) === -1) {
+        borradosPrev.push(String(idBorradoOpcional));
+      }
+      borradosPrev = borradosPrev.slice(-60);
+    }
+
+    var payload = {
+      chollosCompraV803: limpia,
+      actualizadoChollos: Date.now()
+    };
+    if (idBorradoOpcional) payload.chollosBorradosIds = borradosPrev;
+
+    var algunOk = false;
+    var ultimoErr = null;
+
+    if (docTitId) {
+      try {
+        await setDoc(doc(db, 'comunidades_juegos', docTitId), Object.assign({ tituloNorm: normTit(tituloJuego) }, payload), { merge: true });
+        algunOk = true;
+      } catch (e1) {
+        ultimoErr = e1;
+      }
+    }
+    if (idJuego) {
+      try {
+        await setDoc(doc(db, 'comunidades_juegos', String(idJuego)), payload, { merge: true });
+        algunOk = true;
+      } catch (e2) {
+        ultimoErr = e2;
+      }
+    }
+
+    if (!algunOk && ultimoErr) {
+      console.error('[Comprar] Error guardando ofertas en Firestore:', ultimoErr);
+    }
+    return algunOk;
+  }
+
+  async function cargarDatosComunidadCompraDesdeFirestore(idJuego) {
     if (!idJuego) return;
     if (cacheChollosRAM[idJuego]) {
       renderizarBloqueChollosComunidad();
     }
     if (typeof db === 'undefined' || typeof doc !== 'function' || typeof getDoc !== 'function') return;
+
+    var tituloAct = (estadoActualCompra && estadoActualCompra.datos && estadoActualCompra.datos.nombre) || '';
     try {
-      var snap = await getDoc(doc(db, 'comunidades_juegos', String(idJuego)));
-      var dataDoc = (snap && snap.exists() && snap.data()) || {};
-      var chollos = Array.isArray(dataDoc.chollosCompraV803) ? dataDoc.chollosCompraV803 : [];
-      cacheChollosRAM[idJuego] = chollos;
+      var res = await leerChollosCompartidosFirestoreV874(idJuego, tituloAct);
+      cacheChollosRAM[idJuego] = res.chollos;
 
       if (estadoActualCompra && estadoActualCompra.datos.id === idJuego) {
         renderizarBloqueChollosComunidad();
       }
     } catch (e) {}
+
+    // Escuchar en tiempo real mientras la pantalla COMPRAR está abierta
+    if (unsubChollosTiempoRealV874) {
+      try { unsubChollosTiempoRealV874(); } catch (e) {}
+      unsubChollosTiempoRealV874 = null;
+    }
+    var docTitId = obtenerDocIdOfertasPorTituloV874(tituloAct);
+    var docEscucha = docTitId || String(idJuego);
+    if (docEscucha && typeof onSnapshot === 'function') {
+      unsubChollosTiempoRealV874 = onSnapshot(doc(db, 'comunidades_juegos', docEscucha), function(snap) {
+        if (!estadoActualCompra || estadoActualCompra.datos.id !== idJuego) return;
+        if (!snap || !snap.exists()) return;
+        var d = snap.data() || {};
+        if (!Array.isArray(d.chollosCompraV803)) return;
+        cacheChollosRAM[idJuego] = d.chollosCompraV803;
+        renderizarBloqueChollosComunidad();
+      }, function() {});
+    }
   }
   var preciosConsultadosFichaRAM = {};
 
@@ -106920,12 +107055,12 @@ async function cargarDatosComunidadCompraDesdeFirestore(idJuego) {
     if (typeof db === 'undefined' || typeof doc !== 'function' || typeof getDoc !== 'function') return;
     preciosConsultadosFichaRAM[idS] = true;
 
-    getDoc(doc(db, 'comunidades_juegos', idS)).then(function(snap) {
-      var dataDoc = (snap && snap.exists() && snap.data()) || {};
-      cacheChollosRAM[idS] = Array.isArray(dataDoc.chollosCompraV803) ? dataDoc.chollosCompraV803 : [];
-      if (dataDoc.termometroCompraV802 && dataDoc.termometroCompraV802.votos) {
-        cacheTermometroRAM[idS] = dataDoc.termometroCompraV802.votos;
-      }
+    var elTit = document.getElementById('gdTitle');
+    var jMem = (window.juegosCargados && (window.juegosCargados[idS] || window.juegosCargados[Number(idS)])) || {};
+    var titRef = String(jMem.nombre || jMem.name || (elTit ? elTit.textContent : '') || '').trim();
+
+    leerChollosCompartidosFirestoreV874(idS, titRef).then(function(res) {
+      cacheChollosRAM[idS] = res.chollos || [];
       pintarMinPrecioEnBotonFicha(idS);
     }).catch(function() {
       preciosConsultadosFichaRAM[idS] = false;
@@ -106933,6 +107068,10 @@ async function cargarDatosComunidadCompraDesdeFirestore(idJuego) {
   };
 
   window.cerrarPaginaComprarJuegoV802 = function() {
+    if (unsubChollosTiempoRealV874) {
+      try { unsubChollosTiempoRealV874(); } catch (e) {}
+      unsubChollosTiempoRealV874 = null;
+    }
     var ov = document.getElementById('comprarJuegoOverlay');
     if (ov) {
       ov.classList.add('hidden');
