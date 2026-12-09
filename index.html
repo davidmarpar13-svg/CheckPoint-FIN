@@ -104968,7 +104968,48 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
   #comprarJuegoOverlay .cp-buy-mini-store:active {
     transform: scale(0.98);
   }
-
+@keyframes cpBuySpinV808 {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes cpBuyPulseV808 {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 0.92; }
+  }
+  #comprarJuegoOverlay .cp-buy-loader-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 4px 0 2px 0;
+  }
+  #comprarJuegoOverlay .cp-buy-loader-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #71717a;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-loader-head {
+    color: #9ca3af;
+  }
+  #comprarJuegoOverlay .cp-buy-spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2.2px solid rgba(244, 114, 182, 0.24);
+    border-top-color: #f472b6;
+    animation: cpBuySpinV808 0.72s linear infinite;
+    flex-shrink: 0;
+  }
+  #comprarJuegoOverlay .cp-buy-skeleton-row {
+    height: 50px;
+    border-radius: 12px;
+    background: rgba(24, 24, 27, 0.055);
+    animation: cpBuyPulseV808 1.25s ease-in-out infinite;
+  }
+  html.cp-dark-mode #comprarJuegoOverlay .cp-buy-skeleton-row {
+    background: rgba(255, 255, 255, 0.06);
+  }
   #comprarJuegoOverlay .cp-buy-legal {
     font-size: 0.66rem;
     line-height: 1.48;
@@ -105112,7 +105153,6 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
   var cacheChollosRAM = {};
   var cacheStrikesModRAM = {};
   var estadoActualCompra = null;
-  var tasaUsdAEurRAM = 0.92;
 
   function escHtml(s) {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -105135,12 +105175,6 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
 
   function fmtEurInt(val) {
     return Math.max(1, Math.round(Number(val) || 0)) + ' €';
-  }
-
-  function usdAEur(valUsd) {
-    var n = parseFloat(valUsd);
-    if (isNaN(n) || n <= 0) return 0;
-    return Math.round(n * tasaUsdAEurRAM * 100) / 100;
   }
 
   // Normaliza URLs para detectar enlaces duplicados aunque cambien parámetros de seguimiento o afiliado
@@ -105495,66 +105529,122 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
       if (!resDet.ok) return null;
       var det = await resDet.json();
 
-      var dealsFiltrados = (Array.isArray(det.deals) ? det.deals : [])
+     var dealsFiltrados = (Array.isArray(det.deals) ? det.deals : [])
         .filter(function(d) { return d && TIENDAS_AUTORIZADAS_CS[String(d.storeID)]; })
         .map(function(d) {
           var tInfo = TIENDAS_AUTORIZADAS_CS[String(d.storeID)];
+          var pUsd = Math.round((parseFloat(d.price) || 0) * 100) / 100;
+          var rUsd = Math.round((parseFloat(d.retailPrice) || pUsd) * 100) / 100;
           return {
             storeID: String(d.storeID),
             storeName: tInfo.nombre,
             storeIcon: tInfo.ico,
             dealID: String(d.dealID),
             url: 'https://www.cheapshark.com/redirect?dealID=' + String(d.dealID || ''),
-            price: usdAEur(d.price),
-            retailPrice: usdAEur(d.retailPrice),
-            savings: Math.round(parseFloat(d.savings) || 0)
+            priceUsd: pUsd,
+            retailUsd: rUsd,
+            price: pUsd,
+            retailPrice: rUsd,
+            savings: Math.round(parseFloat(d.savings) || 0),
+            esOficialES: false
           };
-        })
-        .sort(function(a, b) { return a.price - b.price; });
+        });
 
-      // Consultar precio oficial exacto de Steam España (EUR) desde Código.gs si el juego tiene steamAppID
+      // Consultar precios oficiales exactos de España (Steam + GOG) desde Código.gs
       var steamAppID = det && det.info && det.info.steamAppID ? String(det.info.steamAppID).trim() : '';
-      if (steamAppID && window.google && window.google.script && window.google.script.run && typeof window.google.script.run.obtenerPrecioRealSteamES === 'function') {
-        var precioSteamES = await new Promise(function(resolve) {
+      var tituloOficial = (det.info && det.info.title) || mejor.external || tituloJuego;
+      var baseEurReal = 0;
+
+      if (window.google && window.google.script && window.google.script.run && typeof window.google.script.run.obtenerPreciosRealesPCEspana === 'function') {
+        var preciosES = await new Promise(function(resolve) {
           var listo = false;
-          var tOut = setTimeout(function() { if (!listo) { listo = true; resolve(null); } }, 3500);
+          var tOut = setTimeout(function() { if (!listo) { listo = true; resolve(null); } }, 4500);
           window.google.script.run
             .withSuccessHandler(function(r) { if (!listo) { listo = true; clearTimeout(tOut); resolve(r || null); } })
             .withFailureHandler(function() { if (!listo) { listo = true; clearTimeout(tOut); resolve(null); } })
-            .obtenerPrecioRealSteamES(steamAppID);
+            .obtenerPreciosRealesPCEspana({ steamAppID: steamAppID, titulo: tituloOficial });
         });
 
-        if (precioSteamES && precioSteamES.ok && precioSteamES.price > 0) {
+        if (preciosES && preciosES.steam && preciosES.steam.ok && preciosES.steam.price > 0) {
+          baseEurReal = preciosES.steam.retailPrice || preciosES.steam.price;
           var idxSteam = dealsFiltrados.findIndex(function(d) { return d.storeID === '1'; });
-          var itemSteamReal = {
+          var itemSteam = {
             storeID: '1',
             storeName: 'Steam',
             storeIcon: 'computer',
             dealID: 'steam_es_' + steamAppID,
-            url: precioSteamES.url,
-            price: precioSteamES.price,
-            retailPrice: precioSteamES.retailPrice,
-            savings: precioSteamES.savings,
+            url: preciosES.steam.url,
+            priceUsd: idxSteam !== -1 ? dealsFiltrados[idxSteam].priceUsd : preciosES.steam.price,
+            retailUsd: idxSteam !== -1 ? dealsFiltrados[idxSteam].retailUsd : preciosES.steam.retailPrice,
+            price: preciosES.steam.price,
+            retailPrice: preciosES.steam.retailPrice,
+            savings: preciosES.steam.savings,
             esOficialES: true
           };
-          if (idxSteam !== -1) dealsFiltrados[idxSteam] = itemSteamReal;
-          else dealsFiltrados.push(itemSteamReal);
-          dealsFiltrados.sort(function(a, b) { return a.price - b.price; });
+          if (idxSteam !== -1) dealsFiltrados[idxSteam] = itemSteam;
+          else dealsFiltrados.push(itemSteam);
+        }
+
+        if (preciosES && preciosES.gog && preciosES.gog.ok && preciosES.gog.price > 0) {
+          if (!baseEurReal) baseEurReal = preciosES.gog.retailPrice || preciosES.gog.price;
+          var idxGog = dealsFiltrados.findIndex(function(d) { return d.storeID === '7'; });
+          var urlGogFinal = preciosES.gog.url || (idxGog !== -1 ? dealsFiltrados[idxGog].url : 'https://www.gog.com/en/games?query=' + encodeURIComponent(tituloOficial));
+          var itemGog = {
+            storeID: '7',
+            storeName: 'GOG',
+            storeIcon: 'verified',
+            dealID: 'gog_es_' + mejor.gameID,
+            url: urlGogFinal,
+            priceUsd: idxGog !== -1 ? dealsFiltrados[idxGog].priceUsd : preciosES.gog.price,
+            retailUsd: idxGog !== -1 ? dealsFiltrados[idxGog].retailUsd : preciosES.gog.retailPrice,
+            price: preciosES.gog.price,
+            retailPrice: preciosES.gog.retailPrice,
+            savings: preciosES.gog.savings,
+            esOficialES: true
+          };
+          if (idxGog !== -1) dealsFiltrados[idxGog] = itemGog;
+          else dealsFiltrados.push(itemGog);
         }
       }
 
+      // Para el resto de tiendas (Fanatical, Humble, GMG...), aplicar el descuento real sobre el PVP de España (sin el x0.92)
+      var refRetailUsd = 0;
+      dealsFiltrados.forEach(function(d) {
+        if (!refRetailUsd && d.retailUsd > 0) refRetailUsd = d.retailUsd;
+        if (!d.esOficialES) {
+          if (baseEurReal > 0 && d.retailUsd > 0) {
+            d.price = Math.round(baseEurReal * (d.priceUsd / d.retailUsd) * 100) / 100;
+            d.retailPrice = baseEurReal;
+          } else {
+            d.price = d.priceUsd;
+            d.retailPrice = d.retailUsd;
+          }
+        }
+      });
+
+      dealsFiltrados.sort(function(a, b) { return a.price - b.price; });
+
       var mejorOferta = dealsFiltrados[0] || null;
-      var minHist = (det.cheapestPriceEver && det.cheapestPriceEver.price !== undefined)
-        ? usdAEur(det.cheapestPriceEver.price)
-        : (mejorOferta ? mejorOferta.price : 0);
-      if (mejorOferta && mejorOferta.esOficialES && mejorOferta.price > 0 && mejorOferta.price < minHist) {
+      var minHistUsd = (det.cheapestPriceEver && det.cheapestPriceEver.price !== undefined)
+        ? (parseFloat(det.cheapestPriceEver.price) || 0)
+        : 0;
+      var minHist = 0;
+      if (minHistUsd > 0) {
+        minHist = (baseEurReal > 0 && refRetailUsd > 0)
+          ? Math.round(baseEurReal * (minHistUsd / refRetailUsd) * 100) / 100
+          : Math.round(minHistUsd * 100) / 100;
+      } else if (mejorOferta) {
         minHist = mejorOferta.price;
       }
+      if (mejorOferta && mejorOferta.price > 0 && (minHist <= 0 || mejorOferta.price < minHist)) {
+        minHist = mejorOferta.price;
+      }
+
       var fechaMinHist = (det.cheapestPriceEver && det.cheapestPriceEver.date)
         ? new Date(Number(det.cheapestPriceEver.date) * 1000).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })
         : '';
 
-      var esMinimoAhora = Boolean(mejorOferta && mejorOferta.price <= (minHist + 0.25));
+      var esMinimoAhora = Boolean(mejorOferta && mejorOferta.price <= (minHist + 0.15));
       var textoTiendaMinHist = esMinimoAhora
         ? ('en ' + mejorOferta.storeName)
         : ((fechaMinHist ? (fechaMinHist + ' · ') : '') + 'tiendas digitales PC');
@@ -106321,6 +106411,7 @@ window.toggleCampoOtraTiendaV807 = function() {
     var bloqueDinamico = document.getElementById('cpBuyDinamicoPreciosBoxV802');
     if (bloqueDinamico) {
       var htmlComparador = '';
+      var juegoTieneVersionPC = (datos.plataformasLista || []).some(function(p) { return p.familia === 'pc'; });
 
       if (ctx.esDescatalogado) {
         var nomPlatDesc = ctx.platSel ? ctx.platSel.label : 'consolas antiguas';
@@ -106334,12 +106425,35 @@ window.toggleCampoOtraTiendaV807 = function() {
               'No está disponible en tiendas oficiales ni formato nuevo para <strong>' + escHtml(nomPlatDesc) + '</strong>. Revisa arriba las ofertas de jugadores o busca abajo en segunda mano.' +
             '</div>' +
           '</div>';
-      } else if (ctx.tienePC) {
+      } else if (!ctx.tienePC) {
+        htmlComparador =
+          '<div class="cp-buy-card">' +
+            '<div class="cp-buy-sec-head">' +
+              '<span class="cp-buy-kicker">COMPARADOR DIGITAL DE PC</span>' +
+              '<span class="cp-buy-badge slate">' + (juegoTieneVersionPC ? 'Solo PC' : 'Sin versión PC') + '</span>' +
+            '</div>' +
+            '<div style="padding: 12px; border-radius: 12px; background: rgba(24,24,27,0.03); text-align: center; font-size: 0.74rem; color: #71717a;">' +
+              (juegoTieneVersionPC
+                ? 'Este comparador solo muestra precios de PC. Selecciona <strong>PC</strong> o <strong>Todas</strong> para verlo.'
+                : (datos.esNoEstrenado ? 'Este juego aún no se ha estrenado y no tiene versión en PC.' : 'Este juego no tiene versión en PC.')) +
+            '</div>' +
+          '</div>';
+      } else {
         if (!precioData) {
           htmlComparador =
             '<div class="cp-buy-card">' +
-              '<div class="cp-buy-sec-head"><span class="cp-buy-kicker">COMPARADOR AUTOMÁTICO · SOLO PC DIGITAL</span></div>' +
-              '<div class="cp-buy-note-info">Consultando tiendas online oficiales de PC (Steam, GOG, Epic, Humble, Fanatical…).</div>' +
+              '<div class="cp-buy-sec-head">' +
+                '<span class="cp-buy-kicker">COMPARADOR DIGITAL DE PC</span>' +
+                '<span class="cp-buy-badge slate">Buscando…</span>' +
+              '</div>' +
+              '<div class="cp-buy-loader-wrap">' +
+                '<div class="cp-buy-loader-head">' +
+                  '<span class="cp-buy-spinner"></span>' +
+                  '<span>Consultando precios reales en España…</span>' +
+                '</div>' +
+                '<div class="cp-buy-skeleton-row"></div>' +
+                '<div class="cp-buy-skeleton-row" style="animation-delay: 0.18s;"></div>' +
+              '</div>' +
             '</div>';
         } else if (precioData.encontrado && precioData.mejorOferta) {
           var m = precioData.mejorOferta;
@@ -106369,7 +106483,7 @@ window.toggleCampoOtraTiendaV807 = function() {
           htmlComparador =
             '<div class="cp-buy-card">' +
               '<div class="cp-buy-sec-head">' +
-                '<span class="cp-buy-kicker">COMPARADOR AUTOMÁTICO · SOLO PC DIGITAL</span>' +
+                '<span class="cp-buy-kicker">COMPARADOR DIGITAL DE PC</span>' +
                 '<span class="cp-buy-badge ' + badgeClase + '">' + badgeTexto + '</span>' +
               '</div>' +
               '<div class="cp-buy-note-info">Solo compara tiendas online oficiales de PC. No incluye tiendas físicas ni consolas.</div>' +
@@ -106386,6 +106500,19 @@ window.toggleCampoOtraTiendaV807 = function() {
                 '</div>' +
               '</div>' +
               '<div class="cp-buy-store-list">' + dealsHtml + '</div>' +
+            '</div>';
+        } else {
+          htmlComparador =
+            '<div class="cp-buy-card">' +
+              '<div class="cp-buy-sec-head">' +
+                '<span class="cp-buy-kicker">COMPARADOR DIGITAL DE PC</span>' +
+                '<span class="cp-buy-badge ' + (datos.esNoEstrenado ? 'amber' : 'slate') + '">' + (datos.esNoEstrenado ? 'Sin estrenar' : 'No disponible') + '</span>' +
+              '</div>' +
+              '<div style="padding: 12px; border-radius: 12px; background: rgba(24,24,27,0.03); text-align: center; font-size: 0.74rem; color: #71717a;">' +
+                (datos.esNoEstrenado
+                  ? 'Este juego aún no se ha estrenado.'
+                  : 'Por ahora no hay versión disponible en tiendas digitales de PC.') +
+              '</div>' +
             '</div>';
         }
       }
@@ -106549,7 +106676,23 @@ window.toggleCampoOtraTiendaV807 = function() {
       window.mostrarToastGlassColeccionV40('Alerta de precio eliminada', '#71717a', 'notifications_off');
     }
   };
+async function cargarDatosComunidadCompraDesdeFirestore(idJuego) {
+    if (!idJuego) return;
+    if (cacheChollosRAM[idJuego]) {
+      renderizarBloqueChollosComunidad();
+    }
+    if (typeof db === 'undefined' || typeof doc !== 'function' || typeof getDoc !== 'function') return;
+    try {
+      var snap = await getDoc(doc(db, 'comunidades_juegos', String(idJuego)));
+      var dataDoc = (snap && snap.exists() && snap.data()) || {};
+      var chollos = Array.isArray(dataDoc.chollosCompraV803) ? dataDoc.chollosCompraV803 : [];
+      cacheChollosRAM[idJuego] = chollos;
 
+      if (estadoActualCompra && estadoActualCompra.datos.id === idJuego) {
+        renderizarBloqueChollosComunidad();
+      }
+    } catch (e) {}
+  }
   var preciosConsultadosFichaRAM = {};
 
   function pintarMinPrecioEnBotonFicha(idJuego) {
@@ -106686,7 +106829,7 @@ window.toggleCampoOtraTiendaV807 = function() {
         '<div id="cpBuyDinamicoTiendasBoxV802" style="display: flex; flex-direction: column; gap: 12px;"></div>' +
 
         '<div class="cp-buy-legal">' +
-          'Las ofertas de la comunidad son publicadas por jugadores y moderadas colectivamente. El comparador automático solo consulta tiendas digitales oficiales de PC (precios orientativos en EUR vía CheapShark). Algunos enlaces externos pueden ser de afiliado sin coste adicional para ti.' +
+          'Las ofertas de la comunidad son publicadas por jugadores y moderadas colectivamente. El comparador digital de PC solo consulta tiendas oficiales (precios en EUR). Algunos enlaces externos pueden ser de afiliado sin coste adicional para ti.' +
         '</div>' +
       '</div>';
 
