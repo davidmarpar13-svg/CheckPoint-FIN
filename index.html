@@ -4701,7 +4701,7 @@ button:active:not(:disabled),
   function engancharComprobacionFirebaseAuth() {
     if (authHookInstalado) return;
     var fb = window._cpFirebaseUgc;
-    var auth = fb && fb.auth;
+    var auth = (fb && fb.auth) || window.auth;
     if (!auth) return;
 
     authHookInstalado = true;
@@ -4746,7 +4746,7 @@ button:active:not(:disabled),
     var nodos = document.body.children;
     for (var i = 0; i < nodos.length; i++) {
       var el = nodos[i];
-      if (!el || el.id === 'cpBootSplash' || el.id === 'gameDetailScreen' || el.classList.contains('app-wrapper') || el.id === 'globalBottomNav') continue;
+      if (!el || el.id === 'cpBootSplash' || el.id === 'splashCargaLoginCheckpointV795' || el.id === 'gameDetailScreen' || el.classList.contains('app-wrapper') || el.id === 'globalBottomNav') continue;
       var idCls = ((el.id || '') + ' ' + (el.className || '')).toLowerCase();
       if (/modal|overlay|panel|pagina|vista|detalle|comunidad|saga|perfil|tablon|logros|mision|loader/.test(idCls)) continue;
       var porNombre = /splash|preloader|boot/.test(idCls);
@@ -4869,7 +4869,7 @@ button:active:not(:disabled),
 
     // Solo mostrar el logo de transición si vienes directamente de iniciar sesión en el login
     if (estabaEnAuth && !hayPanelApp && (antiguoActivo || !algunAuthVisible)) {
-      if (!splashLoginActivo) mostrarSplashSoloIconoPorLogin();
+      if (!splashLoginActivo && !window._splashAnimadoLoginV870) mostrarSplashSoloIconoPorLogin();
     } else if (splashLoginActivo && hayPanelApp) {
       ocultarSplashSoloIcono(true);
     }
@@ -107364,7 +107364,8 @@ var unsubChollosTiempoRealV874 = null;
 
     function estaEnAuth() {
         return ['initialPanel', 'loginPanel', 'registerPanel'].some(function(id) {
-            return estaVisible(document.getElementById(id));
+            const el = document.getElementById(id);
+            return Boolean(el && !el.classList.contains('hidden') && window.getComputedStyle(el).display !== 'none');
         });
     }
 
@@ -107451,7 +107452,7 @@ var unsubChollosTiempoRealV874 = null;
     }
 
     function mostrarSplash() {
-        if (_activo || estaEnAuth() || hayContenidoListoEnApp()) return;
+        if (_activo || document.documentElement.classList.contains('cp-booting') || estaEnAuth() || hayContenidoListoEnApp()) return;
         _activo = true;
         _tsInicioSplash = Date.now();
 
@@ -107501,6 +107502,7 @@ var unsubChollosTiempoRealV874 = null;
 
     // Vigilar el instante exacto en que se ocultan los paneles de login/registro
     const evaluarEstado = function() {
+        if (document.documentElement.classList.contains('cp-booting')) return;
         if (estaEnAuth()) {
             if (_activo) ocultarSplash(true);
             return;
