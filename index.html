@@ -27179,6 +27179,42 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
         }
     };
 
+    const cerrarModalesExplorarConAnimacionV935 = function() {
+        ['modalFeelsEstacionalExplorarV737', 'modalExplorarAmpliadoV748'].forEach(function(idMod) {
+            const mod = document.getElementById(idMod);
+            if (!mod || mod.classList.contains('hidden')) return;
+            const cs = window.getComputedStyle(mod);
+            if (cs.display === 'none' || cs.visibility === 'hidden') return;
+            if (mod.dataset && mod.dataset.cerrandoNavV935 === '1') return;
+
+            if (mod.dataset) mod.dataset.cerrandoNavV935 = '1';
+            mod.style.setProperty('pointer-events', 'none', 'important');
+            if (idMod === 'modalFeelsEstacionalExplorarV737' && window._estadoModalesHomeV729 && window._estadoModalesHomeV729.feels_modal) {
+                window._estadoModalesHomeV729.feels_modal.abierto = false;
+            }
+
+            if (typeof window.cerrarModalConTransicionHomeV733 === 'function') {
+                window.cerrarModalConTransicionHomeV733(idMod);
+                setTimeout(function() {
+                    if (mod.dataset) delete mod.dataset.cerrandoNavV935;
+                    mod.style.removeProperty('pointer-events');
+                }, 320);
+            } else {
+                mod.style.setProperty('transition', 'opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+                mod.style.setProperty('opacity', '0', 'important');
+                mod.style.setProperty('transform', 'translate3d(28px, 0, 0)', 'important');
+                setTimeout(function() {
+                    mod.style.setProperty('display', 'none', 'important');
+                    mod.style.removeProperty('transition');
+                    mod.style.removeProperty('opacity');
+                    mod.style.removeProperty('transform');
+                    mod.style.removeProperty('pointer-events');
+                    if (mod.dataset) delete mod.dataset.cerrandoNavV935;
+                }, 230);
+            }
+        });
+    };
+
     const conectarEscudoPanelExplorarV751 = function() {
         const exp = document.getElementById('explorePanel');
         if (exp && !exp._obsHiddenEscudoV751 && typeof MutationObserver !== 'undefined') {
@@ -27197,6 +27233,7 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
         if (typeof window.switchPanel === 'function' && !window.switchPanel._escudoExplorarV751) {
             const _origSw = window.switchPanel;
             const _wrapSw = function(panelId) {
+                cerrarModalesExplorarConAnimacionV935();
                 const expEl = document.getElementById('explorePanel');
                 if (panelId !== 'explorePanel' && expEl) {
                     expEl.classList.add('hidden');
@@ -29558,10 +29595,11 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
         });
     };
 
-    // Limpiar Explorar también si el usuario pulsa cualquier otro icono de la barra inferior
+    // Cerrar Feels/Ampliado con animación y limpiar Explorar al pulsar cualquier icono de la barra inferior
     document.addEventListener('click', function(ev) {
         const btnNav = ev.target && ev.target.closest ? ev.target.closest('#globalBottomNav button, #globalBottomNav .nav-item, #globalBottomNav [onclick*="switchPanel"]') : null;
         if (!btnNav) return;
+        cerrarModalesExplorarConAnimacionV935();
         const oc = btnNav.getAttribute('onclick') || '';
         if (oc && oc.indexOf('explorePanel') === -1) {
             setTimeout(sincronizarVisibilidadPanelExplorarV751, 0);
