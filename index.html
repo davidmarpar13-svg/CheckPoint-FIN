@@ -14168,6 +14168,436 @@ button:active:not(:disabled),
         padding-top: 0px !important;
     }
 </style>
+<style id="estilosSwipePersonajeYPerfilV937">
+    @keyframes cpSwipeEntrarDerV937 {
+        0%   { opacity: 0.35; transform: translate3d(28px, 0, 0); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes cpSwipeEntrarIzqV937 {
+        0%   { opacity: 0.35; transform: translate3d(-28px, 0, 0); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    html body #profilePanel {
+        overflow-x: hidden !important;
+    }
+    html body #profilePanel #profileTabContent {
+        overflow-x: hidden !important;
+        will-change: transform;
+    }
+    html body #profilePanel #profileTabContent.cp-swipe-der-v937,
+    html body #modalDetalleProgresionRPGV213 main.cp-swipe-der-v937 {
+        animation: cpSwipeEntrarDerV937 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+    html body #profilePanel #profileTabContent.cp-swipe-izq-v937,
+    html body #modalDetalleProgresionRPGV213 main.cp-swipe-izq-v937 {
+        animation: cpSwipeEntrarIzqV937 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+</style>
+
+<script id="scriptSwipePersonajeYPerfilV937">
+(function inicializarSwipePersonajeYPerfilV937() {
+    if (window._swipePersonajeYPerfilV937) return;
+    window._swipePersonajeYPerfilV937 = true;
+
+    const esVisible = function(el) {
+        if (!el || el.classList.contains('hidden')) return false;
+        const cs = window.getComputedStyle(el);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetHeight > 0;
+    };
+
+    const animarEntradaHorizontal = function(el, dir) {
+        if (!el || !dir) return;
+        const cls = (dir === 'izq') ? 'cp-swipe-izq-v937' : 'cp-swipe-der-v937';
+        if (el._tSwipeAnimV937) clearTimeout(el._tSwipeAnimV937);
+        el.classList.remove('cp-swipe-der-v937', 'cp-swipe-izq-v937');
+        void el.offsetWidth;
+        el.classList.add(cls);
+        el._tSwipeAnimV937 = setTimeout(function() {
+            el.classList.remove('cp-swipe-der-v937', 'cp-swipe-izq-v937');
+            el._tSwipeAnimV937 = null;
+        }, 260);
+    };
+
+    // =========================================================================
+    // 1. SWIPE TÁCTIL EN MI PERSONAJE (RESUMEN <-> ATRIBUTOS <-> ESTÉTICA)
+    // =========================================================================
+    const ORDEN_TABS_PERS = ['resumen', 'atributos', 'afinidades'];
+    let bloquearClickPersHasta = 0;
+
+    const normalizarSubtabPers = function(raw) {
+        const s = String(raw || 'resumen').toLowerCase();
+        if (s === 'miclase') return 'resumen';
+        if (s === 'diagnostico' || s === 'estilo') return 'atributos';
+        if (s === 'estetica' || s === 'generos') return 'afinidades';
+        return ORDEN_TABS_PERS.indexOf(s) !== -1 ? s : 'resumen';
+    };
+
+    const engancharHooksPersonajeV937 = function() {
+        const RPG = window.CheckpointRPG;
+        if (!RPG) return;
+
+        if (typeof RPG.abrirModalProgresionDetallada === 'function' && !RPG.abrirModalProgresionDetallada._hookSwipeV937) {
+            const origAbrir = RPG.abrirModalProgresionDetallada;
+            const wrapAbrir = function(modoInicial, subtabInicial) {
+                const prevTab = RPG._subtabPersActivaV937 || 'resumen';
+                const nextTab = normalizarSubtabPers(subtabInicial);
+                const dir = RPG._dirAnimPersPendienteV937 || (
+                    prevTab !== nextTab
+                        ? (ORDEN_TABS_PERS.indexOf(nextTab) > ORDEN_TABS_PERS.indexOf(prevTab) ? 'der' : 'izq')
+                        : ''
+                );
+                RPG._dirAnimPersPendienteV937 = '';
+                RPG._subtabPersActivaV937 = nextTab;
+
+                const res = origAbrir.apply(this, arguments);
+                const pag = document.getElementById('modalDetalleProgresionRPGV213');
+                if (pag) {
+                    pag.dataset.subtabPersV937 = nextTab;
+                    pag.dataset.vistaPresagioV937 = '0';
+                    const mainEl = pag.querySelector('main');
+                    if (mainEl && dir) animarEntradaHorizontal(mainEl, dir);
+                }
+                return res;
+            };
+            wrapAbrir._hookSwipeV937 = true;
+            RPG.abrirModalProgresionDetallada = wrapAbrir;
+        }
+
+        if (typeof RPG.abrirVistaPresagioPersonajeV930 === 'function' && !RPG.abrirVistaPresagioPersonajeV930._hookSwipeV937) {
+            const origPres = RPG.abrirVistaPresagioPersonajeV930;
+            const wrapPres = function() {
+                const res = origPres.apply(this, arguments);
+                const pag = document.getElementById('modalDetalleProgresionRPGV213');
+                if (pag) pag.dataset.vistaPresagioV937 = '1';
+                return res;
+            };
+            wrapPres._hookSwipeV937 = true;
+            RPG.abrirVistaPresagioPersonajeV930 = wrapPres;
+        }
+    };
+
+    engancharHooksPersonajeV937();
+    setTimeout(engancharHooksPersonajeV937, 500);
+    setTimeout(engancharHooksPersonajeV937, 1600);
+
+    let gPers = null;
+
+    window.addEventListener('click', function(ev) {
+        if (ev.isTrusted && Date.now() < bloquearClickPersHasta) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.stopImmediatePropagation();
+        }
+    }, true);
+
+    window.addEventListener('touchstart', function(ev) {
+        if (!ev.touches || ev.touches.length !== 1) return;
+        const pag = document.getElementById('modalDetalleProgresionRPGV213');
+        if (!esVisible(pag)) return;
+        if (esVisible(document.getElementById('modalGuiaPersonajeV932'))) return;
+
+        const t = ev.target && ev.target.nodeType === 3 ? ev.target.parentElement : ev.target;
+        if (!t || !pag.contains(t)) return;
+        if (t.closest && t.closest('input, textarea, select')) return;
+
+        engancharHooksPersonajeV937();
+        const enPresagio = pag.dataset.vistaPresagioV937 === '1' || Boolean(pag.querySelector('.cp-presagio-page-v931'));
+        const tabActual = normalizarSubtabPers(pag.dataset.subtabPersV937 || (window.CheckpointRPG && window.CheckpointRPG._subtabPersActivaV937) || 'resumen');
+        const mainEl = pag.querySelector('main');
+        if (!mainEl) return;
+
+        gPers = {
+            startX: ev.touches[0].clientX,
+            startY: ev.touches[0].clientY,
+            lastX: ev.touches[0].clientX,
+            t0: Date.now(),
+            eje: '',
+            enPresagio: enPresagio,
+            idx: Math.max(0, ORDEN_TABS_PERS.indexOf(tabActual)),
+            mainEl: mainEl
+        };
+    }, { capture: true, passive: true });
+
+    window.addEventListener('touchmove', function(ev) {
+        if (!gPers || !ev.touches || ev.touches.length !== 1) return;
+        const x = ev.touches[0].clientX;
+        const y = ev.touches[0].clientY;
+        const dx = x - gPers.startX;
+        const dy = y - gPers.startY;
+        gPers.lastX = x;
+
+        if (!gPers.eje) {
+            if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+            if (Math.abs(dy) * 1.15 >= Math.abs(dx)) {
+                gPers = null;
+                return;
+            }
+            gPers.eje = 'h';
+            gPers.mainEl.classList.remove('cp-swipe-der-v937', 'cp-swipe-izq-v937');
+            gPers.mainEl.style.setProperty('transition', 'none', 'important');
+        }
+
+        if (gPers.eje === 'h') {
+            if (ev.cancelable) ev.preventDefault();
+            ev.stopPropagation();
+            const haciaSig = dx < 0;
+            const hayDestino = gPers.enPresagio
+                ? !haciaSig
+                : (haciaSig ? (gPers.idx < ORDEN_TABS_PERS.length - 1) : (gPers.idx > 0));
+            const tx = Math.max(-72, Math.min(72, Math.round(dx * (hayDestino ? 0.32 : 0.12))));
+            gPers.mainEl.style.setProperty('transform', 'translate3d(' + tx + 'px, 0, 0)', 'important');
+        }
+    }, { capture: true, passive: false });
+
+    const finSwipePers = function(ev) {
+        if (!gPers) return;
+        const g = gPers;
+        gPers = null;
+        if (g.eje !== 'h') return;
+
+        if (ev) {
+            ev.stopPropagation();
+            if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        }
+
+        const dx = g.lastX - g.startX;
+        const dt = Math.max(1, Date.now() - g.t0);
+        const valido = Math.abs(dx) >= 42 || (Math.abs(dx) >= 22 && dt < 240);
+        if (Math.abs(dx) > 12) bloquearClickPersHasta = Date.now() + 260;
+
+        const RPG = window.CheckpointRPG;
+        if (g.enPresagio) {
+            if (valido && dx > 0 && RPG && typeof RPG.abrirModalProgresionDetallada === 'function') {
+                RPG._dirAnimPersPendienteV937 = 'izq';
+                RPG.abrirModalProgresionDetallada('personaje', 'resumen');
+                return;
+            }
+        } else {
+            const nuevoIdx = g.idx + (dx < 0 ? 1 : -1);
+            if (valido && nuevoIdx >= 0 && nuevoIdx < ORDEN_TABS_PERS.length && RPG && typeof RPG.abrirModalProgresionDetallada === 'function') {
+                RPG._dirAnimPersPendienteV937 = (dx < 0) ? 'der' : 'izq';
+                RPG.abrirModalProgresionDetallada('personaje', ORDEN_TABS_PERS[nuevoIdx]);
+                return;
+            }
+        }
+
+        g.mainEl.style.setProperty('transition', 'transform 0.20s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+        g.mainEl.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
+        setTimeout(function() {
+            g.mainEl.style.removeProperty('transition');
+            g.mainEl.style.removeProperty('transform');
+        }, 210);
+    };
+
+    window.addEventListener('touchend', finSwipePers, { capture: true, passive: true });
+    window.addEventListener('touchcancel', finSwipePers, { capture: true, passive: true });
+
+    // =========================================================================
+    // 2. SWIPE EN PERFIL: SOLO LAS 5 PESTAÑAS GRANDES DE ICONOS (SIN SUBPESTAÑAS)
+    // =========================================================================
+    const TABS_PERFIL_GRANDES = [
+        { id: 'coleccion', btnId: 'btnTabColeccion', panelId: 'tab-coleccion' },
+        { id: 'resenas',   btnId: 'btnTabResenas',   panelId: 'tab-resenasPerfil' },
+        { id: 'listas',    btnId: 'btnTabListas',    panelId: 'tab-listas' },
+        { id: 'temas',     btnId: 'btnTabTemas',     panelId: 'tab-temas' },
+        { id: 'diarios',   btnId: 'btnTabDiarios',   panelId: 'tab-diarios' }
+    ];
+
+    window._swipeHorizontalPerfilActivoV937 = false;
+    window._bloqueoSubtabPorSwipePerfilHastaV937 = 0;
+    window._ultimoTapRealSubtabV937 = 0;
+
+    // Registrar taps reales del usuario en subpestañas y bloquear cambios sintéticos de scripts viejos al hacer swipe
+    window.addEventListener('click', function(ev) {
+        const t = ev.target && ev.target.closest ? ev.target.closest('#cpV752BtnMisJuegos, #cpV752BtnWishlist, .pildora-lat-v172, .btn-subnav-pill, #btnSubIzq_diarios_V172, #btnSubDer_diarios_V172') : null;
+        if (!t) return;
+        if (ev.isTrusted) {
+            window._ultimoTapRealSubtabV937 = Date.now();
+            return;
+        }
+        if (window._swipeHorizontalPerfilActivoV937 || Date.now() < window._bloqueoSubtabPorSwipePerfilHastaV937) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.stopImmediatePropagation();
+        }
+    }, true);
+
+    const blindarSubtabsContraSwipeViejoV937 = function() {
+        if (typeof window.activarSubpestanaColeccionUnificadaV366 === 'function' && !window.activarSubpestanaColeccionUnificadaV366._guardSwipeV937) {
+            const origActSub = window.activarSubpestanaColeccionUnificadaV366;
+            const wrapActSub = function() {
+                const enBloqueo = window._swipeHorizontalPerfilActivoV937 || Date.now() < window._bloqueoSubtabPorSwipePerfilHastaV937;
+                const fueTapReciente = (Date.now() - (window._ultimoTapRealSubtabV937 || 0)) < 180;
+                if (enBloqueo && !fueTapReciente) return;
+                return origActSub.apply(this, arguments);
+            };
+            wrapActSub._guardSwipeV937 = true;
+            window.activarSubpestanaColeccionUnificadaV366 = wrapActSub;
+        }
+    };
+    blindarSubtabsContraSwipeViejoV937();
+    setTimeout(blindarSubtabsContraSwipeViejoV937, 800);
+    setTimeout(blindarSubtabsContraSwipeViejoV937, 2000);
+
+    const hayModalSobrePerfilV937 = function() {
+        const ids = [
+            'modalDetalleProgresionRPGV213', 'paginaTablonMisionesRPG', 'paginaCompletaLogrosRPG',
+            'paginaEditarPerfilDedicadaV251', 'gameDetailScreen', 'modalDiarioJuegoV900',
+            'modalTarjetaJugadorPublicoV20', 'sideMenuOverlay', 'cpModalAddCardCarruselV818',
+            'cpPopoverColorCardV818', 'modalDetalleResenaGrandeV13', 'modalVistaListaCheckpointV47',
+            'modalVistaListaCheckpointV5', 'modalVistaTemaCheckpointV5', 'vistaDetalleTemaCompletaV412',
+            'crearListaOverlay', 'detalleListaOverlay', 'modalPerfilPublicoUsuarioV19',
+            'modalPerfilPublicoUnificadoV131', 'imageViewer', 'visorImagenes',
+            'modalGuiaPersonajeV932', 'favGameModalOverlay', 'comunidadJuegoOverlay'
+        ];
+        return ids.some(function(id) { return esVisible(document.getElementById(id)); });
+    };
+
+    const estaDentroDeScrollHorizontalPropio = function(el, limite) {
+        let cur = el;
+        while (cur && cur !== limite && cur !== document.body) {
+            if (cur.id === 'carruselTarjetasPerfilV740' || cur.id === 'cpV759ChipsCol' || cur.id === 'barraFiltrosBajoLupaColeccionV478') {
+                return true;
+            }
+            if (cur.id !== 'profileTabContent' && cur.id.indexOf('tab-') !== 0) {
+                const cs = window.getComputedStyle(cur);
+                if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && cur.scrollWidth > cur.clientWidth + 8) {
+                    return true;
+                }
+            }
+            cur = cur.parentElement;
+        }
+        return false;
+    };
+
+    const obtenerIdxTabPerfilActivaV937 = function() {
+        const fila = document.getElementById('cpV740MainTabsRow');
+        if (fila) {
+            for (let i = 0; i < TABS_PERFIL_GRANDES.length; i++) {
+                const b = document.getElementById(TABS_PERFIL_GRANDES[i].btnId);
+                if (b && (b.classList.contains('active-tab') || b.classList.contains('active'))) return i;
+            }
+        }
+        for (let j = 0; j < TABS_PERFIL_GRANDES.length; j++) {
+            const p = document.getElementById(TABS_PERFIL_GRANDES[j].panelId);
+            if (esVisible(p)) return j;
+        }
+        return 0;
+    };
+
+    let gPerf = null;
+
+    window.addEventListener('touchstart', function(ev) {
+        if (gPers || !ev.touches || ev.touches.length !== 1) return;
+        const prof = document.getElementById('profilePanel');
+        if (!esVisible(prof) || hayModalSobrePerfilV937()) return;
+
+        const t = ev.target && ev.target.nodeType === 3 ? ev.target.parentElement : ev.target;
+        if (!t || !prof.contains(t)) return;
+        if (t.closest && t.closest('input, textarea, select, [contenteditable="true"], #globalBottomNav, #carruselTarjetasPerfilV740, #cpV759ChipsCol, #barraFiltrosBajoLupaColeccionV478, .cp-v753-lupa-menu')) {
+            return;
+        }
+        if (estaDentroDeScrollHorizontalPropio(t, prof)) return;
+
+        const tabContent = document.getElementById('profileTabContent');
+        if (!tabContent) return;
+
+        gPerf = {
+            startX: ev.touches[0].clientX,
+            startY: ev.touches[0].clientY,
+            lastX: ev.touches[0].clientX,
+            t0: Date.now(),
+            eje: '',
+            idx: obtenerIdxTabPerfilActivaV937(),
+            tabContent: tabContent
+        };
+    }, { capture: true, passive: true });
+
+    window.addEventListener('touchmove', function(ev) {
+        if (!gPerf || !ev.touches || ev.touches.length !== 1) return;
+        const x = ev.touches[0].clientX;
+        const y = ev.touches[0].clientY;
+        const dx = x - gPerf.startX;
+        const dy = y - gPerf.startY;
+        gPerf.lastX = x;
+
+        if (!gPerf.eje) {
+            if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+            if (Math.abs(dy) * 1.15 >= Math.abs(dx)) {
+                gPerf = null;
+                window._swipeHorizontalPerfilActivoV937 = false;
+                return;
+            }
+            gPerf.eje = 'h';
+            window._swipeHorizontalPerfilActivoV937 = true;
+            gPerf.tabContent.classList.remove('cp-swipe-der-v937', 'cp-swipe-izq-v937');
+            gPerf.tabContent.style.setProperty('transition', 'none', 'important');
+        }
+
+        if (gPerf.eje === 'h') {
+            if (ev.cancelable) ev.preventDefault();
+            ev.stopPropagation();
+            if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+
+            const haciaSig = dx < 0;
+            const hayDestino = haciaSig ? (gPerf.idx < TABS_PERFIL_GRANDES.length - 1) : (gPerf.idx > 0);
+            const tx = Math.max(-72, Math.min(72, Math.round(dx * (hayDestino ? 0.30 : 0.12))));
+            gPerf.tabContent.style.setProperty('transform', 'translate3d(' + tx + 'px, 0, 0)', 'important');
+        }
+    }, { capture: true, passive: false });
+
+    const finSwipePerfil = function(ev) {
+        if (!gPerf) return;
+        const g = gPerf;
+        gPerf = null;
+        const eraHoriz = (g.eje === 'h');
+        window._swipeHorizontalPerfilActivoV937 = false;
+        if (!eraHoriz) return;
+
+        window._bloqueoSubtabPorSwipePerfilHastaV937 = Date.now() + 450;
+        if (ev) {
+            ev.stopPropagation();
+            if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        }
+
+        const dx = g.lastX - g.startX;
+        const dt = Math.max(1, Date.now() - g.t0);
+        const valido = Math.abs(dx) >= 44 || (Math.abs(dx) >= 22 && dt < 240);
+        const nuevoIdx = g.idx + (dx < 0 ? 1 : -1);
+
+        if (Math.abs(dx) > 12) bloquearClickPersHasta = Date.now() + 260;
+
+        if (valido && nuevoIdx >= 0 && nuevoIdx < TABS_PERFIL_GRANDES.length) {
+            g.tabContent.style.removeProperty('transition');
+            g.tabContent.style.removeProperty('transform');
+
+            const dest = TABS_PERFIL_GRANDES[nuevoIdx];
+            const btnDest = document.getElementById(dest.btnId);
+            if (typeof window.toggleProfileTab === 'function') {
+                window.toggleProfileTab(dest.id, btnDest);
+            }
+            if (dest.id === 'coleccion' && typeof window.pintarColeccionPerfil === 'function') {
+                window.pintarColeccionPerfil();
+            }
+            if (btnDest && typeof window.sincronizarRayaMainTabsV762 === 'function') {
+                window.sincronizarRayaMainTabsV762(btnDest, false);
+            }
+            animarEntradaHorizontal(g.tabContent, dx < 0 ? 'der' : 'izq');
+            return;
+        }
+
+        g.tabContent.style.setProperty('transition', 'transform 0.20s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+        g.tabContent.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
+        setTimeout(function() {
+            g.tabContent.style.removeProperty('transition');
+            g.tabContent.style.removeProperty('transform');
+        }, 210);
+    };
+
+    window.addEventListener('touchend', finSwipePerfil, { capture: true, passive: true });
+    window.addEventListener('touchcancel', finSwipePerfil, { capture: true, passive: true });
+})();
+</script>
     <!-- DATOS DEL USUARIO -->
     <div style="padding: 10px 12px 20px 12px; position: relative; z-index: 1; margin-top: 0;">
 
@@ -14199,11 +14629,97 @@ button:active:not(:disabled),
             </div>
         </div>
 
-        <!-- FILA SUPERIOR: 3 BOTONES SOLO ICONO IZQ | AVATAR+ARO FINO CENTRO | EDITAR PERFIL DER -->
+        <style id="estilosHeaderBotonesPerfilV938">
+            html body #profilePanel #cpV740TopHeader .cp-v740-right-actions {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                gap: 5px !important;
+                width: 100% !important;
+                min-width: 0 !important;
+            }
+            html body #profilePanel #cpV740TopHeader .cp-v740-right-actions button.cp-v740-edit-pill {
+                flex: 1 1 0% !important;
+                width: 0 !important;
+                min-width: 0 !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                max-height: 36px !important;
+                padding: 0 5px !important;
+                margin: 0 !important;
+                border-radius: 12px !important;
+                background: rgba(0, 0, 0, 0.04) !important;
+                color: #111111 !important;
+                border: 1px solid rgba(0, 0, 0, 0.09) !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 3px !important;
+                font-family: 'Outfit', sans-serif !important;
+                font-size: clamp(0.58rem, 2.35vw, 0.70rem) !important;
+                font-weight: 700 !important;
+                letter-spacing: 0 !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+                cursor: pointer !important;
+                outline: none !important;
+            }
+            html body #profilePanel #cpV740TopHeader .cp-v740-right-actions button.cp-v740-edit-pill .material-symbols-rounded {
+                font-size: 14px !important;
+                flex-shrink: 0 !important;
+            }
+            html.cp-dark-mode body #profilePanel #cpV740TopHeader .cp-v740-right-actions button.cp-v740-edit-pill {
+                background: rgba(255, 255, 255, 0.08) !important;
+                color: #f4f4f6 !important;
+                border: 1px solid rgba(255, 255, 255, 0.11) !important;
+            }
+            html body #profilePanel #cpV740BtnPersonajeIcon {
+                position: relative !important;
+                overflow: visible !important;
+            }
+            html body #profilePanel #cpV740BtnPersonajeIcon.cp-v747-notif-activa::after {
+                content: "" !important;
+                position: absolute !important;
+                top: 4px !important;
+                right: 4px !important;
+                width: 7px !important;
+                height: 7px !important;
+                border-radius: 50% !important;
+                background: #ec4899 !important;
+                box-shadow: 0 0 0 2px var(--cp-bg, #faf8f5) !important;
+                pointer-events: none !important;
+                z-index: 6 !important;
+            }
+            .cp-novedad-nivel-pill-v938 {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                padding: 10px 13px;
+                margin-bottom: 10px;
+                border-radius: 16px;
+                background: linear-gradient(135deg, rgba(244, 114, 182, 0.14) 0%, rgba(251, 191, 36, 0.12) 100%);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                text-align: left;
+                font-size: 0.76rem;
+                font-weight: 700;
+                color: #be185d;
+                box-shadow: 0 6px 18px rgba(244, 114, 182, 0.10);
+            }
+            html.cp-dark-mode body .cp-novedad-nivel-pill-v938 {
+                background: linear-gradient(135deg, rgba(244, 114, 182, 0.22) 0%, rgba(251, 191, 36, 0.16) 100%) !important;
+                color: #fbcfe8 !important;
+            }
+        </style>
+
+        <!-- FILA SUPERIOR: PERSONAJE + MISIONES + LOGROS IZQ | AVATAR CENTRO | TARJETA + EDITAR DER -->
         <div id="cpV740TopHeader">
             <div class="cp-v740-left-actions">
-                <button type="button" id="cpV740BtnCardIcon" class="cp-v740-icon-btn" onclick="var b=document.getElementById('btnPlayerCard'); if(b) b.click(); else if(window.showPlayerCardPopup) showPlayerCardPopup();" title="Tarjeta de Jugador" aria-label="Tarjeta de Jugador">
-                    <span class="material-symbols-rounded">badge</span>
+                <button type="button" id="cpV740BtnPersonajeIcon" class="cp-v740-icon-btn" onclick="window.abrirPersonajePerfilV938(event)" title="Mi Personaje y Estadísticas" aria-label="Mi Personaje y Estadísticas">
+                    <span id="cpV740BtnPersonajeEmb" style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;">
+                        <span class="material-symbols-rounded" style="font-size: 20px;">auto_awesome</span>
+                    </span>
                 </button>
                 <button type="button" id="cpV740BtnMisionesIcon" class="cp-v740-icon-btn" onclick="window.abrirMisionesPerfilV741(event)" title="Misiones" aria-label="Misiones">
                     <span class="material-symbols-rounded">mail</span>
@@ -14253,9 +14769,13 @@ button:active:not(:disabled),
             </div>
 
             <div class="cp-v740-right-actions">
-                <button type="button" id="btnToggleEditMode" class="cp-v740-edit-pill" style="background: rgba(0, 0, 0, 0.04); color: #111111; border: 1px solid rgba(0, 0, 0, 0.1); cursor: pointer; outline: none;">
-                    <span class="material-symbols-rounded" id="iconEditToggle" style="font-size: 15px;">edit</span>
-                    <span style="margin-top: 1px;">Editar Perfil</span>
+                <button type="button" id="cpV740BtnCardIcon" class="cp-v740-edit-pill" onclick="var b=document.getElementById('btnPlayerCard'); if(b) b.click(); else if(window.showPlayerCardPopup) showPlayerCardPopup();" title="Tarjeta de Jugador" aria-label="Tarjeta de Jugador">
+                    <span class="material-symbols-rounded">badge</span>
+                    <span>Tarjeta</span>
+                </button>
+                <button type="button" id="btnToggleEditMode" class="cp-v740-edit-pill" title="Editar Perfil" aria-label="Editar Perfil">
+                    <span class="material-symbols-rounded" id="iconEditToggle">edit</span>
+                    <span>Editar</span>
                 </button>
             </div>
         </div>
@@ -14559,11 +15079,144 @@ button:active:not(:disabled),
                 if (bLeg) bLeg.click();
             };
 
+            window.actualizarNotifBotonPersonajeV938 = function(marcarComoVisto, idPersOpt) {
+                var btnPers = document.getElementById('cpV740BtnPersonajeIcon');
+                var RPG = window.CheckpointRPG;
+                var st = RPG && RPG.estadoUsuario;
+                var uidAct = String((st && st.uid) || window._ultimoUidSesionActivaV670 || '').trim();
+                if (!uidAct || uidAct === 'yo' || uidAct === 'anon') return;
+
+                var idPers = idPersOpt || (RPG && typeof RPG.calcularIdentidadPersonajeV930 === 'function' ? RPG.calcularIdentidadPersonajeV930() : null);
+                var nC = idPers ? Number(idPers.nivelClase || 1) : Number((st && st.claseNivel) || 1);
+                var nR = idPers ? Number(idPers.nivelRec || 1) : Number((st && st.reconocimientoNivel) || 1);
+                var tit = idPers ? String(idPers.tituloUnico || 'Aldeano Anónimo') : String((st && st.tituloUnicoPersonaje) || 'Aldeano Anónimo');
+                var keyPers = 'checkpoint_personaje_notif_v938_' + uidAct;
+
+                var guardado = null;
+                try { guardado = JSON.parse(localStorage.getItem(keyPers) || 'null'); } catch (e) {}
+
+                if (marcarComoVisto === true) {
+                    var motivoPrev = (guardado && guardado.pend && guardado.motivo) ? String(guardado.motivo) : '';
+                    if (motivoPrev) window._novedadPendientePersonajeV938 = motivoPrev;
+                    try {
+                        localStorage.setItem(keyPers, JSON.stringify({ nC: nC, nR: nR, tit: tit, pend: false, motivo: '' }));
+                    } catch (e) {}
+                    if (btnPers) btnPers.classList.remove('cp-v747-notif-activa');
+                    return;
+                }
+
+                // Esperar a que Firebase hidrate el nivel real antes de comparar (evita falsos avisos al iniciar sesión)
+                if (!RPG || !RPG._hidratadoDesdeFirestore) {
+                    if (btnPers && guardado) btnPers.classList.toggle('cp-v747-notif-activa', Boolean(guardado.pend));
+                    return;
+                }
+
+                if (!guardado || typeof guardado !== 'object') {
+                    try {
+                        localStorage.setItem(keyPers, JSON.stringify({ nC: nC, nR: nR, tit: tit, pend: false, motivo: '' }));
+                    } catch (e) {}
+                    if (btnPers) btnPers.classList.remove('cp-v747-notif-activa');
+                    return;
+                }
+
+                var prevC = Number(guardado.nC || 1);
+                var prevR = Number(guardado.nR || 1);
+                var prevTit = String(guardado.tit || '');
+
+                var subioC = nC > prevC;
+                var subioR = nR > prevR;
+                var cambioTit = Boolean(prevTit && tit && tit !== prevTit && nC >= prevC && nR >= prevR);
+
+                if (subioC || subioR || cambioTit) {
+                    var motivo = cambioTit
+                        ? ('¡Nuevo título desbloqueado: ' + tit + '!')
+                        : (subioC && subioR
+                            ? ('¡Subiste a Clase Nv. ' + nC + ' y Fama Nv. ' + nR + '!')
+                            : (subioC
+                                ? ('¡Has subido a Clase Nv. ' + nC + '!')
+                                : ('¡Has subido a Fama Nv. ' + nR + '!')));
+                    try {
+                        localStorage.setItem(keyPers, JSON.stringify({ nC: nC, nR: nR, tit: tit, pend: true, motivo: motivo }));
+                    } catch (e) {}
+                    if (btnPers) btnPers.classList.add('cp-v747-notif-activa');
+                } else if (nC < prevC || nR < prevR) {
+                    try {
+                        localStorage.setItem(keyPers, JSON.stringify({ nC: nC, nR: nR, tit: tit, pend: false, motivo: '' }));
+                    } catch (e) {}
+                    if (btnPers) btnPers.classList.remove('cp-v747-notif-activa');
+                } else {
+                    if (btnPers) btnPers.classList.toggle('cp-v747-notif-activa', Boolean(guardado.pend));
+                }
+            };
+
+            window.abrirPersonajePerfilV938 = function(ev) {
+                if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+                window.actualizarNotifBotonPersonajeV938(true);
+                var RPG = window.CheckpointRPG;
+                if (RPG && typeof RPG.abrirModalProgresionDetallada === 'function') {
+                    RPG.abrirModalProgresionDetallada('personaje', 'resumen');
+                    return;
+                }
+                window.abrirRangoPerfilV741('personaje');
+            };
+
             window.abrirRangoPerfilV741 = function(tipo) {
+                window.actualizarNotifBotonPersonajeV938(true);
+                var RPG = window.CheckpointRPG;
+                if (RPG && typeof RPG.abrirModalProgresionDetallada === 'function') {
+                    RPG.abrirModalProgresionDetallada('personaje', 'resumen');
+                    return;
+                }
                 var z = obtenerBloqueLegacyZonaV742(tipo);
                 if (z) z.click();
                 else if (typeof window.showRankPopup === 'function') window.showRankPopup(tipo);
             };
+
+            (function conectarHooksNotifPersonajeV938() {
+                var enlazar = function() {
+                    var RPG = window.CheckpointRPG;
+                    if (!RPG) return;
+                    ['otorgarXpClase', 'otorgarXpReconocimiento', 'cargarEstadoDesdeFirebase'].forEach(function(fn) {
+                        if (typeof RPG[fn] === 'function' && !RPG[fn]._hookNotifPersV938) {
+                            var orig = RPG[fn].bind(RPG);
+                            RPG[fn] = function() {
+                                var r = orig.apply(this, arguments);
+                                Promise.resolve(r).then(function() {
+                                    setTimeout(function() { window.actualizarNotifBotonPersonajeV938(false); }, 120);
+                                }).catch(function() {});
+                                return r;
+                            };
+                            RPG[fn]._hookNotifPersV938 = true;
+                        }
+                    });
+                    if (typeof RPG.abrirModalProgresionDetallada === 'function' && !RPG.abrirModalProgresionDetallada._hookBannerNovV938) {
+                        var origAbrirPers = RPG.abrirModalProgresionDetallada;
+                        RPG.abrirModalProgresionDetallada = function(modo, subtab) {
+                            window.actualizarNotifBotonPersonajeV938(true);
+                            var res = origAbrirPers.apply(this, arguments);
+                            var nov = window._novedadPendientePersonajeV938 || '';
+                            if (nov && (!subtab || subtab === 'resumen' || subtab === 'miclase')) {
+                                window._novedadPendientePersonajeV938 = '';
+                                var pag = document.getElementById('modalDetalleProgresionRPGV213');
+                                var mainEl = pag && pag.querySelector('main');
+                                if (mainEl && !mainEl.querySelector('.cp-novedad-nivel-pill-v938')) {
+                                    var ban = document.createElement('div');
+                                    ban.className = 'cp-novedad-nivel-pill-v938 anim-item-pastel-rpg';
+                                    ban.innerHTML =
+                                        '<span class="material-symbols-rounded" style="font-size: 18px; color: #ec4899; flex-shrink: 0;">auto_awesome</span>' +
+                                        '<span>' + nov + '</span>';
+                                    mainEl.insertBefore(ban, mainEl.firstChild);
+                                }
+                            }
+                            return res;
+                        };
+                        RPG.abrirModalProgresionDetallada._hookBannerNovV938 = true;
+                    }
+                };
+                enlazar();
+                setTimeout(enlazar, 600);
+                setTimeout(enlazar, 1800);
+            })();
 
             window.actualizarAnilloYPreviewPerfilV740 = function() {
                 var RPG = window.CheckpointRPG || null;
@@ -14638,6 +15291,14 @@ button:active:not(:disabled),
                         boxClsTop.setAttribute('data-emb-sig', firmaEmb);
                         boxClsTop.innerHTML = RPG.construirEmblemaPersonajeV930(idPers, 'top', 20);
                     }
+                    var boxBtnPers = document.getElementById('cpV740BtnPersonajeEmb');
+                    if (boxBtnPers && boxBtnPers.getAttribute('data-emb-sig') !== firmaEmb) {
+                        boxBtnPers.setAttribute('data-emb-sig', firmaEmb);
+                        boxBtnPers.innerHTML = RPG.construirEmblemaPersonajeV930(idPers, 'btnTop', 22);
+                    }
+                }
+                if (typeof window.actualizarNotifBotonPersonajeV938 === 'function') {
+                    window.actualizarNotifBotonPersonajeV938(false, idPers);
                 }
 
                 // 3. Los 5 logros equipados reales (al tocar cualquier insignia lleva a la vitrina de Logros)
