@@ -11435,14 +11435,29 @@ button:active:not(:disabled),
     return s;
   }
 
+  function localizarAnclaFeedActividadV900(actPanel) {
+    if (!actPanel) return null;
+    var nodoFeed = Array.from(actPanel.querySelectorAll('div, h2, h3, h4, span, p')).find(function(el) {
+      if (el.closest('#cpDiariosFeedActividadV900')) return false;
+      return el.children.length === 0 && /^FEED$/i.test((el.textContent || '').trim());
+    });
+    if (!nodoFeed) return null;
+
+    var ancla = nodoFeed;
+    if (ancla.parentElement && ancla.parentElement !== actPanel && ancla.parentElement.offsetHeight < 56) {
+      ancla = ancla.parentElement;
+    }
+    return ancla;
+  }
+
   window.inyectarDiariosEnActividadV900 = function() {
     var actPanel = document.getElementById('activityPanel');
     if (!actPanel || actPanel.classList.contains('hidden') || window.getComputedStyle(actPanel).display === 'none') return;
 
-    var tabAct = detectarTabActivaActividadV900();
-    var listaPane = document.getElementById('listaPostsActividadV787_' + tabAct);
-    if (!listaPane) return;
+    var anclaFeed = localizarAnclaFeedActividadV900(actPanel);
+    if (!anclaFeed) return;
 
+    var tabAct = detectarTabActivaActividadV900();
     var miUid = getMiUid();
     var siguiendoSet = obtenerSetSiguiendoUidsV900();
 
@@ -11450,7 +11465,6 @@ button:active:not(:disabled),
     Object.values(window._diariosGlobalMapV900 || {}).forEach(function(d) {
       if (!d || d.borrado || !Array.isArray(d.entradas) || d.entradas.length === 0) return;
       var uidA = String(d.autorUid || '').trim();
-      if (!uidA) return;
       if (tabAct === 'yo' && uidA !== miUid) return;
       if (tabAct === 'amigos' && (uidA === miUid || !siguiendoSet.has(uidA))) return;
 
@@ -11462,31 +11476,20 @@ button:active:not(:disabled),
     entradasFeed.sort(function(a, b) { return b.ts - a.ts; });
     entradasFeed = entradasFeed.slice(0, 6);
 
-    var firmaDiariosAct = tabAct + '|' + entradasFeed.map(function(x) {
-      return x.diario.id + ':' + x.ts + ':' + x.diario.entradas.length;
-    }).join(',');
-
-    var wrap = listaPane.querySelector('.cp-diarios-feed-item-v900') ? listaPane : null;
-    var wrapCont = document.getElementById('cpDiariosFeedActividadV900_' + tabAct);
-
+    var wrap = document.getElementById('cpDiariosFeedActividadV900');
     if (entradasFeed.length === 0) {
-      if (wrapCont) wrapCont.remove();
+      if (wrap) wrap.remove();
       return;
     }
 
-    if (!wrapCont) {
-      wrapCont = document.createElement('div');
-      wrapCont.id = 'cpDiariosFeedActividadV900_' + tabAct;
-      wrapCont.setAttribute('data-cp-dm-skip', '1');
-      wrapCont.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:0;margin:0;padding:0;box-sizing:border-box;';
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'cpDiariosFeedActividadV900';
+      wrap.style.cssText = 'width:100%;display:flex;flex-direction:column;gap:0;margin:0;padding:0;box-sizing:border-box;';
+      anclaFeed.insertAdjacentElement('afterend', wrap);
+    } else if (anclaFeed.nextElementSibling !== wrap) {
+      anclaFeed.insertAdjacentElement('afterend', wrap);
     }
-    if (wrapCont.parentElement !== listaPane) {
-      listaPane.insertBefore(wrapCont, listaPane.firstChild);
-    }
-    if (wrapCont.getAttribute('data-firma-act-d-v902') === firmaDiariosAct && wrapCont.innerHTML.trim() !== '') {
-      return;
-    }
-    wrapCont.setAttribute('data-firma-act-d-v902', firmaDiariosAct);
 
     var esOsc = document.documentElement.classList.contains('cp-dark-mode');
     var bgCard = esOsc ? '#16171d' : '#faf8f5';
@@ -11576,22 +11579,22 @@ button:active:not(:disabled),
       window.cambiarSubtabActividadExplorarV610 = wrapSubAct;
     }
 
-    if (!window._hookClickActividadDiariosV902) {
-      window._hookClickActividadDiariosV902 = true;
+    if (!window._hookClickActividadDiariosV901) {
+      window._hookClickActividadDiariosV901 = true;
       document.addEventListener('click', function(ev) {
         var t = ev.target;
         if (!t || !t.closest) return;
         var btnTab = t.closest('#barraSubtabsActividadV610 [data-subtab-act]');
         if (btnTab) {
           var m = btnTab.getAttribute('data-subtab-act');
-          if (m && window.subtabActividadExplorarV610 !== m) {
-            window.subtabActividadExplorarV610 = m;
-            setTimeout(window.inyectarDiariosEnActividadV900, 80);
-          }
+          if (m) window.subtabActividadExplorarV610 = m;
+          setTimeout(window.inyectarDiariosEnActividadV900, 40);
+          setTimeout(window.inyectarDiariosEnActividadV900, 220);
           return;
         }
         if (t.closest('#globalBottomNav [data-nav-v640="actividad"]')) {
-          setTimeout(window.inyectarDiariosEnActividadV900, 260);
+          setTimeout(window.inyectarDiariosEnActividadV900, 180);
+          setTimeout(window.inyectarDiariosEnActividadV900, 500);
         }
       }, true);
     }
@@ -32865,10 +32868,11 @@ window.cerrarDetalleLista = function() {
         '#explorePanel.modo-busqueda-activo-v640 #btnAtrasBusquedaHibridaV640 {' +
             'opacity: 1 !important; pointer-events: auto !important; transform: translate3d(0, -50%, 0) !important;' +
         '}' +
-        /* Buscador minimalista justo DEBAJO de la cabecera EXPLORAR */
+        /* Buscador minimalista arriba del todo en EXPLORAR (siempre visible y conectado a la lupa) */
         '#bloqueBuscadorHibridoExplorarV640 {' +
-            'width: 100% !important; margin: 10px 0 14px 0 !important; padding: 0 !important; ' +
-            'clear: both !important; box-sizing: border-box !important; position: relative !important; z-index: 25 !important;' +
+            'width: 100% !important; margin: 8px 0 14px 0 !important; padding: 0 !important; ' +
+            'box-sizing: border-box !important; position: relative !important; z-index: 25 !important; ' +
+            'display: block !important; opacity: 1 !important; visibility: visible !important;' +
         '}' +
         '#filaInputBuscadorHibridoV640 {' +
             'display: flex !important; align-items: center !important; width: 100% !important; box-sizing: border-box !important;' +
@@ -33292,10 +33296,7 @@ window.aplicarDisenoBuscadorLupa = function() {
 
         const headerExpTop = document.getElementById('cabeceraTopCentradaExplorarV266') ||
             (btnAtras && btnAtras.parentElement && btnAtras.parentElement !== explorePanel ? btnAtras.parentElement : null);
-        const anclaDebajoCab = headerExpTop ? headerExpTop.nextElementSibling : null;
-        if (anclaDebajoCab && anclaDebajoCab.parentElement) {
-            anclaDebajoCab.insertAdjacentElement('beforebegin', bloqueBusq);
-        } else if (headerExpTop && headerExpTop.parentElement) {
+        if (headerExpTop && headerExpTop.parentElement) {
             headerExpTop.insertAdjacentElement('afterend', bloqueBusq);
         } else {
             explorePanel.insertBefore(bloqueBusq, explorePanel.firstChild);
