@@ -10980,9 +10980,10 @@ button:active:not(:disabled),
       var bC = menu.querySelector('#cpOptCompartirDiarioV900');
       if (bC) bC.onclick = function() {
         menu.remove();
-        var txt = 'Mira el diario de ' + (diarioObj.autorNombre || 'un jugador') + ' sobre ' + diarioObj.juegoNombre + ' en CHECKPOINT.';
-        if (navigator.share) navigator.share({ title: 'Diario: ' + diarioObj.juegoNombre, text: txt }).catch(function() {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function() {});
+        window._diarioAbiertoActualIdV900 = diarioObj.id;
+        if (typeof window.compartirContenidoCheckpointV941 === 'function') {
+          window.compartirContenidoCheckpointV941('partida', diarioObj.id, { titulo: diarioObj.juegoNombre || '' });
+        }
       };
 
       var bB = menu.querySelector('#cpOptBorrarDiarioV900');
@@ -52271,13 +52272,19 @@ window.abrirModalDetalleResenaGrandeV13 = function(idJuego, autorUid) {
             menuR = document.createElement('div');
             menuR.id = 'menuFlotanteBorrarResenaV15';
             menuR.style.cssText = 'position: fixed; top: ' + (r.bottom + 6) + 'px; right: ' + Math.max(12, window.innerWidth - r.right) + 'px; background: #ffffff; border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.28); border: 1px solid #f1f5f9; padding: 6px; z-index: 2147483647; min-width: 165px; font-family: \'Outfit\', sans-serif;';
+            menuR.classList.add('cp-menu-gris-v941');
             menuR.innerHTML =
-                '<button type="button" id="btnCompResV18" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: #1e293b; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #2563eb;">share</span><span>Compartir</span></button>' +
-                (esMia ? '<button type="button" id="btnConfirmarBorrarResenaV18" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-top: 1px solid #f1f5f9; margin-top: 4px; background: transparent; color: #dc2626; font-size: 0.85rem; font-weight: 800; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Borrar</span></button>' : '');
+                '<button type="button" id="btnCompResV18" data-cp-item-v942="normal" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: #334155; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">share</span><span>Compartir</span></button>' +
+                (esMia ? '<button type="button" id="btnConfirmarBorrarResenaV18" data-cp-borrar-v941="1" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-top: 1px solid #f1f5f9; margin-top: 4px; background: transparent; color: #dc2626; font-size: 0.85rem; font-weight: 800; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #dc2626;">delete</span><span>Borrar</span></button>' : '');
             document.body.appendChild(menuR);
 
             const bComp = menuR.querySelector('#btnCompResV18');
-            if (bComp) bComp.onclick = function() { menuR.remove(); if (navigator.clipboard) navigator.clipboard.writeText(window.location.href); };
+            if (bComp) bComp.onclick = function() {
+                menuR.remove();
+                if (typeof window.compartirContenidoCheckpointV941 === 'function') {
+                    window.compartirContenidoCheckpointV941('resena', window._ultimoIdJuegoResenaAbierta || idJ, { uidAutor: uidA, titulo: nombreJuegoFinal });
+                }
+            };
             const bDel = menuR.querySelector('#btnConfirmarBorrarResenaV18');
             if (bDel) {
                 bDel.onclick = async function() {
@@ -53153,11 +53160,12 @@ window.abrirListaEnVisorCheckpointV5 = function(idLista, bannerCapturadoDOM) {
             menuL.id = 'menuFlotanteOpcionesListaV48';
             menuL.className = 'anim-entrada-pestana-v61';
             menuL.style.cssText = 'position: fixed !important; top: ' + (r.bottom + 6) + 'px !important; right: ' + Math.max(12, window.innerWidth - r.right) + 'px !important; background: rgba(255,255,255,0.96) !important; backdrop-filter: blur(16px) !important; border-radius: 18px !important; box-shadow: 0 14px 34px rgba(15,23,42,0.18) !important; border: 1px solid #ffffff !important; padding: 6px !important; z-index: 2147483647 !important; min-width: 190px !important; font-family: \'Outfit\', sans-serif;';
+            menuL.classList.add('cp-menu-gris-v941');
             menuL.innerHTML =
-                '<button type="button" id="btnSeguirListaMenuV80" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: #0f172a; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #f472b6;">' + (seguida ? 'bookmark_remove' : 'bookmark_add') + '</span><span>' + (seguida ? 'Dejar de seguir lista' : 'Seguir lista') + '</span></button>' +
-                (esMia ? '<button type="button" id="btnEditarListaMenuV61" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: #0f172a; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #10b981;">edit</span><span>Editar lista</span></button>' : '') +
-                '<button type="button" id="btnCompListaV48" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: #1e293b; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #2563eb;">share</span><span>Compartir</span></button>' +
-                (esMia ? '<button type="button" id="btnDelListaV48" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-top: 1px solid #f1f5f9; margin-top: 4px; background: transparent; color: #dc2626; font-size: 0.85rem; font-weight: 800; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Borrar lista</span></button>' : '');
+                '<button type="button" id="btnSeguirListaMenuV80" data-cp-item-v942="normal" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: #334155; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">' + (seguida ? 'bookmark_remove' : 'bookmark_add') + '</span><span>' + (seguida ? 'Dejar de seguir lista' : 'Seguir lista') + '</span></button>' +
+                (esMia ? '<button type="button" id="btnEditarListaMenuV61" data-cp-item-v942="normal" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: #334155; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">edit</span><span>Editar lista</span></button>' : '') +
+                '<button type="button" id="btnCompListaV48" data-cp-item-v942="normal" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; background: transparent; color: #334155; font-size: 0.85rem; font-weight: 700; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">share</span><span>Compartir</span></button>' +
+                (esMia ? '<button type="button" id="btnDelListaV48" data-cp-borrar-v941="1" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-top: 1px solid #f1f5f9; margin-top: 4px; background: transparent; color: #dc2626; font-size: 0.85rem; font-weight: 800; cursor: pointer; border-radius: 10px; text-align: left;"><span class="material-symbols-rounded" style="font-size: 18px; color: #dc2626;">delete</span><span>Borrar lista</span></button>' : '');
             document.body.appendChild(menuL);
 
             menuL.querySelector('#btnSeguirListaMenuV80').onclick = function() {
@@ -53168,8 +53176,9 @@ window.abrirListaEnVisorCheckpointV5 = function(idLista, bannerCapturadoDOM) {
             if (bEdit) bEdit.onclick = function() { menuL.remove(); window.abrirModalEditarListaPropiaV61(idL); };
             menuL.querySelector('#btnCompListaV48').onclick = function() {
                 menuL.remove();
-                if (navigator.clipboard) navigator.clipboard.writeText(window.location.href);
-                window.mostrarToastGlassColeccionV40('Enlace copiado', '#60a5fa', 'link');
+                if (typeof window.compartirContenidoCheckpointV941 === 'function') {
+                    window.compartirContenidoCheckpointV941('lista', idL, { titulo: l.titulo || '' });
+                }
             };
             const bDel = menuL.querySelector('#btnDelListaV48');
             if (bDel) {
@@ -69630,7 +69639,694 @@ window.toggleLikeResenaJuegoV9 = function(idJuego, autorUid, ev) {
 };
 window.darLikeAResenaYNotificarV155 = window.toggleLikeResenaJuegoV9;
 
-// 6. MENÚ DE 3 PUNTOS (⋮) DENTRO DE TEMAS (SIN "SEGUIR TEMA" SI EL TEMA ES TUYO)
+// =========================================================================
+// 6. MENÚS EN GRIS (PAPELERA ROJA) + ENLACES COMPARTIBLES + DEEP LINKS
+//    PREPARADOS PARA ANDROID (LISTAS, TEMAS, PARTIDAS Y RESEÑAS) V941
+// =========================================================================
+
+// Rellena estos datos cuando subas la app a Android (mientras tanto funciona 100% en web)
+window.CHECKPOINT_SHARE_CONFIG = Object.assign({
+    webBaseUrl: '',          // Ej: 'https://tu-checkpoint.netlify.app' (vacío = usa la URL actual)
+    androidPackage: '',      // Ej: 'com.checkpoint.app'
+    playStoreUrl: '',        // Ej: 'https://play.google.com/store/apps/details?id=com.checkpoint.app'
+    apkDownloadUrl: '',      // Opcional: enlace directo de descarga del APK antes de Play Store
+    appScheme: 'checkpoint'  // Esquema nativo futuro: checkpoint://open?...
+}, window.CHECKPOINT_SHARE_CONFIG || {});
+
+(function inyectarEstilosMenusGrisYDeepLinkV941() {
+    const old = document.getElementById('cpEstilosMenusGrisYShareV941');
+    if (old) old.remove();
+    const st = document.createElement('style');
+    st.id = 'cpEstilosMenusGrisYShareV941';
+    st.textContent =
+        /* Todos los ítems del menú en gris neutro (textos, Material Symbols y SVGs) */
+        'html body .cp-menu-gris-v941 [data-cp-item-v942="normal"], ' +
+        'html body .cp-menu-gris-v941 [data-cp-item-v942="normal"] span, ' +
+        'html body .cp-menu-gris-v941 [data-cp-item-v942="normal"] div {' +
+            'color: #334155 !important;' +
+        '}' +
+        'html body .cp-menu-gris-v941 [data-cp-item-v942="normal"] .material-symbols-rounded, ' +
+        'html body .cp-menu-gris-v941 [data-cp-item-v942="normal"] svg {' +
+            'color: #475569 !important;' +
+        '}' +
+        'html body .cp-menu-gris-v941 [data-cp-item-v942="normal"] svg [stroke]:not([stroke="none"]) {' +
+            'stroke: #475569 !important;' +
+        '}' +
+        'html body .cp-menu-gris-v941 [data-cp-item-v942="normal"] svg [fill]:not([fill="none"]) {' +
+            'fill: #475569 !important;' +
+        '}' +
+        /* Solo la papelera / Borrar en rojo */
+        'html body .cp-menu-gris-v941 [data-cp-borrar-v941="1"], ' +
+        'html body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] span, ' +
+        'html body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] div, ' +
+        'html body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] .material-symbols-rounded, ' +
+        'html body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] svg {' +
+            'color: #dc2626 !important;' +
+        '}' +
+        'html body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] svg [stroke]:not([stroke="none"]) {' +
+            'stroke: #dc2626 !important;' +
+        '}' +
+        'html body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] svg [fill]:not([fill="none"]) {' +
+            'fill: #dc2626 !important;' +
+        '}' +
+        /* Modo oscuro */
+        'html.cp-dark-mode body .cp-menu-gris-v941 {' +
+            'background: rgba(30, 32, 42, 0.96) !important; border-color: rgba(255, 255, 255, 0.10) !important;' +
+        '}' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-item-v942="normal"], ' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-item-v942="normal"] span, ' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-item-v942="normal"] div {' +
+            'color: #e2e8f0 !important;' +
+        '}' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-item-v942="normal"] .material-symbols-rounded, ' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-item-v942="normal"] svg {' +
+            'color: #94a3b8 !important;' +
+        '}' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-item-v942="normal"] svg [stroke]:not([stroke="none"]) {' +
+            'stroke: #94a3b8 !important;' +
+        '}' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-item-v942="normal"] svg [fill]:not([fill="none"]) {' +
+            'fill: #94a3b8 !important;' +
+        '}' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-borrar-v941="1"], ' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] span, ' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] .material-symbols-rounded, ' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] svg {' +
+            'color: #f87171 !important;' +
+        '}' +
+        'html.cp-dark-mode body .cp-menu-gris-v941 [data-cp-borrar-v941="1"] svg [stroke]:not([stroke="none"]) {' +
+            'stroke: #f87171 !important;' +
+        '}' +
+        /* Modal glass para abrir en la app o instalarla cuando se abre el link desde navegador externo */
+        '#modalDeepLinkAppAndroidV941 {' +
+            'position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; ' +
+            'background: rgba(15, 23, 42, 0.34) !important; backdrop-filter: blur(14px) !important; -webkit-backdrop-filter: blur(14px) !important; ' +
+            'display: flex !important; align-items: center !important; justify-content: center !important; padding: 20px !important; box-sizing: border-box !important; font-family: "Outfit", sans-serif !important;' +
+        '}' +
+        '.cp-dl-card-v941 {' +
+            'width: 100%; max-width: 340px; border-radius: 26px; padding: 24px 20px 20px 20px; text-align: center; box-sizing: border-box; ' +
+            'background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); ' +
+            'color: #1c1917; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);' +
+        '}' +
+        'html.cp-dark-mode body .cp-dl-card-v941 {' +
+            'background: rgba(28, 30, 42, 0.90) !important; color: #f4f4f6 !important; ' +
+            'box-shadow: 0 26px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;' +
+        '}';
+    document.head.appendChild(st);
+})();
+
+window.unificarColoresMenuTresPuntosGrisV941 = function(menuEl) {
+    if (!menuEl || !menuEl.querySelectorAll) return;
+    menuEl.classList.add('cp-menu-gris-v941');
+
+    const esOsc = document.documentElement.classList.contains('cp-dark-mode');
+    const colTxt = esOsc ? '#e2e8f0' : '#334155';
+    const colIco = esOsc ? '#94a3b8' : '#475569';
+    const colRojo = esOsc ? '#f87171' : '#dc2626';
+
+    let items = Array.from(menuEl.querySelectorAll('button, a, li, [role="button"], [onclick]')).filter(function(el) {
+        return el !== menuEl && !el.parentElement.closest('button, a, li, [role="button"]');
+    });
+    if (items.length < 2) {
+        items = Array.from(menuEl.children).filter(function(ch) {
+            return ch && ch.nodeType === 1 && (ch.textContent || '').trim().length > 0;
+        });
+    }
+
+    items.forEach(function(item) {
+        const txt = (item.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!txt) return;
+        const esBorrar = /\b(borrar|eliminar|delete)\b/i.test(txt);
+
+        if (esBorrar) {
+            item.setAttribute('data-cp-borrar-v941', '1');
+            item.removeAttribute('data-cp-item-v942');
+        } else {
+            item.setAttribute('data-cp-item-v942', 'normal');
+            item.removeAttribute('data-cp-borrar-v941');
+        }
+
+        const cTexto = esBorrar ? colRojo : colTxt;
+        const cIcono = esBorrar ? colRojo : colIco;
+
+        item.style.setProperty('color', cTexto, 'important');
+        Array.from(item.querySelectorAll('span, div')).forEach(function(n) {
+            if (n.classList.contains('material-symbols-rounded')) {
+                n.style.setProperty('color', cIcono, 'important');
+            } else if (!n.querySelector('svg')) {
+                n.style.setProperty('color', cTexto, 'important');
+            }
+        });
+        Array.from(item.querySelectorAll('svg')).forEach(function(sv) {
+            sv.style.setProperty('color', cIcono, 'important');
+            if (sv.getAttribute('stroke') && sv.getAttribute('stroke') !== 'none') {
+                sv.style.setProperty('stroke', cIcono, 'important');
+            }
+            Array.from(sv.querySelectorAll('path, circle, line, polyline, polygon, rect')).forEach(function(sh) {
+                const stAttr = sh.getAttribute('stroke');
+                const flAttr = sh.getAttribute('fill');
+                if (stAttr && stAttr !== 'none') sh.style.setProperty('stroke', cIcono, 'important');
+                if (flAttr && flAttr !== 'none') sh.style.setProperty('fill', cIcono, 'important');
+            });
+        });
+    });
+};
+
+window.escanearMenusTresPuntosAbiertosV942 = function() {
+    const textoLimpioSinIconos = function(el) {
+        if (!el || !el.cloneNode) return '';
+        const cl = el.cloneNode(true);
+        cl.querySelectorAll('.material-symbols-rounded, svg').forEach(function(x) { x.remove(); });
+        return (cl.textContent || '').replace(/\s+/g, ' ').trim();
+    };
+
+    const RX_OTRA_OPC = /(Editar\s+lista|Borrar\s+lista|Seguir\s+lista|Ir\s+al\s+juego|Ir\s+a\s+la\s+comunidad|Ir\s+a\s+partidas|Borrar\s+partida|Borrar\s+tema|Borrar|Guardar\s+rese[ñn]a|Seguir\s+tema)/i;
+
+    const esMenuFlotante = function(el) {
+        if (!el || el.nodeType !== 1 || el === document.body) return false;
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        if (w < 80 || w > 310 || h < 45 || h > 400) return false;
+        const raw = el.textContent || '';
+        if (raw.length > 340 || raw.toLowerCase().indexOf('compartir') === -1) return false;
+        const limpio = textoLimpioSinIconos(el);
+        if (!/Compartir/i.test(limpio) || !RX_OTRA_OPC.test(limpio)) return false;
+        const cs = window.getComputedStyle(el);
+        return (cs.position === 'fixed' || cs.position === 'absolute') && cs.display !== 'none' && cs.visibility !== 'hidden';
+    };
+
+    const candidatos = Array.from(document.querySelectorAll('div, ul, nav, menu')).filter(esMenuFlotante);
+    candidatos.forEach(function(cand) {
+        const tieneHijoMenu = candidatos.some(function(otro) { return otro !== cand && cand.contains(otro); });
+        if (!tieneHijoMenu) {
+            window.unificarColoresMenuTresPuntosGrisV941(cand);
+        }
+    });
+};
+
+if (!window._obsMenusGrisV941) {
+    window._obsMenusGrisV941 = true;
+    let rafScanV942 = null;
+    const programarScanV942 = function() {
+        if (rafScanV942) return;
+        rafScanV942 = requestAnimationFrame(function() {
+            rafScanV942 = null;
+            window.escanearMenusTresPuntosAbiertosV942();
+        });
+    };
+
+    if (typeof MutationObserver !== 'undefined') {
+        new MutationObserver(programarScanV942).observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['style', 'class']
+        });
+    }
+
+    document.addEventListener('click', function() {
+        programarScanV942();
+        setTimeout(window.escanearMenusTresPuntosAbiertosV942, 40);
+        setTimeout(window.escanearMenusTresPuntosAbiertosV942, 160);
+    }, true);
+}
+
+window.construirEnlaceCompartirCheckpointV941 = function(tipo, idObj, extra) {
+    const cfg = window.CHECKPOINT_SHARE_CONFIG || {};
+    const opt = extra || {};
+    let base = String(cfg.webBaseUrl || '').trim();
+    if (!base) {
+        base = (window.location.origin && window.location.origin !== 'null')
+            ? (window.location.origin + window.location.pathname)
+            : window.location.href.split('?')[0].split('#')[0];
+    }
+    base = base.replace(/\/+$/, '');
+
+    const params = new URLSearchParams();
+    params.set('cp_tipo', String(tipo || '').trim());
+    params.set('cp_id', String(idObj || '').trim());
+    if (opt.idJuego) params.set('cp_juego', String(opt.idJuego).trim());
+    if (opt.uidAutor) params.set('cp_uid', String(opt.uidAutor).trim());
+
+    const queryStr = params.toString();
+    const urlWeb = base + '?' + queryStr;
+
+    let urlIntentAndroid = '';
+    const pkg = String(cfg.androidPackage || '').trim();
+    const fallbackInstall = String(cfg.playStoreUrl || cfg.apkDownloadUrl || '').trim();
+    if (pkg) {
+        try {
+            const u = new URL(urlWeb);
+            const fallbackParam = fallbackInstall
+                ? (';S.browser_fallback_url=' + encodeURIComponent(fallbackInstall))
+                : '';
+            urlIntentAndroid = 'intent://' + u.host + u.pathname + '?' + queryStr +
+                '#Intent;scheme=' + u.protocol.replace(':', '') + ';package=' + encodeURIComponent(pkg) + fallbackParam + ';end';
+        } catch (e) {}
+    }
+
+    return {
+        url: urlWeb,
+        intentAndroid: urlIntentAndroid,
+        installUrl: fallbackInstall
+    };
+};
+
+window.copiarTextoPortapapelesSeguroV941 = async function(texto) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+            await navigator.clipboard.writeText(texto);
+            return true;
+        } catch (e) {}
+    }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = texto;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, texto.length);
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+    } catch (e) {
+        return false;
+    }
+};
+
+window.compartirContenidoCheckpointV941 = async function(tipo, idObj, extra) {
+    const idLim = String(idObj || '').trim();
+    const opt = extra || {};
+    if (!tipo || !idLim) return;
+
+    const enlace = window.construirEnlaceCompartirCheckpointV941(tipo, idLim, opt);
+    const titItem = String(opt.titulo || '').trim();
+    const textosPorTipo = {
+        lista:   titItem ? ('Mira la lista «' + titItem + '» en CHECKPOINT') : 'Mira esta lista de videojuegos en CHECKPOINT',
+        tema:    titItem ? ('Únete al tema «' + titItem + '» en CHECKPOINT') : 'Mira este debate en CHECKPOINT',
+        partida: titItem ? ('Sigue esta partida de «' + titItem + '» en CHECKPOINT') : 'Mira esta partida en CHECKPOINT',
+        resena:  titItem ? ('Lee esta reseña de «' + titItem + '» en CHECKPOINT') : 'Lee esta reseña en CHECKPOINT'
+    };
+    const textoShare = textosPorTipo[tipo] || 'Mira esto en CHECKPOINT';
+
+    if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent || '')) {
+        try {
+            await navigator.share({
+                title: 'CHECKPOINT',
+                text: textoShare,
+                url: enlace.url
+            });
+            return;
+        } catch (err) {
+            if (err && err.name === 'AbortError') return;
+        }
+    }
+
+    await window.copiarTextoPortapapelesSeguroV941(enlace.url);
+    if (typeof window.mostrarToastGlassColeccionV40 === 'function') {
+        window.mostrarToastGlassColeccionV40('Enlace copiado para compartir', '#64748b', 'link');
+    }
+};
+
+// Detectar el contenido abierto actualmente y capturar cualquier botón o div "Compartir"
+window.detectarContextoCompartirAbiertoV941 = function() {
+    const esVis = function(elOrId) {
+        const el = (typeof elOrId === 'string') ? document.getElementById(elOrId) : elOrId;
+        if (!el || el.classList.contains('hidden')) return false;
+        const cs = window.getComputedStyle(el);
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetHeight > 80;
+    };
+
+    // 1. Partida / Diario
+    if (esVis('modalDiarioJuegoV900')) {
+        const mD = document.getElementById('modalDiarioJuegoV900');
+        let idD = String(window._diarioAbiertoActualIdV900 || window._idDiarioAbiertoV900 || (window._diarioActualV900 && window._diarioActualV900.id) || '').trim();
+        if (!idD && mD) {
+            const conAttr = mD.querySelector('[data-diario-id], [onclick*="toggleLikeDiarioV900"], [onclick*="borrarDiario"]');
+            if (conAttr) {
+                idD = conAttr.getAttribute('data-diario-id') || '';
+                if (!idD) {
+                    const m = (conAttr.getAttribute('onclick') || '').match(/\(\s*['"]([^'"]+)['"]/);
+                    if (m && m[1]) idD = m[1];
+                }
+            }
+        }
+        let dObj = (idD && window._diariosGlobalMapV900 && window._diariosGlobalMapV900[idD]) || null;
+        if (!dObj && mD && window._diariosGlobalMapV900) {
+            const txtM = (mD.textContent || '').toLowerCase();
+            dObj = Object.values(window._diariosGlobalMapV900).find(function(x) {
+                return x && x.juegoNombre && txtM.indexOf(String(x.juegoNombre).toLowerCase()) !== -1;
+            }) || null;
+            if (dObj) idD = String(dObj.id);
+        }
+        if (idD) return { tipo: 'partida', id: idD, extra: { titulo: (dObj && dObj.juegoNombre) || '' } };
+    }
+
+    // 2. Tema (soporta tanto #vistaDetalleTemaCompletaV412 como #modalVistaTemaCheckpointV5)
+    const modTema = esVis('vistaDetalleTemaCompletaV412')
+        ? document.getElementById('vistaDetalleTemaCompletaV412')
+        : (esVis('modalVistaTemaCheckpointV5') ? document.getElementById('modalVistaTemaCheckpointV5') : null);
+    if (modTema) {
+        let idT = String(window._idTemaAbiertoV412 || window._ultimoTemaAbiertoIdV412 || (window._ultimoTemaAbiertoObjV76 && window._ultimoTemaAbiertoObjV76.id) || '').trim();
+        const mapaT = Object.assign({}, window.temasActivosGlobalMap || {}, window._mapaTemasComunidadV412 || {});
+        let tObj = (idT && mapaT[idT]) || window._ultimoTemaAbiertoObjV76 || null;
+        if (!tObj || !idT) {
+            const hTit = modTema.querySelector('h1, h2, h3, [style*="Cinzel"]');
+            const pref = hTit ? (hTit.textContent || '').replace(/\.+$/, '').trim().toLowerCase() : '';
+            if (pref.length >= 3) {
+                tObj = Object.values(mapaT).find(function(x) {
+                    return x && x.titulo && String(x.titulo).trim().toLowerCase().indexOf(pref) === 0;
+                }) || null;
+                if (tObj) idT = String(tObj.id);
+            }
+        }
+        if (idT) {
+            return { tipo: 'tema', id: idT, extra: { idJuego: String((tObj && tObj.idJuego) || ''), titulo: String((tObj && tObj.titulo) || '') } };
+        }
+    }
+
+    // 3. Lista
+    const idModLista = esVis('modalVistaListaCheckpointV5') ? 'modalVistaListaCheckpointV5'
+                     : (esVis('modalVistaListaCheckpointV47') ? 'modalVistaListaCheckpointV47'
+                     : (esVis('detalleListaOverlay') ? 'detalleListaOverlay' : ''));
+    if (idModLista) {
+        const mL = document.getElementById(idModLista);
+        let idL = String(window._idListaAbiertaActualV164 || '').trim();
+        const mapaL = Object.assign({}, window.catalogoGlobalListas || {}, window.misListasCache || {});
+        let lObj = (idL && mapaL[idL]) || null;
+        if (!lObj && mL) {
+            const hTit = mL.querySelector('h1, h2, h3, [style*="Cinzel"]');
+            const prefL = hTit ? (hTit.textContent || '').replace(/\.+$/, '').trim().toLowerCase() : '';
+            if (prefL.length >= 2) {
+                lObj = Object.values(mapaL).find(function(x) {
+                    return x && x.titulo && String(x.titulo).trim().toLowerCase().indexOf(prefL) === 0;
+                }) || null;
+                if (lObj) idL = String(lObj.id);
+            }
+        }
+        if (idL) return { tipo: 'lista', id: idL, extra: { titulo: (lObj && lObj.titulo) || '' } };
+    }
+
+    // 4. Reseña
+    if (esVis('modalDetalleResenaGrandeV13')) {
+        const idJ = String(window._ultimoIdJuegoResenaAbiertaV220 || window._ultimoIdJuegoResenaAbierta || '').trim();
+        const uidA = String(window._ultimoUidAutorResenaAbiertaV220 || (typeof window.obtenerMiUidSeguroV186 === 'function' ? window.obtenerMiUidSeguroV186() : '') || '').trim();
+        if (idJ) {
+            const jMem = (window.juegosCargados && window.juegosCargados[idJ]) || (window.miColeccionActiva && window.miColeccionActiva[idJ]) || {};
+            return { tipo: 'resena', id: idJ, extra: { uidAutor: uidA, titulo: jMem.nombre || jMem.name || '' } };
+        }
+    }
+
+    return null;
+};
+
+if (!window._hookCompartirUniversalV941) {
+    window._hookCompartirUniversalV941 = true;
+    document.addEventListener('click', function(ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('button, [role="button"], [onclick], a, li, div') : null;
+        if (!btn || btn.children.length > 3) return;
+        if (btn.id === 'btnCompartirTarjetaPngV53' || btn.closest('#playerCardActions, #barraBotonesInferioresTarjetaV240')) return;
+
+        const txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!/^(share\s*)?Compartir$/i.test(txt)) return;
+
+        const ctx = window.detectarContextoCompartirAbiertoV941();
+        if (!ctx) return;
+
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+
+        const menuPadre = btn.closest('.cp-menu-gris-v941, #menuFlotanteOpcionesTemaV48, #menuFlotanteBorrarResenaV15') || btn.parentElement;
+        if (menuPadre && menuPadre !== document.body) {
+            const csM = window.getComputedStyle(menuPadre);
+            if (csM.position === 'fixed' || csM.position === 'absolute') {
+                menuPadre.style.display = 'none';
+            }
+        }
+        window.compartirContenidoCheckpointV941(ctx.tipo, ctx.id, ctx.extra);
+    }, true);
+}
+
+// =========================================================================
+// RECEPTOR DE ENLACES COMPARTIDOS (DEEP LINK + PUENTE DE INSTALACIÓN ANDROID)
+// =========================================================================
+window.esEntornoAppInstaladaV941 = function() {
+    const esStandalone = Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true ||
+        String(document.referrer || '').indexOf('android-app://') === 0 ||
+        window.Capacitor ||
+        window.cordova ||
+        /; wv\)/i.test(navigator.userAgent || '')
+    );
+    return esStandalone;
+};
+
+window.mostrarPuenteAppOInstalarAndroidV941 = function(dl, alContinuarEnWeb) {
+    const prev = document.getElementById('modalDeepLinkAppAndroidV941');
+    if (prev) prev.remove();
+
+    const cfg = window.CHECKPOINT_SHARE_CONFIG || {};
+    const enlace = window.construirEnlaceCompartirCheckpointV941(dl.tipo, dl.id, dl);
+    const urlInstalar = String(cfg.playStoreUrl || cfg.apkDownloadUrl || '').trim();
+    const etqTipo = { lista: 'una lista', tema: 'un tema', partida: 'una partida', resena: 'una reseña' }[dl.tipo] || 'un contenido';
+
+    const ov = document.createElement('div');
+    ov.id = 'modalDeepLinkAppAndroidV941';
+    ov.setAttribute('data-cp-dm-skip', '1');
+    ov.innerHTML =
+        '<div class="cp-dl-card-v941">' +
+            '<div style="width: 52px; height: 52px; border-radius: 18px; margin: 0 auto 12px auto; background: linear-gradient(135deg, rgba(244,114,182,0.18), rgba(251,191,36,0.18)); display: flex; align-items: center; justify-content: center;">' +
+                '<span class="material-symbols-rounded" style="font-size: 28px; color: #ec4899;">stadia_controller</span>' +
+            '</div>' +
+            '<div style="font-family: \'Cinzel\', serif; font-size: 1.02rem; font-weight: 800; letter-spacing: 0.8px; margin-bottom: 6px;">CHECKPOINT</div>' +
+            '<div style="font-size: 0.82rem; opacity: 0.78; line-height: 1.48; margin-bottom: 18px;">Te han compartido ' + etqTipo + '. Ábrelo directamente en la app o instálala en tu Android.</div>' +
+            '<div style="display: flex; flex-direction: column; gap: 9px;">' +
+                (enlace.intentAndroid
+                    ? '<a href="' + enlace.intentAndroid + '" style="height: 42px; border-radius: 14px; background: #1c1917; color: #ffffff; text-decoration: none; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px;">' +
+                          '<span class="material-symbols-rounded" style="font-size: 18px;">open_in_new</span><span>Abrir en la app</span>' +
+                      '</a>'
+                    : '') +
+                (urlInstalar
+                    ? '<a href="' + urlInstalar + '" target="_blank" rel="noopener noreferrer" style="height: 40px; border-radius: 14px; background: rgba(244,114,182,0.16); color: #db2777; text-decoration: none; font-size: 0.80rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 7px;">' +
+                          '<span class="material-symbols-rounded" style="font-size: 18px;">download</span><span>Instalar CHECKPOINT</span>' +
+                      '</a>'
+                    : '') +
+                '<button type="button" id="btnSeguirWebDeepLinkV941" style="height: 36px; border: none; background: transparent; color: inherit; opacity: 0.72; font-family: \'Outfit\', sans-serif; font-size: 0.76rem; font-weight: 600; cursor: pointer;">Continuar aquí</button>' +
+            '</div>' +
+        '</div>';
+
+    document.body.appendChild(ov);
+    ov.querySelector('#btnSeguirWebDeepLinkV941').onclick = function() {
+        ov.remove();
+        if (typeof alContinuarEnWeb === 'function') alContinuarEnWeb();
+    };
+};
+
+window.abrirDestinoCompartidoCheckpointV941 = async function(dl) {
+    if (!dl || !dl.tipo || !dl.id) return false;
+    const dbRef = (typeof db !== 'undefined') ? db : window.db;
+    const docFn = (typeof doc === 'function') ? doc : window.doc;
+    const getDocFn = (typeof getDoc === 'function') ? getDoc : window.getDoc;
+    const getDocsFn = (typeof getDocs === 'function') ? getDocs : null;
+    const colFn = (typeof collection === 'function') ? collection : null;
+
+    if (dl.tipo === 'lista') {
+        let existe = (window.catalogoGlobalListas && window.catalogoGlobalListas[dl.id]) || (window.misListasCache && window.misListasCache[dl.id]);
+        if (!existe && dbRef && docFn && getDocFn && getDocsFn && colFn) {
+            try {
+                const snapU = await getDocsFn(colFn(dbRef, 'users'));
+                for (const uDoc of snapU.docs) {
+                    const snapL = await getDocFn(docFn(dbRef, 'users', uDoc.id, 'listas', dl.id));
+                    if (snapL && snapL.exists()) {
+                        const dU = uDoc.data() || {};
+                        const dL = snapL.data() || {};
+                        window.catalogoGlobalListas = window.catalogoGlobalListas || {};
+                        window.catalogoGlobalListas[dl.id] = Object.assign({
+                            id: dl.id, autorUid: uDoc.id, autorNombre: dU.username || dU.nombre || 'Jugador', autorAvatar: dU.avatarUrl || dU.avatar || ''
+                        }, dL);
+                        existe = window.catalogoGlobalListas[dl.id];
+                        break;
+                    }
+                }
+            } catch (e) {}
+        }
+        if (existe && typeof window.abrirListaEnVisorCheckpointV5 === 'function') {
+            window.abrirListaEnVisorCheckpointV5(dl.id);
+            return true;
+        }
+        return false;
+    }
+
+    if (dl.tipo === 'tema') {
+        let existeT = (window.temasActivosGlobalMap && window.temasActivosGlobalMap[dl.id]) || (window._mapaTemasComunidadV412 && window._mapaTemasComunidadV412[dl.id]);
+        if (!existeT && dbRef && docFn && getDocFn) {
+            try {
+                const snapInd = await getDocFn(docFn(dbRef, 'comunidades_juegos', '_indice_global_app_'));
+                const dInd = (snapInd && snapInd.exists()) ? (snapInd.data() || {}) : {};
+                if (dInd.temasGlobalMap && dInd.temasGlobalMap[dl.id]) {
+                    window.temasActivosGlobalMap = window.temasActivosGlobalMap || {};
+                    window.temasActivosGlobalMap[dl.id] = dInd.temasGlobalMap[dl.id];
+                    existeT = dInd.temasGlobalMap[dl.id];
+                } else if (dl.idJuego) {
+                    const snapJ = await getDocFn(docFn(dbRef, 'comunidades_juegos', String(dl.idJuego)));
+                    const dJ = (snapJ && snapJ.exists()) ? (snapJ.data() || {}) : {};
+                    if (dJ.temasMap && dJ.temasMap[dl.id]) {
+                        window.temasActivosGlobalMap = window.temasActivosGlobalMap || {};
+                        window.temasActivosGlobalMap[dl.id] = dJ.temasMap[dl.id];
+                        existeT = dJ.temasMap[dl.id];
+                    }
+                }
+            } catch (e) {}
+        }
+        if (existeT) {
+            if (typeof window.abrirVistaDetalleTemaComunidadV412 === 'function') {
+                window.abrirVistaDetalleTemaComunidadV412(existeT);
+                return true;
+            }
+            if (typeof window.abrirTemaEnVisorCheckpointV5 === 'function') {
+                window.abrirTemaEnVisorCheckpointV5(existeT.idJuego || dl.idJuego || '', dl.id, existeT.titulo || '');
+                return true;
+            }
+        }
+        return false;
+    }
+
+    if (dl.tipo === 'partida') {
+        let existeD = window._diariosGlobalMapV900 && window._diariosGlobalMapV900[dl.id];
+        if (!existeD && dl.id.indexOf('__') !== -1 && dbRef && docFn && getDocFn) {
+            try {
+                const partes = dl.id.split('__');
+                const uidD = partes[0];
+                const idJD = partes.slice(1).join('__');
+                const snapU = await getDocFn(docFn(dbRef, 'users', uidD));
+                if (snapU && snapU.exists()) {
+                    const dU = snapU.data() || {};
+                    const rawD = dU.diariosUsuarioV900 && dU.diariosUsuarioV900[idJD];
+                    if (rawD && !rawD.borrado) {
+                        window._diariosGlobalMapV900 = window._diariosGlobalMapV900 || {};
+                        window._diariosGlobalMapV900[dl.id] = Object.assign({
+                            id: dl.id, idJuego: idJD, autorUid: uidD,
+                            autorNombre: rawD.autorNombre || dU.username || dU.nombre || 'Jugador',
+                            autorAvatar: rawD.autorAvatar || dU.avatarUrl || dU.avatar || ''
+                        }, rawD);
+                        existeD = window._diariosGlobalMapV900[dl.id];
+                    }
+                }
+            } catch (e) {}
+        }
+        if (existeD && typeof window.abrirDiarioPorIdV900 === 'function') {
+            window.abrirDiarioPorIdV900(dl.id);
+            return true;
+        }
+        return false;
+    }
+
+    if (dl.tipo === 'resena') {
+        const uidA = String(dl.uidAutor || '').trim();
+        if (uidA && dbRef && docFn && getDocFn) {
+            try {
+                const snapR = await getDocFn(docFn(dbRef, 'users', uidA, 'resenas', dl.id));
+                if (snapR && snapR.exists()) {
+                    window.catalogoGlobalResenas = window.catalogoGlobalResenas || {};
+                    window.catalogoGlobalResenas[dl.id] = window.catalogoGlobalResenas[dl.id] || {};
+                    window.catalogoGlobalResenas[dl.id][uidA] = Object.assign({ idJuego: dl.id, autorUid: uidA }, snapR.data() || {});
+                }
+            } catch (e) {}
+        }
+        if (typeof window.abrirModalDetalleResenaGrandeV13 === 'function') {
+            window.abrirModalDetalleResenaGrandeV13(dl.id, uidA);
+            return true;
+        }
+        return false;
+    }
+
+    return false;
+};
+
+window.procesarDeepLinkPendienteV941 = async function() {
+    let dl = window._deepLinkPendienteCheckpointV941 || null;
+    if (!dl) {
+        try {
+            const raw = sessionStorage.getItem('checkpoint_deeplink_pendiente_v941');
+            if (raw) dl = JSON.parse(raw);
+        } catch (e) {}
+    }
+    if (!dl || !dl.tipo || !dl.id || window._ejecutandoDeepLinkV941) return;
+
+    const authRef = (typeof auth !== 'undefined') ? auth : window.auth;
+    if (!authRef || !authRef.currentUser) {
+        if (!window._avisoLoginDeepLinkV941 && typeof window.mostrarToastGlassColeccionV40 === 'function') {
+            window._avisoLoginDeepLinkV941 = true;
+            window.mostrarToastGlassColeccionV40('Inicia sesión para ver el enlace compartido', '#64748b', 'link');
+        }
+        return;
+    }
+
+    window._ejecutandoDeepLinkV941 = true;
+    try {
+        const ok = await window.abrirDestinoCompartidoCheckpointV941(dl);
+        if (ok) {
+            window._deepLinkPendienteCheckpointV941 = null;
+            try { sessionStorage.removeItem('checkpoint_deeplink_pendiente_v941'); } catch (e) {}
+            try {
+                const uClean = window.location.origin + window.location.pathname;
+                if (window.history && window.history.replaceState) window.history.replaceState({}, document.title, uClean);
+            } catch (e) {}
+        }
+    } finally {
+        window._ejecutandoDeepLinkV941 = false;
+    }
+};
+
+(function capturarDeepLinkInicialV941() {
+    if (window._deepLinkCapturadoV941) return;
+    window._deepLinkCapturadoV941 = true;
+
+    const leerParams = function() {
+        const q = new URLSearchParams(window.location.search || '');
+        const tipo = String(q.get('cp_tipo') || '').trim().toLowerCase();
+        const id = String(q.get('cp_id') || '').trim();
+        if (!tipo || !id) return null;
+        return {
+            tipo: tipo,
+            id: id,
+            idJuego: String(q.get('cp_juego') || '').trim(),
+            uidAutor: String(q.get('cp_uid') || '').trim()
+        };
+    };
+
+    const dl = leerParams();
+    if (dl) {
+        window._deepLinkPendienteCheckpointV941 = dl;
+        try { sessionStorage.setItem('checkpoint_deeplink_pendiente_v941', JSON.stringify(dl)); } catch (e) {}
+
+        const cfg = window.CHECKPOINT_SHARE_CONFIG || {};
+        const esAndroidWebExterno = /Android/i.test(navigator.userAgent || '') && !window.esEntornoAppInstaladaV941();
+        if (esAndroidWebExterno && (cfg.androidPackage || cfg.playStoreUrl || cfg.apkDownloadUrl)) {
+            setTimeout(function() {
+                window.mostrarPuenteAppOInstalarAndroidV941(dl, function() {
+                    window.procesarDeepLinkPendienteV941();
+                });
+            }, 300);
+        }
+    }
+
+    const authRef = (typeof auth !== 'undefined') ? auth : window.auth;
+    if (authRef && typeof authRef.onAuthStateChanged === 'function') {
+        authRef.onAuthStateChanged(function(user) {
+            if (user && user.uid) {
+                setTimeout(window.procesarDeepLinkPendienteV941, 700);
+                setTimeout(window.procesarDeepLinkPendienteV941, 2000);
+            }
+        });
+    }
+    setTimeout(window.procesarDeepLinkPendienteV941, 1400);
+})();
+
+// MENÚ DE 3 PUNTOS (⋮) DENTRO DE TEMAS (ICONOS EN GRIS + PAPELERA ROJA + ENLACE COMPARTIBLE)
 window.abrirMenuFlotanteTresPuntosTemaV188 = function(btn3T, ev) {
     if (ev) {
         if (typeof ev.preventDefault === 'function') ev.preventDefault();
@@ -69653,21 +70349,21 @@ window.abrirMenuFlotanteTresPuntosTemaV188 = function(btn3T, ev) {
     const seguido = (typeof window.esTemaSeguidoPorMiV74 === 'function' && idTReal) ? window.esTemaSeguidoPorMiV74(idTReal) : false;
     const r = btn3T.getBoundingClientRect();
 
-    const estiloItem = 'display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid #f1f5f9; background: transparent; color: #334155; font-family: \'Outfit\', sans-serif; font-size: 0.85rem; font-weight: 400; cursor: pointer; border-radius: 10px; text-align: left; box-sizing: border-box;';
+    const estiloItem = 'display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid rgba(148, 163, 184, 0.14); background: transparent; color: #334155; font-family: \'Outfit\', sans-serif; font-size: 0.85rem; font-weight: 400; cursor: pointer; border-radius: 10px; text-align: left; box-sizing: border-box;';
 
     const menuT = document.createElement('div');
     menuT.id = 'menuFlotanteOpcionesTemaV48';
-    menuT.className = 'anim-entrada-pestana-v61';
-    menuT.style.cssText = 'position: fixed !important; top: ' + (r.bottom + 6) + 'px !important; right: ' + Math.max(12, window.innerWidth - r.right) + 'px !important; left: auto !important; bottom: auto !important; width: 205px !important; height: auto !important; min-height: 0 !important; background: rgba(255, 255, 255, 0.98) !important; backdrop-filter: blur(16px) !important; border-radius: 18px !important; box-shadow: 0 14px 34px rgba(15, 23, 42, 0.22) !important; border: 1px solid #f1f5f9 !important; padding: 6px !important; z-index: 2147483647 !important; font-family: \'Outfit\', sans-serif;';
+    menuT.className = 'anim-entrada-pestana-v61 cp-menu-gris-v941';
+    menuT.style.cssText = 'position: fixed !important; top: ' + (r.bottom + 6) + 'px !important; right: ' + Math.max(12, window.innerWidth - r.right) + 'px !important; left: auto !important; bottom: auto !important; width: 205px !important; height: auto !important; min-height: 0 !important; background: rgba(255, 255, 255, 0.98) !important; backdrop-filter: blur(16px) !important; border-radius: 18px !important; box-shadow: 0 14px 34px rgba(15, 23, 42, 0.20) !important; border: 1px solid #f1f5f9 !important; padding: 6px !important; z-index: 2147483647 !important; font-family: \'Outfit\', sans-serif;';
     menuT.innerHTML =
-        '<button type="button" id="btnIrAlJuegoTemaV74" style="' + estiloItem + '"><span class="material-symbols-rounded" style="font-size: 18px; color: #8b5cf6;">sports_esports</span><span style="font-weight: 400; color: #334155;">Ir al juego</span></button>' +
-        '<button type="button" id="btnIrAComunidadTemaV74" style="' + estiloItem + '"><span class="material-symbols-rounded" style="font-size: 18px; color: #ec4899;">forum</span><span style="font-weight: 400; color: #334155;">Ir a la comunidad</span></button>' +
+        '<button type="button" id="btnIrAlJuegoTemaV74" style="' + estiloItem + '"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">sports_esports</span><span>Ir al juego</span></button>' +
+        '<button type="button" id="btnIrAComunidadTemaV74" style="' + estiloItem + '"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">forum</span><span>Ir a la comunidad</span></button>' +
         (!esMio ? '<button type="button" id="btnSeguirTemaV74" style="' + estiloItem + '">' +
-            '<span class="material-symbols-rounded" style="font-size: 18px; color: ' + (seguido ? '#10b981' : '#f59e0b') + '; font-variation-settings: \'FILL\' ' + (seguido ? 1 : 0) + ';">' + (seguido ? 'bookmark_added' : 'bookmark_add') + '</span>' +
-            '<span style="font-weight: 400; color: ' + (seguido ? '#10b981' : '#334155') + ';">' + (seguido ? 'Tema guardado' : 'Guardar tema') + '</span>' +
+            '<span class="material-symbols-rounded" style="font-size: 18px; color: #475569; font-variation-settings: \'FILL\' ' + (seguido ? 1 : 0) + ';">' + (seguido ? 'bookmark_added' : 'bookmark_add') + '</span>' +
+            '<span>' + (seguido ? 'Tema guardado' : 'Guardar tema') + '</span>' +
         '</button>' : '') +
-        '<button type="button" id="btnCompTemaV48" style="' + estiloItem + ' border-bottom: none;"><span class="material-symbols-rounded" style="font-size: 18px; color: #3b82f6;">share</span><span style="font-weight: 400; color: #334155;">Compartir</span></button>' +
-        (esMio ? '<button type="button" id="btnDelTemaV48" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-top: 1px solid #f1f5f9; margin-top: 4px; background: transparent; color: #dc2626; font-family: \'Outfit\', sans-serif; font-size: 0.85rem; font-weight: 400; cursor: pointer; border-radius: 10px; text-align: left; box-sizing: border-box;"><span class="material-symbols-rounded" style="font-size: 18px;">delete</span><span>Borrar tema</span></button>' : '');
+        '<button type="button" id="btnCompTemaV48" style="' + estiloItem + ' border-bottom: none;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">share</span><span>Compartir</span></button>' +
+        (esMio ? '<button type="button" id="btnDelTemaV48" data-cp-borrar-v941="1" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: none; border-top: 1px solid rgba(148, 163, 184, 0.14); margin-top: 4px; background: transparent; color: #dc2626; font-family: \'Outfit\', sans-serif; font-size: 0.85rem; font-weight: 400; cursor: pointer; border-radius: 10px; text-align: left; box-sizing: border-box;"><span class="material-symbols-rounded" style="font-size: 18px; color: #dc2626;">delete</span><span>Borrar tema</span></button>' : '');
     document.body.appendChild(menuT);
 
     const cerrarMenuFuera = function(eDoc) {
@@ -69695,14 +70391,13 @@ window.abrirMenuFlotanteTresPuntosTemaV188 = function(btn3T, ev) {
             }
             const ahoraSeguido = (typeof window.esTemaSeguidoPorMiV74 === 'function' && idTReal) ? window.esTemaSeguidoPorMiV74(idTReal) : !seguido;
             bSeg.innerHTML =
-                '<span class="material-symbols-rounded" style="font-size: 18px; color: ' + (ahoraSeguido ? '#10b981' : '#f59e0b') + '; font-variation-settings: \'FILL\' ' + (ahoraSeguido ? 1 : 0) + ';">' + (ahoraSeguido ? 'bookmark_added' : 'bookmark_add') + '</span>' +
-                '<span style="font-weight: 400; color: ' + (ahoraSeguido ? '#10b981' : '#334155') + ';">' + (ahoraSeguido ? 'Tema guardado' : 'Guardar tema') + '</span>';
+                '<span class="material-symbols-rounded" style="font-size: 18px; color: #475569; font-variation-settings: \'FILL\' ' + (ahoraSeguido ? 1 : 0) + ';">' + (ahoraSeguido ? 'bookmark_added' : 'bookmark_add') + '</span>' +
+                '<span>' + (ahoraSeguido ? 'Tema guardado' : 'Guardar tema') + '</span>';
         };
     }
     menuT.querySelector('#btnCompTemaV48').onclick = function() {
         menuT.remove();
-        if (navigator.clipboard) navigator.clipboard.writeText(window.location.href);
-        if (typeof window.mostrarToastGlassColeccionV40 === 'function') window.mostrarToastGlassColeccionV40('Enlace copiado', '#60a5fa', 'link');
+        window.compartirContenidoCheckpointV941('tema', idTReal, { idJuego: idJReal, titulo: tema.titulo || '' });
     };
     const bDel = menuT.querySelector('#btnDelTemaV48');
     if (bDel) {
@@ -96524,12 +97219,12 @@ RPG.quitarBadgeNewLogroV869(logro.id);
                     '<div role="button" id="btnMenu3PuntosHiloV415" style="width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">' +
                         '<span class="material-symbols-rounded" style="font-size: 22px; color: #0f172a;">more_vert</span>' +
                     '</div>' +
-                    '<div id="dropdownMenu3PuntosHiloV415" style="display: none; position: absolute; top: 42px; right: 0; min-width: 195px; background: #ffffff; border: 1px solid #f1f5f9; border-radius: 16px; box-shadow: 0 14px 34px rgba(15,23,42,0.14); padding: 6px; z-index: 60;">' +
-                        (!esMio ? '<div role="button" data-accion-menu-hilo="seguir" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 800; color: #db2777;"><span class="material-symbols-rounded" id="iconoMenuSeguirTemaV429" style="font-size: 18px;">' + (siguiendo ? 'bookmark_added' : 'bookmark_add') + '</span><span id="textoMenuSeguirTemaV429">' + (siguiendo ? 'Dejar de seguir tema' : 'Seguir tema') + '</span></div>' : '') +
-                        '<div role="button" data-accion-menu-hilo="juego" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #1e293b;"><span class="material-symbols-rounded" style="font-size: 18px; color: #8b5cf6;">sports_esports</span><span>Ir al juego</span></div>' +
-                        '<div role="button" data-accion-menu-hilo="comunidad" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #1e293b;"><span class="material-symbols-rounded" style="font-size: 18px; color: #ec4899;">forum</span><span>Ir a la comunidad</span></div>' +
-                        '<div role="button" data-accion-menu-hilo="compartir" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #1e293b;"><span class="material-symbols-rounded" style="font-size: 18px; color: #3b82f6;">share</span><span>Compartir</span></div>' +
-                        (esMio ? '<div style="height: 1px; background: #f1f5f9; margin: 4px 6px;"></div><div role="button" data-accion-menu-hilo="borrar" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 800; color: #ef4444;"><span class="material-symbols-rounded" style="font-size: 18px; color: #ef4444;">delete</span><span>Borrar</span></div>' : '') +
+                    '<div id="dropdownMenu3PuntosHiloV415" class="cp-menu-gris-v941" style="display: none; position: absolute; top: 42px; right: 0; min-width: 195px; background: #ffffff; border: 1px solid #f1f5f9; border-radius: 16px; box-shadow: 0 14px 34px rgba(15,23,42,0.14); padding: 6px; z-index: 60;">' +
+                        (!esMio ? '<div role="button" data-cp-item-v942="normal" data-accion-menu-hilo="seguir" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #334155;"><span class="material-symbols-rounded" id="iconoMenuSeguirTemaV429" style="font-size: 18px; color: #475569;">' + (siguiendo ? 'bookmark_added' : 'bookmark_add') + '</span><span id="textoMenuSeguirTemaV429">' + (siguiendo ? 'Dejar de seguir tema' : 'Seguir tema') + '</span></div>' : '') +
+                        '<div role="button" data-cp-item-v942="normal" data-accion-menu-hilo="juego" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #334155;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">sports_esports</span><span>Ir al juego</span></div>' +
+                        '<div role="button" data-cp-item-v942="normal" data-accion-menu-hilo="comunidad" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #334155;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">forum</span><span>Ir a la comunidad</span></div>' +
+                        '<div role="button" data-cp-item-v942="normal" data-accion-menu-hilo="compartir" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #334155;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">share</span><span>Compartir</span></div>' +
+                        (esMio ? '<div style="height: 1px; background: #f1f5f9; margin: 4px 6px;"></div><div role="button" data-cp-borrar-v941="1" data-accion-menu-hilo="borrar" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 800; color: #dc2626;"><span class="material-symbols-rounded" style="font-size: 18px; color: #dc2626;">delete</span><span>Borrar</span></div>' : '') +
                     '</div>' +
                 '</div>' +
             '</div>' +
