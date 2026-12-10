@@ -14631,21 +14631,23 @@ button:active:not(:disabled),
 
         <style id="estilosHeaderBotonesPerfilV938">
             html body #profilePanel #cpV740TopHeader .cp-v740-right-actions {
-                display: flex !important;
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
                 align-items: center !important;
-                justify-content: flex-end !important;
                 gap: 5px !important;
                 width: 100% !important;
                 min-width: 0 !important;
             }
-            html body #profilePanel #cpV740TopHeader .cp-v740-right-actions button.cp-v740-edit-pill {
-                flex: 1 1 0% !important;
-                width: 0 !important;
+            html body #profilePanel #cpV740TopHeader .cp-v740-right-actions #cpV740BtnCardIcon#cpV740BtnCardIcon,
+            html body #profilePanel #cpV740TopHeader .cp-v740-right-actions #btnToggleEditMode#btnToggleEditMode {
+                width: 100% !important;
                 min-width: 0 !important;
+                max-width: 100% !important;
+                flex: none !important;
                 height: 36px !important;
                 min-height: 36px !important;
                 max-height: 36px !important;
-                padding: 0 5px !important;
+                padding: 0 3px !important;
                 margin: 0 !important;
                 border-radius: 12px !important;
                 background: rgba(0, 0, 0, 0.04) !important;
@@ -14654,9 +14656,9 @@ button:active:not(:disabled),
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
-                gap: 3px !important;
+                gap: 2px !important;
                 font-family: 'Outfit', sans-serif !important;
-                font-size: clamp(0.58rem, 2.35vw, 0.70rem) !important;
+                font-size: clamp(0.56rem, 2.25vw, 0.67rem) !important;
                 font-weight: 700 !important;
                 letter-spacing: 0 !important;
                 white-space: nowrap !important;
@@ -14665,11 +14667,13 @@ button:active:not(:disabled),
                 cursor: pointer !important;
                 outline: none !important;
             }
-            html body #profilePanel #cpV740TopHeader .cp-v740-right-actions button.cp-v740-edit-pill .material-symbols-rounded {
-                font-size: 14px !important;
+            html body #profilePanel #cpV740TopHeader .cp-v740-right-actions #cpV740BtnCardIcon .material-symbols-rounded,
+            html body #profilePanel #cpV740TopHeader .cp-v740-right-actions #btnToggleEditMode .material-symbols-rounded {
+                font-size: 13px !important;
                 flex-shrink: 0 !important;
             }
-            html.cp-dark-mode body #profilePanel #cpV740TopHeader .cp-v740-right-actions button.cp-v740-edit-pill {
+            html.cp-dark-mode body #profilePanel #cpV740TopHeader .cp-v740-right-actions #cpV740BtnCardIcon#cpV740BtnCardIcon,
+            html.cp-dark-mode body #profilePanel #cpV740TopHeader .cp-v740-right-actions #btnToggleEditMode#btnToggleEditMode {
                 background: rgba(255, 255, 255, 0.08) !important;
                 color: #f4f4f6 !important;
                 border: 1px solid rgba(255, 255, 255, 0.11) !important;
@@ -14711,15 +14715,44 @@ button:active:not(:disabled),
                 background: linear-gradient(135deg, rgba(244, 114, 182, 0.22) 0%, rgba(251, 191, 36, 0.16) 100%) !important;
                 color: #fbcfe8 !important;
             }
+            /* Foto de perfil en el botón de la barra inferior */
+            #globalBottomNav #navPerfilAvatarWrapV939 {
+                width: 26px !important;
+                height: 26px !important;
+                border-radius: 50% !important;
+                padding: 1.5px !important;
+                box-sizing: border-box !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                border: 1.5px solid rgba(44, 40, 38, 0.22) !important;
+                transition: border-color 0.2s ease, transform 0.18s ease !important;
+                overflow: hidden !important;
+            }
+            #globalBottomNav .nav-item.active #navPerfilAvatarWrapV939 {
+                border: 2px solid #1c1917 !important;
+                transform: scale(1.06) !important;
+            }
+            html.cp-dark-mode body #globalBottomNav #navPerfilAvatarWrapV939 {
+                border-color: rgba(255, 255, 255, 0.28) !important;
+            }
+            html.cp-dark-mode body #globalBottomNav .nav-item.active #navPerfilAvatarWrapV939 {
+                border-color: #ffffff !important;
+            }
+            #globalBottomNav #navPerfilAvatarImgV939 {
+                width: 100% !important;
+                height: 100% !important;
+                border-radius: 50% !important;
+                object-fit: cover !important;
+                display: none;
+            }
         </style>
 
-        <!-- FILA SUPERIOR: PERSONAJE + MISIONES + LOGROS IZQ | AVATAR CENTRO | TARJETA + EDITAR DER -->
+        <!-- FILA SUPERIOR: PROGRESIÓN + MISIONES + LOGROS IZQ | AVATAR CENTRO | TARJETA + EDITAR DER -->
         <div id="cpV740TopHeader">
             <div class="cp-v740-left-actions">
                 <button type="button" id="cpV740BtnPersonajeIcon" class="cp-v740-icon-btn" onclick="window.abrirPersonajePerfilV938(event)" title="Mi Personaje y Estadísticas" aria-label="Mi Personaje y Estadísticas">
-                    <span id="cpV740BtnPersonajeEmb" style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;">
-                        <span class="material-symbols-rounded" style="font-size: 20px;">auto_awesome</span>
-                    </span>
+                    <span class="material-symbols-rounded">bar_chart</span>
                 </button>
                 <button type="button" id="cpV740BtnMisionesIcon" class="cp-v740-icon-btn" onclick="window.abrirMisionesPerfilV741(event)" title="Misiones" aria-label="Misiones">
                     <span class="material-symbols-rounded">mail</span>
@@ -15291,14 +15324,12 @@ button:active:not(:disabled),
                         boxClsTop.setAttribute('data-emb-sig', firmaEmb);
                         boxClsTop.innerHTML = RPG.construirEmblemaPersonajeV930(idPers, 'top', 20);
                     }
-                    var boxBtnPers = document.getElementById('cpV740BtnPersonajeEmb');
-                    if (boxBtnPers && boxBtnPers.getAttribute('data-emb-sig') !== firmaEmb) {
-                        boxBtnPers.setAttribute('data-emb-sig', firmaEmb);
-                        boxBtnPers.innerHTML = RPG.construirEmblemaPersonajeV930(idPers, 'btnTop', 22);
                     }
-                }
                 if (typeof window.actualizarNotifBotonPersonajeV938 === 'function') {
                     window.actualizarNotifBotonPersonajeV938(false, idPers);
+                }
+                if (typeof window.sincronizarAvatarNavInferiorV939 === 'function') {
+                    window.sincronizarAvatarNavInferiorV939();
                 }
 
                 // 3. Los 5 logros equipados reales (al tocar cualquier insignia lleva a la vitrina de Logros)
@@ -18168,11 +18199,72 @@ button:active:not(:disabled),
         <span class="material-symbols-rounded" style="font-size: 28px;">notifications</span>
     </button>
 
-    <!-- 5. PERFIL -->
-    <button class="nav-item" style="flex: 1; display: flex; justify-content: center; align-items: center; background: transparent; border: none; height: 100%; cursor: pointer;"
+    <!-- 5. PERFIL (Con tu foto de usuario en vivo) -->
+    <button id="navBtnPerfilV939" class="nav-item" style="flex: 1; display: flex; justify-content: center; align-items: center; background: transparent; border: none; height: 100%; cursor: pointer;"
     onclick="document.querySelectorAll('#globalBottomNav .nav-item').forEach(b=>b.classList.remove('active')); this.classList.add('active'); window.switchPanel('profilePanel'); if(window.pintarColeccionPerfil) window.pintarColeccionPerfil();">
-        <span class="material-symbols-rounded" style="font-size: 28px;">person</span>
+        <span id="navPerfilAvatarWrapV939" data-cp-dm-skip="1" style="display: none;">
+            <img id="navPerfilAvatarImgV939" data-cp-dm-skip="1" src="" alt="Perfil">
+        </span>
+        <span id="navPerfilAvatarFallbackV939" class="material-symbols-rounded" style="font-size: 28px;">person</span>
     </button>
+    <script id="scriptAvatarNavInferiorV939">
+    (function() {
+        if (window._avatarNavInfInitV939) return;
+        window._avatarNavInfInitV939 = true;
+
+        window.sincronizarAvatarNavInferiorV939 = function() {
+            var wrap = document.getElementById('navPerfilAvatarWrapV939');
+            var imgNav = document.getElementById('navPerfilAvatarImgV939');
+            var fb = document.getElementById('navPerfilAvatarFallbackV939');
+            if (!wrap || !imgNav || !fb) return;
+
+            var url = '';
+            var imgProf = document.getElementById('profileAvatarImg');
+            if (imgProf && imgProf.getAttribute('src') && imgProf.style.display !== 'none') {
+                url = String(imgProf.getAttribute('src')).trim();
+            }
+            if (!url && window._miAvatarUrlPersistenteV168) url = String(window._miAvatarUrlPersistenteV168).trim();
+            if (!url && window._miAvatarCacheEstableV185) url = String(window._miAvatarCacheEstableV185).trim();
+            if (!url) {
+                var uid = String((typeof auth !== 'undefined' && auth && auth.currentUser && auth.currentUser.uid) || (window.CheckpointRPG && window.CheckpointRPG.estadoUsuario && window.CheckpointRPG.estadoUsuario.uid) || window._ultimoUidSesionActivaV670 || '').trim();
+                var uCat = uid && window.catalogoGlobalUsuarios && window.catalogoGlobalUsuarios[uid];
+                if (uCat) url = String(uCat.avatarUrl || uCat.avatar || '').trim();
+            }
+
+            if (!url || url === 'null' || url === 'undefined' || url.indexOf('ui-avatars.com') !== -1) {
+                wrap.style.setProperty('display', 'none', 'important');
+                imgNav.style.display = 'none';
+                fb.style.display = '';
+                return;
+            }
+
+            if (imgNav.getAttribute('src') !== url) imgNav.setAttribute('src', url);
+            imgNav.style.display = 'block';
+            wrap.style.setProperty('display', 'inline-flex', 'important');
+            fb.style.display = 'none';
+        };
+
+        var conectarObsAvatarNav = function() {
+            var imgProf = document.getElementById('profileAvatarImg');
+            if (imgProf && !imgProf._obsNavV939 && typeof MutationObserver !== 'undefined') {
+                imgProf._obsNavV939 = true;
+                new MutationObserver(window.sincronizarAvatarNavInferiorV939).observe(imgProf, {
+                    attributes: true,
+                    attributeFilter: ['src', 'style', 'class']
+                });
+            }
+            window.sincronizarAvatarNavInferiorV939();
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            conectarObsAvatarNav();
+            setTimeout(conectarObsAvatarNav, 600);
+            setTimeout(conectarObsAvatarNav, 1800);
+            setTimeout(conectarObsAvatarNav, 3500);
+        });
+        setTimeout(conectarObsAvatarNav, 300);
+    })();
+    </script>
 </div>
 
 <!-- POPUP DE LOGROS / VITRINA (Árbol de Progresión Oculto) -->
