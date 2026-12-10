@@ -47586,9 +47586,92 @@ window.abrirPaginaEditarPerfilDedicadaV251 = function(slotLogoInicial) {
     }
     modal.classList.remove('hidden');
     if (modal.dataset) delete modal.dataset.cerrandoV682;
+    if (!document.getElementById('estilosEditarPerfilFlotanteV936')) {
+        const stEd = document.createElement('style');
+        stEd.id = 'estilosEditarPerfilFlotanteV936';
+        stEd.textContent =
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-shell-v936 {' +
+                'max-width: 450px; width: 100%; margin: 0 auto; min-height: 100dvh; ' +
+                'background: var(--cp-bg, #faf8f5); color: var(--cp-text, #1c1917); ' +
+                'display: flex; flex-direction: column; padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;' +
+            '}' +
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-topbar-v936 {' +
+                'position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; ' +
+                'padding: 14px 18px; background: rgba(250, 248, 245, 0.72); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: none;' +
+            '}' +
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-btn-back-v936 {' +
+                'width: 36px; height: 36px; border-radius: 50%; border: none; ' +
+                'background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); ' +
+                'box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); color: var(--cp-text-warm, #2c2826); ' +
+                'display: flex; align-items: center; justify-content: center; cursor: pointer;' +
+            '}' +
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-btn-save-v936 {' +
+                'height: 34px; padding: 0 16px; border-radius: 999px; border: none; ' +
+                'background: rgba(244, 114, 182, 0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); ' +
+                'color: #db2777; font-family: "Outfit", sans-serif; font-size: 0.78rem; font-weight: 800; ' +
+                'cursor: pointer; box-shadow: 0 6px 16px rgba(244, 114, 182, 0.14); transition: transform 0.14s ease;' +
+            '}' +
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-btn-save-v936:active { transform: scale(0.95); }' +
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-banner-btn-v936 {' +
+                'height: 32px; border-radius: 999px; border: none !important; ' +
+                'background: rgba(255, 255, 255, 0.22) !important; backdrop-filter: blur(14px) saturate(160%) !important; -webkit-backdrop-filter: blur(14px) saturate(160%) !important; ' +
+                'color: #ffffff !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14) !important; ' +
+                'text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; font-family: "Outfit", sans-serif; font-size: 0.72rem; font-weight: 700;' +
+            '}' +
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-card-v936 {' +
+                'background: rgba(255, 255, 255, 0.68); backdrop-filter: blur(18px) saturate(165%); -webkit-backdrop-filter: blur(18px) saturate(165%); ' +
+                'border: none !important; border-radius: 22px; padding: 16px; ' +
+                'box-shadow: 0 8px 26px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.88); box-sizing: border-box;' +
+            '}' +
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-input-v936 {' +
+                'width: 100%; border: none !important; border-radius: 14px; background: rgba(15, 23, 42, 0.04); ' +
+                'font-family: "Outfit", sans-serif; color: var(--cp-text, #0f172a); outline: none; box-sizing: border-box;' +
+            '}' +
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-soft-btn-v936 {' +
+                'border: none !important; border-radius: 12px; background: rgba(15, 23, 42, 0.05); color: var(--cp-text-body, #334155); ' +
+                'font-family: "Outfit", sans-serif; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;' +
+            '}' +
+            '#paginaEditarPerfilDedicadaV251 .cp-edit-soft-btn-pink-v936 {' +
+                'border: none !important; border-radius: 14px; background: rgba(244, 114, 182, 0.14); color: #db2777; ' +
+                'font-family: "Outfit", sans-serif; font-size: 0.76rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;' +
+            '}' +
+            'html.cp-dark-mode body #paginaEditarPerfilDedicadaV251 .cp-edit-topbar-v936 { background: rgba(22, 23, 29, 0.76) !important; }' +
+            'html.cp-dark-mode body #paginaEditarPerfilDedicadaV251 .cp-edit-btn-back-v936 { background: rgba(255, 255, 255, 0.08) !important; color: #f4f4f6 !important; }' +
+            'html.cp-dark-mode body #paginaEditarPerfilDedicadaV251 .cp-edit-btn-save-v936, html.cp-dark-mode body #paginaEditarPerfilDedicadaV251 .cp-edit-soft-btn-pink-v936 { background: rgba(244, 114, 182, 0.20) !important; color: #f9a8d4 !important; }' +
+            'html.cp-dark-mode body #paginaEditarPerfilDedicadaV251 .cp-edit-card-v936 { background: rgba(34, 37, 48, 0.62) !important; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important; }' +
+            'html.cp-dark-mode body #paginaEditarPerfilDedicadaV251 .cp-edit-input-v936, html.cp-dark-mode body #paginaEditarPerfilDedicadaV251 .cp-edit-soft-btn-v936 { background: rgba(255, 255, 255, 0.06) !important; color: #f4f4f6 !important; }';
+        document.head.appendChild(stEd);
+    }
+
+    window.abrirCropBannerEditV936 = function() {
+        if (!window._tempEditPerfilV251 || !window._tempEditPerfilV251.banner) return;
+        window.abrirModalRecorteZoomImagenV254(window._tempEditPerfilV251.banner, 'banner', function(b64) {
+            window._tempEditPerfilV251.banner = b64;
+            const p = document.getElementById('previewBannerEditV251');
+            if (p) {
+                p.style.backgroundImage = "url('" + b64 + "')";
+                p.style.backgroundSize = 'cover';
+                p.style.backgroundPosition = 'center';
+            }
+        });
+    };
+
+    window.abrirCropTarjetaEditV936 = function() {
+        if (!window._tempEditPerfilV251 || !window._tempEditPerfilV251.fondoTarjeta) return;
+        window.abrirModalRecorteZoomImagenV254(window._tempEditPerfilV251.fondoTarjeta, 'tarjeta', function(b64) {
+            window._tempEditPerfilV251.fondoTarjeta = b64;
+            const p = document.getElementById('previewFondoTarjetaEditV261');
+            if (p) {
+                p.style.backgroundImage = "url('" + b64 + "')";
+                p.style.backgroundSize = 'cover';
+                p.style.backgroundPosition = 'center';
+            }
+        });
+    };
+
     modal.style.cssText =
         'position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; ' +
-        'background: #faf8f5 !important; z-index: 2147483645 !important; display: flex !important; ' +
+        'background: var(--cp-bg, #faf8f5) !important; z-index: 2147483645 !important; display: flex !important; ' +
         'visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; ' +
         'flex-direction: column !important; font-family: \'Outfit\', sans-serif !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; box-sizing: border-box !important;';
 
@@ -47601,43 +47684,45 @@ window.abrirPaginaEditarPerfilDedicadaV251 = function(slotLogoInicial) {
         : 'background: linear-gradient(160deg, #1e293b 0%, #334155 100%);';
 
     modal.innerHTML =
-        '<div class="anim-cambio-subtab-perfil-v245" style="max-width: 450px; width: 100%; margin: 0 auto; min-height: 100dvh; background: #faf8f5; display: flex; flex-direction: column; padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box;">' +
-            /* Cabecera fija con el único botón Guardar arriba a la derecha */
-            '<div style="position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: rgba(250, 248, 245, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.07);">' +
-                '<button type="button" onclick="window.cerrarPaginaEditarPerfilDedicadaV251()" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.08); background: #ffffff; color: #2c2826; display: flex; align-items: center; justify-content: center; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px;">arrow_back</span></button>' +
-                '<h2 style="margin: 0; font-family: \'Cinzel\', serif; font-size: 1.05rem; font-weight: 800; color: #2c2826; letter-spacing: 1px;">EDITAR PERFIL</h2>' +
-                '<button type="button" onclick="window.guardarCambiosPaginaEditarPerfilV251()" style="height: 34px; padding: 0 16px; border-radius: 999px; border: none; background: #2c2826; color: #ffffff; font-family: \'Outfit\', sans-serif; font-size: 0.78rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 10px rgba(44,40,38,0.18);">Guardar</button>' +
+        '<div class="anim-cambio-subtab-perfil-v245 cp-edit-shell-v936">' +
+            /* Cabecera flotante sin cajas negras ni bordes */
+            '<div class="cp-edit-topbar-v936">' +
+                '<button type="button" class="cp-edit-btn-back-v936" onclick="window.cerrarPaginaEditarPerfilDedicadaV251()"><span class="material-symbols-rounded" style="font-size: 20px;">arrow_back</span></button>' +
+                '<h2 style="margin: 0; font-family: \'Cinzel\', serif; font-size: 1.02rem; font-weight: 800; color: var(--cp-text-warm, #2c2826); letter-spacing: 1px;">EDITAR PERFIL</h2>' +
+                '<button type="button" class="cp-edit-btn-save-v936" onclick="window.guardarCambiosPaginaEditarPerfilV251()">Guardar</button>' +
             '</div>' +
 
             /* ================= SECCIÓN 1: PERFIL ================= */
-            '<div style="display: flex; align-items: center; gap: 10px; padding: 14px 18px 10px 18px;">' +
-                '<span style="font-family: \'Cinzel\', serif; font-size: 0.80rem; font-weight: 800; color: #2c2826; letter-spacing: 1.3px; text-transform: uppercase;">PERFIL</span>' +
-                '<div style="flex: 1; height: 1px; background: rgba(44, 40, 38, 0.10);"></div>' +
+            '<div style="display: flex; align-items: center; gap: 10px; padding: 12px 18px 10px 18px;">' +
+                '<span style="font-family: \'Cinzel\', serif; font-size: 0.78rem; font-weight: 800; color: var(--cp-text-warm, #2c2826); letter-spacing: 1.3px; text-transform: uppercase;">PERFIL</span>' +
+                '<div style="flex: 1; height: 1px; background: rgba(148, 163, 184, 0.18);"></div>' +
             '</div>' +
 
-            /* Banner del Perfil y Foto de Perfil */
+            /* Banner flotante sin cajas negras y Foto de Perfil con icono glass */
             '<div style="position: relative; margin-bottom: 54px;">' +
                 '<div id="previewBannerEditV251" style="position: relative; width: 100%; height: 155px; ' + estiloBannerPrev + ' overflow: hidden; transition: background-image 0.25s ease;">' +
-                    '<div style="position: absolute; inset: 0; background: rgba(0,0,0,0.22);"></div>' +
-                    '<div style="position: absolute; top: 12px; left: 12px; z-index: 5; padding: 4px 10px; border-radius: 999px; background: rgba(15,23,42,0.55); backdrop-filter: blur(6px); color: #ffffff; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;">BANNER DE CABECERA</div>' +
-                    '<div style="position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 5;">' +
-                        '<button type="button" onclick="document.getElementById(\'inputBannerDedicadoV251\').click()" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.65); background: rgba(15,23,42,0.65); backdrop-filter: blur(8px); color: #ffffff; font-family: \'Outfit\', sans-serif; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;">' +
-                            '<span class="material-symbols-rounded" style="font-size: 15px;">photo_camera</span><span>Elegir banner</span>' +
+                    '<div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,0.22) 0%, rgba(15,23,42,0.03) 48%, rgba(15,23,42,0.20) 100%); pointer-events: none;"></div>' +
+                    '<div style="position: absolute; bottom: 10px; left: 14px; z-index: 5; color: rgba(255,255,255,0.92); font-size: 0.60rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0,0,0,0.65); pointer-events: none;">BANNER</div>' +
+                    '<div style="position: absolute; top: 12px; right: 12px; display: flex; gap: 7px; z-index: 5;">' +
+                        '<button type="button" class="cp-edit-banner-btn-v936" onclick="document.getElementById(\'inputBannerDedicadoV251\').click()" style="padding: 0 13px;">' +
+                            '<span class="material-symbols-rounded" style="font-size: 15px;">photo_camera</span><span>Cambiar</span>' +
                         '</button>' +
-                        '<button type="button" onclick="if(window._tempEditPerfilV251 && window._tempEditPerfilV251.banner) window.abrirModalRecorteZoomImagenV254(window._tempEditPerfilV251.banner, \'banner\', function(b64){ window._tempEditPerfilV251.banner=b64; const p=document.getElementById(\'previewBannerEditV251\'); if(p){ p.style.backgroundImage=\'url(\\\'\'+b64+\'\\\')\'; p.style.backgroundSize=\'cover\'; p.style.backgroundPosition=\'center\'; } });" title="Mover o ajustar zoom del banner" style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.65); background: rgba(15,23,42,0.65); backdrop-filter: blur(8px); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer;">' +
+                        '<button type="button" class="cp-edit-banner-btn-v936" onclick="window.abrirCropBannerEditV936()" title="Encuadrar banner" style="width: 32px; padding: 0;">' +
                             '<span class="material-symbols-rounded" style="font-size: 16px;">crop</span>' +
                         '</button>' +
-                        '<button type="button" onclick="window.quitarBannerEnEditorPerfilV251()" title="Quitar imagen de banner" style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.65); background: rgba(15,23,42,0.65); backdrop-filter: blur(8px); color: #fda4af; display: flex; align-items: center; justify-content: center; cursor: pointer;">' +
+                        '<button type="button" class="cp-edit-banner-btn-v936" onclick="window.quitarBannerEnEditorPerfilV251()" title="Quitar banner" style="width: 32px; padding: 0; color: #fecdd3 !important;">' +
                             '<span class="material-symbols-rounded" style="font-size: 16px;">delete</span>' +
                         '</button>' +
                     '</div>' +
                     '<input type="file" id="inputBannerDedicadoV251" accept="image/*" style="display: none;">' +
                 '</div>' +
 
-                '<div onclick="document.getElementById(\'inputAvatarDedicadoV251\').click()" style="position: absolute; left: 50%; bottom: -44px; transform: translateX(-50%); width: 92px; height: 92px; border-radius: 50%; border: 4px solid #faf8f5; background: #1e293b; overflow: hidden; cursor: pointer; box-shadow: 0 8px 22px rgba(15,23,42,0.18); z-index: 10;">' +
-                    '<img id="previewAvatarEditV251" src="' + (avatarActual || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(nombreActual)) + '" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
-                    '<div style="position: absolute; inset: auto 0 0 0; height: 28px; background: rgba(15,23,42,0.68); display: flex; align-items: center; justify-content: center;">' +
-                        '<span class="material-symbols-rounded" style="font-size: 15px; color: #ffffff;">photo_camera</span>' +
+                '<div onclick="document.getElementById(\'inputAvatarDedicadoV251\').click()" style="position: absolute; left: 50%; bottom: -44px; transform: translateX(-50%); width: 92px; height: 92px; border-radius: 50%; cursor: pointer; z-index: 10;">' +
+                    '<div style="width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--cp-bg, #faf8f5); background: #1e293b; overflow: hidden; box-shadow: 0 10px 26px rgba(15,23,42,0.18); box-sizing: border-box;">' +
+                        '<img id="previewAvatarEditV251" src="' + (avatarActual || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(nombreActual)) + '" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
+                    '</div>' +
+                    '<div style="position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 4px 12px rgba(15,23,42,0.16); display: flex; align-items: center; justify-content: center; color: #db2777;">' +
+                        '<span class="material-symbols-rounded" style="font-size: 15px;">photo_camera</span>' +
                     '</div>' +
                     '<input type="file" id="inputAvatarDedicadoV251" accept="image/*" style="display: none;">' +
                 '</div>' +
@@ -47645,27 +47730,27 @@ window.abrirPaginaEditarPerfilDedicadaV251 = function(slotLogoInicial) {
 
             '<div style="padding: 0 18px; display: flex; flex-direction: column; gap: 14px;">' +
                 /* Nombre de Usuario */
-                '<div style="background: #ffffff; border-radius: 20px; padding: 16px; border: 1px solid #eef2f6; box-shadow: 0 4px 14px rgba(15,23,42,0.03);">' +
+                '<div class="cp-edit-card-v936">' +
                     '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">' +
-                        '<span style="font-size: 0.72rem; font-weight: 800; color: #2c2826; letter-spacing: 0.8px; text-transform: uppercase;">NOMBRE DE USUARIO</span>' +
-                        '<span style="font-size: 0.68rem; color: #94a3b8;">Visible en tu perfil</span>' +
+                        '<span style="font-size: 0.70rem; font-weight: 800; color: var(--cp-text-warm, #2c2826); letter-spacing: 0.8px; text-transform: uppercase;">NOMBRE DE USUARIO</span>' +
+                        '<span style="font-size: 0.66rem; color: #94a3b8;">Visible en tu perfil</span>' +
                     '</div>' +
-                    '<input type="text" id="inputNombreUsuarioEditV251" maxlength="24" value="' + nombreActual.replace(/"/g, '&quot;') + '" placeholder="Tu nombre de usuario..." oninput="window._tempEditPerfilV251.nombre=this.value;" style="width: 100%; height: 40px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; padding: 0 12px; font-family: \'Outfit\', sans-serif; font-size: 0.88rem; font-weight: 700; color: #0f172a; outline: none; box-sizing: border-box;">' +
+                    '<input type="text" id="inputNombreUsuarioEditV251" class="cp-edit-input-v936" maxlength="24" value="' + nombreActual.replace(/"/g, '&quot;') + '" placeholder="Tu nombre de usuario..." oninput="window._tempEditPerfilV251.nombre=this.value;" style="height: 40px; padding: 0 13px; font-size: 0.88rem; font-weight: 700;">' +
                 '</div>' +
 
                 /* Descripción / Biografía */
-                '<div style="background: #ffffff; border-radius: 20px; padding: 16px; border: 1px solid #eef2f6; box-shadow: 0 4px 14px rgba(15,23,42,0.03);">' +
+                '<div class="cp-edit-card-v936">' +
                     '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">' +
-                        '<span style="font-size: 0.72rem; font-weight: 800; color: #2c2826; letter-spacing: 0.8px; text-transform: uppercase;">DESCRIPCIÓN / BIO</span>' +
-                        '<span id="contadorBioEditV251" style="font-size: 0.70rem; font-weight: 600; color: #94a3b8;">' + bioActual.length + ' / 150</span>' +
+                        '<span style="font-size: 0.70rem; font-weight: 800; color: var(--cp-text-warm, #2c2826); letter-spacing: 0.8px; text-transform: uppercase;">DESCRIPCIÓN / BIO</span>' +
+                        '<span id="contadorBioEditV251" style="font-size: 0.68rem; font-weight: 600; color: #94a3b8;">' + bioActual.length + ' / 150</span>' +
                     '</div>' +
-                    '<textarea id="textareaBioEditV251" maxlength="150" rows="3" placeholder="Escribe algo sobre ti, tus sagas favoritas o tus emojis..." oninput="window._tempEditPerfilV251.bio=this.value; const c=document.getElementById(\'contadorBioEditV251\'); if(c) c.textContent=this.value.length+\' / 150\';" style="width: 100%; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; padding: 10px 12px; font-family: \'Outfit\', sans-serif; font-size: 0.86rem; color: #0f172a; outline: none; resize: none; box-sizing: border-box;">' + bioActual.replace(/</g, '&lt;') + '</textarea>' +
+                    '<textarea id="textareaBioEditV251" class="cp-edit-input-v936" maxlength="150" rows="3" placeholder="Escribe algo sobre ti, tus sagas favoritas o tus emojis..." oninput="window._tempEditPerfilV251.bio=this.value; const c=document.getElementById(\'contadorBioEditV251\'); if(c) c.textContent=this.value.length+\' / 150\';" style="padding: 10px 13px; font-size: 0.86rem; resize: none;">' + bioActual.replace(/</g, '&lt;') + '</textarea>' +
                 '</div>' +
 
                 /* Logros Destacados */
-                '<div style="background: #ffffff; border-radius: 20px; padding: 16px; border: 1px solid #eef2f6; box-shadow: 0 4px 14px rgba(15,23,42,0.03);">' +
+                '<div class="cp-edit-card-v936">' +
                     '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">' +
-                        '<span style="font-size: 0.72rem; font-weight: 800; color: #2c2826; letter-spacing: 0.8px; text-transform: uppercase;">LOGROS DESTACADOS</span>' +
+                        '<span style="font-size: 0.70rem; font-weight: 800; color: var(--cp-text-warm, #2c2826); letter-spacing: 0.8px; text-transform: uppercase;">LOGROS DESTACADOS</span>' +
                     '</div>' +
                     '<div id="slotsLogosEditV251" style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px;"></div>' +
                     '<div id="catalogoLogosEditV251"></div>' +
@@ -47673,31 +47758,29 @@ window.abrirPaginaEditarPerfilDedicadaV251 = function(slotLogoInicial) {
 
                 /* ================= SECCIÓN 2: TARJETA DE JUGADOR ================= */
                 '<div style="display: flex; align-items: center; gap: 10px; padding: 14px 2px 2px 2px;">' +
-                    '<span style="font-family: \'Cinzel\', serif; font-size: 0.80rem; font-weight: 800; color: #2c2826; letter-spacing: 1.3px; text-transform: uppercase;">TARJETA DE JUGADOR</span>' +
-                    '<div style="flex: 1; height: 1px; background: rgba(44, 40, 38, 0.10);"></div>' +
+                    '<span style="font-family: \'Cinzel\', serif; font-size: 0.78rem; font-weight: 800; color: var(--cp-text-warm, #2c2826); letter-spacing: 1.3px; text-transform: uppercase;">TARJETA DE JUGADOR</span>' +
+                    '<div style="flex: 1; height: 1px; background: rgba(148, 163, 184, 0.18);"></div>' +
                 '</div>' +
 
                 /* Fondo de la Tarjeta de Jugador */
-                '<div style="background: #ffffff; border-radius: 20px; padding: 16px; border: 1px solid #eef2f6; box-shadow: 0 4px 14px rgba(15,23,42,0.03);">' +
-                    '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">' +
-                        '<div>' +
-                            '<div style="font-size: 0.72rem; font-weight: 800; color: #2c2826; letter-spacing: 0.8px; text-transform: uppercase;">FONDO DE TARJETA</div>' +
-                            '<div style="font-size: 0.68rem; color: #94a3b8; margin-top: 2px;">Elige un diseño independiente en alta calidad para tu tarjeta</div>' +
-                        '</div>' +
+                '<div class="cp-edit-card-v936">' +
+                    '<div style="margin-bottom: 10px;">' +
+                        '<div style="font-size: 0.70rem; font-weight: 800; color: var(--cp-text-warm, #2c2826); letter-spacing: 0.8px; text-transform: uppercase;">FONDO DE TARJETA</div>' +
+                        '<div style="font-size: 0.68rem; color: #94a3b8; margin-top: 2px;">Elige un diseño independiente en alta calidad para tu tarjeta</div>' +
                     '</div>' +
                     '<div style="display: flex; align-items: center; gap: 14px;">' +
-                        '<div id="previewFondoTarjetaEditV261" onclick="document.getElementById(\'inputFondoTarjetaDedicadoV261\').click()" style="width: 78px; height: 114px; border-radius: 14px; ' + estiloTarjetaPrev + ' flex-shrink: 0; cursor: pointer; box-shadow: 0 6px 16px rgba(15,23,42,0.16); position: relative; overflow: hidden;">' +
-                            '<div style="position: absolute; inset: auto 0 0 0; padding: 4px; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px); text-align: center; font-size: 0.56rem; font-weight: 700; color: #ffffff; letter-spacing: 0.4px;">VISTA PREVIA</div>' +
+                        '<div id="previewFondoTarjetaEditV261" onclick="document.getElementById(\'inputFondoTarjetaDedicadoV261\').click()" style="width: 78px; height: 114px; border-radius: 16px; ' + estiloTarjetaPrev + ' flex-shrink: 0; cursor: pointer; box-shadow: 0 8px 20px rgba(15,23,42,0.16); position: relative; overflow: hidden;">' +
+                            '<div style="position: absolute; inset: auto 0 0 0; padding: 14px 4px 5px 4px; background: linear-gradient(to top, rgba(15,23,42,0.48), transparent); text-align: center; font-size: 0.54rem; font-weight: 700; color: rgba(255,255,255,0.92); letter-spacing: 0.6px; text-shadow: 0 1px 4px rgba(0,0,0,0.6);">VISTA PREVIA</div>' +
                         '</div>' +
                         '<div style="display: flex; flex-direction: column; gap: 8px; flex: 1;">' +
-                            '<button type="button" onclick="document.getElementById(\'inputFondoTarjetaDedicadoV261\').click()" style="height: 36px; padding: 0 14px; border-radius: 12px; border: none; background: #2c2826; color: #ffffff; font-family: \'Outfit\', sans-serif; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">' +
+                            '<button type="button" class="cp-edit-soft-btn-pink-v936" onclick="document.getElementById(\'inputFondoTarjetaDedicadoV261\').click()" style="height: 38px; padding: 0 14px;">' +
                                 '<span class="material-symbols-rounded" style="font-size: 16px;">wallpaper</span><span>Elegir fondo de tarjeta</span>' +
                             '</button>' +
                             '<div style="display: flex; gap: 8px;">' +
-                                '<button type="button" onclick="if(window._tempEditPerfilV251 && window._tempEditPerfilV251.fondoTarjeta) window.abrirModalRecorteZoomImagenV254(window._tempEditPerfilV251.fondoTarjeta, \'tarjeta\', function(b64){ window._tempEditPerfilV251.fondoTarjeta=b64; const p=document.getElementById(\'previewFondoTarjetaEditV261\'); if(p){ p.style.backgroundImage=\'url(\\\'\'+b64+\'\\\')\'; p.style.backgroundSize=\'cover\'; p.style.backgroundPosition=\'center\'; } });" style="flex: 1; height: 32px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; font-family: \'Outfit\', sans-serif; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer;">' +
+                                '<button type="button" class="cp-edit-soft-btn-v936" onclick="window.abrirCropTarjetaEditV936()" style="flex: 1; height: 34px;">' +
                                     '<span class="material-symbols-rounded" style="font-size: 15px;">crop</span><span>Encuadrar</span>' +
                                 '</button>' +
-                                '<button type="button" onclick="window.quitarFondoTarjetaEnEditorPerfilV261()" style="height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid #fecdd3; background: #fff1f2; color: #e11d48; font-family: \'Outfit\', sans-serif; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer;">' +
+                                '<button type="button" onclick="window.quitarFondoTarjetaEnEditorPerfilV261()" style="height: 34px; padding: 0 13px; border-radius: 12px; border: none; background: rgba(244, 63, 94, 0.10); color: #e11d48; font-family: \'Outfit\', sans-serif; font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer;">' +
                                     '<span class="material-symbols-rounded" style="font-size: 15px;">delete</span><span>Quitar</span>' +
                                 '</button>' +
                             '</div>' +
@@ -47706,20 +47789,20 @@ window.abrirPaginaEditarPerfilDedicadaV251 = function(slotLogoInicial) {
                     '</div>' +
                 '</div>' +
 
-                /* Reseña Destacada (un solo hueco clicable -> abre pop-up con buscador) */
-                '<div style="background: #ffffff; border-radius: 20px; padding: 16px; border: 1px solid #eef2f6; box-shadow: 0 4px 14px rgba(15,23,42,0.03);">' +
+                /* Reseña Destacada */
+                '<div class="cp-edit-card-v936">' +
                     '<div style="margin-bottom: 10px;">' +
-                        '<div style="font-size: 0.72rem; font-weight: 800; color: #2c2826; letter-spacing: 0.8px; text-transform: uppercase;">RESEÑA DESTACADA</div>' +
+                        '<div style="font-size: 0.70rem; font-weight: 800; color: var(--cp-text-warm, #2c2826); letter-spacing: 0.8px; text-transform: uppercase;">RESEÑA DESTACADA</div>' +
                         '<div style="font-size: 0.68rem; color: #94a3b8; margin-top: 2px;">Elige la reseña que aparecerá en tu tarjeta</div>' +
                     '</div>' +
                     '<div id="selectorResenaTarjetaEditV695"></div>' +
                 '</div>' +
 
                 /* Podio Top 3 Juegos Favoritos */
-                '<div style="background: #ffffff; border-radius: 20px; padding: 16px; border: 1px solid #eef2f6; box-shadow: 0 4px 14px rgba(15,23,42,0.03);">' +
+                '<div class="cp-edit-card-v936">' +
                     '<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">' +
-                        '<span style="font-size: 0.72rem; font-weight: 800; color: #2c2826; letter-spacing: 0.8px; text-transform: uppercase;">PODIO TOP 3 FAVORITOS</span>' +
-                        '<span style="font-size: 0.68rem; color: #94a3b8;">Toca para gestionar</span>' +
+                        '<span style="font-size: 0.70rem; font-weight: 800; color: var(--cp-text-warm, #2c2826); letter-spacing: 0.8px; text-transform: uppercase;">PODIO TOP 3 FAVORITOS</span>' +
+                        '<span style="font-size: 0.66rem; color: #94a3b8;">Toca para gestionar</span>' +
                     '</div>' +
                     '<div id="gridPodioEditarPerfilV251" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;"></div>' +
                     '<button type="button" onclick="if(typeof window.irAPestanaFavoritosConAnimacionV827===\'function\') window.irAPestanaFavoritosConAnimacionV827();" style="margin-top: 12px; width: 100%; background: transparent; border: none; padding: 4px 0 0 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-family: \'Outfit\', sans-serif; font-size: 0.74rem; font-weight: 600; color: #78716c; cursor: pointer;">' +
@@ -87696,8 +87779,9 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                     '<div style="display: flex; align-items: center; gap: 10px;">' +
                         '<div style="font-family: \'Outfit\', sans-serif; font-size: 0.74rem; font-weight: 800; color: #ffffff; text-shadow: 0 1px 4px rgba(0,0,0,0.45); white-space: nowrap;">LVL <span style="font-size: 1.15rem; font-family: \'Cinzel\', serif; font-weight: 900;">' + nivelTotal + '</span></div>' +
                         '<div style="width: 1px; height: 34px; background: rgba(255,255,255,0.35); flex-shrink: 0;"></div>' +
-                        '<div style="display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-family: \'Outfit\', sans-serif; font-size: 0.72rem; font-weight: 800; color: #ffffff; letter-spacing: 0.4px; line-height: 1.2; text-shadow: 0 1px 4px rgba(0,0,0,0.5);">' +
-                            svgUnicoCard + '<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + String(tituloUnicoCard).toUpperCase() + '</span>' +
+                        '<div style="display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; font-family: \'Outfit\', sans-serif; font-size: 0.70rem; font-weight: 800; color: #ffffff; letter-spacing: 0.35px; line-height: 1.18; text-shadow: 0 1px 4px rgba(0,0,0,0.5);">' +
+                            '<span style="flex-shrink: 0; display: inline-flex; align-items: center;">' + svgUnicoCard + '</span>' +
+                            '<span style="flex: 1; min-width: 0; white-space: normal; overflow-wrap: break-word; max-height: 2.45em; overflow: hidden;">' + String(tituloUnicoCard).toUpperCase() + '</span>' +
                         '</div>' +
                     '</div>' +
                 '</div>';
