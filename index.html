@@ -7176,6 +7176,7 @@ button:active:not(:disabled),
   var touchedVars = new Set();
   var touchedCta = new Set();
   var colaNuevos = new Set();
+  var colaPanelOculto = new WeakMap();
   var rafNuevos = null;
   var obsPaneles = null;
   var obsStatTabs = null;
@@ -7524,7 +7525,15 @@ button:active:not(:disabled),
     }
   }
 
+  var _rafPerfilDm = null;
   function oscurecerRayasYSubtabsPerfilAlInstante() {
+    if (!esModoOscuro() || _rafPerfilDm) return;
+    _rafPerfilDm = requestAnimationFrame(function() {
+      _rafPerfilDm = null;
+      _ejecutarOscurecerRayasPerfil();
+    });
+  }
+  function _ejecutarOscurecerRayasPerfil() {
     if (!esModoOscuro()) return;
 
     ['rayaDeslizanteTresPestanasColV367', 'rayaSubMisJuegosV473', 'rayaSubWishlistV473'].forEach(function(idR) {
@@ -8042,7 +8051,7 @@ button:active:not(:disabled),
 
   function prefijarSelector(sel) {
     var s = sel.trim();
-    if (!s || EXCLUIR_SEL.test(s) || s.indexOf(':has(') !== -1 || s.indexOf('style*=') !== -1) return null;
+    if (!s || EXCLUIR_SEL.test(s) || s.indexOf('cp-dark-mode') !== -1 || s.indexOf(':has(') !== -1 || s.indexOf('*=') !== -1 || /(^|\s)\*(\s|$|,|:)/.test(s)) return null;
     if (/^(html|:root)\b/i.test(s)) return s.replace(/^(html|:root)/i, 'html.cp-dark-mode:root');
     if (/^body\b/i.test(s)) return s.replace(/^body/i, 'html.cp-dark-mode:root body');
     return 'html.cp-dark-mode:root body ' + s;
@@ -8248,7 +8257,14 @@ button:active:not(:disabled),
           blindarContenedorPrincipal(p);
           if (p._cpDmEpoch !== dmPanelEpoch) {
             p._cpDmEpoch = dmPanelEpoch;
+            colaPanelOculto.delete(p);
             corregirInlineEn(p, false);
+          } else if (colaPanelOculto.has(p)) {
+            var pend = colaPanelOculto.get(p);
+            colaPanelOculto.delete(p);
+            pend.forEach(function(nd) {
+              if (nd && p.contains(nd)) corregirInlineEn(nd, false);
+            });
           }
           if (p.id === 'profilePanel') {
             registrarEscudo4StatTabs();
@@ -8633,6 +8649,13 @@ button:active:not(:disabled),
           }
           if (!oscuro || TAGS_OMITIR_OBS[n.tagName] || vistos.has(n) || estaExcluidoRapido(n)) continue;
           if (n.parentNode && vistos.has(n.parentNode)) continue;
+          var panelOculto = n.closest && n.closest('#dashboardPanel.hidden, #explorePanel.hidden, #activityPanel.hidden, #notificationsPanel.hidden, #profilePanel.hidden');
+          if (panelOculto) {
+            var setP = colaPanelOculto.get(panelOculto);
+            if (!setP) { setP = new Set(); colaPanelOculto.set(panelOculto, setP); }
+            setP.add(n);
+            continue;
+          }
           vistos.add(n);
           nuevos.push(n);
         }
@@ -12447,6 +12470,37 @@ button:active:not(:disabled),
     html.cp-dark-mode body .cp-btn-cargar-mas-act-v957 {
         background: rgba(255, 255, 255, 0.08);
         color: #e2e8f0;
+    }
+    /* Aislar el recálculo de layout entre paneles para que cambiar uno no recalcule toda la app */
+    #dashboardPanel,
+    #explorePanel,
+    #activityPanel,
+    #notificationsPanel,
+    #profilePanel {
+        contain: layout style;
+    }
+    #globalBottomNav {
+        contain: layout style;
+        transform: translateZ(0);
+    }
+    /* Eliminar retardo táctil en pestañas y barra inferior */
+    #globalBottomNav button,
+    #globalBottomNav a,
+    .stat-btn,
+    .btn-tab-home-v620,
+    [data-subtab-act] {
+        touch-action: manipulation;
+    }
+    /* Diferir tarjetas fuera de pantalla en Colección (grid interno), Partidas, Notificaciones e Inicio */
+    #realCollection > div > div:nth-child(n+10),
+    #popularGrid > div:nth-child(n+7),
+    #perfilDiariosContainerV900 .cp-book-card-v900:nth-child(n+7) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 175px;
+    }
+    #notificationsPanel .notif-swipe-wrapper:nth-child(n+8) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 76px;
     }
 </style>
 </head>
@@ -26892,6 +26946,12 @@ window.localizarBarrasPlataformasAntiguasProximamenteV704 = function() {
 };
 
 window.ocultarTriggersAntiguosEnSubbarraExplorarV704 = function() {
+    const expCheck = document.getElementById('explorePanel');
+    if (expCheck && expCheck._triggersAntiguosOcultosV958) {
+        return;
+    }
+    if (expCheck) expCheck._triggersAntiguosOcultosV958 = true;
+
     const viejaSub = document.getElementById('wrapperSubPlataformasExplorarV325');
     if (viejaSub) viejaSub.remove();
 
@@ -28994,22 +29054,18 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
 
         if (!exp._scrollFluidoV750) {
             exp._scrollFluidoV750 = true;
-            let tick = 0;
+            let rafTop = 0;
             let estabaScrolleado = false;
             exp.addEventListener('scroll', function() {
-                const stTop = exp.scrollTop;
-                const ahoraScrolleado = stTop > 140;
-                if (ahoraScrolleado !== estabaScrolleado) {
-                    estabaScrolleado = ahoraScrolleado;
-                    exp.classList.toggle('exp-scrolleado-v750', ahoraScrolleado);
-                }
-
-                const ahora = Date.now();
-                if (ahora - tick < 140) return;
-                if (exp.scrollHeight - (stTop + exp.clientHeight) < 720) {
-                    tick = ahora;
-                    window.dispararCargaInfinitaExplorarV717();
-                }
+                if (rafTop) return;
+                rafTop = requestAnimationFrame(function() {
+                    rafTop = 0;
+                    const ahoraScrolleado = exp.scrollTop > 140;
+                    if (ahoraScrolleado !== estabaScrolleado) {
+                        estabaScrolleado = ahoraScrolleado;
+                        exp.classList.toggle('exp-scrolleado-v750', ahoraScrolleado);
+                    }
+                });
             }, { passive: true });
         }
     };
@@ -29354,6 +29410,11 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
         if (!btnPT || !btnAm) return;
 
         const claveEstado = esAm ? 'amigos' : 'parati';
+        if (cab.dataset.swapEstadoV747 === claveEstado &&
+            btnPT.classList.contains('es-titulo-activo-v747') === !esAm &&
+            btnAm.classList.contains('es-titulo-activo-v747') === esAm) {
+            return;
+        }
         const cambioReal = Boolean(cab.dataset.swapEstadoV747 && cab.dataset.swapEstadoV747 !== claveEstado);
         const firstPT = cambioReal ? btnPT.getBoundingClientRect().left : 0;
         const firstAm = cambioReal ? btnAm.getBoundingClientRect().left : 0;
@@ -33547,7 +33608,9 @@ window.initExploreTab = function() {
     window.asegurarBarrasFiltrosExplorar();
     window.actualizarCabeceraYSubbarraExplorarV199();
 
-    window.cargarProximamente('todos');
+    if (!document.querySelector('#exploreUpcomingList img')) {
+        window.cargarProximamente('todos');
+    }
     if (window.exploreRecOffset === 0 || !document.querySelector('#exploreForYouGrid [onclick*="openGameDetail"]')) {
         setTimeout(function() {
             window.cargarParaTi();
