@@ -439,8 +439,8 @@ body, html {
             box-sizing: border-box;
             /* Cristal muy translúcido y brillante */
             background: rgba(255, 255, 255, 0.55); 
-            backdrop-filter: blur(25px); 
-            -webkit-backdrop-filter: blur(25px);
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
             border-top: 1px solid rgba(255, 255, 255, 0.8); 
             box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.04);
             border-radius: 0;
@@ -10384,7 +10384,10 @@ button:active:not(:disabled),
     // 4. Hidratar en segundo plano los diarios públicos de otros usuarios (para Guardados, Comunidad y Perfiles Públicos)
     if (fb.collection && fb.getDocs) {
       try {
-        var snapUsers = await fb.getDocs(fb.collection(fb.db, 'users'));
+        var snapUsers = (typeof window.obtenerSnapshotUsersCompartidoV955 === 'function')
+          ? await window.obtenerSnapshotUsersCompartidoV955(false, fb)
+          : await fb.getDocs(fb.collection(fb.db, 'users'));
+        if (!snapUsers) return;
         snapUsers.forEach(function(uDoc) {
           var uidOtro = String(uDoc.id).trim();
           if (!uidOtro || uidOtro === miUid) return;
@@ -12404,6 +12407,31 @@ button:active:not(:disabled),
   });
 })();
 </script>
+<style id="cpOptFase1RendimientoV953">
+    /* No pintar tarjetas que todavía están fuera de pantalla en listas y cuadrículas largas */
+    #realCollection > div:nth-child(n+10),
+    #exploreForYouGrid > div:nth-child(n+10),
+    #modalExplorarAmpliadoV748 .grid-anim-modal-v733 > div:nth-child(n+10),
+    #bodyModalFeelsEstacionalV737 .grid-anim-modal-v733 > div:nth-child(n+10) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 175px;
+    }
+    #perfilListasContainer > div:nth-child(n+5),
+    #perfilTemasContainer > div:nth-child(n+5),
+    #seccionesSocialesExplorarAbajoV694 > div > div:nth-child(n+5) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 165px;
+    }
+
+    /* Pausar solo animaciones infinitas cuando la app pasa a segundo plano */
+    body.cp-app-oculta-v953 .bg-kenburns-feels-v741,
+    body.cp-app-oculta-v953 .hoja-cayendo-v744,
+    body.cp-app-oculta-v953 .cp-pers-orb-a,
+    body.cp-app-oculta-v953 .cp-pers-orb-b,
+    body.cp-app-oculta-v953 .cp-pers-orb-c {
+        animation-play-state: paused !important;
+    }
+</style>
 </head>
 <body>
 <!-- ========================================== -->
@@ -28129,7 +28157,6 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
             '}' +
             /* === BLINDAJE TOTAL: CUANDO #explorePanel ESTÁ OCULTO, NADA SE ESCAPA SOBRE ACTIVIDAD === */
             'html body #explorePanel.hidden, ' +
-            'html body #explorePanel.hidden *, ' +
             'html body #explorePanel.hidden #tarjetaMomentoActualExpV738, ' +
             'html body #explorePanel.hidden #centinelaScrollInfinitoExplorarV717 {' +
                 'display: none !important; visibility: hidden !important; ' +
@@ -30841,15 +30868,8 @@ window.guardarYPrecargarBannerUsuarioV772 = function(uidRaw, bannerUrlRaw, avata
         if (cambio) window.actualizarBannersVisiblesActivosV773(uid, bUrl);
     }
 
-    [bUrl, aUrl].forEach(function(u) {
-        if (!u || window._bannersPredecodificadosV772[u]) return;
-        const img = new Image();
-        img.decoding = 'async';
-        if ('fetchPriority' in img) img.fetchPriority = 'high';
-        img.src = u;
-        if (typeof img.decode === 'function') img.decode().catch(function() {});
-        window._bannersPredecodificadosV772[u] = img;
-    });
+    if (bUrl) window._bannersPredecodificadosV772[bUrl] = true;
+    if (aUrl) window._bannersPredecodificadosV772[aUrl] = true;
 };
 
 window.obtenerInfoBannerUsuarioV772 = function(uidRaw, nombreSeed) {
@@ -30909,7 +30929,10 @@ window.obtenerBannerUsuarioActividadV761 = function(uidRaw, nombreSeed) {
         if (precargaHecha || typeof db === 'undefined' || typeof collection !== 'function' || typeof getDocs !== 'function') return;
         precargaHecha = true;
         try {
-            const snapU = await getDocs(collection(db, 'users'));
+            const snapU = (typeof window.obtenerSnapshotUsersCompartidoV955 === 'function')
+                ? await window.obtenerSnapshotUsersCompartidoV955(false)
+                : await getDocs(collection(db, 'users'));
+            if (!snapU) { precargaHecha = false; return; }
             snapU.forEach(function(uDoc) {
                 const uid = String(uDoc.id).trim();
                 const d = uDoc.data() || {};
@@ -30926,11 +30949,9 @@ window.obtenerBannerUsuarioActividadV761 = function(uidRaw, nombreSeed) {
 
     if (typeof onAuthStateChanged === 'function' && typeof auth !== 'undefined') {
         onAuthStateChanged(auth, function(user) {
-            if (user && user.uid) ejecutarPrecarga();
+            if (user && user.uid) setTimeout(ejecutarPrecarga, 1200);
         });
     }
-    setTimeout(ejecutarPrecarga, 500);
-    setTimeout(ejecutarPrecarga, 2000);
 })();
 
 window.sincronizarCabeceraActividadConExplorarV760 = function() {
@@ -54658,13 +54679,38 @@ window.renderizarContenidoExploradorPlatGenHomeV92 = function() {
 // =========================================================================
 // 3. SINCRONIZADOR DE FIREBASE Y BUSCADOR GLOBAL
 // =========================================================================
+window._cacheUsersSnapshotV955 = window._cacheUsersSnapshotV955 || { ts: 0, snap: null, promesa: null };
+
+window.obtenerSnapshotUsersCompartidoV955 = async function(forzar, fbOpt) {
+    const c = window._cacheUsersSnapshotV955;
+    const ahora = Date.now();
+    if (!forzar && c.snap && (ahora - c.ts < 120000)) return c.snap;
+    if (c.promesa) return c.promesa;
+
+    const dbRef = (fbOpt && fbOpt.db) || (typeof db !== 'undefined' ? db : window.db);
+    const colFn = (fbOpt && fbOpt.collection) || (typeof collection === 'function' ? collection : null);
+    const getDocsFn = (fbOpt && fbOpt.getDocs) || (typeof getDocs === 'function' ? getDocs : null);
+    if (!dbRef || !colFn || !getDocsFn) return null;
+
+    c.promesa = getDocsFn(colFn(dbRef, 'users')).then(function(snap) {
+        c.snap = snap;
+        c.ts = Date.now();
+        c.promesa = null;
+        return snap;
+    }).catch(function(err) {
+        c.promesa = null;
+        throw err;
+    });
+    return c.promesa;
+};
+
 window.catalogoGlobalUsuariosV93 = window.catalogoGlobalUsuariosV93 || {};
 window._sincronizandoFirebaseV93 = false;
 window._ultimaSincronizacionFirebaseV93 = 0;
 
 window.sincronizarTodoFirebaseParaBuscadorYHomeV93 = async function(forzar) {
     if (window._sincronizandoFirebaseV93) return;
-    if (!forzar && (Date.now() - window._ultimaSincronizacionFirebaseV93 < 12000)) return;
+    if (!forzar && (Date.now() - window._ultimaSincronizacionFirebaseV93 < 120000)) return;
     if (typeof db === 'undefined' || typeof collection === 'undefined' || typeof getDocs === 'undefined') return;
 
     window._sincronizandoFirebaseV93 = true;
@@ -54681,7 +54727,8 @@ window.sincronizarTodoFirebaseParaBuscadorYHomeV93 = async function(forzar) {
             };
         }
 
-        const snapUsers = await getDocs(collection(db, 'users'));
+        const snapUsers = await window.obtenerSnapshotUsersCompartidoV955(Boolean(forzar));
+        if (!snapUsers) { window._sincronizandoFirebaseV93 = false; return; }
         const promesas = [];
 
         snapUsers.forEach(function(docU) {
@@ -54779,7 +54826,10 @@ window.sincronizarTodoFirebaseParaBuscadorYHomeV93 = async function(forzar) {
     window._sincronizandoFirebaseV93 = false;
 };
 
-setTimeout(function() { window.sincronizarTodoFirebaseParaBuscadorYHomeV93(true); }, 600);
+setTimeout(function() {
+    const haySesion = Boolean((typeof auth !== 'undefined' && auth && auth.currentUser) || (window.auth && window.auth.currentUser));
+    if (haySesion) window.sincronizarTodoFirebaseParaBuscadorYHomeV93(false);
+}, 2600);
 
 window.coincideTextoBusquedaV93 = function(queryRaw, campos) {
     const q = (typeof window.normV12 === 'function') ? window.normV12(queryRaw || '') : String(queryRaw || '').toLowerCase().trim();
@@ -56414,7 +56464,9 @@ window.toggleGuardarResenaDeOtroJugadorV219 = function(idJuego, uidAutor, btnMen
 };
 
 window.personalizarModalDetalleResenaV219 = function(idForzado, uidAutorForzado) {
-    Array.from(document.querySelectorAll('button, a, div[onclick]')).forEach(function(el) {
+    const modResActivo = document.getElementById('modalDetalleResenaGrandeV13');
+    if (!modResActivo || modResActivo.classList.contains('hidden') || modResActivo.style.display === 'none') return;
+    Array.from(modResActivo.querySelectorAll('button, a, div[onclick]')).forEach(function(el) {
         if (el.getAttribute('data-item-menu-3puntos-v219') === '1') return;
         const tx = (el.textContent || '').replace(/\s+/g, ' ').trim();
         if (/Ir\s+a\s+la\s+ficha\s+del\s+juego/i.test(tx)) {
@@ -56613,14 +56665,14 @@ window.asegurarHooksResenaYJuegoPorIdV221 = function() {
     }
 };
 
-document.addEventListener('click', function() {
+document.addEventListener('click', function(ev) {
+    const modRes = document.getElementById('modalDetalleResenaGrandeV13');
+    if (!modRes || modRes.classList.contains('hidden') || modRes.style.display === 'none') return;
+    if (ev.target && !modRes.contains(ev.target)) return;
     setTimeout(function() {
         window.asegurarHooksResenaYJuegoPorIdV221();
         window.personalizarModalDetalleResenaV219();
-    }, 20);
-    setTimeout(function() {
-        window.personalizarModalDetalleResenaV219();
-    }, 90);
+    }, 30);
 }, true);
 
 window._estadoPushHistoryPerfilPubV198 = true;
@@ -70937,9 +70989,9 @@ if (!window._eventosRefrescoSeguroV954) {
             }
             if (vis('profilePanel')) {
                 if (typeof window.obtenerAvatarUsuarioEstableV185 === 'function') window.obtenerAvatarUsuarioEstableV185();
-                if (typeof window.pintarSeccionListasPerfilV170 === 'function') window.pintarSeccionListasPerfilV170(false);
-                if (typeof window.renderizarSeccionTemasPerfilEstableV170 === 'function') window.renderizarSeccionTemasPerfilEstableV170(false);
-                if (typeof window.pintarResenasPerfil === 'function') window.pintarResenasPerfil(false);
+                if (vis('tab-listas') && typeof window.pintarSeccionListasPerfilV170 === 'function') window.pintarSeccionListasPerfilV170(false);
+                else if (vis('tab-temas') && typeof window.renderizarSeccionTemasPerfilEstableV170 === 'function') window.renderizarSeccionTemasPerfilEstableV170(false);
+                else if (vis('tab-resenasPerfil') && typeof window.pintarResenasPerfil === 'function') window.pintarResenasPerfil(false);
             } else if (vis('dashboardPanel')) {
                 if (typeof window.quitarCargaEnBucleHomeEstrenos === 'function') window.quitarCargaEnBucleHomeEstrenos();
                 if (typeof window.sincronizarListasEnHomeEnVivo === 'function') window.sincronizarListasEnHomeEnVivo();
