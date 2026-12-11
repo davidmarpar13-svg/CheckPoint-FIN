@@ -49815,7 +49815,6 @@ window.ejecutarRefrescoVistaActivaPorEventoV953 = function() {
 
         if (vis('profilePanel')) {
             if (typeof window.obtenerAvatarUsuarioEstableV185 === 'function') window.obtenerAvatarUsuarioEstableV185();
-            if (typeof window.ajustarCabeceraPerfilYDesplegableGeneroV18 === 'function') window.ajustarCabeceraPerfilYDesplegableGeneroV18();
             if (typeof window.actualizarContadorYPintarResenasPerfilV17 === 'function') window.actualizarContadorYPintarResenasPerfilV17();
             if (typeof window.asegurarTextosIronicosEnPestanasVaciasV17 === 'function') window.asegurarTextosIronicosEnPestanasVaciasV17();
             if (typeof window.pintarSeccionListasPerfilV170 === 'function') window.pintarSeccionListasPerfilV170(false);
@@ -50001,11 +50000,11 @@ window.obtenerUrlPortadaVerticalOficialJuegoV65 = function(idJuego, tituloJuego)
         if (!g || typeof g !== 'object') continue;
         const hashCover = window.extraerIdHashIgdbLimpioV64(g.cover) || window.extraerIdHashIgdbLimpioV64(g.caratula);
         if (hashCover) {
-            return 'https://images.igdb.com/igdb/image/upload/t_1080p/' + hashCover + '.jpg';
+            return 'https://images.igdb.com/igdb/image/upload/t_cover_big/' + hashCover + '.jpg';
         }
         if (g.cover && typeof g.cover.url === 'string' && g.cover.url.trim()) {
             const u = g.cover.url.trim();
-            return (u.indexOf('//') === 0 ? 'https:' + u : u).replace(/t_[a-z0-9_]+/i, 't_1080p');
+            return (u.indexOf('//') === 0 ? 'https:' + u : u).replace(/t_[a-z0-9_]+/i, 't_cover_big');
         }
     }
     return '';
@@ -50016,9 +50015,8 @@ window.mejorarCalidadPortadasEnPantallaV68 = function() {
     Array.from(document.querySelectorAll('img[src*="images.igdb.com"]')).forEach(function(im) {
         if (im.hasAttribute('data-es-screenshot-multimedia')) return;
         const src = im.getAttribute('src') || '';
-        const objetivo = (im.id === 'gdCover') ? '/t_1080p/' : '/t_cover_big/';
-        if (src.indexOf('/t_cover_small/') !== -1 || src.indexOf('/t_thumb/') !== -1 || (im.id === 'gdCover' && src.indexOf('/t_cover_big/') !== -1)) {
-            im.setAttribute('src', src.replace(/\/t_(cover_small|cover_big|thumb)\//i, objetivo));
+        if (src.indexOf('/t_cover_small/') !== -1 || src.indexOf('/t_thumb/') !== -1) {
+            im.setAttribute('src', src.replace(/\/t_(cover_small|thumb)\//i, '/t_cover_big/'));
         }
     });
 };
@@ -51014,7 +51012,7 @@ window.actualizarFondoJuegoMaximaResolucionV72 = function(idJuego, tituloJuego) 
     const textoPlatsDom = nodoPlatDom ? (nodoPlatDom.getAttribute('data-valor-original-v107') || nodoPlatDom.textContent || '') : '';
 
     const resFondo = window.resolverFondoOficialJuegoGlobalV788(idStr, null, {
-        tamano: 't_original',
+        tamano: 't_720p',
         nombre: titStr,
         textoPlatsExtra: textoPlatsDom,
         hidratar: true
@@ -51026,7 +51024,7 @@ window.actualizarFondoJuegoMaximaResolucionV72 = function(idJuego, tituloJuego) 
     }
 
     if (resFondo && resFondo.hash) {
-        const tamFinal = resFondo.esBorroso ? 't_cover_big' : 't_original';
+        const tamFinal = resFondo.esBorroso ? 't_cover_big' : 't_720p';
         const urlOriginalHD = 'https://images.igdb.com/igdb/image/upload/' + tamFinal + '/' + resFondo.hash + '.jpg';
         const bgActualCss = gdBg.style.backgroundImage || '';
         const firmaNueva = 'v846__' + idStr + '__' + resFondo.hash + '__' + (resFondo.esBorroso ? 'blur' : 'hd');
@@ -70919,34 +70917,74 @@ if (typeof auth !== 'undefined' && typeof auth.onAuthStateChanged === 'function'
     });
 }
 
-if (window._intervaloUnicoEstableV185) clearInterval(window._intervaloUnicoEstableV185);
-window._intervaloUnicoEstableV185 = setInterval(function() {
-    if (document.hidden || window._dedoEnPantallaV695 || (Date.now() - (window._ultimoScrollTsV695 || 0) < 600)) return;
-    try {
-        const vis = function(id) {
-            const el = document.getElementById(id);
-            return Boolean(el && !el.classList.contains('hidden') && el.style.display !== 'none');
-        };
-        window.eliminarModalesResenaAntiguosDelDOMV186();
+if (window._intervaloUnicoEstableV185) {
+    clearInterval(window._intervaloUnicoEstableV185);
+    window._intervaloUnicoEstableV185 = null;
+}
+if (!window._eventosRefrescoSeguroV954) {
+    window._eventosRefrescoSeguroV954 = true;
+    let _tRefV954 = null;
 
-        if (vis('profilePanel')) {
-            window.obtenerAvatarUsuarioEstableV185();
-            window.pintarSeccionListasPerfilV170(false);
-            window.renderizarSeccionTemasPerfilEstableV170(false);
-            window.pintarResenasPerfil(false);
-        }
-        if (vis('dashboardPanel')) {
-            window.quitarCargaEnBucleHomeEstrenos();
-            window.sincronizarListasEnHomeEnVivo();
-        }
-        if (vis('gameDetailScreen')) {
-            window.hidratarFichaTecnicaYJuegosRelacionados();
-        }
-        if (vis('menuDesplegableHomePlatGenV92') && typeof window.corregirIconosMenuTresRayasPlatYGenerosV156 === 'function') {
-            window.corregirIconosMenuTresRayasPlatYGenerosV156();
-        }
-    } catch (e) {}
-}, 3000);
+    const refrescarVistaActivaSegura = function() {
+        if (document.hidden) return;
+        try {
+            const vis = function(id) {
+                const el = document.getElementById(id);
+                return Boolean(el && !el.classList.contains('hidden') && el.style.display !== 'none');
+            };
+            if (typeof window.eliminarModalesResenaAntiguosDelDOMV186 === 'function') {
+                window.eliminarModalesResenaAntiguosDelDOMV186();
+            }
+            if (vis('profilePanel')) {
+                if (typeof window.obtenerAvatarUsuarioEstableV185 === 'function') window.obtenerAvatarUsuarioEstableV185();
+                if (typeof window.pintarSeccionListasPerfilV170 === 'function') window.pintarSeccionListasPerfilV170(false);
+                if (typeof window.renderizarSeccionTemasPerfilEstableV170 === 'function') window.renderizarSeccionTemasPerfilEstableV170(false);
+                if (typeof window.pintarResenasPerfil === 'function') window.pintarResenasPerfil(false);
+            } else if (vis('dashboardPanel')) {
+                if (typeof window.quitarCargaEnBucleHomeEstrenos === 'function') window.quitarCargaEnBucleHomeEstrenos();
+                if (typeof window.sincronizarListasEnHomeEnVivo === 'function') window.sincronizarListasEnHomeEnVivo();
+            }
+            if (vis('gameDetailScreen') && typeof window.hidratarFichaTecnicaYJuegosRelacionados === 'function') {
+                window.hidratarFichaTecnicaYJuegosRelacionados();
+            }
+            if (vis('menuDesplegableHomePlatGenV92') && typeof window.corregirIconosMenuTresRayasPlatYGenerosV156 === 'function') {
+                window.corregirIconosMenuTresRayasPlatYGenerosV156();
+            }
+        } catch (e) {}
+    };
+
+    const programarRefrescoSeguro = function(ms) {
+        clearTimeout(_tRefV954);
+        _tRefV954 = setTimeout(refrescarVistaActivaSegura, ms || 80);
+    };
+
+    document.addEventListener('visibilitychange', function() {
+        document.body.classList.toggle('cp-app-oculta-v953', document.hidden);
+        if (!document.hidden) programarRefrescoSeguro(120);
+    });
+
+    if (typeof window.switchPanel === 'function' && !window.switchPanel._hookOptV954) {
+        const _origSw = window.switchPanel;
+        const _wrapSw = function() {
+            const r = _origSw.apply(this, arguments);
+            programarRefrescoSeguro(70);
+            return r;
+        };
+        _wrapSw._hookOptV954 = true;
+        window.switchPanel = _wrapSw;
+    }
+
+    if (typeof window.openGameDetail === 'function' && !window.openGameDetail._hookOptV954) {
+        const _origOpen = window.openGameDetail;
+        const _wrapOpen = function() {
+            const r = _origOpen.apply(this, arguments);
+            programarRefrescoSeguro(180);
+            return r;
+        };
+        _wrapOpen._hookOptV954 = true;
+        window.openGameDetail = _wrapOpen;
+    }
+}
 
 window.eliminarModalesResenaAntiguosDelDOMV186();
 window.ajustarCabeceraPerfilYDesplegableGeneroV18();
@@ -83658,7 +83696,7 @@ if (gdBgEl && !gdBgEl._escudoAntiPortadaFondoV457) {
                 return;
             }
             if (!gdBgEl._aplicandoBgV789) {
-                val = String(val || '').replace(/\/t_[a-z0-9_]+\//gi, '/t_1080p_2x/');
+                val = String(val || '').replace(/\/t_[a-z0-9_]+\//gi, '/t_720p/');
             }
         }
         return origSetPropBg(prop, val, prio);
