@@ -6551,12 +6551,18 @@ button:active:not(:disabled),
   html.cp-dark-mode:root body #rayaSubMisJuegosV473,
   html.cp-dark-mode:root body #rayaSubWishlistV473,
   html.cp-dark-mode:root body #rayaOrdenCalV643,
+  html.cp-dark-mode:root body #rayaSubtabsActividadV610,
+  html.cp-dark-mode:root body #rayaActUsuariosVerTodoV911,
   html.cp-dark-mode:root body .raya-deslizante-modal-v733,
   html.cp-dark-mode:root body .raya-deslizante-filtro-v705,
-  html.cp-dark-mode:root body [id^="raya" i]:not(button):not(a),
-  html.cp-dark-mode:root body [class^="raya-" i]:not(button):not(a) {
+  html.cp-dark-mode:root body .cp-v762-raya-sub {
     background: #ffffff !important;
     background-color: #ffffff !important;
+  }
+  html.cp-dark-mode:root body #profilePanel,
+  html.cp-dark-mode:root body #profileTabContent {
+    background: #16171d !important;
+    background-color: #16171d !important;
   }
 
   /* =========================================================
@@ -6703,13 +6709,15 @@ button:active:not(:disabled),
   /* =========================================================
      ICONOS SVG OSCUROS GLOBALES + BOTONES EN "RESEÑAS" (#modalTodasLasResenasJuegoV309)
      ========================================================= */
-  html.cp-dark-mode:root body :is(svg, path, line, polyline, polygon, circle, rect):is(
-    [stroke="#000" i], [stroke="#000000" i], [stroke="#111" i], [stroke="#111111" i],
-    [stroke="#111827" i], [stroke="#0f172a" i], [stroke="#1e293b" i], [stroke="#222" i],
-    [stroke="#2c2826" i], [stroke="#231815" i], [stroke="#333" i], [stroke="#334155" i],
-    [stroke="#374151" i], [stroke="#475569" i], [stroke="#555" i], [stroke="#5c5854" i],
-    [stroke="#666" i], [stroke="black" i]
-  ) {
+  html.cp-dark-mode:root body svg[stroke="#000"],
+  html.cp-dark-mode:root body svg[stroke="#000000"],
+  html.cp-dark-mode:root body svg[stroke="#111"],
+  html.cp-dark-mode:root body svg[stroke="#111827"],
+  html.cp-dark-mode:root body svg[stroke="#0f172a"],
+  html.cp-dark-mode:root body svg[stroke="#1e293b"],
+  html.cp-dark-mode:root body svg[stroke="#2c2826"],
+  html.cp-dark-mode:root body svg[stroke="#333"],
+  html.cp-dark-mode:root body svg[stroke="#334155"] {
     stroke: #f4f4f6 !important;
   }
   html.cp-dark-mode:root body :is(.cp-dm-cta-white, .cp-dm-btn-reclamar-rosa) :is(svg, path, line, polyline, polygon, circle, rect) {
@@ -6958,21 +6966,9 @@ button:active:not(:disabled),
     #dropdownMenu3PuntosHiloV415,
     .dropdown-opciones-tema,
     .dropdown-menu
-  ) :is(button, div[role="button"], div[onclick], a):not(.borrar):not([data-accion-menu-hilo="borrar"]):not([id*="Del" i]):not([id*="Borrar" i]):not([id*="Rep" i]):not([id*="Blk" i]):not([style*="dc2626" i]):not([style*="ef4444" i]):not([style*="e11d48" i]) {
-    color: #f4f4f6 !important;
+  ) > :is(button, div, a):not(.borrar) {
+    color: #f4f4f6;
     border-color: rgba(255, 255, 255, 0.08) !important;
-  }
-  html.cp-dark-mode:root body :is(
-    #menuFlotanteOpcionesListaV48,
-    #menuFlotanteOpcionesTemaV48,
-    #menuFlotanteBorrarResenaV15,
-    #cpMenuFlotanteUgcPerfil,
-    #cpMenuFlotanteUgcComentario,
-    #dropdownMenu3PuntosHiloV415,
-    .dropdown-opciones-tema,
-    .dropdown-menu
-  ) :is(button, div[role="button"], div[onclick], a):not(.borrar):not([data-accion-menu-hilo="borrar"]):not([id*="Del" i]):not([id*="Borrar" i]):not([id*="Rep" i]):not([id*="Blk" i]):not([style*="dc2626" i]):not([style*="ef4444" i]):not([style*="e11d48" i]) span:not(.material-symbols-rounded) {
-    color: #f4f4f6 !important;
   }
 
   html.cp-dark-mode:root body #sideMenuBox > div:first-child {
@@ -7636,11 +7632,24 @@ button:active:not(:disabled),
   if (!raiz || raiz.nodeType !== 1 || !esModoOscuro()) return;
   if (estaExcluidoRapido(raiz)) return;
 
+  var selZonas = '#paginaTablonMisionesRPG, #tab-listas, #listasJuegoOverlay, #crearListaOverlay';
+  var zonas = [];
+  if (raiz.closest && raiz.closest(selZonas)) {
+    zonas.push(raiz);
+  } else if (raiz.querySelectorAll) {
+    var zList = raiz.querySelectorAll(selZonas);
+    for (var z = 0; z < zList.length; z++) zonas.push(zList[z]);
+  }
+  if (!zonas.length) return;
+
   var btns = [];
-  if (raiz.tagName === 'BUTTON') btns.push(raiz);
-  if (raiz.querySelectorAll) {
-    var list = raiz.querySelectorAll('button');
-    for (var i = 0; i < list.length; i++) btns.push(list[i]);
+  for (var zi = 0; zi < zonas.length; zi++) {
+    var zr = zonas[zi];
+    if (zr.tagName === 'BUTTON') btns.push(zr);
+    if (zr.querySelectorAll) {
+      var list = zr.querySelectorAll('button');
+      for (var i = 0; i < list.length; i++) btns.push(list[i]);
+    }
   }
   for (var j = 0; j < btns.length; j++) {
     var b = btns[j];
@@ -7757,10 +7766,18 @@ button:active:not(:disabled),
     if (!el || el.nodeType !== 1 || !esModoOscuro()) return;
     if (el.id === 'globalBottomNav') return;
     if (!forzar && procesados.has(el)) return;
+
+    var rawCss = el.getAttribute('style') || '';
+    var tieneBg = /background/i.test(rawCss);
+    var tieneCol = /color/i.test(rawCss);
+    var tieneBdr = /border/i.test(rawCss);
+    if (!tieneBg && !tieneCol && !tieneBdr && !el.dataset.cpDmTabBorder) {
+      procesados.add(el);
+      return;
+    }
     if (estaExcluidoRapido(el)) { procesados.add(el); return; }
 
     var st = el.style;
-    // Solo omitir overlays fijos colapsados a altura 0 sin forzar reflow en elementos normales
     if (st.position === 'fixed') {
       var hFix = parseFloat(st.height || '-1');
       if (st.height === '0px' || st.height === '0' || (hFix > 0 && hFix <= 4)) return;
@@ -7768,73 +7785,72 @@ button:active:not(:disabled),
 
     procesados.add(el);
 
-    var bgi = st.getPropertyValue('background-image') || '';
-    var tieneFoto = bgi.indexOf('url(') !== -1;
+    if (tieneBg) {
+      var bgi = st.getPropertyValue('background-image') || '';
+      if (bgi.indexOf('url(') === -1) {
+        var gradClaro = esGradienteClaro(bgi);
+        var bgCol = parseColor(st.getPropertyValue('background-color'));
+        var wReal = parseFloat(st.getPropertyValue('width') || '0');
+        var hReal = parseFloat(st.getPropertyValue('height') || '0');
+        var idClsRaya = (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '');
+        var esRayaNombre = /(raya|indicador|underline)/i.test(idClsRaya);
+        var esRayaIndicadora = (hReal > 0 && hReal <= 6) || esRayaNombre;
+        var esOscuroTranslucido = Boolean(bgCol && bgCol.a > 0.02 && bgCol.a <= 0.35 && lum(bgCol) < 100 && diff(bgCol) <= 45);
+        var esNeutroSutil = Boolean(sinImgFondo(bgi) && (esClaroNeutro(bgCol) || esOscuroTranslucido));
 
-    if (!tieneFoto) {
-      var gradClaro = esGradienteClaro(bgi);
-      var bgCol = parseColor(st.getPropertyValue('background-color'));
-      var wReal = parseFloat(st.getPropertyValue('width') || '0');
-      var hReal = parseFloat(st.getPropertyValue('height') || '0');
-      var hVal = hReal;
-      var idClsRaya = (el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '');
-      var esRayaNombre = /(raya|indicador|underline)/i.test(idClsRaya);
-      var esRayaIndicadora = (hVal > 0 && hVal <= 6) || esRayaNombre;
-      var esOscuroTranslucido = Boolean(bgCol && bgCol.a > 0.02 && bgCol.a <= 0.35 && lum(bgCol) < 100 && diff(bgCol) <= 45);
-      var esNeutroSutil = Boolean(sinImgFondo(bgi) && (esClaroNeutro(bgCol) || esOscuroTranslucido));
-
-      if (esRayaIndicadora && sinImgFondo(bgi) && bgCol && bgCol.a >= 0.5 && diff(bgCol) <= 45 &&
-          (lum(bgCol) < 120 || el.dataset.cpDmRaya === '1' || esRayaNombre)) {
-        el.dataset.cpDmRaya = '1';
-        forzarBg(el, TAB_WHITE, true);
-      } else if (esNeutroSutil && wReal > 0 && wReal <= 14 && hReal > 0 && hReal <= 14) {
-        // Puntitos indicadores pequeños (paginadores, valoraciones) visibles sobre fondo oscuro
-        forzarBg(el, 'rgba(255, 255, 255, 0.32)', true);
-      } else if (esNeutroSutil && hReal >= 3 && hReal <= 12 && (wReal > 20 || st.width === '100%')) {
-        // Barras horizontales / pistas de progreso visibles sobre fondo oscuro
-        forzarBg(el, 'rgba(255, 255, 255, 0.16)', true);
-      } else if (esNeutroSutil && ((hReal > 0 && hReal <= 2 && wReal > 20) || (wReal > 0 && wReal <= 2 && hReal > 20))) {
-        // Líneas divisorias finas de 1-2px
-        forzarBg(el, 'rgba(255, 255, 255, 0.10)', true);
-      } else if (esOscuroTranslucido && el.tagName === 'BUTTON' && wReal > 16 && wReal <= 64 && hReal > 16 && hReal <= 64) {
-        // Botones circulares pequeños con fondo negro translúcido en modo claro
-        forzarBg(el, 'rgba(255, 255, 255, 0.09)', false);
-      } else if (gradClaro || (sinImgFondo(bgi) && esClaroNeutro(bgCol))) {
-        forzarBg(el, elegirSuperficieParaInline(el, bgCol), gradClaro);
+        if (esRayaIndicadora && sinImgFondo(bgi) && bgCol && bgCol.a >= 0.5 && diff(bgCol) <= 45 &&
+            (lum(bgCol) < 120 || el.dataset.cpDmRaya === '1' || esRayaNombre)) {
+          el.dataset.cpDmRaya = '1';
+          forzarBg(el, TAB_WHITE, true);
+        } else if (esNeutroSutil && wReal > 0 && wReal <= 14 && hReal > 0 && hReal <= 14) {
+          forzarBg(el, 'rgba(255, 255, 255, 0.32)', true);
+        } else if (esNeutroSutil && hReal >= 3 && hReal <= 12 && (wReal > 20 || st.width === '100%')) {
+          forzarBg(el, 'rgba(255, 255, 255, 0.16)', true);
+        } else if (esNeutroSutil && ((hReal > 0 && hReal <= 2 && wReal > 20) || (wReal > 0 && wReal <= 2 && hReal > 20))) {
+          forzarBg(el, 'rgba(255, 255, 255, 0.10)', true);
+        } else if (esOscuroTranslucido && el.tagName === 'BUTTON' && wReal > 16 && wReal <= 64 && hReal > 16 && hReal <= 64) {
+          forzarBg(el, 'rgba(255, 255, 255, 0.09)', false);
+        } else if (gradClaro || (sinImgFondo(bgi) && esClaroNeutro(bgCol))) {
+          forzarBg(el, elegirSuperficieParaInline(el, bgCol), gradClaro);
+        }
       }
     }
 
-    if (!el.closest('#globalBottomNav') && !tieneFondoPastelInline(el)) {
+    if (tieneCol && !el.closest('#globalBottomNav') && !tieneFondoPastelInline(el)) {
       var col = parseColor(st.getPropertyValue('color')) || parseColor(st.getPropertyValue('-webkit-text-fill-color'));
       if (esOscuroNeutro(col)) {
         forzarTxt(el, lum(col) < 100 ? TXT_MAIN : TXT_MUTED);
       }
     }
 
-    var bBot = parseColor(st.getPropertyValue('border-bottom-color'));
-    var bBotW = parseFloat(st.getPropertyValue('border-bottom-width') || '0');
-    var esBlancoPuro = Boolean(bBot && bBot.a >= 0.9 && bBot.r >= 250 && bBot.g >= 250 && bBot.b >= 250);
-    var esBordeTabActivo = Boolean(bBotW >= 1 && esBlancoPuro && (el.dataset.cpDmTabBorder === '1' || (el.tagName === 'BUTTON' && bBotW >= 1.5)));
+    if (tieneBdr || el.dataset.cpDmTabBorder) {
+      var bBot = parseColor(st.getPropertyValue('border-bottom-color'));
+      var bBotW = parseFloat(st.getPropertyValue('border-bottom-width') || '0');
+      var esBlancoPuro = Boolean(bBot && bBot.a >= 0.9 && bBot.r >= 250 && bBot.g >= 250 && bBot.b >= 250);
+      var esBordeTabActivo = Boolean(bBotW >= 1 && esBlancoPuro && (el.dataset.cpDmTabBorder === '1' || (el.tagName === 'BUTTON' && bBotW >= 1.5)));
 
-    if (bBot && bBotW >= 1 && bBot.a >= 0.5 && lum(bBot) < 120 && diff(bBot) <= 45) {
-      el.dataset.cpDmTabBorder = '1';
-      forzarBorde(el, 'border-bottom-color', TAB_WHITE);
-    } else if (esBordeTabActivo) {
-      el.dataset.cpDmTabBorder = '1';
-      forzarBorde(el, 'border-bottom-color', TAB_WHITE);
-    } else if (!bBot || bBot.a < 0.05 || bBotW === 0) {
-      delete el.dataset.cpDmTabBorder;
-    } else if (esBordeClaroASustituir(bBot)) {
-      delete el.dataset.cpDmTabBorder;
-      forzarBorde(el, 'border-bottom-color', 'rgba(255, 255, 255, 0.09)');
-    }
-
-    ['border-top-color', 'border-left-color', 'border-right-color'].forEach(function(prop) {
-      var bc = parseColor(st.getPropertyValue(prop));
-      if (esBordeClaroASustituir(bc)) {
-        forzarBorde(el, prop, 'rgba(255, 255, 255, 0.09)');
+      if (bBot && bBotW >= 1 && bBot.a >= 0.5 && lum(bBot) < 120 && diff(bBot) <= 45) {
+        el.dataset.cpDmTabBorder = '1';
+        forzarBorde(el, 'border-bottom-color', TAB_WHITE);
+      } else if (esBordeTabActivo) {
+        el.dataset.cpDmTabBorder = '1';
+        forzarBorde(el, 'border-bottom-color', TAB_WHITE);
+      } else if (!bBot || bBot.a < 0.05 || bBotW === 0) {
+        delete el.dataset.cpDmTabBorder;
+      } else if (esBordeClaroASustituir(bBot)) {
+        delete el.dataset.cpDmTabBorder;
+        forzarBorde(el, 'border-bottom-color', 'rgba(255, 255, 255, 0.09)');
       }
-    });
+
+      if (tieneBdr) {
+        ['border-top-color', 'border-left-color', 'border-right-color'].forEach(function(prop) {
+          var bc = parseColor(st.getPropertyValue(prop));
+          if (esBordeClaroASustituir(bc)) {
+            forzarBorde(el, prop, 'rgba(255, 255, 255, 0.09)');
+          }
+        });
+      }
+    }
   }
 
   function corregirInlineEn(raiz, forzar) {
@@ -8026,7 +8042,7 @@ button:active:not(:disabled),
 
   function prefijarSelector(sel) {
     var s = sel.trim();
-    if (!s || EXCLUIR_SEL.test(s)) return null;
+    if (!s || EXCLUIR_SEL.test(s) || s.indexOf(':has(') !== -1 || s.indexOf('style*=') !== -1) return null;
     if (/^(html|:root)\b/i.test(s)) return s.replace(/^(html|:root)/i, 'html.cp-dark-mode:root');
     if (/^body\b/i.test(s)) return s.replace(/^body/i, 'html.cp-dark-mode:root body');
     return 'html.cp-dark-mode:root body ' + s;
@@ -8173,10 +8189,18 @@ button:active:not(:disabled),
       compiladoCount = document.styleSheets.length;
       var salida = [], varsOut = [];
 
+      var hojasOmitirAuto = {
+        cpDarkModeStyle: 1,
+        cpDarkModeAutoCss: 1,
+        cpOptFase1RendimientoV953: 1,
+        cpEstilosPersonajeV930: 1,
+        cpDiariosCoreStyleV900: 1,
+        estilosSplashCargaLoginV870: 1
+      };
       for (var s = 0; s < document.styleSheets.length; s++) {
         var sheet = document.styleSheets[s];
         var node = sheet.ownerNode;
-        if (node && (node.id === 'cpDarkModeStyle' || node.id === 'cpDarkModeAutoCss')) continue;
+        if (node && hojasOmitirAuto[node.id]) continue;
         var rules;
         try { rules = sheet.cssRules; } catch (e) { continue; }
         if (!rules) continue;
