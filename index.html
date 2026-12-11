@@ -25687,13 +25687,17 @@ window.repararLayoutExplorarV712 = function() {
     if (window._enRepararLayoutV712) return;
     const exp = document.getElementById('explorePanel');
     if (!exp) return;
+    if (exp.classList.contains('hidden')) {
+        exp.style.setProperty('display', 'none', 'important');
+        return;
+    }
+    if (exp._layoutListoAnchoV956 === window.innerWidth && document.getElementById('barraCatUnicaV745')) {
+        exp.style.setProperty('display', 'block', 'important');
+        return;
+    }
     window._enRepararLayoutV712 = true;
 
     try {
-        if (exp.classList.contains('hidden')) {
-            exp.style.setProperty('display', 'none', 'important');
-            return;
-        }
 
         const viejaPop = document.getElementById('seccionPopularesDelMesExplorarV716');
         if (viejaPop) viejaPop.remove();
@@ -25868,6 +25872,7 @@ window.repararLayoutExplorarV712 = function() {
         }
         window.renderizarBarraCategoriasExplorarV710();
         window.asegurarScrollInfinitoExplorarV717();
+        exp._layoutListoAnchoV956 = window.innerWidth;
     } finally {
         window._enRepararLayoutV712 = false;
     }
@@ -26020,10 +26025,19 @@ window.marcarYOcultarBannerFeelsSiAmigosV708 = function() {
 
     document.body.classList.toggle('amigos-explorar-activo-v708', esAm);
     document.body.classList.toggle('ocultar-banner-feels-v708', !esFeels);
+const cardFeelsProt = document.getElementById('tarjetaMomentoActualExpV738');
+    if (cardFeelsProt) cardFeelsProt.removeAttribute('data-banner-feels-v708');
+
+    if (exp._bannersFeelsMarcadosV956) {
+        window.renderizarBarraCategoriasExplorarV710();
+        return;
+    }
+    exp._bannersFeelsMarcadosV956 = true;
 
     const estaProtegido = function(el) {
         if (!el || el === exp || el === document.body) return true;
-        if (/^(barraFiltrosGlobalExplorarV704|wrapCabeceraExplorarV199|filaPestanasExplorarV199|contenedorSubbarraExplorarV612|subbarraFiltrosExplorarV199|barraCategoriasExplorarV710|exploreUpcomingList|exploreForYouGrid|seccionesSocialesExplorarAbajoV694|contenedorQuizExplorarV323|bloqueBuscadorHibridoExplorarV640|contenedorResultadosBuscadorHibridoV640)$/.test(el.id || '')) return true;
+        if (el.id === 'tarjetaMomentoActualExpV738' || (el.closest && el.closest('#tarjetaMomentoActualExpV738'))) return true;
+        if (/^(tarjetaMomentoActualExpV738|cpBarraBusqTopExplorarV906|barraFiltrosGlobalExplorarV704|wrapCabeceraExplorarV199|filaPestanasExplorarV199|contenedorSubbarraExplorarV612|subbarraFiltrosExplorarV199|barraCategoriasExplorarV710|exploreUpcomingList|exploreForYouGrid|seccionesSocialesExplorarAbajoV694|contenedorQuizExplorarV323|bloqueBuscadorHibridoExplorarV640|contenedorResultadosBuscadorHibridoV640)$/.test(el.id || '')) return true;
         return Boolean(el.querySelector && el.querySelector('#filaPestanasExplorarV199, #exploreUpcomingList, #exploreForYouGrid, #subbarraFiltrosExplorarV199, #contenedorSubbarraExplorarV612, #barraCategoriasExplorarV710, #seccionesSocialesExplorarAbajoV694'));
     };
 
@@ -28229,7 +28243,7 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
                 'contain: layout style paint !important; ' +
                 'background: #1c1917 !important; border: none !important; ' +
                 'box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.20) !important; ' +
-                'opacity: 1 !important; pointer-events: auto !important; ' +
+                'opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; ' +
                 'transition: transform 0.18s ease !important;' +
             '}' +
             'html body #explorePanel:not(.hidden) #tarjetaMomentoActualExpV738:active { transform: scale(0.992) !important; }' +
@@ -30122,10 +30136,13 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
         const enQuiz = document.body.classList.contains('quiz-explorar-activo-v325') || window.pestanaActivaExplorar === 'quiz';
         const enBusq = exp.classList.contains('modo-busqueda-activo-v640');
 
-        if (!enQuiz && exp.scrollTop > 15 &&
+        const h1Act = document.querySelector('#cabeceraTopCentradaExplorarV266 h1');
+        if (!enQuiz && !enBusq &&
+            h1Act && h1Act.textContent === 'EXPLORAR' &&
             document.getElementById('tarjetaMomentoActualExpV738') &&
             document.getElementById('barraCatUnicaV745') &&
             document.getElementById('cabeceraParaTiAmigosV747')) {
+            window.sincronizarEstilosPestanasExplorarV705();
             return;
         }
 
@@ -30135,10 +30152,6 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
             conectarEscudoPanelExplorarV751();
             blindarGridExplorarAntiSaltoV746();
 
-            const stEl = document.getElementById('estilosExplorarOpcion1V737');
-            if (stEl && document.head.lastElementChild !== stEl) {
-                document.head.appendChild(stEl);
-            }
 
             const enAmigos = (window.pestanaActivaExplorar === 'amigos_exp');
 
@@ -30955,10 +30968,6 @@ window.obtenerBannerUsuarioActividadV761 = function(uidRaw, nombreSeed) {
 })();
 
 window.sincronizarCabeceraActividadConExplorarV760 = function() {
-    const stAct = document.getElementById('estilosActividadYRankingsV763');
-    if (stAct && document.head.lastElementChild !== stAct) {
-        document.head.appendChild(stAct);
-    }
 
     const panelAct = document.getElementById('activityPanel');
     if (!panelAct) return;
@@ -34979,7 +34988,12 @@ window.aplicarDisenoBuscadorLupa = function() {
     const explorePanel = document.getElementById('explorePanel');
     const searchPanel = document.getElementById('searchPanel');
     if (!explorePanel || !searchPanel) return;
-
+    if (explorePanel.querySelector('#bloqueBuscadorHibridoExplorarV640') &&
+        explorePanel.querySelector('#contenedorResultadosBuscadorHibridoV640') &&
+        document.getElementById('btnAtrasBusquedaHibridaV640') &&
+        document.getElementById('barraPestanasLupa')) {
+        return;
+    }
     const titViejo = document.getElementById('cabeceraTopCentradaBusquedaV266');
     if (titViejo) titViejo.remove();
 
