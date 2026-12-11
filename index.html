@@ -28189,10 +28189,10 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
                 'color: #2c2826 !important; display: none !important; align-items: center !important; justify-content: center !important; ' +
                 'cursor: pointer !important; padding: 0 !important; outline: none !important;' +
             '}' +
-            /* Banner FEELS: acotado estrictamente a #explorePanel:not(.hidden) */
-            'html body #explorePanel:not(.hidden) #tarjetaMomentoActualExpV738, ' +
-            'html body.ocultar-banner-feels-v708 #explorePanel:not(.hidden) #tarjetaMomentoActualExpV738, ' +
-            'html body.amigos-explorar-activo-v708 #explorePanel:not(.hidden) #tarjetaMomentoActualExpV738 {' +
+            /* Banner FEELS: visible solo en Explorar normal (oculto en Búsqueda y Quiz) */
+            'html body:not(.quiz-explorar-activo-v325) #explorePanel:not(.hidden):not(.modo-busqueda-activo-v640) #tarjetaMomentoActualExpV738, ' +
+            'html body.ocultar-banner-feels-v708:not(.quiz-explorar-activo-v325) #explorePanel:not(.hidden):not(.modo-busqueda-activo-v640) #tarjetaMomentoActualExpV738, ' +
+            'html body.amigos-explorar-activo-v708:not(.quiz-explorar-activo-v325) #explorePanel:not(.hidden):not(.modo-busqueda-activo-v640) #tarjetaMomentoActualExpV738 {' +
                 'position: relative !important; display: flex !important; align-items: center !important; ' +
                 'justify-content: space-between !important; gap: 12px !important; ' +
                 'width: calc(100% + 32px) !important; max-width: none !important; ' +
