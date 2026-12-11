@@ -11688,44 +11688,48 @@ button:active:not(:disabled),
       };
     }
 
-    // Buscar el banner FEELS o la barra de categorías JUEGOS | RESEÑAS para colocarse justo encima (y debajo de EXPLORAR)
-    var ancla = exp.querySelector('[id*="Feels" i]:not(#modalFeelsEstacionalExplorarV737)') ||
-                document.getElementById('barraCatUnicaV745');
-    if (!ancla) {
-      ancla = Array.from(exp.querySelectorAll('div, section')).find(function(el) {
-        if (el.id === 'cabeceraTopCentradaExplorarV266' || el.id === 'cpBarraBusqTopExplorarV906') return false;
-        if (el.querySelector('#exploreForYouGrid, #cabeceraTopCentradaExplorarV266')) return false;
-        var tx = (el.textContent || '').trim();
-        return /FEELS\s*·/i.test(tx) && el.offsetHeight >= 48 && el.offsetHeight <= 200;
-      }) || null;
+    // Anclar siempre al banner FEELS real (#tarjetaMomentoActualExpV738) o debajo de la cabecera EXPLORAR
+    var cardFeels = document.getElementById('tarjetaMomentoActualExpV738');
+    var hdrExp = document.getElementById('cabeceraTopCentradaExplorarV266');
+    var barraCat = document.getElementById('barraCatUnicaV745');
+
+    if (cardFeels && cardFeels.parentElement) {
+      if (bar.nextElementSibling !== cardFeels) {
+        cardFeels.insertAdjacentElement('beforebegin', bar);
+      }
+    } else if (hdrExp && hdrExp.parentElement) {
+      if (hdrExp.nextElementSibling !== bar) {
+        hdrExp.insertAdjacentElement('afterend', bar);
+      }
+    } else if (barraCat && barraCat.parentElement) {
+      if (bar.nextElementSibling !== barraCat) {
+        barraCat.insertAdjacentElement('beforebegin', bar);
+      }
     }
 
-    if (ancla && ancla.parentElement) {
-      if (bar.nextElementSibling !== ancla) {
-        ancla.insertAdjacentElement('beforebegin', bar);
-      }
-      var padIzq = parseFloat(window.getComputedStyle(ancla.parentElement).paddingLeft || '0') || 0;
-      if (padIzq < 8) {
-        bar.style.setProperty('width', 'calc(100% - 32px)', 'important');
-        bar.style.setProperty('margin-left', '16px', 'important');
-        bar.style.setProperty('margin-right', '16px', 'important');
-      } else {
-        bar.style.setProperty('width', '100%', 'important');
-        bar.style.setProperty('margin-left', '0px', 'important');
-        bar.style.setProperty('margin-right', '0px', 'important');
-      }
+    bar.style.setProperty('width', '100%', 'important');
+    bar.style.setProperty('margin-left', '0px', 'important');
+    bar.style.setProperty('margin-right', '0px', 'important');
+
+    var enBusqOQuiz = exp.classList.contains('modo-busqueda-activo-v640') || document.body.classList.contains('quiz-explorar-activo-v325');
+    if (!enBusqOQuiz) {
+      bar.removeAttribute('data-ocultar-en-busqueda-v640');
+      bar.removeAttribute('data-oculto-inline-v640');
+      bar.style.removeProperty('display');
+      bar.style.removeProperty('opacity');
+      bar.style.removeProperty('visibility');
     }
   };
 
   function engancharExplorarYRefrescoV906() {
     window.asegurarBarraBusqDebajoExplorarV906();
 
-    ['initExploreTab', 'cerrarModoBusquedaEnExplorarV640', 'restaurarVistaNormalExplorarV877'].forEach(function(fn) {
+    ['initExploreTab', 'aplicarEstructuraExplorarOpcion1V737', 'cerrarModoBusquedaEnExplorarV640', 'restaurarVistaNormalExplorarV877'].forEach(function(fn) {
       if (typeof window[fn] === 'function' && !window[fn]._hookBarraBusqV906) {
         var orig = window[fn];
         var wrap = function() {
           var r = orig.apply(this, arguments);
-          setTimeout(window.asegurarBarraBusqDebajoExplorarV906, 60);
+          setTimeout(window.asegurarBarraBusqDebajoExplorarV906, 20);
           return r;
         };
         wrap._hookBarraBusqV906 = true;
@@ -30212,8 +30216,12 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
                     '<span class="material-symbols-rounded" style="position: relative; z-index: 3; font-size: 22px; color: rgba(255,255,255,0.92); flex-shrink: 0;">chevron_right</span>';
             }
 
-            if (anclaBusq && anclaBusq.parentNode && anclaBusq.nextElementSibling !== cardFeels) {
-                anclaBusq.insertAdjacentElement('afterend', cardFeels);
+            const refAntesFeels = document.getElementById('cpBarraBusqTopExplorarV906') || anclaBusq;
+            if (refAntesFeels && refAntesFeels.parentNode && refAntesFeels.nextElementSibling !== cardFeels) {
+                refAntesFeels.insertAdjacentElement('afterend', cardFeels);
+            }
+            if (typeof window.asegurarBarraBusqDebajoExplorarV906 === 'function') {
+                window.asegurarBarraBusqDebajoExplorarV906();
             }
 
             Array.from(exp.querySelectorAll('h2, h3, h4, span, div')).forEach(function(el) {
