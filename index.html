@@ -4385,8 +4385,8 @@ button:active:not(:disabled),
     background: rgba(255, 255, 255, 0.78) !important;
     background-color: rgba(255, 255, 255, 0.78) !important;
     background-image: none !important;
-    backdrop-filter: blur(22px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+    backdrop-filter: blur(12px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
     border: none !important;
     outline: none !important;
     border-radius: 26px !important;
@@ -6562,33 +6562,12 @@ button:active:not(:disabled),
   /* =========================================================
      PROGRESIÓN (CLASE / RECONOCIMIENTO), LOGROS Y MISIONES — 0 PARPADEO
      ========================================================= */
-  html.cp-dark-mode:root body :is(#modalDetalleProgresionRPGV213, [id*="Progresion" i], #paginaTablonMisionesRPG, #paginaCompletaLogrosRPG),
-  html.cp-dark-mode:root body :is(#modalDetalleProgresionRPGV213, [id*="Progresion" i], #paginaTablonMisionesRPG, #paginaCompletaLogrosRPG) > div,
-  html.cp-dark-mode:root body :is(#modalDetalleProgresionRPGV213, [id*="Progresion" i], #paginaTablonMisionesRPG, #paginaCompletaLogrosRPG) div:is([style*="background: #fff" i], [style*="background:#fff" i], [style*="background: #fcf" i], [style*="background:#fcf" i], [style*="background: #faf" i], [style*="background:#faf" i], [style*="background: #f9f" i], [style*="background: #f8f" i], [style*="background: white" i], [style*="background-color: #fff" i], [style*="background-color: #fcf" i], [style*="background-color: #faf" i], [style*="background-color: rgb(255" i], [style*="background-color: rgb(252" i], [style*="background-color: rgb(250" i]) {
+  html.cp-dark-mode:root body #modalDetalleProgresionRPGV213,
+  html.cp-dark-mode:root body #paginaTablonMisionesRPG,
+  html.cp-dark-mode:root body #paginaCompletaLogrosRPG {
     background: #16171d !important;
     background-color: #16171d !important;
     color: #f4f4f6 !important;
-  }
-
-  /* Flecha atrás y botones circulares superiores siempre oscuros desde el fotograma 0 */
-  html.cp-dark-mode:root body :is(#modalDetalleProgresionRPGV213, [id*="Progresion" i], #paginaTablonMisionesRPG, #paginaCompletaLogrosRPG) button:is([style*="border-radius: 50%"], [style*="border-radius:50%"], [style*="background: #f" i], [style*="background:#f" i], [style*="background: #fff" i], [style*="background:#fff" i], [style*="background: white" i], [style*="rgba(0,0,0,0.0"], [style*="rgba(0, 0, 0, 0.0"]):not(.cp-dm-btn-reclamar-rosa):not(.btn-reclamar-mision-rpg):not([onclick*="reclamar" i]) {
-    background: #20222b !important;
-    background-color: #20222b !important;
-    border-color: rgba(255, 255, 255, 0.12) !important;
-    color: #f4f4f6 !important;
-  }
-  html.cp-dark-mode:root body :is(#modalDetalleProgresionRPGV213, [id*="Progresion" i], #paginaTablonMisionesRPG, #paginaCompletaLogrosRPG) button:is([style*="border-radius: 50%"], [style*="border-radius:50%"]) svg,
-  html.cp-dark-mode:root body :is(#modalDetalleProgresionRPGV213, [id*="Progresion" i], #paginaTablonMisionesRPG, #paginaCompletaLogrosRPG) button:is([style*="border-radius: 50%"], [style*="border-radius:50%"]) svg * {
-    color: #f4f4f6 !important;
-    stroke: #f4f4f6 !important;
-  }
-
-  /* Textos oscuros y subrayados activos de pestañas (MI CLASE / MI ESTILO / CONTRATOS / EXPEDICIONES) */
-  html.cp-dark-mode:root body :is(#modalDetalleProgresionRPGV213, [id*="Progresion" i], #paginaTablonMisionesRPG, #paginaCompletaLogrosRPG) :is([style*="color: #000" i], [style*="color:#000" i], [style*="color: #111" i], [style*="color:#111" i], [style*="color: #141" i], [style*="color: #18181b" i], [style*="color: #1c1917" i], [style*="color: #1f2937" i], [style*="color: #0f172a" i], [style*="color: #222" i], [style*="color:#222" i], [style*="color: #231815" i], [style*="color: #2b1d14" i], [style*="color: #333" i], [style*="color:#333" i], [style*="color: #374151" i], [style*="color: rgb(15," i], [style*="color: rgb(17," i], [style*="color: rgb(28," i], [style*="color: rgb(31," i], [style*="color: rgb(35," i]):not(.cp-dm-btn-reclamar-rosa):not(.btn-reclamar-mision-rpg):not([onclick*="reclamar" i]) {
-    color: #f4f4f6 !important;
-  }
-  html.cp-dark-mode:root body :is(#modalDetalleProgresionRPGV213, [id*="Progresion" i], #paginaTablonMisionesRPG, #paginaCompletaLogrosRPG) :is([style*="border-bottom: 2px solid #0" i], [style*="border-bottom: 2px solid #1" i], [style*="border-bottom: 2px solid #2" i], [style*="border-bottom:2px solid #0" i], [style*="border-bottom:2px solid #1" i], [style*="border-bottom:2px solid #2" i], [style*="border-bottom-color: #0" i], [style*="border-bottom-color: #1" i], [style*="border-bottom-color: #2" i], [style*="border-bottom-color: rgb(15," i], [style*="border-bottom-color: rgb(17," i]) {
-    border-bottom-color: #ffffff !important;
   }
 
   /* =========================================================
@@ -6762,20 +6741,6 @@ button:active:not(:disabled),
   html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="background-image"] {
     filter: blur(28px) brightness(0.36) saturate(115%) !important;
   }
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="linear-gradient"]:not(:has(img)),
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="rgba(10"]:not(:has(img)),
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="rgba(15"]:not(:has(img)),
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 div[style*="rgba(0"]:not(:has(img)) {
-    background: linear-gradient(rgba(16, 17, 22, 0.65) 0%, rgba(22, 23, 29, 0.90) 55%, rgba(22, 23, 29, 0.99) 100%) !important;
-    backdrop-filter: blur(22px) saturate(130%) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(130%) !important;
-  }
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color: #fff"],
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color:#fff"],
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color: white"],
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color:white"],
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color: rgba(255, 255, 255"],
-  html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 [style*="color: rgba(255,255,255"],
   html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 .texto-cuerpo-resena-v308,
   html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 #btnIrATodasLasResenasDesdeCriticaV309,
   html.cp-dark-mode:root body #modalDetalleResenaGrandeV13 #btnIrATodasLasResenasDesdeCriticaV309 * {
@@ -7772,38 +7737,20 @@ button:active:not(:disabled),
 
   function oscurecerModalesYDrawersAbiertos() {
     if (!esModoOscuro() || !document.body) return;
-    var candidatos = new Set();
-    Array.from(document.body.children).forEach(function(el) {
-      if (el && el.nodeType === 1) candidatos.add(el);
-    });
-    document.querySelectorAll('[id*="Menu" i], [id*="Drawer" i], [id*="Progresion" i], [id*="Modal" i]').forEach(function(el) {
-      candidatos.add(el);
-    });
-
-    candidatos.forEach(function(el) {
-      if (!el || el.nodeType !== 1) return;
-      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'LINK') return;
-      if (IDS_PANELES_BASE_GHOST.has(el.id) || IDS_EXCLUIDOS_DUROS.has(el.id) || el.classList.contains('app-wrapper')) return;
-      if (estaExcluidoRapido(el) || el.offsetHeight < 80) return;
+    var hijos = document.body.children;
+    for (var i = 0; i < hijos.length; i++) {
+      var el = hijos[i];
+      if (!el || el.nodeType !== 1) continue;
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'LINK') continue;
+      if (IDS_PANELES_BASE_GHOST.has(el.id) || IDS_EXCLUIDOS_DUROS.has(el.id) || el.classList.contains('app-wrapper')) continue;
+      if (el.classList.contains('hidden') || el.style.display === 'none' || estaExcluidoRapido(el)) continue;
 
       var cs = window.getComputedStyle(el);
-      if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
+      if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
 
       oscurecerContenedorSiClaro(el);
-      for (var i = 0; i < el.children.length; i++) {
-        var ch = el.children[i];
-        if (!ch || ch.offsetHeight < 80) continue;
-        oscurecerContenedorSiClaro(ch);
-        for (var j = 0; j < ch.children.length; j++) {
-          var sub = ch.children[j];
-          if (sub && sub.offsetHeight >= 120 && sub.offsetWidth >= 200) {
-            oscurecerContenedorSiClaro(sub);
-          }
-        }
-      }
-
       corregirInlineEn(el, false);
-    });
+    }
   }
 
   function corregirUnElementoInline(el, forzar) {
@@ -7927,16 +7874,7 @@ button:active:not(:disabled),
       }
       if (yaCubierto) continue;
 
-      // Si el nodo se inyectó dentro de un modal/panel ya existente, asegurar también su contenedor padre
-      var cont = nodo.parentElement;
-      if (cont && cont !== document.body && !padresRevisados.has(cont) && !estaExcluidoRapido(cont)) {
-        padresRevisados.add(cont);
-        if (cont.offsetHeight >= 80 && cont.offsetWidth >= 200) {
-          oscurecerContenedorSiClaro(cont);
-        }
-      }
-
-      if (nodo.offsetHeight >= 80 && nodo.offsetWidth >= 200) {
+      if (nodo.parentElement === document.body) {
         oscurecerContenedorSiClaro(nodo);
       }
       corregirInlineEn(nodo, false);
@@ -8218,10 +8156,12 @@ button:active:not(:disabled),
     if (!document.body) return;
     var autoSt = document.getElementById('cpDarkModeAutoCss');
     var baseSt = document.getElementById('cpDarkModeStyle');
-    if (autoSt && document.body.lastElementChild !== baseSt) document.body.appendChild(autoSt);
-    if (baseSt && document.body.lastElementChild !== baseSt) document.body.appendChild(baseSt);
+    var stylesBody = document.body.querySelectorAll('style');
+    var ultimoStyle = stylesBody.length ? stylesBody[stylesBody.length - 1] : null;
+    if (baseSt && ultimoStyle === baseSt && autoSt && autoSt.nextElementSibling === baseSt) return;
+    if (autoSt) document.body.appendChild(autoSt);
+    if (baseSt) document.body.appendChild(baseSt);
   }
-
   function compilarCssUnaVez(forzar) {
     if (!document.body || compilandoCss) return;
     if (!forzar && document.styleSheets.length === compiladoCount) {
@@ -8632,20 +8572,24 @@ button:active:not(:disabled),
       }
     }, 1400);
 
-    var clickRafDm = null;
+    var clickTimerDm = null;
     document.addEventListener('click', function(ev) {
       if (!esModoOscuro()) return;
-      var esNavInf = Boolean(ev.target && ev.target.closest && ev.target.closest('#globalBottomNav'));
-      if (clickRafDm) cancelAnimationFrame(clickRafDm);
-      clickRafDm = requestAnimationFrame(function() {
-        clickRafDm = null;
+      var t = ev.target;
+      if (t && t.closest && t.closest('#globalBottomNav')) return;
+      var enPerfil = Boolean(t && t.closest && t.closest('#profilePanel'));
+      if (clickTimerDm) clearTimeout(clickTimerDm);
+      clickTimerDm = setTimeout(function() {
+        clickTimerDm = null;
         if (!esModoOscuro()) return;
-        if (!esNavInf) oscurecerModalesYDrawersAbiertos();
-        var prof = document.getElementById('profilePanel');
-        if (prof && !prof.classList.contains('hidden')) {
-          oscurecerRayasYSubtabsPerfilAlInstante();
+        oscurecerModalesYDrawersAbiertos();
+        if (enPerfil) {
+          var prof = document.getElementById('profilePanel');
+          if (prof && !prof.classList.contains('hidden')) {
+            oscurecerRayasYSubtabsPerfilAlInstante();
+          }
         }
-      });
+      }, 65);
     }, false);
 
     new MutationObserver(function(muts) {
@@ -11663,9 +11607,22 @@ button:active:not(:disabled),
   // 7. REFRESCO NATIVO DE ACTIVIDAD + BARRA DE BÚSQUEDA DEBAJO DE EXPLORAR
   // =========================================================================
   window.refrescarActividadConPartidasV906 = function() {
-    if (typeof window._pintarPaneActividadDesdeMemoriaV787 !== 'function') return;
+    var pAct = document.getElementById('activityPanel');
+    var visible = Boolean(pAct && !pAct.classList.contains('hidden') && pAct.style.display !== 'none');
+    var modoAct = (window.subtabActividadExplorarV610 === 'global' || window.subtabActividadExplorarV610 === 'yo')
+      ? window.subtabActividadExplorarV610
+      : 'amigos';
+
     ['amigos', 'global', 'yo'].forEach(function(m) {
-      try { window._pintarPaneActividadDesdeMemoriaV787(m, true); } catch (e) {}
+      if (visible && m === modoAct && typeof window._pintarPaneActividadDesdeMemoriaV787 === 'function') {
+        try { window._pintarPaneActividadDesdeMemoriaV787(m, true); } catch (e) {}
+      } else {
+        var pane = document.getElementById('paneActTabV787_' + m);
+        if (pane) {
+          pane.dataset.precargadoActV787 = '0';
+          pane.dataset.firmaActV787 = '';
+        }
+      }
     });
   };
 
@@ -12284,7 +12241,9 @@ button:active:not(:disabled),
           }
           return;
         }
-        setTimeout(window.inyectarUsuariosYPartidasEnMenuHomeV910, 40);
+        if (t && t.closest && t.closest('#dashboardPanel button, #menuDesplegableHomePlatGenV92')) {
+          setTimeout(window.inyectarUsuariosYPartidasEnMenuHomeV910, 40);
+        }
       }, true);
     }
   }
@@ -12354,8 +12313,10 @@ button:active:not(:disabled),
 
     document.addEventListener('click', function(ev) {
       var t = ev.target;
-      setTimeout(window.sincronizarAvisosLimitesComunidadV920, 90);
-      setTimeout(window.sincronizarAvisosLimitesComunidadV920, 320);
+      if (t && t.closest && t.closest('#comunidadJuegoOverlay, #modalCrearTemaComunidad, #vistaDetalleTemaCompletaV412, #modalVistaTemaCheckpointV5, .card-tema-item-v412, [onclick*="Tema"], [onclick*="Comunidad"]')) {
+        setTimeout(window.sincronizarAvisosLimitesComunidadV920, 90);
+        setTimeout(window.sincronizarAvisosLimitesComunidadV920, 320);
+      }
 
       // Sensores acumulados de Expediciones (semanal/mensual) al abrir perfiles, reseñas, listas, temas y dar likes
       var RPG = window.CheckpointRPG;
@@ -12407,6 +12368,7 @@ button:active:not(:disabled),
   });
 })();
 </script>
+
 <style id="cpOptFase1RendimientoV953">
     /* No pintar tarjetas que todavía están fuera de pantalla en listas y cuadrículas largas */
     #realCollection > div:nth-child(n+10),
@@ -12430,6 +12392,37 @@ button:active:not(:disabled),
     body.cp-app-oculta-v953 .cp-pers-orb-b,
     body.cp-app-oculta-v953 .cp-pers-orb-c {
         animation-play-state: paused !important;
+    }
+/* Pausar solo animaciones infinitas cuando la app pasa a segundo plano */
+    body.cp-app-oculta-v953 .bg-kenburns-feels-v741,
+    body.cp-app-oculta-v953 .hoja-cayendo-v744,
+    body.cp-app-oculta-v953 .cp-pers-orb-a,
+    body.cp-app-oculta-v953 .cp-pers-orb-b,
+    body.cp-app-oculta-v953 .cp-pers-orb-c {
+        animation-play-state: paused !important;
+    }
+
+    #activityPanel .post-ig-actividad-v698:nth-child(n+4) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 340px;
+    }
+    .cp-btn-cargar-mas-act-v957 {
+        display: block;
+        width: calc(100% - 28px);
+        margin: 14px auto 10px auto;
+        padding: 11px 16px;
+        border-radius: 14px;
+        border: none;
+        background: rgba(120, 113, 108, 0.10);
+        color: #57534e;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    html.cp-dark-mode body .cp-btn-cargar-mas-act-v957 {
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
     }
 </style>
 </head>
@@ -32164,7 +32157,7 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
                 const cardsMesHtml = top10.map(function(u, idx) {
                     const bInf = window.obtenerInfoBannerUsuarioV772(u.uid, u.nombre);
                     const avHtml = u.avatar
-                        ? '<img src="' + esc(u.avatar) + '" loading="eager" decoding="sync" fetchpriority="high" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.92); box-shadow: 0 6px 16px rgba(0,0,0,0.42); display: block; flex-shrink: 0;">'
+                        ? '<img src="' + esc(u.avatar) + '" loading="lazy" decoding="async" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.92); box-shadow: 0 6px 16px rgba(0,0,0,0.42); display: block; flex-shrink: 0;">'
                         : '<div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,0.22); color: #ffffff; display: flex; align-items: center; justify-content: center; font-family: \'Cinzel\', serif; font-weight: 800; font-size: 1.02rem; border: 2px solid rgba(255,255,255,0.82); flex-shrink: 0;">' + esc((u.nombre || 'J').charAt(0).toUpperCase()) + '</div>';
 
                     let subInfo = '';
@@ -32173,7 +32166,7 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
                     else subInfo = u.claseTitulo;
 
                     const bgImgHtml = bInf.url
-                        ? '<img class="img-banner-activo-v773" src="' + esc(bInf.url) + '" loading="eager" decoding="sync" fetchpriority="high" style="position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); object-fit: cover; object-position: center; pointer-events: none; z-index: 0; display: block;">'
+                        ? '<img class="img-banner-activo-v773" src="' + esc(bInf.url) + '" loading="lazy" decoding="async" style="position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); object-fit: cover; object-position: center; pointer-events: none; z-index: 0; display: block;">'
                         : '';
 
                     return '<div class="card-activo-banner-v761" data-uid-activo-v773="' + esc(u.uid) + '" style="background: ' + bInf.gradiente + ' !important;" onclick="window.abrirPerfilPublicoDeUsuarioV19(\'' + escJs(u.uid) + '\', \'' + escJs(u.nombre) + '\')">' +
@@ -32221,7 +32214,10 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
                     '</div>';
             }
         } else {
-            listaEl.innerHTML = topEventos.map(function(ev) {
+            window._limitePostsActV957 = window._limitePostsActV957 || { amigos: 10, global: 10, yo: 10 };
+            const limPane = Math.max(10, Number(window._limitePostsActV957[modoPane]) || 10);
+            const totalEventosPane = topEventos.length;
+            listaEl.innerHTML = topEventos.slice(0, limPane).map(function(ev) {
                 if (ev.tipo === 'resena') {
                     const r = ev.data;
                     const idJ = String(r.idJuego || r.id || '').trim();
@@ -32804,6 +32800,19 @@ if (ev.tipo === 'oferta') {
                 }
                 return '';
             }).filter(Boolean).join('');
+
+            if (totalEventosPane > limPane) {
+                const restantes = totalEventosPane - limPane;
+                const btnMas = document.createElement('button');
+                btnMas.type = 'button';
+                btnMas.className = 'cp-btn-cargar-mas-act-v957';
+                btnMas.textContent = 'Ver más actividad (' + Math.min(10, restantes) + ' más)';
+                btnMas.onclick = function() {
+                    window._limitePostsActV957[modoPane] = limPane + 10;
+                    pintarPaneActividadV787(modoPane, true);
+                };
+                listaEl.appendChild(btnMas);
+            }
         }
 
         paneEl.dataset.precargadoActV787 = '1';
@@ -32812,15 +32821,15 @@ if (ev.tipo === 'oferta') {
     window._pintarPaneActividadDesdeMemoriaV787 = pintarPaneActividadV787;
 
     const precargarCapasRestantesActividadV787 = function(excluirModo, forzarDom) {
-        const restantes = ['amigos', 'global', 'yo'].filter(function(m) { return m !== excluirModo; });
-        let idxR = 0;
-        const siguiente = function() {
-            if (idxR >= restantes.length) return;
-            const m = restantes[idxR++];
-            try { pintarPaneActividadV787(m, Boolean(forzarDom)); } catch (e) {}
-            setTimeout(siguiente, 45);
-        };
-        requestAnimationFrame(siguiente);
+        ['amigos', 'global', 'yo'].forEach(function(m) {
+            if (m === excluirModo) return;
+            const p = document.getElementById('paneActTabV787_' + m);
+            if (!p) return;
+            if (forzarDom || p.dataset.precargadoActV787 !== '1') {
+                p.dataset.precargadoActV787 = '0';
+                p.dataset.firmaActV787 = '';
+            }
+        });
     };
 
     const ahoraMsActV800 = Date.now();
@@ -33082,8 +33091,11 @@ if (ev.tipo === 'oferta') {
                 }, 6500);
             }
 
-            // Lanzar getDocs('users') EN PARALELO desde el ms 0 (sin esperar antes a tareasAux)
-            const snapUsers = await getDocs(collection(db, 'users'));
+            // Reusar la caché compartida de users (sin duplicar la lectura de Firestore)
+            const snapUsers = (typeof window.obtenerSnapshotUsersCompartidoV955 === 'function')
+                ? await window.obtenerSnapshotUsersCompartidoV955(Boolean(forzarFetch))
+                : await getDocs(collection(db, 'users'));
+            if (!snapUsers) throw new Error('Sin snapshot de usuarios');
             const uidsValidos = new Set();
             const nuevoPorUid = {};
             const tareasCol = [];
