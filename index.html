@@ -12419,7 +12419,6 @@ button:active:not(:disabled),
 <style id="cpOptFase1RendimientoV953">
     /* No pintar tarjetas que todavía están fuera de pantalla en listas y cuadrículas largas */
     #realCollection > div:nth-child(n+10),
-    #exploreForYouGrid > div:nth-child(n+10),
     #modalExplorarAmpliadoV748 .grid-anim-modal-v733 > div:nth-child(n+10),
     #bodyModalFeelsEstacionalV737 .grid-anim-modal-v733 > div:nth-child(n+10) {
         content-visibility: auto;
@@ -28256,7 +28255,7 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
             /* Espacio superior exacto como NOTIFICACIONES */
             'html body #explorePanel:not(.hidden) {' +
                 'display: block !important; overflow-anchor: none !important; scroll-behavior: auto !important; ' +
-                'padding: 14px 16px 96px 16px !important;' +
+                'padding: 14px 16px 76px 16px !important;' +
             '}' +
             'html body #explorePanel #cabeceraTopCentradaExplorarV266 {' +
                 'position: relative !important; display: flex !important; align-items: center !important; ' +
@@ -28453,8 +28452,11 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
             'html body #explorePanel #seccionesSocialesExplorarAbajoV694 { margin-top: 8px !important; }' +
             'html body #explorePanel:not(.hidden) #centinelaScrollInfinitoExplorarV717 {' +
                 'display: flex !important; align-items: center !important; justify-content: center !important; ' +
-                'width: 100% !important; min-height: 36px !important; height: auto !important; ' +
-                'margin: 8px 0 6px 0 !important; padding: 6px 0 !important; pointer-events: none !important;' +
+                'width: 100% !important; min-height: 0px !important; height: 0px !important; ' +
+                'margin: 0 !important; padding: 0 !important; overflow: hidden !important; pointer-events: none !important;' +
+            '}' +
+            'html body #explorePanel:not(.hidden) #centinelaScrollInfinitoExplorarV717:has(> div) {' +
+                'min-height: 34px !important; height: auto !important; margin: 10px 0 6px 0 !important; padding: 4px 0 !important;' +
             '}' +
             /* === OCULTAR BLOQUES DE EXPLORAR EN BÚSQUEDA Y EN QUIZ === */
             'html body #explorePanel.modo-busqueda-activo-v640 #contenedorResultadosBuscadorHibridoV640, ' +
@@ -28949,6 +28951,7 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
             card.setAttribute('data-game-id', idS);
             card.setAttribute('data-anim-v720', '1');
             card.setAttribute('data-plat-ok-v749', '1');
+            card.className = 'animate-fade-up';
             card.style.cssText = 'cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 3px; width: 100%; min-width: 0;';
             card.setAttribute('onclick', "window.openGameDetail('" + idS.replace(/'/g, "\\'") + "')");
             const platTxtItem = (typeof window.formatearPlataformasCortasPopularesV716 === 'function')
