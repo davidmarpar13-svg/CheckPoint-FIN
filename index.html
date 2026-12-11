@@ -7802,7 +7802,7 @@ button:active:not(:disabled),
         }
       }
 
-      corregirInlineEn(el, true);
+      corregirInlineEn(el, false);
     });
   }
 
@@ -13317,8 +13317,8 @@ button:active:not(:disabled),
             flex-direction: column !important;
             border-radius: 26px !important;
             background: rgba(250, 248, 245, 0.78) !important;
-            backdrop-filter: blur(28px) saturate(180%) !important;
-            -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+            backdrop-filter: blur(14px) saturate(150%) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
             color: #1c1917 !important;
             border: none !important;
             outline: none !important;
@@ -88117,15 +88117,15 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             '.cp-emb-orbita-v930 { animation: cpPersOrbitaV930 11s linear infinite; transform-origin: 38px 38px; }' +
             '.cp-emb-pulso-v930 { animation: cpPersPulsoV930 2.5s ease-in-out infinite; transform-origin: 38px 38px; }' +
             '.cp-emb-chispa-v930 { animation: cpPersChispaV930 1.9s ease-in-out infinite; transform-origin: center; }' +
-            /* Fondo mágico con orbes pastel difuminados */
+            /* Fondo mágico con orbes pastel difuminados (sin filter:blur pesado en GPU) */
             '.cp-pers-ambient-v932 { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }' +
-            '.cp-pers-orb-a { position: absolute; top: -40px; right: -45px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(249, 168, 212, 0.30) 0%, rgba(249, 168, 212, 0) 70%); filter: blur(22px); animation: cpAuraDrift1V932 9s ease-in-out infinite; }' +
-            '.cp-pers-orb-b { position: absolute; top: 38%; left: -65px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(196, 181, 253, 0.24) 0%, rgba(196, 181, 253, 0) 72%); filter: blur(26px); animation: cpAuraDrift2V932 11s ease-in-out infinite; }' +
-            '.cp-pers-orb-c { position: absolute; bottom: -40px; right: -30px; width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle, rgba(253, 230, 138, 0.22) 0%, rgba(253, 230, 138, 0) 70%); filter: blur(24px); animation: cpAuraDrift1V932 13s ease-in-out infinite reverse; }' +
+            '.cp-pers-orb-a { position: absolute; top: -40px; right: -45px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(249, 168, 212, 0.26) 0%, rgba(249, 168, 212, 0) 70%); animation: cpAuraDrift1V932 9s ease-in-out infinite; }' +
+            '.cp-pers-orb-b { position: absolute; top: 38%; left: -65px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(196, 181, 253, 0.22) 0%, rgba(196, 181, 253, 0) 72%); animation: cpAuraDrift2V932 11s ease-in-out infinite; }' +
+            '.cp-pers-orb-c { position: absolute; bottom: -40px; right: -30px; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(circle, rgba(253, 230, 138, 0.20) 0%, rgba(253, 230, 138, 0) 70%); animation: cpAuraDrift1V932 13s ease-in-out infinite reverse; }' +
             /* Tarjetas flotantes 100% sin bordes (glassmorphism puro) */
             '.cp-stat-rpg-card-v930 {' +
                 'position: relative; overflow: hidden; border: none !important; ' +
-                'background: rgba(255, 255, 255, 0.56); backdrop-filter: blur(22px) saturate(185%); -webkit-backdrop-filter: blur(22px) saturate(185%); ' +
+                'background: rgba(255, 255, 255, 0.56); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); ' +
                 'border-radius: 20px; padding: 13px 15px; margin-bottom: 10px; box-sizing: border-box; ' +
                 'box-shadow: 0 8px 26px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.88); ' +
                 'transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;' +
@@ -88156,7 +88156,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             '.cp-presagio-card-v931 {' +
                 'position: relative; overflow: hidden; cursor: pointer; border: none !important; ' +
                 'background: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(253, 242, 248, 0.52) 55%, rgba(245, 243, 255, 0.52) 100%); ' +
-                'backdrop-filter: blur(24px) saturate(190%); -webkit-backdrop-filter: blur(24px) saturate(190%); ' +
+                'backdrop-filter: blur(12px) saturate(155%); -webkit-backdrop-filter: blur(12px) saturate(155%); ' +
                 'border-radius: 22px; padding: 15px 16px; display: flex; align-items: center; gap: 12px; margin: 12px 0 12px 0; text-align: left; ' +
                 'box-shadow: 0 14px 34px rgba(244, 114, 182, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.92); ' +
                 'box-sizing: border-box; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);' +
@@ -88180,7 +88180,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             '.cp-guia-glass-card-v932 {' +
                 'position: relative; width: 100%; max-width: 356px; max-height: 82vh; overflow-y: auto; border: none !important; ' +
                 'background: linear-gradient(150deg, rgba(255, 255, 255, 0.90) 0%, rgba(253, 242, 248, 0.84) 60%, rgba(245, 243, 255, 0.88) 100%); ' +
-                'backdrop-filter: blur(28px) saturate(195%); -webkit-backdrop-filter: blur(28px) saturate(195%); ' +
+                'backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); ' +
                 'color: #1c1917 !important; ' +
                 'border-radius: 26px; padding: 22px 20px 20px 20px; box-sizing: border-box; text-align: left; ' +
                 'box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.96); ' +
