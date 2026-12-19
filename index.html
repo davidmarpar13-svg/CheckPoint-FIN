@@ -11470,24 +11470,47 @@ document.addEventListener('DOMContentLoaded', function() {
   };
 
   function juegoDePartidaCumplePlatYGenV910(d, platSel, genSel) {
-    if ((!platSel || platSel === 'todos') && (!genSel || genSel === 'todos')) return true;
+    var pLow = String(platSel || 'todos').trim().toLowerCase();
+    var gLow = String(genSel || 'todos').trim().toLowerCase();
+    var hayPlat = Boolean(pLow && pLow !== 'todos' && pLow !== 'todas');
+    var hayGen = Boolean(gLow && gLow !== 'todos' && gLow !== 'todas');
+    if (!hayPlat && !hayGen) return true;
+
     var idJ = String((d && d.idJuego) || '').trim();
+    var nomJ = String((d && d.juegoNombre) || '').trim();
+    var jRes = (typeof window.resolverJuegoCompletoParaFiltroSocialV735 === 'function')
+      ? window.resolverJuegoCompletoParaFiltroSocialV735(idJ, nomJ)
+      : {};
     var jObj = Object.assign(
       {},
       (idJ && window._bovedaJuegosIgdbV40 && (window._bovedaJuegosIgdbV40[idJ] || window._bovedaJuegosIgdbV40[Number(idJ)])) || {},
       (idJ && window.juegosCargados && (window.juegosCargados[idJ] || window.juegosCargados[Number(idJ)])) || {},
-      (idJ && window.miColeccionActiva && (window.miColeccionActiva[idJ] || window.miColeccionActiva[Number(idJ)])) || {}
+      (idJ && window.miColeccionActiva && (window.miColeccionActiva[idJ] || window.miColeccionActiva[Number(idJ)])) || {},
+      jRes
     );
 
-    if (platSel && platSel !== 'todos') {
-      var blobP = JSON.stringify(jObj.plataformas || jObj.platforms || jObj.plataforma || '').toLowerCase();
-      if (platSel === 'ps' && !/playstation|\bps[1-5]\b|psp|vita/.test(blobP)) return false;
-      if (platSel === 'xbox' && !/xbox/.test(blobP)) return false;
-      if (platSel === 'nintendo' && !/nintendo|switch|wii|gamecube|\b3?ds\b|game\s*boy|snes|\bnes\b/.test(blobP)) return false;
-      if (platSel === 'pc' && !/windows|\bpc\b|steam|mac|linux/.test(blobP)) return false;
+    var platMarca = 'Todos';
+    if (hayPlat) {
+      if (/ps|playstation/.test(pLow)) platMarca = 'PlayStation';
+      else if (/xbox/.test(pLow)) platMarca = 'Xbox';
+      else if (/nintendo|switch/.test(pLow)) platMarca = 'Nintendo';
+      else if (/pc|windows/.test(pLow)) platMarca = 'PC';
+      else platMarca = platSel;
     }
 
-    if (genSel && genSel !== 'todos') {
+    if (typeof window.juegoCumpleFiltroModalHomeV729 === 'function') {
+      return window.juegoCumpleFiltroModalHomeV729(jObj, platMarca, 'todos', hayGen ? genSel : 'todos');
+    }
+
+    if (hayPlat) {
+      var blobP = JSON.stringify(jObj.plataformas || jObj.platforms || jObj.plataforma || '').toLowerCase();
+      if (platMarca === 'PlayStation' && !/playstation|\bps[1-5]\b|psp|vita/.test(blobP)) return false;
+      if (platMarca === 'Xbox' && !/xbox/.test(blobP)) return false;
+      if (platMarca === 'Nintendo' && !/nintendo|switch|wii|gamecube|\b3?ds\b|game\s*boy|snes|\bnes\b/.test(blobP)) return false;
+      if (platMarca === 'PC' && !/windows|\bpc\b|steam|mac|linux/.test(blobP)) return false;
+    }
+
+    if (hayGen) {
       if (typeof window.juegoCumpleFiltroGeneroExplorarV199 === 'function') {
         if (!window.juegoCumpleFiltroGeneroExplorarV199(jObj, genSel)) return false;
       } else {
@@ -11496,6 +11519,98 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }
     return true;
+  }
+
+  function sincronizarControlesModalVerTodoV966() {
+    var modal = document.getElementById('modalPaginaSolaEstrenosV95');
+    if (!modal) return;
+    var st = window._estadoVerMasHomeUnificadoV137 || {};
+    var sec = String(st.seccion || 'juegos').toLowerCase();
+    var ordenAct = String(st.orden || 'valorados').toLowerCase();
+    var dirAct = String(st.direccion || 'desc').toLowerCase();
+    var platAct = String(st.plataforma || 'todos').toLowerCase();
+    var genAct = String(st.genero || 'todos').toLowerCase();
+    if (platAct === 'todas') platAct = 'todos';
+    if (genAct === 'todas') genAct = 'todos';
+
+    var btnVal = document.getElementById('btnOrdenVerMasValV137');
+    if (btnVal) {
+      var icoV = btnVal.querySelector('.material-symbols-rounded');
+      if (icoV) icoV.textContent = (sec === 'juegos') ? 'star' : 'favorite';
+    }
+
+    var moverRayaSiHay = function(btnAct) {
+      if (!btnAct || !btnAct.parentElement) return;
+      var raya = btnAct.parentElement.querySelector(':scope > [id*="raya" i], :scope > [class*="raya" i], :scope > [class*="slider" i], :scope > [class*="linea" i]');
+      if (raya && btnAct.offsetWidth > 0) {
+        raya.style.width = Math.round(btnAct.offsetWidth) + 'px';
+        raya.style.transform = 'translate3d(' + Math.round(btnAct.offsetLeft) + 'px, 0, 0)';
+      }
+    };
+
+    var actualizarFlechaOrden = function(btn, activa) {
+      var flecha = (dirAct === 'asc') ? '↑' : '↓';
+      var spFlecha = Array.from(btn.querySelectorAll('span')).find(function(s) {
+        if (s.classList.contains('material-symbols-rounded')) return false;
+        var t = (s.textContent || '').trim();
+        return /^[↓↑]?$/.test(t) && (s.id || s.className || t);
+      });
+      if (spFlecha) {
+        spFlecha.textContent = activa ? flecha : '';
+        return;
+      }
+      var nodoTxt = null;
+      Array.from(btn.childNodes).forEach(function(n) {
+        if (n.nodeType === 3 && (n.nodeValue || '').trim()) nodoTxt = n;
+      });
+      if (nodoTxt) {
+        var base = nodoTxt.nodeValue.replace(/\s*[↓↑]\s*$/g, '').replace(/\s+$/, '');
+        nodoTxt.nodeValue = activa ? (base + ' ' + flecha) : base;
+        return;
+      }
+      var spansTxt = Array.from(btn.querySelectorAll('span')).filter(function(s) {
+        return !s.classList.contains('material-symbols-rounded') && s.children.length === 0;
+      });
+      if (spansTxt.length > 0) {
+        var ult = spansTxt[spansTxt.length - 1];
+        var baseS = (ult.textContent || '').replace(/\s*[↓↑]\s*$/g, '').trim();
+        ult.textContent = activa ? (baseS + ' ' + flecha) : baseS;
+      }
+    };
+
+    // 1. Sincronizar botones de orden (Cronológicamente / Valoración)
+    var btnsOrden = Array.from(modal.querySelectorAll('.btn-orden-vt-v631, #btnOrdenVerMasCronV137, #btnOrdenVerMasValV137'));
+    btnsOrden.forEach(function(b) {
+      var meta = ((b.id || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + (b.textContent || '')).toLowerCase();
+      var esCron = /cronol/.test(meta);
+      var esVal = /valorad|valoraci|vermasval/.test(meta);
+      if (!esCron && !esVal) return;
+      var soyAct = esCron ? (ordenAct === 'cronologico') : (ordenAct !== 'cronologico');
+      b.classList.toggle('activa', soyAct);
+      actualizarFlechaOrden(b, soyAct);
+      if (soyAct) moverRayaSiHay(b);
+    });
+
+    // 2. Sincronizar pestañas de PLATAFORMA y GÉNERO
+    var btnsFilt = Array.from(modal.querySelectorAll('.btn-tab-vt-v631, button[onclick*="cambiarFiltroVerMasHomeV137"]'));
+    btnsFilt.forEach(function(b) {
+      if (b.classList.contains('btn-orden-vt-v631')) return;
+      var oc = String(b.getAttribute('onclick') || '');
+      var m = oc.match(/cambiarFiltroVerMasHomeV137\s*\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]/);
+      if (!m) return;
+      var tipo = m[1].toLowerCase();
+      var val = m[2].toLowerCase();
+      if (val === 'todas') val = 'todos';
+      if (tipo === 'plataforma') {
+        var actP = (val === platAct);
+        b.classList.toggle('activa', actP);
+        if (actP) moverRayaSiHay(b);
+      } else if (tipo === 'genero') {
+        var actG = (val === genAct);
+        b.classList.toggle('activa', actG);
+        if (actG) moverRayaSiHay(b);
+      }
+    });
   }
 
   function construirResumenHistoricoUsuariosV910() {
@@ -11679,6 +11794,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!zona) return;
     if (pie) pie.innerHTML = '';
 
+    sincronizarControlesModalVerTodoV966();
     if (!sinSyncRemoto) refrescarDatosGlobalesParaVerTodoSiTocaV911(sec);
 
     var st = window._estadoVerMasHomeUnificadoV137 || { busqueda: '', orden: 'valorados', direccion: 'desc', plataforma: 'todos', genero: 'todos', actividadUsuario: 'todos' };
@@ -11688,6 +11804,10 @@ document.addEventListener('DOMContentLoaded', function() {
     var limite = Math.max(24, Number(ctrl.limite) || 24);
 
     if (sec === 'partidas') {
+      var pActLow = String(st.plataforma || 'todos').trim().toLowerCase();
+      var gActLow = String(st.genero || 'todos').trim().toLowerCase();
+      var hayFiltroPart = Boolean(qNorm || (pActLow && pActLow !== 'todos' && pActLow !== 'todas') || (gActLow && gActLow !== 'todos' && gActLow !== 'todas'));
+
       var partidas = Object.values(window._diariosGlobalMapV900 || {}).filter(function(d) {
         if (!d || d.borrado || !Array.isArray(d.entradas) || d.entradas.length === 0) return false;
         if (!juegoDePartidaCumplePlatYGenV910(d, st.plataforma, st.genero)) return false;
@@ -11712,8 +11832,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
       if (partidas.length === 0) {
         zona.innerHTML = window.generarHTMLEstadoVacioDiariosV900(
-          qNorm ? 'No hay partidas que coincidan' : 'Aún no hay partidas publicadas',
-          qNorm ? 'Prueba con otro juego o usuario.' : 'Entra en la ficha de cualquier juego y pulsa <strong>Mi partida</strong> para registrar tu primer Checkpoint.'
+          hayFiltroPart ? 'No hay partidas que coincidan' : 'Aún no hay partidas publicadas',
+          hayFiltroPart ? 'Prueba con otra plataforma, género o búsqueda.' : 'Entra en la ficha de cualquier juego y pulsa <strong>Mi partida</strong> para registrar tu primer Checkpoint.'
         );
         return;
       }
@@ -11885,22 +12005,12 @@ document.addEventListener('DOMContentLoaded', function() {
       window.repintarContenidoVerMasHomeV137 = wrapRepVT;
     }
 
-    var sincronizarIconoValVerTodoV913 = function() {
-      var st = window._estadoVerMasHomeUnificadoV137 || {};
-      var btnVal = document.getElementById('btnOrdenVerMasValV137');
-      if (!btnVal) return;
-      var ico = btnVal.querySelector('.material-symbols-rounded');
-      if (ico) {
-        ico.textContent = (st.seccion === 'juegos') ? 'star' : 'favorite';
-      }
-    };
-
     if (typeof window.cambiarFiltroVerMasHomeV137 === 'function' && !window.cambiarFiltroVerMasHomeV137._hookUsrPartV910) {
       var origFiltVT = window.cambiarFiltroVerMasHomeV137;
       var wrapFiltVT = function() {
         var antes = window._ultimoRenderUsrPartV910 || 0;
         var res = origFiltVT.apply(this, arguments);
-        sincronizarIconoValVerTodoV913();
+        sincronizarControlesModalVerTodoV966();
         var st = window._estadoVerMasHomeUnificadoV137 || {};
         if ((st.seccion === 'usuarios' || st.seccion === 'partidas') && (window._ultimoRenderUsrPartV910 || 0) === antes) {
           window.renderizarVerTodoUsuariosOPartidasV910(st.seccion, true);
