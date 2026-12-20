@@ -50059,7 +50059,7 @@ window.mostrarTarjetaJugadorModeloImagen2V21 = async function(esMiPerfil, uidUsu
                     '<div style="width: 68px; height: 68px; min-width: 68px; border-radius: 50%; overflow: hidden; background: rgba(255,255,255,0.14); box-shadow: 0 4px 14px rgba(0,0,0,0.28);"><img src="' + avatar + '" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>' +
                     '<div style="min-width: 0; flex: 1; text-align: left;">' +
                         '<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 4px 0;">' +
-                            '<h2 style="margin: 0; font-family: \'Cinzel\', serif; font-size: 1.38rem; font-weight: 900; color: #ffffff; letter-spacing: 0.5px; text-shadow: 0 2px 6px rgba(0,0,0,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + (nombre || 'JUGADOR').toUpperCase() + '</h2>' +
+                            '<h2 style="margin: 0; font-family: \'Cinzel\', serif; font-size: 1.14rem; line-height: 1.15; font-weight: 900; color: #ffffff; letter-spacing: 0.5px; text-shadow: 0 2px 6px rgba(0,0,0,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + (nombre || 'JUGADOR').toUpperCase() + '</h2>' +
                             '<span id="cpSegsCabeceraTarjetaV972" style="display: inline-flex; align-items: baseline; gap: 3px; flex-shrink: 0; color: rgba(255,255,255,0.92); text-shadow: 0 1px 4px rgba(0,0,0,0.45);"><strong style="font-family: \'Cinzel\', serif; font-size: 0.96rem; font-weight: 900; color: #ffffff;">' + numSegsCard + '</strong><span style="font-size: 0.56rem; font-weight: 700; letter-spacing: 0.4px; opacity: 0.85;">SEGS</span></span>' +
                         '</div>' +
                         '<div style="display: flex; align-items: center; gap: 10px;">' +
@@ -50099,9 +50099,13 @@ window.mostrarTarjetaJugadorModeloImagen2V21 = async function(esMiPerfil, uidUsu
 
     const asegurarSegsEnCabeceraTarjetaV972 = function() {
         const cab = document.getElementById('cabeceraGlassTarjetaJugadorV240');
-        if (!cab || cab.querySelector('#cpSegsCabeceraTarjetaV972')) return;
+        if (!cab) return;
         const h2 = cab.querySelector('h2');
-        if (!h2 || !h2.parentElement) return;
+        if (h2) {
+            h2.style.setProperty('font-size', '1.14rem', 'important');
+            h2.style.setProperty('line-height', '1.15', 'important');
+        }
+        if (cab.querySelector('#cpSegsCabeceraTarjetaV972') || !h2 || !h2.parentElement) return;
         const fila = document.createElement('div');
         fila.style.cssText = 'display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 4px 0;';
         h2.parentElement.insertBefore(fila, h2);
