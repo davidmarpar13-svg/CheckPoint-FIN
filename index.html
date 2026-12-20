@@ -31869,8 +31869,18 @@ window.guardarYPrecargarBannerUsuarioV772 = function(uidRaw, bannerUrlRaw, avata
         if (cambio) window.actualizarBannersVisiblesActivosV773(uid, bUrl);
     }
 
-    if (bUrl) window._bannersPredecodificadosV772[bUrl] = true;
-    if (aUrl) window._bannersPredecodificadosV772[aUrl] = true;
+    const precargarUrlEnMemoria = function(urlImg) {
+        if (!urlImg || window._bannersPredecodificadosV772[urlImg]) return;
+        const im = new Image();
+        im.decoding = 'async';
+        im.src = urlImg;
+        if (typeof im.decode === 'function') {
+            im.decode().catch(function() {});
+        }
+        window._bannersPredecodificadosV772[urlImg] = im;
+    };
+    if (bUrl) precargarUrlEnMemoria(bUrl);
+    if (aUrl) precargarUrlEnMemoria(aUrl);
 };
 
 window.obtenerInfoBannerUsuarioV772 = function(uidRaw, nombreSeed) {
@@ -31950,8 +31960,11 @@ window.obtenerBannerUsuarioActividadV761 = function(uidRaw, nombreSeed) {
 
     if (typeof onAuthStateChanged === 'function' && typeof auth !== 'undefined') {
         onAuthStateChanged(auth, function(user) {
-            if (user && user.uid) setTimeout(ejecutarPrecarga, 1200);
+            if (user && user.uid) setTimeout(ejecutarPrecarga, 150);
         });
+        if (auth.currentUser && auth.currentUser.uid) {
+            setTimeout(ejecutarPrecarga, 150);
+        }
     }
 })();
 
@@ -33188,7 +33201,7 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
                 const cardsMesHtml = top10.map(function(u, idx) {
                     const bInf = window.obtenerInfoBannerUsuarioV772(u.uid, u.nombre);
                     const avHtml = u.avatar
-                        ? '<img src="' + esc(u.avatar) + '" loading="lazy" decoding="async" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.92); box-shadow: 0 6px 16px rgba(0,0,0,0.42); display: block; flex-shrink: 0;">'
+                        ? '<img src="' + esc(u.avatar) + '" loading="eager" decoding="sync" fetchpriority="high" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.92); box-shadow: 0 6px 16px rgba(0,0,0,0.42); display: block; flex-shrink: 0;">'
                         : '<div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,0.22); color: #ffffff; display: flex; align-items: center; justify-content: center; font-family: \'Cinzel\', serif; font-weight: 800; font-size: 1.02rem; border: 2px solid rgba(255,255,255,0.82); flex-shrink: 0;">' + esc((u.nombre || 'J').charAt(0).toUpperCase()) + '</div>';
 
                     let subInfo = '';
@@ -33197,7 +33210,7 @@ window.renderizarFeedAmigosMinimalV601 = async function(contenedorArg, forzarFet
                     else subInfo = u.claseTitulo;
 
                     const bgImgHtml = bInf.url
-                        ? '<img class="img-banner-activo-v773" src="' + esc(bInf.url) + '" loading="lazy" decoding="async" style="position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); object-fit: cover; object-position: center; pointer-events: none; z-index: 0; display: block;">'
+                        ? '<img class="img-banner-activo-v773" src="' + esc(bInf.url) + '" loading="eager" decoding="sync" fetchpriority="high" style="position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); object-fit: cover; object-position: center; pointer-events: none; z-index: 0; display: block;">'
                         : '';
 
                     return '<div class="card-activo-banner-v761" data-uid-activo-v773="' + esc(u.uid) + '" style="background: ' + bInf.gradiente + ' !important;" onclick="window.abrirPerfilPublicoDeUsuarioV19(\'' + escJs(u.uid) + '\', \'' + escJs(u.nombre) + '\')">' +
@@ -48043,29 +48056,6 @@ window.evaluarLogrosDeUsuarioVisitadoV645 = function(cache) {
     const temArr = (cache && Array.isArray(cache.temas)) ? cache.temas : [];
     const uidU = String(u.uid || '').trim();
     const statsFollow = window.obtenerEstadisticasFollowUsuarioV19(uidU);
-    const numSegsCard = Number(statsFollow && statsFollow.numSegs) || 0;
-    const datosExtraCard = esMiPerfil
-        ? ((window.catalogoGlobalUsuarios && window.catalogoGlobalUsuarios[uidU]) || {})
-        : (((window._datosCachePerfilPublicoV19 && window._datosCachePerfilPublicoV19.usuario) || (window.catalogoGlobalUsuarios && window.catalogoGlobalUsuarios[uidU])) || {});
-    const numPartidas = (function() {
-        const setIds = new Set();
-        Object.values(window._diariosGlobalMapV900 || {}).forEach(function(d) {
-            if (!d || d.borrado || !Array.isArray(d.entradas) || d.entradas.length === 0) return;
-            const autorD = String(d.autorUid || '').trim();
-            if (autorD === uidU || (esMiPerfil && autorD === 'yo')) {
-                setIds.add(String(d.idJuego || d.id));
-            }
-        });
-        if (setIds.size === 0 && datosExtraCard && datosExtraCard.diariosUsuarioV900 && typeof datosExtraCard.diariosUsuarioV900 === 'object') {
-            Object.keys(datosExtraCard.diariosUsuarioV900).forEach(function(kD) {
-                const rawD = datosExtraCard.diariosUsuarioV900[kD];
-                if (rawD && !rawD.borrado && Array.isArray(rawD.entradas) && rawD.entradas.length > 0) {
-                    setIds.add(String(rawD.idJuego || kD));
-                }
-            });
-        }
-        return setIds.size;
-    })();
 
     const favsSet = new Set((Array.isArray(u.favoritos) ? u.favoritos : []).filter(Boolean).map(String));
     Object.keys(u.rankingFavoritosMapV461 || {}).forEach(function(k) { favsSet.add(String(k)); });
@@ -49978,6 +49968,29 @@ window.mostrarTarjetaJugadorModeloImagen2V21 = async function(esMiPerfil, uidUsu
     }
 
     const statsFollow = window.obtenerEstadisticasFollowUsuarioV19(uidU);
+    const numSegsCard = Number(statsFollow && statsFollow.numSegs) || 0;
+    const datosExtraCard = esMiPerfil
+        ? ((window.catalogoGlobalUsuarios && window.catalogoGlobalUsuarios[uidU]) || {})
+        : (((window._datosCachePerfilPublicoV19 && window._datosCachePerfilPublicoV19.usuario) || (window.catalogoGlobalUsuarios && window.catalogoGlobalUsuarios[uidU])) || {});
+    const numPartidas = (function() {
+        const setIds = new Set();
+        Object.values(window._diariosGlobalMapV900 || {}).forEach(function(d) {
+            if (!d || d.borrado || !Array.isArray(d.entradas) || d.entradas.length === 0) return;
+            const autorD = String(d.autorUid || '').trim();
+            if (autorD === uidU || (esMiPerfil && autorD === 'yo')) {
+                setIds.add(String(d.idJuego || d.id));
+            }
+        });
+        if (setIds.size === 0 && datosExtraCard && datosExtraCard.diariosUsuarioV900 && typeof datosExtraCard.diariosUsuarioV900 === 'object') {
+            Object.keys(datosExtraCard.diariosUsuarioV900).forEach(function(kD) {
+                const rawD = datosExtraCard.diariosUsuarioV900[kD];
+                if (rawD && !rawD.borrado && Array.isArray(rawD.entradas) && rawD.entradas.length > 0) {
+                    setIds.add(String(rawD.idJuego || kD));
+                }
+            });
+        }
+        return setIds.size;
+    })();
     const bannerLimpio = window.normalizarUrlImagenUniversalV54 ? window.normalizarUrlImagenUniversalV54(banner) : banner;
 
     // Cajas difuminadas sin bordes para que el texto se lea siempre bien
