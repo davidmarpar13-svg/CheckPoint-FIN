@@ -51536,18 +51536,36 @@ window.recuperarMultimediaDesdeIgdbV65 = function(idStr, nombreJuego) {
                 const hFondo = window.extraerIdHashIgdbLimpioV64 ? window.extraerIdHashIgdbLimpioV64(match.fondo) : '';
                 if (hFondo) enCol.fondo = hFondo;
             }
-            // Persistir silenciosamente en Firestore para que la próxima apertura sea instantánea
+            // Persistir silenciosamente en Firestore con arrays/objetos nativos del realm actual
             const yo = window.obtenerDatosMiUsuarioActual ? window.obtenerDatosMiUsuarioActual() : null;
             if (yo && yo.uid && yo.uid !== 'anon' && typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
-                const patchCol = {};
-                if (nombresPlatsNuevos.length > 0) patchCol.plataformas = nombresPlatsNuevos;
-                if (Array.isArray(match.screenshots) && match.screenshots.length > 0) {
-                    patchCol.screenshots = match.screenshots.map(function(s) { return (s && s.image_id) || s; }).filter(Boolean);
-                }
-                if (enCol.fondo) patchCol.fondo = enCol.fondo;
-                if (Object.keys(patchCol).length > 0) {
-                    setDoc(doc(db, 'users', String(yo.uid), 'coleccion', String(idReal)), patchCol, { merge: true }).catch(function() {});
-                }
+                try {
+                    const patchCol = {};
+                    if (nombresPlatsNuevos.length > 0) {
+                        const arrPlats = [];
+                        for (let pi = 0; pi < nombresPlatsNuevos.length; pi++) {
+                            const ps = String(nombresPlatsNuevos[pi] || '').trim();
+                            if (ps) arrPlats.push(ps);
+                        }
+                        if (arrPlats.length > 0) patchCol.plataformas = arrPlats;
+                    }
+                    if (Array.isArray(match.screenshots) && match.screenshots.length > 0) {
+                        const arrSc = [];
+                        for (let si = 0; si < match.screenshots.length; si++) {
+                            const scIt = match.screenshots[si];
+                            const scId = String((scIt && typeof scIt === 'object' ? scIt.image_id : scIt) || '').trim();
+                            if (scId) arrSc.push(scId);
+                        }
+                        if (arrSc.length > 0) patchCol.screenshots = arrSc;
+                    }
+                    if (enCol.fondo && typeof enCol.fondo === 'string') {
+                        patchCol.fondo = String(enCol.fondo);
+                    }
+                    if (Object.keys(patchCol).length > 0) {
+                        const payloadLimpio = JSON.parse(JSON.stringify(patchCol));
+                        setDoc(doc(db, 'users', String(yo.uid), 'coleccion', String(idReal)), payloadLimpio, { merge: true }).catch(function() {});
+                    }
+                } catch (ePatchCol) {}
             }
         }
 
@@ -69876,6 +69894,24 @@ window.normalizarBuscadorJuegosMultiplataformaV976 = function() {
                 }
             }
         });
+
+        // 3. Ordenar tarjetas del buscador por lanzamiento: más recientes arriba -> más antiguos abajo
+        const gridCont = searchResults.firstElementChild;
+        if (gridCont && gridCont.children.length > 1) {
+            const tarjetasVivas = Array.from(gridCont.children);
+            const obtenerScoreFechaCard = function(el) {
+                const oc = el.getAttribute('onclick') || '';
+                const mId = oc.match(/['"]?(\d{2,})['"]?/);
+                const idC = String((mId && mId[1]) || el.getAttribute('data-id') || el.getAttribute('data-game-id') || '').trim();
+                const obj = idC && window.juegosCargados && (window.juegosCargados[idC] || window.juegosCargados[Number(idC)]);
+                const ts = Number((obj && obj.first_release_date) || 0);
+                if (ts > 0) return ts;
+                return Number((obj && obj.hypes) || 0) >= 2 ? 999999999999 : 0;
+            };
+            tarjetasVivas
+                .sort(function(a, b) { return obtenerScoreFechaCard(b) - obtenerScoreFechaCard(a); })
+                .forEach(function(el) { gridCont.appendChild(el); });
+        }
     } finally {
         window._procesandoBusqMultiplatV976 = false;
     }
@@ -118661,7 +118697,21 @@ var unsubChollosTiempoRealV874 = null;
 (function conectarSagaInteligentePorIdV978() {
     if (window._sagaInteligenteConectadaV978) return;
     window._sagaInteligenteConectadaV978 = true;
-
+if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
+        const stMarg = document.createElement('style');
+        stMarg.id = 'cpFixMargenDescRelacionadosV979';
+        stMarg.textContent =
+            'html body #gameDetailScreen #gdDescription,' +
+            'html body #gameDetailScreen #tab-ficha .game-description {' +
+                'margin-bottom: 24px !important;' +
+                'padding-bottom: 6px !important;' +
+            '}' +
+            'html body #gameDetailScreen #seccionJuegosRelacionadosFichaV106 {' +
+                'margin-top: 16px !important;' +
+                'padding-top: 18px !important;' +
+            '}';
+        document.head.appendChild(stMarg);
+    }
     const inicializar = function() {
         const Saga = window.SagaApp = window.SagaApp || {};
         Saga.registroJuegosIGDB = Saga.registroJuegosIGDB || {};
@@ -118779,7 +118829,7 @@ var unsubChollosTiempoRealV874 = null;
             cont.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
             cont.style.gap = '14px 10px';
             cont.style.alignContent = 'start';
-
+            cont.style.alignItems = 'start';
             cont.innerHTML = lista.map(function(g) {
                 const idS = String(g.id || '').trim();
                 const idSafe = idS.replace(/'/g, "\\'");
@@ -118792,7 +118842,7 @@ var unsubChollosTiempoRealV874 = null;
                 const tsEst = Number(g.first_release_date || 0);
                 const msEst = tsEst > 0 ? (tsEst < 10000000000 ? tsEst * 1000 : tsEst) : 0;
                 const etq = String(g.etiquetaSaga || '').trim();
-                const esFuturo = Boolean(etq !== 'Cancelado' && (msEst === 0 || msEst > Date.now()));
+                const esFuturo = Boolean(g.esProximamente === true || (etq !== 'Cancelado' && msEst > Date.now()));
                 const anio = esFuturo ? (anioNum ? ('Próximamente · ' + anioNum) : 'Próximamente') : anioNum;
                 const mostrarPill = (!esPpal && etq) || (esPpal && etq === 'Remake');
                 const esActual = (idS && idS === String(Saga._idJuegoOrigenV978 || ''));
@@ -118802,9 +118852,9 @@ var unsubChollosTiempoRealV874 = null;
                     ? 'box-shadow: 0 0 0 2px #f472b6;'
                     : 'box-shadow: 0 4px 12px rgba(15,23,42,0.12);';
 
-                return '<div data-saga-game-id="' + idS + '" onclick="window.SagaApp.abrirJuegoDesdeTarjetaV978(\'' + idSafe + '\')" style="display: flex; flex-direction: column; cursor: pointer; min-width: 0; font-family: \'Outfit\', sans-serif;">' +
+                return '<div data-saga-game-id="' + idS + '" onclick="window.SagaApp.abrirJuegoDesdeTarjetaV978(\'' + idSafe + '\')" style="display: flex; flex-direction: column; cursor: pointer; min-width: 0; contain: layout paint; font-family: \'Outfit\', sans-serif;">' +
                     '<div style="position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 12px; overflow: hidden; background: #0f172a; ' + bordeCard + '">' +
-                        (urlCov ? '<img src="' + urlCov + '" alt="' + tit.replace(/"/g, '&quot;') + '" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;">' : '') +
+                        (urlCov ? '<img src="' + urlCov + '" alt="' + tit.replace(/"/g, '&quot;') + '" decoding="async" style="width: 100%; height: 100%; object-fit: cover; display: block;">' : '') +
                         (enCol ? '<span class="material-symbols-rounded" style="position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: rgba(16,185,129,0.92); color: #ffffff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center;">check</span>' : '') +
                         (esActual ? '<span style="position: absolute; bottom: 6px; left: 6px; padding: 2px 6px; border-radius: 999px; background: rgba(244,114,182,0.92); color: #ffffff; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;">ACTUAL</span>' : '') +
                     '</div>' +
@@ -118877,7 +118927,7 @@ var unsubChollosTiempoRealV874 = null;
                 cont.innerHTML =
                     '<div style="grid-column: 1 / -1; width: 100%; min-height: 46vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; gap: 12px; color: #94a3b8; font-family: \'Outfit\', sans-serif; font-size: 0.82rem; box-sizing: border-box;">' +
                         '<div style="width: 28px; height: 28px; border: 2.5px solid rgba(244,114,182,0.22); border-top-color: #f472b6; border-radius: 50%; animation: giroSpinnerColeccionV485 0.75s linear infinite;"></div>' +
-                        '<span>Analizando entregas oficiales en IGDB...</span>' +
+                        '<span>Buscando juegos principales...</span>' +
                     '</div>';
             }
 
