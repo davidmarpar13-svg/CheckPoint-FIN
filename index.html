@@ -21148,7 +21148,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </button>
         <button type="button" id="btnTabSagaTodo" class="saga-tab-btn" onclick="window.SagaApp.cambiarPestana('todo')">
             <span class="material-symbols-rounded" style="font-size: 16px;">layers</span>
-            <span>Todo lo asociado</span>
+            <span>Otro contenido</span>
             <span id="badgeCountTodo" style="font-size: 0.7rem; padding: 1px 6px; border-radius: 10px; background: rgba(0,0,0,0.07);">0</span>
         </button>
     </div>
@@ -36235,8 +36235,75 @@ window.aplicarDisenoBuscadorLupa = function() {
             window.cerrarModoBusquedaEnExplorarV640();
         };
     }
-    if (hintVolver.parentElement !== contRes) {
-        contRes.appendChild(hintVolver);
+    const stHintPrev = document.getElementById('cpFixHintVolverExplorarV975');
+    if (stHintPrev) stHintPrev.remove();
+    const stHint = document.createElement('style');
+    stHint.id = 'cpFixHintVolverExplorarV975';
+    stHint.textContent =
+        'html body #cpHintVolverExplorarV640 {' +
+            'display: none !important;' +
+            'flex-direction: row !important;' +
+            'position: fixed !important;' +
+            'left: 50% !important;' +
+            'bottom: 84px !important;' +
+            'top: auto !important;' +
+            'right: auto !important;' +
+            'transform: translateX(-50%) !important;' +
+            'z-index: 2147483635 !important;' +
+            'opacity: 1 !important;' +
+            'visibility: visible !important;' +
+            'animation: none !important;' +
+            'margin: 0 !important;' +
+            'padding: 5px 12px !important;' +
+            'border-radius: 999px !important;' +
+            'background: rgba(250, 248, 245, 0.78) !important;' +
+            'backdrop-filter: blur(12px) saturate(140%) !important;' +
+            '-webkit-backdrop-filter: blur(12px) saturate(140%) !important;' +
+            'border: 1px solid rgba(44, 40, 38, 0.07) !important;' +
+            'box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07) !important;' +
+            'color: rgba(44, 40, 38, 0.62) !important;' +
+            'font-family: "Outfit", sans-serif !important;' +
+            'font-size: 0.66rem !important;' +
+            'font-weight: 500 !important;' +
+            'letter-spacing: 0.2px !important;' +
+            'line-height: 1 !important;' +
+            'align-items: center !important;' +
+            'justify-content: center !important;' +
+            'gap: 5px !important;' +
+            'cursor: pointer !important;' +
+            'white-space: nowrap !important;' +
+            'pointer-events: auto !important;' +
+        '}' +
+        'html body #cpHintVolverExplorarV640 svg {' +
+            'width: 11px !important;' +
+            'height: 11px !important;' +
+            'opacity: 0.72 !important;' +
+            'flex-shrink: 0 !important;' +
+        '}' +
+        'html.cp-dark-mode body #cpHintVolverExplorarV640 {' +
+            'background: rgba(28, 30, 39, 0.74) !important;' +
+            'border-color: rgba(255, 255, 255, 0.09) !important;' +
+            'color: rgba(244, 244, 246, 0.64) !important;' +
+            'box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30) !important;' +
+        '}' +
+        'html body:has(#explorePanel:not(.hidden).modo-busqueda-activo-v640) #cpHintVolverExplorarV640 {' +
+            'display: inline-flex !important;' +
+        '}' +
+        'html body.juego-abierto-sin-nav-v286 #cpHintVolverExplorarV640,' +
+        'html body:has(#gameDetailScreen:not(.hidden)) #cpHintVolverExplorarV640,' +
+        'html body:has(#modalPerfilPublicoUsuarioV19:not(.hidden)[style*="display: flex"]) #cpHintVolverExplorarV640,' +
+        'html body:has(#modalPerfilPublicoUnificadoV131:not(.hidden)[style*="display: flex"]) #cpHintVolverExplorarV640,' +
+        'html body:has(#modalVistaListaCheckpointV5:not(.hidden)[style*="display: flex"]) #cpHintVolverExplorarV640,' +
+        'html body:has(#vistaDetalleTemaCompletaV412:not(.hidden)[style*="display: flex"]) #cpHintVolverExplorarV640,' +
+        'html body:has(#modalDetalleResenaGrandeV13:not(.hidden)[style*="display: flex"]) #cpHintVolverExplorarV640 {' +
+            'display: none !important;' +
+        '}' +
+        'html body #explorePanel.modo-busqueda-activo-v640 #contenedorResultadosBuscadorHibridoV640 {' +
+            'padding-bottom: 130px !important;' +
+        '}';
+    document.head.appendChild(stHint);
+    if (hintVolver.parentElement !== document.body) {
+        document.body.appendChild(hintVolver);
     }
 
     window.conectarCajaBusquedaAnimadaV268(cajaInput, inputEl);
@@ -36416,7 +36483,7 @@ window.registrarItemEnUltimasBusquedasV641 = function(tipoTab, datos) {
     const lista = window.obtenerUltimasBusquedasV641(tipo).filter(function(item) {
         if (!item) return false;
         if (idS && String(item.id || '') === idS) return false;
-        if (nomS && String(item.nombre || '').trim().toLowerCase() === nomS.toLowerCase()) return false;
+        if (!idS && nomS && String(item.nombre || '').trim().toLowerCase() === nomS.toLowerCase()) return false;
         return true;
     });
 
@@ -45168,8 +45235,8 @@ window.extraerDatosResenaDeItem = function(item, idJuegoFallback, uidAutor) {
         notaNum = 7;
     }
 
-    const rawFecha = item.fechaResena || item.actualizado || item.fecha || item.timestamp || item.createdAt;
-    const fechaItem = (!rawFecha || isNaN(Number(rawFecha))) ? Date.now() : Number(rawFecha);
+    const rawFecha = item.fecha_reseña || item.fechaResena || item.fecha || item.timestamp || item.createdAt;
+    const fechaItem = (!rawFecha || isNaN(Number(rawFecha))) ? 0 : Number(rawFecha);
     const infoJ = window.obtenerPortadaYNombreJuegoV10(idJ, item.juegoNombre || item.nombre || item.name || '');
 
     return {
@@ -46472,7 +46539,7 @@ window.renderizarResenasGlobalesEnFichaJuegoV9 = function(forzar) {
             agregarSiValida(uidA, window.catalogoGlobalResenas[idJ][uidA], idJ);
         });
     }
-    if (titNorm) {
+    if (!idStr && titNorm) {
         Object.keys(window.catalogoGlobalResenas || {}).forEach(function(keyJuego) {
             const grupo = window.catalogoGlobalResenas[keyJuego] || {};
             Object.keys(grupo).forEach(function(uidA) {
@@ -51180,7 +51247,7 @@ window.obtenerUrlPortadaVerticalOficialJuegoV65 = function(idJuego, tituloJuego)
         if (window.SagaApp && window.SagaApp.registroJuegosIGDB) candidatos.push(window.SagaApp.registroJuegosIGDB[idStr]);
         if (window.miColeccionActiva) candidatos.push(window.miColeccionActiva[idStr], window.miColeccionActiva[Number(idStr)]);
     }
-    if (titNorm) {
+    if (!idStr && titNorm) {
         [window.juegosCargados || {}, window._bovedaJuegosIgdbV40 || {}, window.miColeccionActiva || {}, (window.SagaApp && window.SagaApp.registroJuegosIGDB) || {}].forEach(function(mapa) {
             if (!mapa || typeof mapa !== 'object') return;
             Object.values(mapa).forEach(function(g) {
@@ -51445,17 +51512,73 @@ window.recuperarMultimediaDesdeIgdbV65 = function(idStr, nombreJuego) {
         match._metaMediaVerificadaV788 = true;
         window._cacheMultimediaIgdbPorJuegoV64[idReal] = match;
         window.juegosCargados = window.juegosCargados || {};
-        window.juegosCargados[idReal] = Object.assign({}, window.juegosCargados[idReal] || {}, match);
+        const prevCarg = window.juegosCargados[idReal] || {};
+        window.juegosCargados[idReal] = Object.assign({}, prevCarg, match, {
+            artworks: Array.isArray(match.artworks) && match.artworks.length > 0 ? match.artworks : (prevCarg.artworks || []),
+            screenshots: Array.isArray(match.screenshots) && match.screenshots.length > 0 ? match.screenshots : (prevCarg.screenshots || []),
+            platforms: Array.isArray(match.platforms) && match.platforms.length > 0 ? match.platforms : (prevCarg.platforms || [])
+        });
+
+        // Sincronizar también en miColeccionActiva (plataformas unificadas, todas las capturas y artworks limpios)
+        const enCol = window.miColeccionActiva && (window.miColeccionActiva[idReal] || window.miColeccionActiva[Number(idReal)]);
+        const nombresPlatsNuevos = Array.isArray(match.platforms)
+            ? match.platforms.map(function(p) { return (p && typeof p === 'object') ? (p.name || p.abbreviation || '') : String(p || ''); }).filter(Boolean)
+            : [];
+
+        if (enCol && typeof enCol === 'object') {
+            if (Array.isArray(match.artworks) && match.artworks.length > 0) enCol.artworks = match.artworks;
+            if (Array.isArray(match.screenshots) && match.screenshots.length > 0) enCol.screenshots = match.screenshots;
+            if (Array.isArray(match.platforms) && match.platforms.length > 0) {
+                enCol.platforms = match.platforms;
+                enCol.plataformas = nombresPlatsNuevos;
+            }
+            if (match.fondo) {
+                const hFondo = window.extraerIdHashIgdbLimpioV64 ? window.extraerIdHashIgdbLimpioV64(match.fondo) : '';
+                if (hFondo) enCol.fondo = hFondo;
+            }
+            // Persistir silenciosamente en Firestore para que la próxima apertura sea instantánea
+            const yo = window.obtenerDatosMiUsuarioActual ? window.obtenerDatosMiUsuarioActual() : null;
+            if (yo && yo.uid && yo.uid !== 'anon' && typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
+                const patchCol = {};
+                if (nombresPlatsNuevos.length > 0) patchCol.plataformas = nombresPlatsNuevos;
+                if (Array.isArray(match.screenshots) && match.screenshots.length > 0) {
+                    patchCol.screenshots = match.screenshots.map(function(s) { return (s && s.image_id) || s; }).filter(Boolean);
+                }
+                if (enCol.fondo) patchCol.fondo = enCol.fondo;
+                if (Object.keys(patchCol).length > 0) {
+                    setDoc(doc(db, 'users', String(yo.uid), 'coleccion', String(idReal)), patchCol, { merge: true }).catch(function() {});
+                }
+            }
+        }
 
         if (typeof window.aplicarFondoVerificadoEnTodaLaWebV788 === 'function') {
             window.aplicarFondoVerificadoEnTodaLaWebV788(idReal, match);
         }
 
-        const galleryContainer = document.getElementById('gdMultimediaGallery');
         const actualDOM = window.identificarJuegoRealmenteAbiertoEnDOMV68();
-        if (galleryContainer && String(actualDOM.id) === String(idReal)) {
-            galleryContainer.dataset.firmaMultiV65 = '';
-            window.renderizarGaleriaMultimediaCompletaV64(idReal, actualDOM.titulo);
+        if (String(actualDOM.id) === String(idReal)) {
+            // Refrescar al instante las etiquetas de PLATAFORMAS en la Ficha Técnica
+            if (nombresPlatsNuevos.length > 0) {
+                const gds = document.getElementById('gameDetailScreen');
+                const nodoPlat = (gds && typeof window.localizarNodoValorDebajoDeEtiquetaFichaV110 === 'function')
+                    ? window.localizarNodoValorDebajoDeEtiquetaFichaV110(gds, /^PLATAFORMAS$/i)
+                    : null;
+                if (nodoPlat) {
+                    const textoPlats = nombresPlatsNuevos.join(', ');
+                    nodoPlat.removeAttribute('data-valor-original-v107');
+                    nodoPlat.removeAttribute('data-pildoras-aplicadas-v107');
+                    nodoPlat.textContent = textoPlats;
+                    if (typeof window.repararYConvertirFichaTecnicaEnVivoV122 === 'function') {
+                        window.repararYConvertirFichaTecnicaEnVivoV122();
+                    }
+                }
+            }
+
+            const galleryContainer = document.getElementById('gdMultimediaGallery');
+            if (galleryContainer) {
+                galleryContainer.dataset.firmaMultiV65 = '';
+                window.renderizarGaleriaMultimediaCompletaV64(idReal, actualDOM.titulo);
+            }
         }
     };
 
@@ -51499,7 +51622,8 @@ window.renderizarGaleriaMultimediaCompletaV64 = function(idJuego, tituloJuego) {
     if (!galleryContainer) return;
 
     const info = window.recolectarImagenesMultimediaDeJuegoV64(idJuego, tituloJuego);
-    if (info.screenshots.length === 0 || info.artworks.length === 0) {
+    const yaHidratadoSesion = Boolean(info.id && window._cacheMultimediaIgdbPorJuegoV64 && window._cacheMultimediaIgdbPorJuegoV64[info.id]);
+    if (!yaHidratadoSesion || info.screenshots.length === 0 || info.artworks.length === 0) {
         window.recuperarMultimediaDesdeIgdbV65(info.id, info.nombre);
     }
 
@@ -51874,11 +51998,11 @@ window.seleccionarMejorScreenshotResolucionV788 = function(screenshotsArr, cover
 };
 
 window._cacheFondosLimpiosV846 = (function() {
-    ['checkpoint_fondos_oficiales_v789', 'checkpoint_fondos_limpios_v843', 'checkpoint_fondos_limpios_v844', 'checkpoint_fondos_limpios_v845'].forEach(function(k) {
+    ['checkpoint_fondos_oficiales_v789', 'checkpoint_fondos_limpios_v843', 'checkpoint_fondos_limpios_v844', 'checkpoint_fondos_limpios_v845', 'checkpoint_fondos_limpios_v846'].forEach(function(k) {
         try { localStorage.removeItem(k); } catch (e) {}
     });
     try {
-        const raw = localStorage.getItem('checkpoint_fondos_limpios_v846');
+        const raw = localStorage.getItem('checkpoint_fondos_limpios_v847');
         return raw ? (JSON.parse(raw) || {}) : {};
     } catch (e) { return {}; }
 })();
@@ -52147,7 +52271,7 @@ window.resolverFondoOficialJuegoGlobalV788 = function(idJuegoRaw, jInput, opcion
 
     if (elegido && idS && elegido.verificado && !necesitaHidratar) {
         window._cacheFondosLimpiosV846[idS] = { hash: elegido.hash, tipo: elegido.tipo };
-        try { localStorage.setItem('checkpoint_fondos_limpios_v846', JSON.stringify(window._cacheFondosLimpiosV846)); } catch (e) {}
+        try { localStorage.setItem('checkpoint_fondos_limpios_v847', JSON.stringify(window._cacheFondosLimpiosV846)); } catch (e) {}
     }
 
     const hashFinal = (elegido && elegido.hash) || coverHash || '';
@@ -69456,6 +69580,9 @@ window.renderizarResultadosSeccionBuscadorLupaV124 = function(forzar) {
     }
 
     if (tabActiva === 'games') {
+        if (typeof window.normalizarBuscadorJuegosMultiplataformaV976 === 'function') {
+            window.normalizarBuscadorJuegosMultiplataformaV976();
+        }
         if (typeof window.decorarTarjetasJuegosConNotaCompactaV121 === 'function') {
             window.decorarTarjetasJuegosConNotaCompactaV121();
         }
@@ -69547,7 +69674,232 @@ window.renderizarResultadosSeccionBuscadorLupaV124 = function(forzar) {
         }
     }
 };
+window.esJuegoBasuraOFanIgdbV977 = function(jObj, tituloCard, badgePlatTxt, idJ) {
+    const idS = String(idJ || (jObj && jObj.id) || '').trim();
+    // No ocultar nunca un juego que el usuario ya tenga en su colección
+    const enCol = idS && window.miColeccionActiva && (window.miColeccionActiva[idS] || window.miColeccionActiva[Number(idS)]);
+    if (enCol && enCol.poseido !== false && enCol.enWishlist !== true) return false;
 
+    const tit = String((jObj && (jObj.nombre || jObj.name || jObj.titulo)) || tituloCard || '').trim();
+    const resumen = String((jObj && (jObj.summary || jObj.storyline || jObj.sinopsis || jObj.descripcion)) || '').trim();
+    const platTxt = String(badgePlatTxt || '').trim();
+
+    // 1. Etiquetas oficiales de IGDB (category / game_type):
+    // 1=DLC/Add-on, 2=Expansión, 3=Bundle, 5=Mod, 6=Episodio, 7=Temporada, 12=Fork, 13=Pack, 14=Update
+    if (jObj && typeof jObj === 'object') {
+        const extraerTipo = function(v) {
+            if (v === null || v === undefined) return { num: -1, txt: '' };
+            if (typeof v === 'object') {
+                return {
+                    num: (v.id !== undefined && !isNaN(Number(v.id))) ? Number(v.id) : -1,
+                    txt: String(v.type || v.name || '').trim().toLowerCase()
+                };
+            }
+            const n = Number(v);
+            return { num: (!isNaN(n) && String(v).trim() !== '') ? n : -1, txt: String(v).trim().toLowerCase() };
+        };
+
+        const tiposBloqueadosNum = new Set([1, 2, 3, 5, 6, 7, 12, 13, 14]);
+        const rxTipoBloqueadoTxt = /^(dlc|dlc_addon|addon|add-on|expansion|bundle|mod|episode|season|fork|pack|update)$/i;
+
+        const tCat = extraerTipo(jObj.category);
+        const tGame = extraerTipo(jObj.game_type);
+        if (tiposBloqueadosNum.has(tCat.num) || tiposBloqueadosNum.has(tGame.num)) return true;
+        if (rxTipoBloqueadoTxt.test(tCat.txt) || rxTipoBloqueadoTxt.test(tGame.txt)) return true;
+
+        // Ediciones alternativas/coleccionista (First Edition, Deluxe, Bonus Disc...) que cuelgan de otro juego base
+        if (jObj.version_parent) return true;
+
+        // Si tiene parent_game y NO es juego principal (0), remake (8), remaster (9) ni versión expandida (10)
+        if (jObj.parent_game) {
+            const tipoEfectivo = tGame.num !== -1 ? tGame.num : tCat.num;
+            if (tipoEfectivo !== 0 && tipoEfectivo !== 8 && tipoEfectivo !== 9 && tipoEfectivo !== 10) {
+                return true;
+            }
+        }
+
+        // Keywords / tags / temas de IGDB
+        const tagsRaw = []
+            .concat(Array.isArray(jObj.keywords) ? jObj.keywords : [])
+            .concat(Array.isArray(jObj.tags) ? jObj.tags : [])
+            .concat(Array.isArray(jObj.themes) ? jObj.themes : [])
+            .map(function(x) { return (x && typeof x === 'object') ? (x.name || x.slug || '') : String(x || ''); })
+            .join(' ');
+        if (/\b(rom[\s-]?hack|romhack|fan[\s-]?game|fangame|fan[\s-]?made|fan[\s-]?remake|homebrew|unofficial|decompilation|randomizer|demake|tech[\s-]?demo|parody|dlc|add-?on|soundtrack)\b/i.test(tagsRaw)) {
+            return true;
+        }
+    }
+
+    // 2. Filtros por título (versiones de fans, Unreal Engine, ROM hacks, mods, decompilaciones, DLCs, ediciones)
+    if (/\b(unreal\s*engine|ue\s*[45]|unity\s*remake|blender\s*remake)\b/i.test(tit)) return true;
+    if (/\b(rom[\s-]?hack|romhack|randomizer|demake|homebrew|fan[\s-]?game|fangame|fan[\s-]?made|fan[\s-]?remake|unofficial|decompilation|source\s+port|ship\s+of\s+harkinian|2\s*ship\s*2\s*harkinian)\b/i.test(tit)) return true;
+    if (/\b(dlc|season\s+pass|add-?on|skin\s+pack|costume\s+pack|expansion\s+pack|starter\s+pack|booster\s+pack|content\s+pack|weapon\s+pack|character\s+pack|soundtrack|original\s+soundtrack|\bost\b|artbook|bonus\s+disc|first\s+edition|collector'?s?\s+edition|limited\s+edition|deluxe\s+edition|steelbook|day\s+one\s+edition|launch\s+edition|tech\s+demo|playable\s+teaser|playtest)\b/i.test(tit)) return true;
+    if (/\b(zelda\s+ii:\s*ocarina|ocarina\s+of\s+time\s+2d|sealed\s+palace|missing\s+link|time\s+lost|ultimate\s+trial|new\s+master\s+quest)\b/i.test(tit)) return true;
+
+    // ROM hacks "Redux" en consolas retro (sin tocar remasters oficiales como Metro 2033 Redux)
+    if (/\bredux\b/i.test(tit)) {
+        const platsStr = (platTxt + ' ' + (jObj && Array.isArray(jObj.platforms) ? jObj.platforms.map(function(p) { return (p && p.name) || p || ''; }).join(' ') : '')).toLowerCase();
+        if (/\b(n64|nintendo\s*64|nes|snes|super\s*nintendo|game\s*boy|gba|gbc|nds|sega\s*genesis|mega\s*drive)\b/i.test(platsStr)) {
+            return true;
+        }
+    }
+
+    // 3. Filtros por descripción / sinopsis de IGDB (inglés y español)
+    if (resumen) {
+        if (/\b(rom[\s-]?hack|romhack|fan[\s-]?game|fangame|fan[\s-]?made|fan[\s-]?remake|fan[\s-]?project|fan[\s-]?creation|homebrew|unofficial|decompilation|open[\s-]?source\s+port|source\s+port|pc\s+port\s+of|mod\s+(?:for|of)|hack\s+of|modification\s+of|total\s+conversion|randomizer|unreal\s+engine|demake|parody|tech\s+demo|requires\s+the\s+base\s+game|downloadable\s+content|expansion\s+pack|season\s+pass|add-?on|dlc\s+pack|hecho\s+por\s+fans|versi[óo]n\s+fan|proyecto\s+fan|remake\s+fan|no\s+oficial|contenido\s+descargable|requiere\s+el\s+juego\s+base|modificaci[óo]n\s+de|hack\s+de)\b/i.test(resumen)) {
+            return true;
+        }
+    }
+
+    return false;
+};
+
+window.normalizarBuscadorJuegosMultiplataformaV976 = function() {
+    if (window._procesandoBusqMultiplatV976) return;
+    const explorePanel = document.getElementById('explorePanel');
+    const searchResults = document.getElementById('searchResults');
+    if (!searchResults || !explorePanel || !explorePanel.classList.contains('modo-busqueda-activo-v640')) return;
+    if (typeof window.obtenerPestanaActivaBuscadorLupaV124 === 'function' && window.obtenerPestanaActivaBuscadorLupaV124() !== 'games') return;
+    if (searchResults.querySelector('.lista-ultimas-busquedas-v641, [data-vacio-lupa-rosa]')) return;
+
+    const cards = Array.from(searchResults.querySelectorAll('[onclick*="openGameDetail"], [onclick*="abrirJuego"], [data-id], [data-game-id], .grid-card')).filter(function(el) {
+        if (!el || !el.querySelector || !el.querySelector('img')) return false;
+        const p = el.parentElement;
+        return !(p && p.closest('[onclick*="openGameDetail"], [onclick*="abrirJuego"], [data-id], [data-game-id], .grid-card'));
+    });
+    if (cards.length === 0) return;
+
+    window._procesandoBusqMultiplatV976 = true;
+    try {
+        const extraerPlatsObjeto = function(jObj) {
+            const lista = [];
+            const setNorm = new Set();
+            if (!jObj || typeof jObj !== 'object') return lista;
+            const agregar = function(v) {
+                const s = String(v || '').trim();
+                if (!s || /^(no\s+especificado|desconocido|unknown|n\/a|-|multiplataforma)$/i.test(s)) return;
+                const k = s.toLowerCase();
+                if (!setNorm.has(k)) {
+                    setNorm.add(k);
+                    lista.push(s);
+                }
+            };
+            if (Array.isArray(jObj.platforms)) {
+                jObj.platforms.forEach(function(p) { agregar(p && typeof p === 'object' ? (p.abbreviation || p.name) : p); });
+            }
+            if (Array.isArray(jObj.plataformas)) {
+                jObj.plataformas.forEach(function(p) { agregar(p && typeof p === 'object' ? (p.abbreviation || p.name) : p); });
+            } else if (typeof jObj.plataformas === 'string') {
+                jObj.plataformas.split(',').forEach(agregar);
+            }
+            return lista;
+        };
+
+        const acortarNombrePlataforma = function(nom) {
+            const s = String(nom || '').trim();
+            if (/nintendo\s*switch\s*2/i.test(s)) return 'Switch 2';
+            if (/nintendo\s*switch/i.test(s)) return 'Switch';
+            if (/nintendo\s*64/i.test(s)) return 'N64';
+            if (/nintendo\s*3ds/i.test(s)) return '3DS';
+            if (/nintendo\s*gamecube/i.test(s)) return 'NGC';
+            if (/playstation\s*5/i.test(s)) return 'PS5';
+            if (/playstation\s*4/i.test(s)) return 'PS4';
+            if (/xbox\s*series/i.test(s)) return 'Xbox Series';
+            if (/pc\s*\(microsoft\s*windows\)/i.test(s)) return 'PC';
+            return s;
+        };
+
+        const localizarBadgePlataforma = function(card) {
+            const hojas = Array.from(card.querySelectorAll('span, div, p')).filter(function(n) {
+                if (n.children.length > 0) return false;
+                if (n.closest('.badge-nota-glass-v121, .badge-nota-juego-compacta-v121, .badge-nota-glass-sutil-v302')) return false;
+                if (n.classList.contains('material-symbols-rounded')) return false;
+                const tx = (n.textContent || '').trim();
+                if (!tx || /^\d+([.,]\d+)?$/.test(tx)) return false;
+                return true;
+            });
+            if (hojas.length < 2) return null;
+            const ultima = hojas[hojas.length - 1];
+            return (ultima.textContent || '').trim().length <= 28 ? ultima : null;
+        };
+
+        const idsVistos = new Set();
+
+        cards.forEach(function(card) {
+            const oc = card.getAttribute('onclick') || '';
+            const mId = oc.match(/['"]?(\d{2,})['"]?/);
+            const idJ = String((mId && mId[1]) || card.getAttribute('data-id') || card.getAttribute('data-game-id') || '').trim();
+
+            // Deduplicar ESTRICTAMENTE por ID (nunca por nombre)
+            if (idJ) {
+                if (idsVistos.has(idJ)) {
+                    if (card.parentNode) card.remove();
+                    return;
+                }
+                idsVistos.add(idJ);
+            }
+
+            const jObj = (idJ && (
+                (window.juegosCargados && (window.juegosCargados[idJ] || window.juegosCargados[Number(idJ)])) ||
+                (window._bovedaJuegosIgdbV40 && (window._bovedaJuegosIgdbV40[idJ] || window._bovedaJuegosIgdbV40[Number(idJ)])) ||
+                (window._bovedaJuegosIgdbV48 && (window._bovedaJuegosIgdbV48[idJ] || window._bovedaJuegosIgdbV48[Number(idJ)])) ||
+                (window.miColeccionActiva && (window.miColeccionActiva[idJ] || window.miColeccionActiva[Number(idJ)]))
+            )) || null;
+
+            const imgEl = card.querySelector('img');
+            const altImg = (imgEl && imgEl.alt && !/^(portada|cover|juego)$/i.test(imgEl.alt.trim())) ? imgEl.alt.trim() : '';
+            const titNodo = Array.from(card.querySelectorAll('h3, h4, .game-title, div, span, p')).find(function(n) {
+                return n.children.length === 0 && !n.closest('.badge-nota-glass-v121') && (n.textContent || '').trim().length > 1;
+            });
+            const titCard = String((jObj && (jObj.nombre || jObj.name || jObj.titulo)) || altImg || (titNodo && titNodo.textContent) || '').trim();
+            const badgePlat = localizarBadgePlataforma(card);
+            const txtBadge = badgePlat ? (badgePlat.textContent || '').trim() : '';
+
+            // 1. Eliminar juegos basura (fan-made, hacks, mods, DLCs, packs, Unreal Engine, ediciones)
+            if (window.esJuegoBasuraOFanIgdbV977(jObj, titCard, txtBadge, idJ)) {
+                if (card.parentNode) card.remove();
+                return;
+            }
+
+            // 2. Plataforma estrictamente según las plataformas PROPIAS de este ID
+            if (badgePlat && jObj) {
+                const platsPropias = extraerPlatsObjeto(jObj);
+                if (platsPropias.length > 1) {
+                    badgePlat.textContent = 'Multiplataforma';
+                    badgePlat.style.setProperty('max-width', '100%', 'important');
+                    badgePlat.style.setProperty('overflow', 'hidden', 'important');
+                    badgePlat.style.setProperty('text-overflow', 'ellipsis', 'important');
+                    badgePlat.style.setProperty('white-space', 'nowrap', 'important');
+                    badgePlat.style.setProperty('font-size', '0.62rem', 'important');
+                } else if (platsPropias.length === 1) {
+                    badgePlat.textContent = acortarNombrePlataforma(platsPropias[0]);
+                }
+            }
+        });
+    } finally {
+        window._procesandoBusqMultiplatV976 = false;
+    }
+};
+
+(function conectarObserverBuscadorMultiplataformaV976() {
+    if (window._obsBusqMultiplataformaV976 || typeof MutationObserver === 'undefined') return;
+    const conectar = function() {
+        const sr = document.getElementById('searchResults');
+        if (!sr || sr._obsMultiplatConectadoV976) return;
+        sr._obsMultiplatConectadoV976 = true;
+        window._obsBusqMultiplataformaV976 = true;
+        let rafM = null;
+        new MutationObserver(function() {
+            if (window._procesandoBusqMultiplatV976 || rafM) return;
+            rafM = requestAnimationFrame(function() {
+                rafM = null;
+                window.normalizarBuscadorJuegosMultiplataformaV976();
+            });
+        }).observe(sr, { childList: true });
+    };
+    conectar();
+    setTimeout(conectar, 700);
+})();
 // Interceptor en fase de captura en window para los botones "Ver todo >" de Home y para el Buscador (#searchPanel)
 if (!window._hookMaestroCapturaVerTodoYBuscadorV191) {
     window._hookMaestroCapturaVerTodoYBuscadorV191 = true;
@@ -88971,6 +89323,16 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             mEst.progresoDiario.dia_pregunta = 1;
         }
 
+        const evOtorg = (st && st.eventosUnicosOtorgados) || {};
+        [].concat(RPG.POOL_MISIONES_PRINCIPALES, RPG.POOL_MISIONES_SECUNDARIAS).forEach(function(defM) {
+            const kEv = 'mis_dia_' + hoy + '_' + defM.id;
+            if (evOtorg[kEv] && !mEst.reclamadasDiarias[defM.id]) {
+                mEst.reclamadasDiarias[defM.id] = Number(evOtorg[kEv].fecha) || Date.now();
+                mEst.progresoDiario[defM.id] = Math.max(Number(mEst.progresoDiario[defM.id] || 0), defM.meta);
+                requiereGuardarReinicio = true;
+            }
+        });
+
         if (requiereGuardarReinicio && RPG._hidratadoDesdeFirestore && !RPG._guardandoReinicioPendienteV792) {
             RPG._guardandoReinicioPendienteV792 = true;
             setTimeout(function() {
@@ -89113,13 +89475,15 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             });
             mEst.historialCompletadas = mEst.historialCompletadas.slice(0, 50);
 
+            let otorgadaEsp = false;
             if (xpOtorgar > 0) {
-                await RPG.otorgarXpClase({
+                otorgadaEsp = (await RPG.otorgarXpClase({
                     cantidad: xpOtorgar,
                     claveUnica: 'mis_esp_' + idMision,
                     motivo: 'Expedición: ' + defEsp.titulo
-                });
-            } else {
+                })) === true;
+            }
+            if (!otorgadaEsp) {
                 await RPG.guardarEstadoEnFirebase();
             }
         } else {
@@ -89146,13 +89510,15 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             });
             mEst.historialCompletadas = mEst.historialCompletadas.slice(0, 50);
 
+            let otorgadaDia = false;
             if (xpOtorgar > 0) {
-                await RPG.otorgarXpClase({
+                otorgadaDia = (await RPG.otorgarXpClase({
                     cantidad: xpOtorgar,
                     claveUnica: 'mis_dia_' + hoy + '_' + idMision,
                     motivo: defDia.titulo
-                });
-            } else {
+                })) === true;
+            }
+            if (!otorgadaDia) {
                 await RPG.guardarEstadoEnFirebase();
             }
         }
@@ -92616,22 +92982,29 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             { ok: expMesCount >= 8, texto: 'Completa y reclama 8 Expediciones de exploración este mes (' + Math.min(8, expMesCount) + '/8)' }
         ]);
 
-        // En sincronización pasiva / recarga: activa la misión si hoy hay reseña o limpia restos SIN restar jamás XP
-        const datosListos = Boolean(RPG._hidratadoDesdeFirestore && (window._sincronizacionInicialFirebaseCompletadaV30 || Object.keys(window.miColeccionActiva || {}).length > 0));
+        // En sincronización pasiva: jamás borrar una misión ya reclamada; solo limpiar progreso sin cobrar cuando ya cargó todo
+        const datosListos = Boolean(RPG._hidratadoDesdeFirestore && window._sincronizacionInicialFirebaseCompletadaV30 === true);
         if (datosListos && !RPG._enReconciliacionOrganicaV831 && typeof RPG.contarResenasRealesPublicadasHoyV831 === 'function') {
             const hayResenaHoy = RPG.contarResenasRealesPublicadasHoyV831() > 0;
             const diaResActivaHoy = (mEst.principalesIds || []).indexOf('dia_resena') !== -1 || (mEst.secundariasIds || []).indexOf('dia_resena') !== -1;
             const claveEvDiaRes = 'mis_dia_' + hoy + '_dia_resena';
             const evsMap = (RPG.estadoUsuario && RPG.estadoUsuario.eventosUnicosOtorgados) || {};
-            const diaResMarcada = Boolean(Number(mEst.progresoDiario && mEst.progresoDiario.dia_resena) > 0 || (mEst.reclamadasDiarias && mEst.reclamadasDiarias.dia_resena) || (reg.resena && reg.resena[hoy]) || evsMap[claveEvDiaRes]);
+            const yaReclamadaHoy = Boolean((mEst.reclamadasDiarias && mEst.reclamadasDiarias.dia_resena) || evsMap[claveEvDiaRes]);
 
-            if (hayResenaHoy) {
+            if (yaReclamadaHoy) {
+                if (!mEst.reclamadasDiarias.dia_resena) {
+                    mEst.reclamadasDiarias.dia_resena = Number((evsMap[claveEvDiaRes] && evsMap[claveEvDiaRes].fecha) || Date.now());
+                }
+                if (Number(mEst.progresoDiario.dia_resena || 0) < 1) {
+                    mEst.progresoDiario.dia_resena = 1;
+                }
+            } else if (hayResenaHoy) {
                 let huboActivacion = false;
                 if (!reg.resena[hoy]) {
                     reg.resena[hoy] = true;
                     huboActivacion = true;
                 }
-                if (diaResActivaHoy && !mEst.reclamadasDiarias.dia_resena && Number(mEst.progresoDiario.dia_resena || 0) < 1) {
+                if (diaResActivaHoy && Number(mEst.progresoDiario.dia_resena || 0) < 1) {
                     mEst.progresoDiario.dia_resena = 1;
                     huboActivacion = true;
                 }
@@ -92644,15 +93017,10 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                         if (typeof RPG.guardarEstadoEnFirebase === 'function') RPG.guardarEstadoEnFirebase();
                     }, 120);
                 }
-            } else if (diaResMarcada && !RPG._limpiezaResidualResenaV839) {
-                // Limpiar la marca residual en memoria y en Firestore SIN descontar XP (la resta solo ocurre al borrar)
+            } else if (Number(mEst.progresoDiario.dia_resena || 0) > 0 && !RPG._limpiezaResidualResenaV839) {
                 RPG._limpiezaResidualResenaV839 = true;
                 mEst.progresoDiario.dia_resena = 0;
-                mEst.reclamadasDiarias.dia_resena = 0;
                 reg.resena[hoy] = false;
-                if (RPG.estadoUsuario && RPG.estadoUsuario.eventosUnicosOtorgados) {
-                    delete RPG.estadoUsuario.eventosUnicosOtorgados[claveEvDiaRes];
-                }
                 setTimeout(function() {
                     if (typeof RPG.guardarEstadoEnFirebase === 'function') RPG.guardarEstadoEnFirebase();
                     if (typeof RPG.actualizarIndicadorMisionesEnPerfil === 'function') RPG.actualizarIndicadorMisionesEnPerfil();
@@ -92708,13 +93076,20 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             Object.keys(window.catalogoGlobalResenas).forEach(function(idJ) {
                 const idS = String(idJ).trim();
                 if (!idS || borradas.has(idS) || idsBorrCol.has(idS)) return;
+                // Si el juego está en mi colección SIN reseña, ignorar cualquier resto en catalogoGlobalResenas
+                const itCol = col[idS] || col[Number(idS)];
+                if (itCol && typeof itCol === 'object') {
+                    const nCol = Number(itCol.puntuacion || itCol.nota || 0);
+                    const tCol = String(itCol.reseña || itCol.resena || itCol.textoResena || itCol.texto || '').trim();
+                    if (nCol <= 0 && tCol.length < 1) return;
+                }
                 const grp = window.catalogoGlobalResenas[idJ] || {};
                 const rMia = grp[miUid] || grp['yo'];
                 if (!rMia || rMia.borrada === true) return;
                 const nota = Number(rMia.puntuacion || rMia.nota || 0);
                 const txt = String(rMia.texto || rMia.reseña || rMia.resena || '').trim();
                 if (nota <= 0 && txt.length < 1) return;
-                if (esHoyTs(rMia.fecha || rMia.fecha_reseña || rMia.timestamp)) {
+                if (esHoyTs(rMia.fecha_reseña || rMia.fechaResena || rMia.fecha || rMia.timestamp)) {
                     idsHoy.add(idS);
                 }
             });
@@ -97452,7 +97827,7 @@ RPG.quitarBadgeNewLogroV869(logro.id);
         const col = window.miColeccionActiva;
         Object.keys(col).forEach(function(idK) {
             const idS = String(idK).trim();
-            if (!idS || idS === '405460' || window._idsBorradosManualmentePorUsuarioV343.has(idS)) return;
+            if (!idS || window._idsBorradosManualmentePorUsuarioV343.has(idS)) return;
             if (col[idK] && typeof col[idK] === 'object') {
                 window._respaldoJuegosColeccionPropiaV343[idS] = Object.assign({}, window._respaldoJuegosColeccionPropiaV343[idS] || {}, col[idK], { id: idS });
             }
@@ -97470,7 +97845,6 @@ RPG.quitarBadgeNewLogroV869(logro.id);
         const nom = String(nombreHint || (jObj && (jObj.nombre || jObj.name || jObj.titulo)) || '').trim().toLowerCase();
         if (id === '1032' || /ocarina\s+of\s+time/i.test(nom)) return false;
         if (id && window.miColeccionActiva && (window.miColeccionActiva[id] || window.miColeccionActiva[Number(id)])) return false;
-        if (id === '405460') return true;
         const obj = jObj || (id && window.juegosCargados && (window.juegosCargados[id] || window.juegosCargados[Number(id)])) || null;
         if (obj) {
             const rawTs = Number(obj.first_release_date || obj.releaseDate || obj.fechaEstreno || 0);
@@ -102302,6 +102676,17 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
 
     window.esJuegoNoEstrenadoRealV465 = function(idJuegoRaw, jObjOpcional, tituloOpcional) {
         const idS = String(idJuegoRaw || (jObjOpcional && jObjOpcional.id) || '').trim();
+        const nomCheck = String(tituloOpcional || (jObjOpcional && (jObjOpcional.nombre || jObjOpcional.name || jObjOpcional.titulo)) || '').trim();
+        if (idS === '1032' || /ocarina\s+of\s+time/i.test(nomCheck)) return false;
+
+        const enColProp = idS && window.miColeccionActiva && (window.miColeccionActiva[idS] || window.miColeccionActiva[Number(idS)]);
+        if (enColProp && enColProp.poseido !== false && enColProp.enWishlist !== true && enColProp.noEstrenado !== true) {
+            const estProp = String(enColProp.estado || '').trim().toLowerCase();
+            if (estProp === 'jugando' || estProp === 'terminado' || estProp === 'pausado' || estProp === 'a mitad' || estProp === 'completado') {
+                return false;
+            }
+        }
+
         if (idS && window.misAvisosEstreno && window.misAvisosEstreno[idS]) return true;
         if (idS && window._wishlistJuegosMapV461 && window._wishlistJuegosMapV461[idS] && window._wishlistJuegosMapV461[idS].noEstrenado === true) {
             return true;
@@ -102947,15 +103332,7 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
 
         const claveTit = normalizarClaveTituloJuegoV464(nombre);
         const claveCar = extraerClaveCaratulaUnicaV464({ caratula: caratula });
-        Object.keys(window._wishlistJuegosMapV461 || {}).forEach(function(k) {
-            const w = window._wishlistJuegosMapV461[k];
-            if (!w) return;
-            if ((claveTit && normalizarClaveTituloJuegoV464(w.nombre || w.name) === claveTit) ||
-                (claveCar && extraerClaveCaratulaUnicaV464(w) === claveCar)) {
-                delete window._wishlistJuegosMapV461[k];
-                if (k !== idS && window.miColeccionActiva) delete window.miColeccionActiva[k];
-            }
-        });
+
 
         const entradaNueva = {
             id: idS,
@@ -103189,7 +103566,7 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
                 const it = mapa[k];
                 const idIt = String((it && it.id) || k).trim();
                 const nomIt = it ? normalizarClaveTituloJuegoV464(it.nombre || it.name || it.titulo || '') : '';
-                if ((idBase && (k === idBase || idIt === idBase)) || (claveTitBorrar && nomIt === claveTitBorrar)) {
+                if (idBase ? (k === idBase || idIt === idBase) : (claveTitBorrar && nomIt === claveTitBorrar)) {
                     idsParaBorrar.add(String(k).trim());
                     if (idIt) idsParaBorrar.add(idIt);
                 }
@@ -104438,7 +104815,7 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
                 var it = mapa[k];
                 var idIt = String((it && it.id) || k).trim();
                 var nomIt = it ? normalizarClaveTituloJuegoV464(it.nombre || it.name || it.titulo || '') : '';
-                if ((idBase && (k === idBase || idIt === idBase)) || (claveTitBorrar && nomIt === claveTitBorrar)) {
+                if (idBase ? (k === idBase || idIt === idBase) : (claveTitBorrar && nomIt === claveTitBorrar)) {
                     idsParaBorrar.add(String(k).trim());
                     if (idIt) idsParaBorrar.add(idIt);
                 }
@@ -105384,7 +105761,7 @@ var icDel = document.getElementById('gdIconsContainer');
                 var item = col[idK];
                 if (!item || typeof item !== 'object') return;
                 var idS = String(item.id || idK).trim();
-                if (!idS || idS === '405460') return;
+                if (!idS) return;
                 if (window._idsBorradosManualmentePorUsuarioV343 && window._idsBorradosManualmentePorUsuarioV343.has(idS)) return;
                 if (window.esJuegoNoEstrenadoRealV465(idS, item, item.nombre || item.name)) return;
                 if (window.juegoEstaEnWishlistV461(idS, item)) return;
@@ -105608,15 +105985,6 @@ var icDel = document.getElementById('gdIconsContainer');
 
         var claveTit = normalizarClaveTituloJuegoV464(nombre);
         var claveCar = extraerClaveCaratulaUnicaV464({ caratula: caratula });
-        Object.keys(window._wishlistJuegosMapV461 || {}).forEach(function(k) {
-            var w = window._wishlistJuegosMapV461[k];
-            if (!w) return;
-            if ((claveTit && normalizarClaveTituloJuegoV464(w.nombre || w.name) === claveTit) ||
-                (claveCar && extraerClaveCaratulaUnicaV464(w) === claveCar)) {
-                delete window._wishlistJuegosMapV461[k];
-                if (k !== idS && window.miColeccionActiva) delete window.miColeccionActiva[k];
-            }
-        });
 
         var entradaNueva = {
             id: idS,
@@ -105785,17 +106153,9 @@ var icDel = document.getElementById('gdIconsContainer');
             var claveTit = normalizarClaveTituloJuegoV464(nombre);
             var claveCar = extraerClaveCaratulaUnicaV464({ caratula: hashCar || rawCar });
 
-            // 3. Sacar de Wishlist (_wishlistJuegosMapV461) por ID, título o carátula
+            // 3. Sacar de Wishlist (_wishlistJuegosMapV461) estrictamente por ID
             if (window._wishlistJuegosMapV461) {
                 delete window._wishlistJuegosMapV461[idS];
-                Object.keys(window._wishlistJuegosMapV461).forEach(function(k) {
-                    var w = window._wishlistJuegosMapV461[k];
-                    if (!w) return;
-                    if ((claveTit && normalizarClaveTituloJuegoV464(w.nombre || w.name) === claveTit) ||
-                        (claveCar && extraerClaveCaratulaUnicaV464(w) === claveCar)) {
-                        delete window._wishlistJuegosMapV461[k];
-                    }
-                });
             }
 
             var plataformasSafe = Array.isArray(base.platforms)
@@ -105824,6 +106184,7 @@ var icDel = document.getElementById('gdIconsContainer');
                 estado: 'Terminado',
                 enWishlist: false,
                 poseido: true,
+                noEstrenado: false,
                 favorito: Boolean(colPrev.favorito),
                 fecha_agregado: colPrev.fecha_agregado || Date.now(),
                 actualizado: Date.now(),
@@ -105840,6 +106201,10 @@ var icDel = document.getElementById('gdIconsContainer');
             if (window._respaldoJuegosColeccionPropiaV343) window._respaldoJuegosColeccionPropiaV343[idS] = datosCol;
             if (window._estadoSincronizadoFichaV370) window._estadoSincronizadoFichaV370[idS] = 'Terminado';
             if (window._mapaJugandoAhoraV365 && window._mapaJugandoAhoraV365[idS]) delete window._mapaJugandoAhoraV365[idS];
+            if (window.misAvisosEstreno && window.misAvisosEstreno[idS]) {
+                delete window.misAvisosEstreno[idS];
+                if (typeof window.guardarAvisosEstreno === 'function') window.guardarAvisosEstreno();
+            }
 
             // 5. Persistir en Firebase Firestore (subcolección coleccion + mapas de usuario)
             if (typeof db !== 'undefined' && typeof doc === 'function' && typeof setDoc === 'function') {
@@ -109279,7 +109644,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
                 const yaIdx = filtradas.findIndex(function(r) {
                     const rId = String(r.idJuego || r.gameId || r.id || '').trim();
                     const rTit = normTitV677(r.juegoNombre || r.nombre || '');
-                    return esAutorYoV677(r.autorUid, r.autorNombre) && (rId === idS || (titN && rTit === titN));
+                    return esAutorYoV677(r.autorUid, r.autorNombre) && (idS ? (rId === idS) : (titN && rTit === titN));
                 });
                 const perfYo = (typeof window.obtenerPerfilUsuarioPorUidV10 === 'function') ? window.obtenerPerfilUsuarioPorUidV10(yo.uid, yo.nombre, '') : { nombre: yo.nombre, avatar: '' };
                 const regActual = {
@@ -109340,7 +109705,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
                 if (!r || typeof r !== 'object') return;
                 const rId = String(r.idJuego || kJ || '').trim();
                 const rTit = normTitV677(r.juegoNombre || r.nombre || '');
-                if ((idS && rId === idS) || (titN && rTit === titN)) {
+                if (idS ? (rId === idS) : (titN && rTit === titN)) {
                     agregarVoto(r.autorUid || uKey, r.autorNombre || r.username, r.puntuacion || r.nota, r.texto || r.reseña, r.borrada);
                 }
             });
@@ -109360,7 +109725,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
                 if (!r) return;
                 const rId = String(r.idJuego || r.gameId || r.id || '').trim();
                 const rTit = normTitV677(r.juegoNombre || r.nombre || '');
-                if ((idS && rId === idS) || (titN && rTit === titN)) {
+                if (idS ? (rId === idS) : (titN && rTit === titN)) {
                     agregarVoto(r.autorUid, r.autorNombre || r.username, r.puntuacion || r.nota, r.texto || r.reseña, r.borrada);
                 }
             });
@@ -109813,15 +110178,12 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
             const it = col[idK];
             if (!it || typeof it !== 'object') return;
             const idS = String(it.id || idK).trim();
-            if (!idS || idS === '405460' || borrados.has(idS)) return;
+            if (!idS || borrados.has(idS)) return;
 
             const estLow = String(it.estado || '').trim().toLowerCase();
             if (estLow === 'pendiente' || estLow === 'wishlist' || estLow === 'avisos') return;
             if (it.enWishlist === true || it.poseido === false || it.noEstrenado === true) return;
             if (idsWishlistOEstrenos.has(idS)) return;
-
-            const tIt = normClaveTitV680(it.nombre || it.name || '');
-            if (tIt && titsEstrenos.has(tIt)) return;
             if (typeof window.esJuegoNoEstrenadoRealV465 === 'function' && window.esJuegoNoEstrenadoRealV465(idS, it, it.nombre || it.name)) return;
             if (typeof window.juegoEstaEnWishlistV461 === 'function' && window.juegoEstaEnWishlistV461(idS, it)) return;
 
@@ -118293,6 +118655,260 @@ var unsubChollosTiempoRealV874 = null;
     window.cargarOfertasGuardadasUsuarioV971();
     window.verificarAlertasPrecioGuardadasV802(false);
   }, 3500);
+})();
+</script>
+<script>
+(function conectarSagaInteligentePorIdV978() {
+    if (window._sagaInteligenteConectadaV978) return;
+    window._sagaInteligenteConectadaV978 = true;
+
+    const inicializar = function() {
+        const Saga = window.SagaApp = window.SagaApp || {};
+        Saga.registroJuegosIGDB = Saga.registroJuegosIGDB || {};
+        Saga._cachePorJuegoIdV978 = Saga._cachePorJuegoIdV978 || {};
+        Saga._pestanaActualV978 = 'principales';
+        Saga._datosActualesV978 = { nombreSaga: '', principales: [], otroContenido: [] };
+        Saga._idJuegoOrigenV978 = '';
+        Saga._tokenCargaV978 = 0;
+
+        const actualizarSliderTabs = function(tab) {
+            const btnP = document.getElementById('btnTabSagaPrincipales');
+            const btnT = document.getElementById('btnTabSagaTodo');
+            const slider = document.getElementById('sagaTabSlider');
+            const badgeP = document.getElementById('badgeCountPrincipales');
+            const badgeT = document.getElementById('badgeCountTodo');
+
+            const esPpal = (tab !== 'todo');
+            if (btnP) btnP.classList.toggle('activa', esPpal);
+            if (btnT) btnT.classList.toggle('activa', !esPpal);
+            if (slider) slider.style.transform = esPpal ? 'translateX(0%)' : 'translateX(100%)';
+
+            const esOsc = document.documentElement.classList.contains('cp-dark-mode');
+            if (badgeP) badgeP.style.background = esPpal ? 'rgba(255,255,255,0.22)' : (esOsc ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.07)');
+            if (badgeT) badgeT.style.background = !esPpal ? 'rgba(255,255,255,0.22)' : (esOsc ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.07)');
+
+            // Asegurar texto "Otro contenido" en la segunda pestaña
+            if (btnT) {
+                const spLbl = Array.from(btnT.querySelectorAll('span')).find(function(s) {
+                    return !s.classList.contains('material-symbols-rounded') && s.id !== 'badgeCountTodo';
+                });
+                if (spLbl && spLbl.textContent.trim() !== 'Otro contenido') {
+                    spLbl.textContent = 'Otro contenido';
+                }
+            }
+        };
+
+        const obtenerAnioJuego = function(g) {
+            const raw = g && (g.first_release_date || g.lanzamiento);
+            if (!raw) return '';
+            const n = Number(raw);
+            if (!isNaN(n) && n > 0) {
+                const ms = n < 10000000000 ? n * 1000 : n;
+                return String(new Date(ms).getFullYear());
+            }
+            const m = String(raw).match(/\b(19\d{2}|20\d{2})\b/);
+            return m ? m[1] : '';
+        };
+
+        Saga.cerrar = function() {
+            const ov = document.getElementById('sagaJuegoOverlay');
+            if (ov) {
+                ov.classList.add('hidden');
+                ov.style.display = 'none';
+            }
+            if (typeof window.volverPasoAnteriorGlobalV461 === 'function') {
+                window.volverPasoAnteriorGlobalV461('sagaJuegoOverlay');
+            }
+        };
+
+        Saga.cambiarPestana = function(nuevaTab) {
+            Saga._pestanaActualV978 = (nuevaTab === 'todo') ? 'todo' : 'principales';
+            actualizarSliderTabs(Saga._pestanaActualV978);
+            const inp = document.getElementById('inputBuscadorInternoSaga');
+            Saga.renderizarGrid(inp ? inp.value : '');
+        };
+
+        Saga.abrirJuegoDesdeTarjetaV978 = function(idJuegoStr) {
+            const idS = String(idJuegoStr || '').trim();
+            if (!idS) return;
+            const ov = document.getElementById('sagaJuegoOverlay');
+            if (ov) {
+                ov.classList.add('hidden');
+                ov.style.display = 'none';
+            }
+            if (Saga.registroJuegosIGDB && Saga.registroJuegosIGDB[idS]) {
+                window.juegosCargados = window.juegosCargados || {};
+                window.juegosCargados[idS] = Object.assign({}, window.juegosCargados[idS] || {}, Saga.registroJuegosIGDB[idS]);
+            }
+            if (typeof window.openGameDetail === 'function') {
+                window.openGameDetail(idS);
+            }
+        };
+
+        Saga.renderizarGrid = function(filtroRaw) {
+            const cont = document.getElementById('contenedorGridSaga');
+            if (!cont) return;
+
+            const datos = Saga._datosActualesV978 || { principales: [], otroContenido: [] };
+            const esPpal = (Saga._pestanaActualV978 !== 'todo');
+            const origen = esPpal ? (datos.principales || []) : (datos.otroContenido || []);
+            const q = String(filtroRaw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+            const lista = q
+                ? origen.filter(function(g) {
+                    const txt = (String(g.name || '') + ' ' + obtenerAnioJuego(g) + ' ' + String(g.etiquetaSaga || ''))
+                        .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    return txt.indexOf(q) !== -1;
+                })
+                : origen;
+
+            if (lista.length === 0) {
+                cont.innerHTML =
+                    '<div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: #94a3b8; font-family: \'Outfit\', sans-serif; font-size: 0.84rem;">' +
+                        (q ? 'No hay entregas que coincidan con tu búsqueda.' : (esPpal ? 'No se encontraron entregas principales para esta saga.' : 'No hay otro contenido asociado para esta saga.')) +
+                    '</div>';
+                return;
+            }
+
+            const esOsc = document.documentElement.classList.contains('cp-dark-mode');
+            const colTit = esOsc ? '#f4f4f6' : '#1c1917';
+            const colSub = esOsc ? '#9ca3af' : '#78716c';
+            const bgPill = esOsc ? 'rgba(255,255,255,0.09)' : 'rgba(28,25,23,0.06)';
+
+            cont.style.display = 'grid';
+            cont.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+            cont.style.gap = '14px 10px';
+            cont.style.alignContent = 'start';
+
+            cont.innerHTML = lista.map(function(g) {
+                const idS = String(g.id || '').trim();
+                const idSafe = idS.replace(/'/g, "\\'");
+                const tit = String(g.name || 'Juego').replace(/</g, '&lt;');
+                const hashCov = (g.cover && g.cover.image_id) ? g.cover.image_id : (g.caratula || '');
+                const urlCov = hashCov
+                    ? ('https://images.igdb.com/igdb/image/upload/t_cover_big/' + hashCov + '.jpg')
+                    : ((g.cover && g.cover.url) || '');
+                const anioNum = obtenerAnioJuego(g);
+                const tsEst = Number(g.first_release_date || 0);
+                const msEst = tsEst > 0 ? (tsEst < 10000000000 ? tsEst * 1000 : tsEst) : 0;
+                const etq = String(g.etiquetaSaga || '').trim();
+                const esFuturo = Boolean(etq !== 'Cancelado' && (msEst === 0 || msEst > Date.now()));
+                const anio = esFuturo ? (anioNum ? ('Próximamente · ' + anioNum) : 'Próximamente') : anioNum;
+                const mostrarPill = (!esPpal && etq) || (esPpal && etq === 'Remake');
+                const esActual = (idS && idS === String(Saga._idJuegoOrigenV978 || ''));
+                const enCol = Boolean(idS && window.miColeccionActiva && (window.miColeccionActiva[idS] || window.miColeccionActiva[Number(idS)]) && window.miColeccionActiva[idS].poseido !== false && window.miColeccionActiva[idS].enWishlist !== true);
+
+                const bordeCard = esActual
+                    ? 'box-shadow: 0 0 0 2px #f472b6;'
+                    : 'box-shadow: 0 4px 12px rgba(15,23,42,0.12);';
+
+                return '<div data-saga-game-id="' + idS + '" onclick="window.SagaApp.abrirJuegoDesdeTarjetaV978(\'' + idSafe + '\')" style="display: flex; flex-direction: column; cursor: pointer; min-width: 0; font-family: \'Outfit\', sans-serif;">' +
+                    '<div style="position: relative; width: 100%; aspect-ratio: 3/4; border-radius: 12px; overflow: hidden; background: #0f172a; ' + bordeCard + '">' +
+                        (urlCov ? '<img src="' + urlCov + '" alt="' + tit.replace(/"/g, '&quot;') + '" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;">' : '') +
+                        (enCol ? '<span class="material-symbols-rounded" style="position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: rgba(16,185,129,0.92); color: #ffffff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center;">check</span>' : '') +
+                        (esActual ? '<span style="position: absolute; bottom: 6px; left: 6px; padding: 2px 6px; border-radius: 999px; background: rgba(244,114,182,0.92); color: #ffffff; font-size: 0.56rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;">ACTUAL</span>' : '') +
+                    '</div>' +
+                    '<div style="margin-top: 6px; font-size: 0.74rem; font-weight: 700; color: ' + colTit + '; line-height: 1.22; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: left;">' + tit + '</div>' +
+                    '<div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px;">' +
+                        (anio ? '<span style="font-size: 0.64rem; font-weight: 600; color: ' + colSub + ';">' + anio + '</span>' : '') +
+                        (mostrarPill ? '<span style="font-size: 0.58rem; font-weight: 700; color: ' + (etq === 'Remake' ? '#ec4899' : colSub) + '; background: ' + (etq === 'Remake' ? 'rgba(244,114,182,0.14)' : bgPill) + '; padding: 1px 6px; border-radius: 999px; white-space: nowrap;">' + etq + '</span>' : '') +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        };
+
+        Saga.abrir = function(gameIdRaw) {
+            const real = (typeof window.identificarJuegoRealmenteAbiertoEnDOMV68 === 'function') ? window.identificarJuegoRealmenteAbiertoEnDOMV68() : { id: '', titulo: '' };
+            const idS = String(gameIdRaw || real.id || window.juegoActualEnFichaId || window.currentGameId || '').trim();
+            if (!idS) return;
+
+            if (typeof window.guardarEstadoPantallaActualEnPilaV461 === 'function') {
+                window.guardarEstadoPantallaActualEnPilaV461('sagaJuegoOverlay');
+            }
+
+            Saga._idJuegoOrigenV978 = idS;
+            Saga._pestanaActualV978 = 'principales';
+            const token = ++Saga._tokenCargaV978;
+
+            const ov = document.getElementById('sagaJuegoOverlay');
+            if (!ov) return;
+            ov.classList.remove('hidden');
+            ov.style.setProperty('display', 'flex', 'important');
+
+            const inp = document.getElementById('inputBuscadorInternoSaga');
+            if (inp) inp.value = '';
+            const titEl = document.getElementById('tituloSagaHeader');
+            const badgeP = document.getElementById('badgeCountPrincipales');
+            const badgeT = document.getElementById('badgeCountTodo');
+            const cont = document.getElementById('contenedorGridSaga');
+
+            actualizarSliderTabs('principales');
+
+            const aplicarDatosSaga = function(res) {
+                if (token !== Saga._tokenCargaV978) return;
+                const principales = Array.isArray(res && res.principales) ? res.principales : [];
+                const otro = Array.isArray(res && res.otroContenido) ? res.otroContenido : [];
+                const nomSaga = String((res && res.nombreSaga) || real.titulo || 'SAGA').trim();
+
+                window.juegosCargados = window.juegosCargados || {};
+                [].concat(principales, otro).forEach(function(g) {
+                    if (!g || !g.id) return;
+                    const gId = String(g.id);
+                    Saga.registroJuegosIGDB[gId] = g;
+                    window.juegosCargados[gId] = Object.assign({}, window.juegosCargados[gId] || {}, g);
+                });
+
+                Saga._datosActualesV978 = { nombreSaga: nomSaga, principales: principales, otroContenido: otro };
+                if (titEl) titEl.textContent = nomSaga.toUpperCase();
+                if (badgeP) badgeP.textContent = String(principales.length);
+                if (badgeT) badgeT.textContent = String(otro.length);
+                Saga.renderizarGrid('');
+            };
+
+            if (Saga._cachePorJuegoIdV978[idS]) {
+                aplicarDatosSaga(Saga._cachePorJuegoIdV978[idS]);
+                return;
+            }
+
+            if (titEl) titEl.textContent = 'CARGANDO SAGA...';
+            if (badgeP) badgeP.textContent = '0';
+            if (badgeT) badgeT.textContent = '0';
+            if (cont) {
+                cont.innerHTML =
+                    '<div style="grid-column: 1 / -1; width: 100%; min-height: 46vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; gap: 12px; color: #94a3b8; font-family: \'Outfit\', sans-serif; font-size: 0.82rem; box-sizing: border-box;">' +
+                        '<div style="width: 28px; height: 28px; border: 2.5px solid rgba(244,114,182,0.22); border-top-color: #f472b6; border-radius: 50%; animation: giroSpinnerColeccionV485 0.75s linear infinite;"></div>' +
+                        '<span>Analizando entregas oficiales en IGDB...</span>' +
+                    '</div>';
+            }
+
+            const runner = window.google && window.google.script && window.google.script.run;
+            if (runner && typeof runner.obtenerSagaCompletaPorIdIGDB === 'function') {
+                runner
+                    .withSuccessHandler(function(res) {
+                        if (res && res.success) {
+                            Saga._cachePorJuegoIdV978[idS] = res;
+                            aplicarDatosSaga(res);
+                        } else {
+                            aplicarDatosSaga({ nombreSaga: real.titulo || 'SAGA', principales: [], otroContenido: [] });
+                        }
+                    })
+                    .withFailureHandler(function() {
+                        aplicarDatosSaga({ nombreSaga: real.titulo || 'SAGA', principales: [], otroContenido: [] });
+                    })
+                    .obtenerSagaCompletaPorIdIGDB(idS);
+            }
+        };
+
+        window.tuFuncionDeSaga = function(gameId) {
+            Saga.abrir(gameId);
+        };
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() { setTimeout(inicializar, 60); });
+    } else {
+        setTimeout(inicializar, 60);
+    }
 })();
 </script>
 </body>
