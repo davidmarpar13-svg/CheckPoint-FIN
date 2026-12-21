@@ -19987,13 +19987,26 @@ document.addEventListener('DOMContentLoaded', function() {
 /* =====================================================================
        FONDO AMBIENTAL DIFUMINADO (MEZCLA DE COLORES + CAPA NEGRA LEGIBLE)
        ===================================================================== */
+    html body #gameDetailScreen#gameDetailScreen:not(.cp-cerrando-ahora-v992) {
+        transform: none !important;
+        animation: none !important;
+    }
     html body #gameDetailScreen#gameDetailScreen #gdBackground {
+        position: fixed !important;
+        top: 0 !important;
+        height: 100vh !important;
+        z-index: 0 !important;
         overflow: hidden !important;
         clip-path: inset(0) !important;
         background-color: #0b0e14 !important;
         filter: none !important;
         -webkit-filter: none !important;
         transform: none !important;
+        contain: layout paint !important;
+    }
+    /* Pausar animaciones de la ficha mientras haya otra página encima (ahorra GPU en móviles modestos) */
+    html.cp-overlay-encima-v999 body #gameDetailScreen#gameDetailScreen * {
+        animation-play-state: paused !important;
     }
     html body #gameDetailScreen#gameDetailScreen #gdBackground::before,
     html body #gameDetailScreen#gameDetailScreen #gdBackground::after {
@@ -20108,39 +20121,11 @@ document.addEventListener('DOMContentLoaded', function() {
         92% { transform: translate(0px, -1px) rotate(0deg) scale(1.04); }
     }
 
-    /* Animación MANDO EN PAUSA (estado PAUSADO) */
-    @keyframes cpMandoPausadoV996 {
-        0%, 100% { transform: scale(1); opacity: 0.82; }
-        50%      { transform: scale(0.94); opacity: 1; }
-    }
-
-    /* Animaciones propias para cada icono de los botones principales */
-    @keyframes cpIconoResenarV996 {
-        0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
-        35%      { transform: translateY(-2.5px) rotate(-10deg) scale(1.10); filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.55)); }
-        68%      { transform: translateY(0.5px) rotate(5deg) scale(1.03); }
-    }
-    @keyframes cpIconoPartidaV996 {
-        0%, 100% { transform: scale(1); }
-        45%      { transform: scale(1.11); filter: drop-shadow(0 0 6px rgba(253, 186, 116, 0.55)); }
-    }
-    @keyframes cpIconoSagaV996 {
-        0%, 100% { transform: translateY(0px) scale(1); }
-        50%      { transform: translateY(-3px) scale(1.12); filter: drop-shadow(0 0 7px rgba(244, 114, 182, 0.60)); }
-    }
-    @keyframes cpIconoComunidadV996 {
-        0%, 100% { transform: translateY(0px) rotate(0deg); }
-        35%      { transform: translateY(-1.8px) rotate(-6deg); }
-        70%      { transform: translateY(-1px) rotate(5deg); }
-    }
-    @keyframes cpIconoListasV996 {
-        0%, 100% { transform: translateX(0px); }
-        50%      { transform: translateX(1.8px) scale(1.05); }
-    }
-    @keyframes cpIconoComprarV996 {
-        0%, 100% { transform: translateX(0px) rotate(0deg); }
-        40%      { transform: translateX(2.4px) rotate(-6deg); }
-        70%      { transform: translateX(-0.8px) rotate(2deg); }
+    /* Vaivén suave de derecha a izquierda para los iconos de los botones principales (sin brillo) */
+    @keyframes cpVaivenIconoV997 {
+        0%, 100% { translate: 0px 0px; rotate: 0deg; }
+        25%      { translate: 2.4px 0px; rotate: 5deg; }
+        75%      { translate: -2.4px 0px; rotate: -5deg; }
     }
     @keyframes cpIconoEstrellaActivaV996 {
         0%, 100% { transform: translateY(0px) scale(1) rotate(0deg); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55)); }
@@ -20331,53 +20316,30 @@ document.addEventListener('DOMContentLoaded', function() {
         animation: cpIconoSagaV996 3.6s ease-in-out -1.2s infinite !important;
     }
 
-    /* 5) Botones principales: cada icono con su personalidad */
+    /* 5) Botones principales: todos con vaivén derecha–izquierda, sin brillo */
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer #cpBtnMiResenaFichaV900 > :first-child,
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .cp-fila-resena-diario-v900 button:nth-child(1) > :first-child,
-    html body #gameDetailScreen#gameDetailScreen #bloqueNotaFlotanteFichaV306 button > .material-symbols-rounded:first-child {
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .cp-fila-resena-diario-v900 button > :first-child,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button > :first-child,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer button[onclick*="tuFuncionDeSaga"] > :first-child,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button > :first-child,
+    html body #gameDetailScreen#gameDetailScreen #bloqueNotaFlotanteFichaV306 button > .material-symbols-rounded:first-child,
+    html body #gameDetailScreen#gameDetailScreen [data-cp-vaiven-v998="1"] {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
         transform-origin: center center !important;
-        animation: cpIconoResenarV996 2.9s ease-in-out infinite !important;
+        filter: none !important;
+        animation: cpVaivenIconoV997 3.0s ease-in-out infinite !important;
     }
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .cp-fila-resena-diario-v900 button:nth-child(2) > .material-symbols-rounded:first-child {
-        display: inline-flex !important;
-        transform-origin: center center !important;
-        animation: cpIconoPartidaV996 2.8s ease-in-out -0.7s infinite !important;
-    }
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button > .material-symbols-rounded:first-child {
-        display: inline-flex !important;
-        transform-origin: center center !important;
-        animation: cpIconoSagaV996 2.8s ease-in-out infinite !important;
-    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .cp-fila-resena-diario-v900 button:nth-child(2) > :first-child { animation-delay: -0.9s !important; }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(1) > :first-child { animation-delay: -0.4s !important; }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(2) > :first-child { animation-delay: -1.3s !important; }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(3) > :first-child { animation-delay: -2.0s !important; }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(4) > :first-child { animation-delay: -0.7s !important; }
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458 > .material-symbols-rounded:first-child {
         display: inline-flex !important;
         transform-origin: 50% 20% !important;
         animation: cpIconoCampanaV996 3.2s ease-in-out infinite !important;
-    }
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer button[onclick*="tuFuncionDeSaga"] > :first-child,
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(1) > :first-child {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        transform-origin: center center !important;
-        animation: cpIconoSagaV996 2.8s ease-in-out -0.4s infinite !important;
-    }
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(2) > .material-symbols-rounded:first-child {
-        display: inline-flex !important;
-        transform-origin: center center !important;
-        animation: cpIconoComunidadV996 3.2s ease-in-out -1.1s infinite !important;
-    }
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(3) > .material-symbols-rounded:first-child {
-        display: inline-flex !important;
-        transform-origin: center center !important;
-        animation: cpIconoListasV996 3.3s ease-in-out -1.8s infinite !important;
-    }
-    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(4) > .material-symbols-rounded:first-child {
-        display: inline-flex !important;
-        transform-origin: center center !important;
-        animation: cpIconoComprarV996 3.0s ease-in-out -0.6s infinite !important;
     }
 
     /* Flechitas chevron, botones bloqueados de estreno y papelera siempre estáticos */
@@ -20859,51 +20821,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
         function asegurarPrioridadHojaEstilos() {
             if (!document.head) return;
+            var oldParp = document.getElementById('estilosGlassBotonesSinParpadeoV873');
+            if (oldParp) oldParp.remove();
             var st = document.getElementById('estilosHojaFichaJuegoV855');
-            var stSinParp = document.getElementById('estilosGlassBotonesSinParpadeoV873');
-            if (!stSinParp) {
-                stSinParp = document.createElement('style');
-                stSinParp.id = 'estilosGlassBotonesSinParpadeoV873';
-                stSinParp.textContent =
-                    'html body #gameDetailScreen .btn-resenar-protagonista-v458 {' +
-                        'background: linear-gradient(155deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.11) 45%, rgba(15, 20, 34, 0.16) 100%) !important; ' +
-                        'border-radius: 999px !important; ' +
-                        'box-shadow: inset 0 1.25px 0.5px rgba(255, 255, 255, 0.70), inset 0 -1px 1px rgba(255, 255, 255, 0.24), inset 1px 0 0 rgba(255, 255, 255, 0.28), inset -1px 0 0 rgba(255, 255, 255, 0.16), 0 10px 26px -6px rgba(0, 0, 0, 0.36) !important; ' +
-                        'color: #ffffff !important;' +
-                    '}' +
-                    'html.cp-dark-mode body #gameDetailScreen .btn-resenar-protagonista-v458 {' +
-                        'background: linear-gradient(155deg, rgba(255, 255, 255, 0.20) 0%, rgba(18, 22, 34, 0.28) 46%, rgba(8, 10, 18, 0.44) 100%) !important; ' +
-                        'border-radius: 999px !important; ' +
-                        'box-shadow: inset 0 1.25px 0.5px rgba(255, 255, 255, 0.50), inset 0 -1px 1px rgba(255, 255, 255, 0.14), inset 1px 0 0 rgba(255, 255, 255, 0.20), inset -1px 0 0 rgba(255, 255, 255, 0.12), 0 12px 28px -6px rgba(0, 0, 0, 0.52) !important; ' +
-                        'color: #ffffff !important;' +
-                    '}' +
-                    'html body #gameDetailScreen .btn-resenar-protagonista-v458 span:not(.material-symbols-rounded) {' +
-                        'color: #ffffff !important;' +
-                    '}' +
-                    'html body #gameDetailScreen #bloqueNotaFlotanteFichaV306, ' +
-                    'html body #gameDetailScreen #bloqueNotaFlotanteFichaV306 * {' +
-                        'animation: none !important; transition: none !important;' +
-                    '}' +
-                    'html body #gameDetailScreen #bloqueNotaFlotanteFichaV306 button, ' +
-                    'html body #gameDetailScreen #gdCommunityRating button {' +
-                        'background: linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(15, 20, 34, 0.16) 100%) !important; ' +
-                        'border-radius: 999px !important; ' +
-                        'box-shadow: inset 0 1.25px 0.5px rgba(255, 255, 255, 0.60), inset 0 -1px 1px rgba(255, 255, 255, 0.20), inset 1px 0 0 rgba(255, 255, 255, 0.22), 0 6px 16px -4px rgba(0, 0, 0, 0.30) !important; ' +
-                        'border: none !important; color: #ffffff !important; ' +
-                        'backdrop-filter: blur(10px) saturate(210%) brightness(1.06) !important; -webkit-backdrop-filter: blur(10px) saturate(210%) brightness(1.06) !important;' +
-                    '}' +
-                    'html.cp-dark-mode body #gameDetailScreen #bloqueNotaFlotanteFichaV306 button, ' +
-                    'html.cp-dark-mode body #gameDetailScreen #gdCommunityRating button {' +
-                        'background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(16, 20, 32, 0.26) 46%, rgba(8, 10, 18, 0.42) 100%) !important; ' +
-                        'border-radius: 999px !important; ' +
-                        'box-shadow: inset 0 1.25px 0.5px rgba(255, 255, 255, 0.42), inset 0 -1px 1px rgba(255, 255, 255, 0.12), inset 1px 0 0 rgba(255, 255, 255, 0.16), 0 8px 20px -6px rgba(0, 0, 0, 0.46) !important; ' +
-                        'border: none !important; color: #ffffff !important;' +
-                    '}';
-                document.head.appendChild(stSinParp);
-            }
-            if (st && document.head.lastElementChild !== stSinParp) {
+            if (st && document.head.lastElementChild !== st) {
                 document.head.appendChild(st);
-                document.head.appendChild(stSinParp);
             }
         }
 
@@ -20940,6 +20862,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var bg = document.getElementById('gdBackground');
             if (!gds || !bg || gds.classList.contains('hidden') || window.getComputedStyle(gds).display === 'none') return;
             if (gds.classList.contains('cp-cerrando-ahora-v992')) return;
+            if (document.documentElement.classList.contains('cp-overlay-encima-v999')) return;
 
             enAjuste = true;
             try {
@@ -20977,12 +20900,14 @@ document.addEventListener('DOMContentLoaded', function() {
                         capaBlur.style.setProperty('background-image', soloUrl, 'important');
                     }
                 }
+                setPropSiCambia(bg, 'position', 'fixed');
+                setPropSiCambia(bg, 'top', '0px');
+                setPropSiCambia(bg, 'height', '100vh');
+                setPropSiCambia(bg, 'z-index', '0');
                 var rectGds = gds.getBoundingClientRect();
                 if (rectGds.width > 100 && rectGds.height > 100) {
-                    setPropSiCambia(bg, 'top', Math.round(rectGds.top) + 'px');
                     setPropSiCambia(bg, 'left', Math.round(rectGds.left) + 'px');
                     setPropSiCambia(bg, 'width', Math.round(rectGds.width) + 'px');
-                    setPropSiCambia(bg, 'height', Math.round(rectGds.height) + 'px');
                     setPropSiCambia(bg, 'margin-bottom', '0px');
                 }
                 setPropSiCambia(gds, 'padding-bottom', '0px');
@@ -21095,11 +21020,38 @@ document.addEventListener('DOMContentLoaded', function() {
                 // 4. Igualar ancho y márgenes de RESEÑAR / AVISAR DEL ESTRENO con el resto de botones
                 var iconsBox = document.getElementById('gdIconsContainer');
                 if (iconsBox) {
-                  Array.from(iconsBox.querySelectorAll('#cpBtnMiResenaFichaV900 > :first-child, button[onclick*="tuFuncionDeSaga"] > :first-child, .action-buttons-row button > :first-child')).forEach(function(icEl) {
-                        if (icEl.closest('[data-bloqueado-estreno="1"]')) return;
-                        ['animation', 'animation-name', 'animation-play-state', 'transform'].forEach(function(pr) {
-                            if (icEl.style.getPropertyValue(pr)) icEl.style.removeProperty(pr);
-                        });
+                  var retrasosVaiven = ['0s', '-0.9s', '-0.4s', '-1.3s', '-2.0s', '-0.7s', '-0.3s'];
+                    var botonesAnim = Array.from(gds.querySelectorAll('#gdIconsContainer .action-buttons-row button, #gdIconsContainer .barra-split-anadir-v662 > button, #bloqueNotaFlotanteFichaV306 button'));
+                    botonesAnim.forEach(function(btnA, idxBtn) {
+                        if (btnA.hasAttribute('data-bloqueado-estreno') || btnA.closest('#filaEstadoYPapeleraV295')) return;
+                        var icEl = Array.from(btnA.querySelectorAll('.material-symbols-rounded, svg, i')).find(function(n) {
+                            if (n.tagName.toLowerCase() !== 'svg' && n.closest && n.closest('svg')) return false;
+                            var txIc = (n.textContent || '').trim();
+                            return !/^(chevron_right|chevron_left|arrow_back|lock)$/i.test(txIc);
+                        }) || btnA.firstElementChild;
+                        if (!icEl) return;
+
+                        if (
+                            icEl.dataset.cpVaivenAplicadoV998 !== '1' ||
+                            icEl.style.getPropertyValue('animation-name') !== 'cpVaivenIconoV997' ||
+                            icEl.style.getPropertyValue('animation-play-state') !== 'running'
+                        ) {
+                            icEl.dataset.cpVaivenAplicadoV998 = '1';
+                            icEl.setAttribute('data-cp-vaiven-v998', '1');
+                            icEl.style.removeProperty('animation');
+                            icEl.style.removeProperty('transform');
+                            icEl.style.setProperty('display', 'inline-flex', 'important');
+                            icEl.style.setProperty('align-items', 'center', 'important');
+                            icEl.style.setProperty('justify-content', 'center', 'important');
+                            icEl.style.setProperty('transform-origin', 'center center', 'important');
+                            icEl.style.setProperty('filter', 'none', 'important');
+                            icEl.style.setProperty('animation-name', 'cpVaivenIconoV997', 'important');
+                            icEl.style.setProperty('animation-duration', '3s', 'important');
+                            icEl.style.setProperty('animation-timing-function', 'ease-in-out', 'important');
+                            icEl.style.setProperty('animation-iteration-count', 'infinite', 'important');
+                            icEl.style.setProperty('animation-play-state', 'running', 'important');
+                            icEl.style.setProperty('animation-delay', retrasosVaiven[idxBtn % retrasosVaiven.length], 'important');
+                        }
                     });
                     var botonesFull = iconsBox.querySelectorAll('.btn-action-premium, .btn-resenar-protagonista-v458, button[onclick*="abrirModalRese"], button[onclick*="avisar"], button[onclick*="Aviso"], button[onclick*="añadirAlInventario"]');
                     for (var b = 0; b < botonesFull.length; b++) {
@@ -21322,15 +21274,19 @@ document.addEventListener('DOMContentLoaded', function() {
             var bg = document.getElementById('gdBackground');
             if (!gds || !bg || typeof MutationObserver === 'undefined') return;
 
-            new MutationObserver(function() {
-                if (!enAjuste) sincronizarTarjetaFlotanteYFondo();
-            }).observe(bg, { attributes: true, attributeFilter: ['style'] });
+            var rafSyncFicha = 0;
+            var programarSyncFicha = function() {
+                if (enAjuste || rafSyncFicha) return;
+                if (document.documentElement.classList.contains('cp-overlay-encima-v999')) return;
+                if (gds.classList.contains('hidden') || gds.style.display === 'none' || gds.classList.contains('cp-cerrando-ahora-v992')) return;
+                rafSyncFicha = requestAnimationFrame(function() {
+                    rafSyncFicha = 0;
+                    sincronizarTarjetaFlotanteYFondo();
+                });
+            };
 
-            new MutationObserver(function() {
-                if (!enAjuste && !gds.classList.contains('hidden') && gds.style.display !== 'none') {
-                    requestAnimationFrame(sincronizarTarjetaFlotanteYFondo);
-                }
-            }).observe(gds, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+            new MutationObserver(programarSyncFicha).observe(bg, { attributes: true, attributeFilter: ['style'] });
+            new MutationObserver(programarSyncFicha).observe(gds, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
 
             window.addEventListener('resize', sincronizarTarjetaFlotanteYFondo, { passive: true });
             if (!gds._hookBotonAtrasInfalibleV986) {
@@ -119812,6 +119768,7 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
 })();
 </script>
 <style id="cpEstilosNavCierreV990">
+<style id="cpEstilosNavCierreV990">
     /* Bloquear siempre el antiguo cargador oscuro fantasma */
     html body #pantallaCargaPreviaJuegoV40,
     html body #loaderAperturaJuegoV40,
@@ -119834,6 +119791,89 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         pointer-events: none !important;
     }
 
+    /* Desactivar animaciones viejas y cualquier zoom-desde-botón (cajita redondeada) */
+    html body .anim-entrada-pagina-v61,
+    html body .modal-estabilizado-sin-parpadeo-v335 {
+        animation: none !important;
+    }
+    html body [data-cp-subpag-v1000="1"],
+    html body #sagaJuegoOverlay,
+    html body #comunidadJuegoOverlay,
+    html body #listasJuegoOverlay,
+    html body #detalleListaOverlay,
+    html body #crearListaOverlay,
+    html body #modalDetalleResenaGrandeV13,
+    html body #modalTodasLasResenasJuegoV309 {
+        border-radius: 0 !important;
+        clip-path: none !important;
+        transform-origin: center center !important;
+        transition: none !important;
+    }
+    html body [data-cp-subpag-v1000="1"]:not(.cp-pagina-entrar-v999):not(.cp-pagina-salir-v999) {
+        transform: none !important;
+        animation: none !important;
+    }
+
+    /* Evitar el salto en "Mi crítica" cuando ya vienes desde la ficha del juego */
+    html.cp-ficha-abierta-v1000 body #modalDetalleResenaGrandeV13 div[onclick*="abrirJuegoGarantizadoV11"]:not(:has(img)) {
+        display: none !important;
+    }
+
+    /* Evitar el reordenamiento brusco de "FORO DE TEMAS" en Comunidad */
+    html body #comunidadJuegoOverlay #comunidadScrollPrincipal {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    html body #comunidadJuegoOverlay #comunidadScrollPrincipal > * {
+        flex-shrink: 0 !important;
+    }
+    html body #comunidadJuegoOverlay #comunidadScrollPrincipal > .comunidad-banner-box { order: 1 !important; }
+    html body #comunidadJuegoOverlay #comunidadScrollPrincipal > .comunidad-info-header { order: 2 !important; }
+    html body #comunidadJuegoOverlay #comunidadScrollPrincipal > [data-cp-com-top-v1000="1"],
+    html body #comunidadJuegoOverlay #comunidadScrollPrincipal > :has(input):not(.comunidad-actions-bar):not(#listaTemasComunidad) { order: 3 !important; }
+    html body #comunidadJuegoOverlay #comunidadScrollPrincipal > .comunidad-actions-bar { order: 4 !important; }
+    html body #comunidadJuegoOverlay #comunidadScrollPrincipal > #listaTemasComunidad { order: 5 !important; }
+    html body #comunidadJuegoOverlay #comunidadScrollPrincipal > :not(.comunidad-banner-box):not(.comunidad-info-header):not(.comunidad-actions-bar):not(#listaTemasComunidad):not([data-cp-com-top-v1000="1"]):not(:has(input)) { order: 6 !important; }
+
+    /* Optimizar móviles modestos: evitar doble blur + backdrop-filter en Mi Crítica y Todas las Reseñas */
+    html body #modalDetalleResenaGrandeV13 div[style*="backdrop-filter"],
+    html body #modalTodasLasResenasJuegoV309 div[style*="backdrop-filter"] {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    html body #modalDetalleResenaGrandeV13 div[style*="background-image"],
+    html body #modalTodasLasResenasJuegoV309 div[style*="background-image"] {
+        filter: blur(16px) brightness(1.04) saturate(115%) !important;
+        -webkit-filter: blur(16px) brightness(1.04) saturate(115%) !important;
+    }
+
+    /* Animación ÚNICA y ultraligera por GPU para TODAS las páginas secundarias */
+    @keyframes cpEntradaPaginaFluidaV999 {
+        0%   { opacity: 0; transform: translate3d(0px, 18px, 0px); }
+        100% { opacity: 1; transform: translate3d(0px, 0px, 0px); }
+    }
+    @keyframes cpSalidaPaginaFluidaV999 {
+        0%   { opacity: 1; transform: translate3d(0px, 0px, 0px); }
+        100% { opacity: 0; transform: translate3d(0px, 14px, 0px); }
+    }
+    html body .cp-pagina-entrar-v999 {
+        transition: none !important;
+        border-radius: 0 !important;
+        clip-path: none !important;
+        transform-origin: center center !important;
+        will-change: transform, opacity !important;
+        animation: cpEntradaPaginaFluidaV999 0.20s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+    html body .cp-pagina-salir-v999 {
+        transition: none !important;
+        border-radius: 0 !important;
+        clip-path: none !important;
+        transform-origin: center center !important;
+        pointer-events: none !important;
+        will-change: transform, opacity !important;
+        animation: cpSalidaPaginaFluidaV999 0.16s ease-out forwards !important;
+    }
+
     html body #gameDetailScreen.cp-cerrando-ahora-v992 {
         overflow: hidden !important;
         pointer-events: none !important;
@@ -119842,15 +119882,15 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         position: absolute !important;
         left: 0 !important;
         width: 100% !important;
-        height: 100% !important;
+        height: 100vh !important;
     }
 </style>
 
 <script id="cpMotorNavegacionUniversalV990">
-(function inicializarNavegacionUniversalV992() {
+(function inicializarNavegacionUniversalV1000() {
     if (window.CheckpointNavV990) return;
 
-    const IDS_OVERLAYS_NAVEGABLES = new Set([
+    const IDS_OVERLAYS_CONOCIDOS = new Set([
         'sagaJuegoOverlay',
         'comunidadJuegoOverlay',
         'vistaHiloComunidad',
@@ -119859,9 +119899,10 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         'crearListaOverlay',
         'modalVerTodoProximos',
         'verResenasOverlay',
+        'modalTodasLasResenasJuegoV309',
+        'modalDetalleResenaGrandeV13',
         'modalVistaListaCheckpointV47',
         'modalVistaListaCheckpointV5',
-        'modalDetalleResenaGrandeV13',
         'modalVistaTemaCheckpointV5',
         'modalVistaTemaV47'
     ]);
@@ -119871,8 +119912,7 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         'initialPanel', 'loginPanel', 'registerPanel',
         'dashboardPanel', 'profilePanel', 'searchPanel', 'explorePanel', 'notificationsPanel',
         'globalBottomNav', 'gameDetailScreen',
-        'deleteConfirmModal', 'reviewModal', 'favGameModalOverlay',
-        'visorImagenes', 'imageViewer', 'modalCrearTemaComunidad',
+        'visorImagenes', 'imageViewer',
         'customAlertOverlay', 'logoutModalOverlay', 'usernameModalOverlay', 'emailModalOverlay',
         'termsModal', 'rankPopupOverlay', 'achievementsPopupOverlay', 'lockedAchievementOverlay',
         'achDetailOverlay', 'playerCardOverlay', 'overlayCelebracionAscensoRPGV217',
@@ -119888,7 +119928,9 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         sinLoader: false,
         ultimoOverlayTocado: null,
         ultimoOverlayTocadoTs: 0,
-        origOpenGameDetail: null
+        origOpenGameDetail: null,
+        visiblesPrevios: new WeakSet(),
+        escaneandoSubpag: false
     };
 
     const matarTodosLosLoaders = function() {
@@ -119923,8 +119965,7 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
 
     const restaurarBarraInferior = function(mostrar) {
         document.body.classList.toggle('juego-abierto-sin-nav-v286', !mostrar);
-        const navs = document.querySelectorAll('#globalBottomNav, .bottom-nav');
-        navs.forEach(function(nav) {
+        document.querySelectorAll('#globalBottomNav, .bottom-nav').forEach(function(nav) {
             if (!mostrar) {
                 nav.style.setProperty('display', 'none', 'important');
                 nav.style.setProperty('visibility', 'hidden', 'important');
@@ -119941,30 +119982,245 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         });
     };
 
+    // Usa dimensiones reales de layout (offsetWidth/offsetHeight) para detectar el overlay en el fotograma 0 aunque un script antiguo intente encogerlo con scale()
     const esVisibleEnPantalla = function(el) {
         if (!el || !el.isConnected) return false;
         if (el.classList && el.classList.contains('hidden')) return false;
         const cs = window.getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility !== 'visible') return false;
-        if (parseFloat(cs.opacity) < 0.5) return false;
-        if (cs.pointerEvents === 'none') return false;
-        const r = el.getBoundingClientRect();
-        if (r.width < 220 || r.height < 260) return false;
-        if (r.right <= 20 || r.left >= window.innerWidth - 20) return false;
-        if (r.bottom <= 20 || r.top >= window.innerHeight - 20) return false;
+        if (parseFloat(cs.opacity) < 0.05 && !el.classList.contains('cp-pagina-entrar-v999')) return false;
+        if (cs.pointerEvents === 'none' && !el.classList.contains('cp-pagina-salir-v999')) return false;
+        if (el.offsetWidth < 200 || el.offsetHeight < 220) return false;
         return true;
     };
 
-    const esOverlayNavegable = function(el) {
+    const esSubpaginaAnimable = function(el) {
         if (!el || el.nodeType !== 1) return false;
         if (el.id && IDS_EXCLUIDOS.has(el.id)) return false;
         if (el.classList && el.classList.contains('app-wrapper')) return false;
-        if (el.id && IDS_OVERLAYS_NAVEGABLES.has(el.id)) return true;
+        if (el.id && IDS_OVERLAYS_CONOCIDOS.has(el.id)) return true;
+        const idLow = String(el.id || '').toLowerCase();
+        if (/menu|ajuste|setting|toast|alert|confirm|auth|login|loader|splash|tooltip|dropdown|popover/i.test(idLow)) return false;
         const cs = window.getComputedStyle(el);
         if (cs.position !== 'fixed') return false;
-        const idLow = String(el.id || '').toLowerCase();
-        if (/menu|ajuste|setting|modal|popup|alert|toast|confirm|auth|login|loader|backdrop|splash/i.test(idLow)) return false;
+        const z = parseInt(cs.zIndex, 10) || 0;
+        if (z < 900) return false;
+        if (cs.display === 'none') return true;
+        return el.offsetWidth >= Math.min(window.innerWidth, 320) * 0.80 && el.offsetHeight >= window.innerHeight * 0.70;
+    };
+
+    const esOverlayNavegable = function(el) {
+        if (!esSubpaginaAnimable(el)) return false;
+        if (el.id && IDS_OVERLAYS_CONOCIDOS.has(el.id)) return true;
         return Boolean(el.querySelector('[onclick*="openGameDetail"], [onclick*="abrirJuego"], .grid-card, [data-saga-game-id]'));
+    };
+
+    // Bloquear desde el origen cualquier animación Web Animations API (el.animate) de zoom-desde-botón en páginas completas
+    if (typeof Element !== 'undefined' && Element.prototype && typeof Element.prototype.animate === 'function' && !Element.prototype.animate._cpBloqueoZoomV1000) {
+        const origAnimate = Element.prototype.animate;
+        const wrapAnimate = function(keyframes, options) {
+            if (this && this.nodeType === 1 && esSubpaginaAnimable(this)) {
+                let kfStr = '';
+                try { kfStr = JSON.stringify(keyframes || ''); } catch (e) {}
+                if (/scale\(|borderRadius|clipPath|translate\(/i.test(kfStr)) {
+                    return origAnimate.call(this, [{ opacity: 1 }, { opacity: 1 }], { duration: 1, fill: 'none' });
+                }
+            }
+            return origAnimate.apply(this, arguments);
+        };
+        wrapAnimate._cpBloqueoZoomV1000 = true;
+        Element.prototype.animate = wrapAnimate;
+    }
+
+    const cancelarAnimacionesAjenas = function(el) {
+        if (!el || typeof el.getAnimations !== 'function') return;
+        try {
+            el.getAnimations().forEach(function(anim) {
+                const nom = anim.animationName || '';
+                if (nom !== 'cpEntradaPaginaFluidaV999' && nom !== 'cpSalidaPaginaFluidaV999') {
+                    anim.cancel();
+                }
+            });
+        } catch (e) {}
+    };
+
+    const limpiarEstilosZoomAntiguos = function(el) {
+        if (!el || !el.style) return;
+        ['transform', 'transform-origin', 'transition', 'border-radius', 'clip-path', 'animation'].forEach(function(prop) {
+            if (el.style.getPropertyValue(prop)) el.style.removeProperty(prop);
+        });
+    };
+
+    // Evitar el salto de bloques dentro de Comunidad marcando pestañas/buscador por encima de FORO DE TEMAS
+    const estabilizarOrdenComunidad = function(elCom) {
+        const scrollCom = (elCom || document).querySelector('#comunidadScrollPrincipal');
+        if (!scrollCom) return;
+        Array.from(scrollCom.children).forEach(function(ch) {
+            if (ch.classList.contains('comunidad-banner-box') || ch.classList.contains('comunidad-info-header') || ch.classList.contains('comunidad-actions-bar') || ch.id === 'listaTemasComunidad') {
+                return;
+            }
+            const txt = (ch.textContent || '').trim();
+            if (ch.querySelector('input') || /\bTEMAS\b/i.test(txt) && /\bPARTIDAS\b/i.test(txt)) {
+                ch.setAttribute('data-cp-com-top-v1000', '1');
+            }
+        });
+    };
+
+    const sincronizarEstadoOverlayEncima = function() {
+        const gds = document.getElementById('gameDetailScreen');
+        const fichaAbierta = Boolean(gds && !gds.classList.contains('hidden') && window.getComputedStyle(gds).display !== 'none');
+        document.documentElement.classList.toggle('cp-ficha-abierta-v1000', fichaAbierta);
+
+        let hayEncima = false;
+        const nodos = new Set();
+        IDS_OVERLAYS_CONOCIDOS.forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) nodos.add(el);
+        });
+        Array.from(document.body.children).forEach(function(ch) {
+            if (esSubpaginaAnimable(ch)) nodos.add(ch);
+        });
+
+        nodos.forEach(function(nd) {
+            if (!hayEncima && esVisibleEnPantalla(nd) && !nd.classList.contains('cp-pagina-salir-v999')) {
+                hayEncima = true;
+            }
+        });
+        document.documentElement.classList.toggle('cp-overlay-encima-v999', hayEncima);
+    };
+
+    const animarEntradaUnificada = function(el) {
+        if (!el || el._cpCerrandoOvV990 || el.classList.contains('cp-pagina-salir-v999')) return;
+        const ahora = Date.now();
+        if (el._cpUltimaEntradaTsV999 && (ahora - el._cpUltimaEntradaTsV999) < 320) return;
+        el._cpUltimaEntradaTsV999 = ahora;
+
+        el.setAttribute('data-cp-subpag-v1000', '1');
+        cancelarAnimacionesAjenas(el);
+        limpiarEstilosZoomAntiguos(el);
+        el.classList.remove('cp-pagina-salir-v999', 'cp-pagina-entrar-v999');
+
+        if (el.id === 'comunidadJuegoOverlay') estabilizarOrdenComunidad(el);
+
+        void el.offsetWidth;
+        el.classList.add('cp-pagina-entrar-v999');
+
+        if (el._cpTimerEntradaV999) clearTimeout(el._cpTimerEntradaV999);
+        el._cpTimerEntradaV999 = setTimeout(function() {
+            el.classList.remove('cp-pagina-entrar-v999');
+            cancelarAnimacionesAjenas(el);
+            limpiarEstilosZoomAntiguos(el);
+            el.style.removeProperty('will-change');
+            el._cpTimerEntradaV999 = null;
+        }, 220);
+    };
+
+    const observarAtributosOverlay = function(el) {
+        if (!el || el._obsAttrSubpagV1000 || typeof MutationObserver === 'undefined') return;
+        if (el.id && IDS_EXCLUIDOS.has(el.id)) return;
+        if (el.classList && el.classList.contains('app-wrapper')) return;
+        el._obsAttrSubpagV1000 = true;
+
+        new MutationObserver(function() {
+            if (Nav.escaneandoSubpag) return;
+            // Si un script antiguo intenta inyectar zoom-desde-botón (scale / border-radius) en un overlay visible, anularlo al instante antes de pintar
+            if (el.getAttribute('data-cp-subpag-v1000') === '1' && !el._cpCerrandoOvV990) {
+                const tr = el.style.getPropertyValue('transform') || '';
+                const br = el.style.getPropertyValue('border-radius') || '';
+                if (/scale\(/i.test(tr) || (br && br !== '0px' && br !== '0')) {
+                    Nav.escaneandoSubpag = true;
+                    cancelarAnimacionesAjenas(el);
+                    limpiarEstilosZoomAntiguos(el);
+                    Nav.escaneandoSubpag = false;
+                }
+            }
+            escanearSubpaginasActivas();
+        }).observe(el, {
+            attributes: true,
+            attributeFilter: ['class', 'style']
+        });
+
+        if (el.id === 'comunidadJuegoOverlay') {
+            const scrollCom = el.querySelector('#comunidadScrollPrincipal');
+            if (scrollCom && !scrollCom._obsOrdenComV1000) {
+                scrollCom._obsOrdenComV1000 = true;
+                new MutationObserver(function() {
+                    estabilizarOrdenComunidad(el);
+                }).observe(scrollCom, { childList: true });
+            }
+        }
+    };
+
+    // Se ejecuta síncronamente en el microtask del MutationObserver (ANTES del primer pintado: cero flash, cero doble animación)
+    const escanearSubpaginasActivas = function() {
+        if (Nav.escaneandoSubpag) return;
+        Nav.escaneandoSubpag = true;
+        try {
+            const candidatos = new Set();
+            IDS_OVERLAYS_CONOCIDOS.forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) {
+                    observarAtributosOverlay(el);
+                    candidatos.add(el);
+                }
+            });
+            Array.from(document.body.children).forEach(function(ch) {
+                if (esSubpaginaAnimable(ch)) {
+                    observarAtributosOverlay(ch);
+                    candidatos.add(ch);
+                }
+            });
+
+            candidatos.forEach(function(el) {
+                const visAhora = esVisibleEnPantalla(el) && !el.classList.contains('cp-pagina-salir-v999');
+                const eraVis = Nav.visiblesPrevios.has(el);
+
+                if (visAhora && !eraVis) {
+                    Nav.visiblesPrevios.add(el);
+                    if (!el._cpSuprimirAnimEntradaV999) {
+                        animarEntradaUnificada(el);
+                    } else {
+                        el.setAttribute('data-cp-subpag-v1000', '1');
+                        cancelarAnimacionesAjenas(el);
+                        limpiarEstilosZoomAntiguos(el);
+                    }
+                    el._cpSuprimirAnimEntradaV999 = false;
+                } else if (!visAhora && eraVis) {
+                    Nav.visiblesPrevios.delete(el);
+                    el.removeAttribute('data-cp-subpag-v1000');
+                    el.classList.remove('cp-pagina-entrar-v999');
+                }
+            });
+
+            sincronizarEstadoOverlayEncima();
+        } finally {
+            Nav.escaneandoSubpag = false;
+        }
+    };
+
+    const conectarObservadorSubpaginas = function() {
+        if (window._obsSubpaginasV999 || typeof MutationObserver === 'undefined' || !document.body) return;
+        window._obsSubpaginasV999 = true;
+
+        new MutationObserver(function(muts) {
+            muts.forEach(function(m) {
+                if (m.addedNodes) {
+                    m.addedNodes.forEach(function(nd) {
+                        if (nd && nd.nodeType === 1 && esSubpaginaAnimable(nd)) {
+                            observarAtributosOverlay(nd);
+                        }
+                    });
+                }
+            });
+            escanearSubpaginasActivas();
+        }).observe(document.body, {
+            childList: true,
+            subtree: false
+        });
+
+        escanearSubpaginasActivas();
+        setTimeout(escanearSubpaginasActivas, 700);
+        setTimeout(escanearSubpaginasActivas, 2000);
     };
 
     const capturarScrollsInternos = function(raiz) {
@@ -120003,62 +120259,45 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         };
     };
 
-    // Cierre sutil (micro-desplazamiento + desvanecido limpio sin exponer fondos negros)
-    const ejecutarSlideCierreReal = function(el, esFicha, alTerminar) {
-        const scrollAct = el.scrollTop || 0;
-        const bg = esFicha ? document.getElementById('gdBackground') : null;
+    // Cierre unificado de la ficha del juego (#gameDetailScreen)
+    const ejecutarCierreFichaFluido = function(gds, alTerminar) {
+        const scrollAct = gds.scrollTop || 0;
+        const bg = document.getElementById('gdBackground');
 
-        if (esFicha) {
-            window._permitirCerrarFichaJuegoV285 = true;
-            window._fichaJuegoAbiertaActivaV285 = false;
-            el.classList.remove('anim-entrada-pagina-juego-v286');
-            el.classList.add('cp-cerrando-ahora-v992');
-            el.style.setProperty('background', 'transparent', 'important');
-            el.style.setProperty('background-color', 'transparent', 'important');
-            if (bg) {
-                bg._aplicandoBgV789 = true;
-                bg.style.setProperty('position', 'absolute', 'important');
-                bg.style.setProperty('top', scrollAct + 'px', 'important');
-                bg.style.setProperty('left', '0px', 'important');
-                bg.style.setProperty('width', '100%', 'important');
-                bg.style.setProperty('height', '100%', 'important');
-                bg.style.setProperty('opacity', '1', 'important');
-            }
+        window._permitirCerrarFichaJuegoV285 = true;
+        window._fichaJuegoAbiertaActivaV285 = false;
+        gds.classList.remove('anim-entrada-pagina-juego-v286');
+        gds.classList.add('cp-cerrando-ahora-v992');
+        gds.style.setProperty('background', 'transparent', 'important');
+        gds.style.setProperty('background-color', 'transparent', 'important');
+
+        if (bg) {
+            bg._aplicandoBgV789 = true;
+            bg.style.setProperty('position', 'absolute', 'important');
+            bg.style.setProperty('top', scrollAct + 'px', 'important');
+            bg.style.setProperty('left', '0px', 'important');
+            bg.style.setProperty('width', '100%', 'important');
+            bg.style.setProperty('height', '100vh', 'important');
+            bg.style.setProperty('opacity', '1', 'important');
         }
 
-        el.style.setProperty('animation', 'none', 'important');
-        el.style.setProperty('transition', 'none', 'important');
-        el.style.setProperty('transform', 'translate3d(0px, 0px, 0px) scale(1)', 'important');
-        el.style.setProperty('opacity', '1', 'important');
-        el.style.setProperty('pointer-events', 'none', 'important');
-        el.style.setProperty('will-change', 'transform, opacity', 'important');
-
-        void el.offsetWidth;
-
-        requestAnimationFrame(function() {
-            el.style.setProperty('transition', 'transform 0.21s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.19s ease-out', 'important');
-            el.style.setProperty('transform', 'translate3d(0px, 14px, 0px) scale(0.98)', 'important');
-            el.style.setProperty('opacity', '0', 'important');
-        });
+        gds.classList.remove('cp-pagina-entrar-v999', 'cp-pagina-salir-v999');
+        void gds.offsetWidth;
+        gds.classList.add('cp-pagina-salir-v999');
 
         setTimeout(function() {
-            el.classList.remove('cp-cerrando-ahora-v992');
-            el.style.removeProperty('animation');
-            el.style.removeProperty('transition');
-            el.style.removeProperty('transform');
-            el.style.removeProperty('opacity');
-            el.style.removeProperty('will-change');
-            el.style.removeProperty('pointer-events');
-            if (esFicha) {
-                el.style.removeProperty('background');
-                el.style.removeProperty('background-color');
-            }
+            gds.classList.remove('cp-cerrando-ahora-v992', 'cp-pagina-salir-v999');
+            gds.style.removeProperty('background');
+            gds.style.removeProperty('background-color');
+            gds.style.removeProperty('will-change');
             if (bg) {
-                bg.style.removeProperty('position');
+                bg.style.setProperty('position', 'fixed', 'important');
+                bg.style.setProperty('top', '0px', 'important');
+                bg.style.setProperty('height', '100vh', 'important');
                 bg._aplicandoBgV789 = false;
             }
             if (typeof alTerminar === 'function') alTerminar();
-        }, 225);
+        }, 175);
     };
 
     const registrarToqueEnOverlay = function(ev) {
@@ -120066,7 +120305,7 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         if (!t || !t.closest) return;
 
         if (t.closest('#profilePanel, #dashboardPanel, #explorePanel, #searchPanel, #notificationsPanel')) {
-            if (!t.closest('#sagaJuegoOverlay, #comunidadJuegoOverlay, #listasJuegoOverlay, #detalleListaOverlay, #modalVerTodoProximos, #verResenasOverlay')) {
+            if (!t.closest('#sagaJuegoOverlay, #comunidadJuegoOverlay, #listasJuegoOverlay, #detalleListaOverlay, #modalVerTodoProximos, #verResenasOverlay, #modalTodasLasResenasJuegoV309, #modalDetalleResenaGrandeV13')) {
                 Nav.ultimoOverlayTocado = null;
                 return;
             }
@@ -120094,487 +120333,59 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
     document.addEventListener('click', registrarToqueEnOverlay, true);
 
     document.addEventListener('click', function(ev) {
-        if (ev.target && ev.target.closest && ev.target.closest('#globalBottomNav')) {
-            Nav.stack = [];
-            Nav.ultimoOverlayTocado = null;
-        }
-    }, true);
-
-    const abrirJuegoSilenciosoSinLoader = function(idJuego, scrollTopDest) {
-        const idS = String(idJuego || '').trim();
-        if (!idS || typeof Nav.origOpenGameDetail !== 'function') return;
-
-        Nav.sinLoader = true;
-        document.documentElement.classList.add('cp-sin-loader-nav-v990');
-        matarTodosLosLoaders();
-
-        try {
-            Nav.origOpenGameDetail.call(window, idS);
-        } catch (e) {}
-
-        matarTodosLosLoaders();
-
-        const gds = document.getElementById('gameDetailScreen');
-        if (gds) {
-            gds.classList.remove('hidden', 'anim-entrada-pagina-juego-v286', 'cp-cerrando-ahora-v992');
-            gds.style.setProperty('display', 'block', 'important');
-            gds.style.setProperty('opacity', '1', 'important');
-            gds.style.setProperty('visibility', 'visible', 'important');
-            if (scrollTopDest > 0) {
-                gds.scrollTop = scrollTopDest;
-                setTimeout(function() { gds.scrollTop = scrollTopDest; }, 80);
-                setTimeout(function() { gds.scrollTop = scrollTopDest; }, 220);
-            }
-        }
-
-        if (typeof window.actualizarFondoJuegoMaximaResolucionV72 === 'function') {
-            window.actualizarFondoJuegoMaximaResolucionV72(idS, '', true);
-        }
-
-        setTimeout(function() {
-            matarTodosLosLoaders();
-            document.documentElement.classList.remove('cp-sin-loader-nav-v990');
-            Nav.sinLoader = false;
-        }, 420);
-    };
-
-    const ocultarFichaDefinitivo = function(gds) {
-        window._permitirCerrarFichaJuegoV285 = true;
-        window._fichaJuegoAbiertaActivaV285 = false;
-        matarTodosLosLoaders();
-        if (gds) {
-            gds.classList.remove('anim-entrada-pagina-juego-v286', 'cp-cerrando-ahora-v992');
-            gds.classList.add('hidden');
-            gds.style.setProperty('display', 'none', 'important');
-        }
-        window._permitirCerrarFichaJuegoV285 = false;
-    };
-
-    Nav.cerrarFichaJuego = function() {
-        const gds = document.getElementById('gameDetailScreen');
-        if (!gds || gds.classList.contains('hidden') || gds.style.display === 'none') {
-            matarTodosLosLoaders();
-            return;
-        }
-        if (Nav.cerrando) return;
-        Nav.cerrando = true;
-        matarTodosLosLoaders();
-
-        const destino = Nav.stack.length > 0 ? Nav.stack.pop() : { tipo: 'base' };
-
-        // CASO 1: Volver al overlay desde el que abriste el juego (Saga, Comunidad, Listas, Calendario...)
-        if (destino && destino.tipo === 'overlay' && destino.el && destino.el.isConnected && !IDS_EXCLUIDOS.has(destino.el.id)) {
-            const ov = destino.el;
-            ov.classList.remove('hidden');
-            if (window.getComputedStyle(ov).display === 'none') {
-                ov.style.display = destino.displayPrev || 'flex';
-            }
-            ov.style.visibility = 'visible';
-            ov.style.opacity = '1';
-            ov.style.pointerEvents = 'auto';
-            ov.style.setProperty('z-index', '2147483640', 'important');
-            restaurarScrollsInternos(destino.scrollMap);
-
-            if (destino.juegoDebajoId) {
-                ov._cpJuegoDebajoV990 = {
-                    id: destino.juegoDebajoId,
-                    scrollTop: destino.juegoDebajoScroll || 0
-                };
-            }
-
-            gds.style.setProperty('z-index', '2147483645', 'important');
-            ejecutarSlideCierreReal(gds, true, function() {
-                ocultarFichaDefinitivo(gds);
-                if (destino.zPrev) ov.style.setProperty('z-index', destino.zPrev, destino.zPrioPrev || '');
-                else ov.style.removeProperty('z-index');
-                restaurarScrollsInternos(destino.scrollMap);
-                Nav.cerrando = false;
-            });
-            return;
-        }
-
-        // CASO 2: Volver a otro juego anterior (p. ej. abierto desde Juegos Relacionados) SIN pantalla de carga
-        if (destino && destino.tipo === 'juego' && destino.gameId) {
-            ejecutarSlideCierreReal(gds, true, function() {
-                abrirJuegoSilenciosoSinLoader(destino.gameId, destino.scrollTop || 0);
-                Nav.cerrando = false;
-            });
-            return;
-        }
-
-        // CASO 3: Volver a la pantalla base (Perfil, Inicio, Explorar, Buscar, Notificaciones)
-        restaurarBarraInferior(true);
-        ejecutarSlideCierreReal(gds, true, function() {
-            ocultarFichaDefinitivo(gds);
-            restaurarBarraInferior(true);
-            if (window._uidPerfilPublicoAbiertoV19 && typeof window.restaurarPerfilPublicoAlCerrarFichaJuegoV247 === 'function') {
-                try { window.restaurarPerfilPublicoAlCerrarFichaJuegoV247(); } catch (e) {}
-            }
-            Nav.cerrando = false;
-        });
-    };
-
-    Nav.animarYCerrarOverlay = function(el, fnCierreReal) {
-        if (!el || !esVisibleEnPantalla(el)) {
-            if (typeof fnCierreReal === 'function') fnCierreReal();
-            return;
-        }
-        if (el._cpCerrandoOvV990) return;
-        el._cpCerrandoOvV990 = true;
-        matarTodosLosLoaders();
-
-        const juegoBajo = el._cpJuegoDebajoV990;
-        if (juegoBajo && juegoBajo.id) {
-            el._cpJuegoDebajoV990 = null;
-            const gds = document.getElementById('gameDetailScreen');
-            el.style.setProperty('z-index', '2147483646', 'important');
-            abrirJuegoSilenciosoSinLoader(juegoBajo.id, juegoBajo.scrollTop || 0);
-            if (gds) gds.style.setProperty('z-index', '2147483642', 'important');
-        } else {
-            const gds = document.getElementById('gameDetailScreen');
-            if (!gds || !esVisibleEnPantalla(gds)) {
-                restaurarBarraInferior(true);
-            }
-        }
-
-        ejecutarSlideCierreReal(el, false, function() {
-            el.style.removeProperty('left');
-            el.style.removeProperty('width');
-            el.style.removeProperty('visibility');
-            el.style.removeProperty('z-index');
-            el._cpCerrandoOvV990 = false;
-            if (typeof fnCierreReal === 'function') {
-                try { fnCierreReal(); } catch (e) {}
-            } else {
-                el.classList.add('hidden');
-                el.style.display = 'none';
-            }
-        });
-    };
-
-    const instalarEnvoltoriosFinales = function() {
-        if (typeof window.openGameDetail === 'function' && !window.openGameDetail._cpNavMasterV990) {
-            const prevOpen = window.openGameDetail;
-            Nav.origOpenGameDetail = prevOpen;
-
-            const masterOpen = function(idRaw) {
-                matarTodosLosLoaders();
-                const idNuevo = String((idRaw && typeof idRaw === 'object') ? (idRaw.id || idRaw.idJuego || '') : (idRaw || '')).replace(/['"\s]/g, '').trim();
-
-                if (!Nav.sinLoader) {
-                    const gds = document.getElementById('gameDetailScreen');
-                    const gdsVisible = Boolean(gds && esVisibleEnPantalla(gds));
-                    const idPrev = gdsVisible ? String(window.juegoActualEnFichaId || window.currentGameId || '').trim() : '';
-
-                    let snapOv = null;
-                    if (
-                        Nav.ultimoOverlayTocado &&
-                        (Date.now() - Nav.ultimoOverlayTocadoTs) < 1200 &&
-                        Nav.ultimoOverlayTocado.el &&
-                        Nav.ultimoOverlayTocado.el.isConnected &&
-                        !IDS_EXCLUIDOS.has(Nav.ultimoOverlayTocado.el.id)
-                    ) {
-                        snapOv = Nav.ultimoOverlayTocado;
-                    }
-                    Nav.ultimoOverlayTocado = null;
-
-                    if (snapOv) {
-                        snapOv.el.style.setProperty('z-index', '2147483635', 'important');
-                        Nav.stack.push(snapOv);
-                    } else if (gdsVisible && idPrev && idNuevo && idPrev !== idNuevo) {
-                        Nav.stack.push({
-                            tipo: 'juego',
-                            gameId: idPrev,
-                            scrollTop: gds.scrollTop || 0
-                        });
-                    } else if (!gdsVisible) {
-                        Nav.stack = [{ tipo: 'base' }];
-                    }
-                }
-
-                const res = prevOpen.apply(this, arguments);
-
-                const gdsPost = document.getElementById('gameDetailScreen');
-                if (gdsPost) {
-                    gdsPost.classList.remove('cp-cerrando-ahora-v992');
-                    gdsPost.style.setProperty('z-index', '2147483645', 'important');
-                }
-                if (Nav.sinLoader) matarTodosLosLoaders();
-
-                return res;
-            };
-            masterOpen._cpNavMasterV990 = true;
-            window.openGameDetail = masterOpen;
-        }
-
-        if (!window.forzarCierreRealFichaJuegoV285 || !window.forzarCierreRealFichaJuegoV285._cpNavMasterV990) {
-            const cierreUnico = function() { Nav.cerrarFichaJuego(); };
-            cierreUnico._cpNavMasterV990 = true;
-            window.forzarCierreRealFichaJuegoV285 = cierreUnico;
-        }
-        if (!window.closeGameDetail || !window.closeGameDetail._cpNavMasterV990) {
-            const closeUnico = function() { Nav.cerrarFichaJuego(); };
-            closeUnico._cpNavMasterV990 = true;
-            window.closeGameDetail = closeUnico;
-        }
-
-        if (window.SagaApp && typeof window.SagaApp.cerrar === 'function' && !window.SagaApp.cerrar._cpNavMasterV990) {
-            const origSagaCerrar = window.SagaApp.cerrar.bind(window.SagaApp);
-            const wrapSagaCerrar = function() {
-                const el = document.getElementById('sagaJuegoOverlay');
-                Nav.animarYCerrarOverlay(el, origSagaCerrar);
-            };
-            wrapSagaCerrar._cpNavMasterV990 = true;
-            window.SagaApp.cerrar = wrapSagaCerrar;
-        }
-
-        if (window.ComunidadApp && typeof window.ComunidadApp.cerrar === 'function' && !window.ComunidadApp.cerrar._cpNavMasterV990) {
-            const origComCerrar = window.ComunidadApp.cerrar.bind(window.ComunidadApp);
-            const wrapComCerrar = function() {
-                const el = document.getElementById('comunidadJuegoOverlay');
-                Nav.animarYCerrarOverlay(el, origComCerrar);
-            };
-            wrapComCerrar._cpNavMasterV990 = true;
-            window.ComunidadApp.cerrar = wrapComCerrar;
-        }
-
-        if (window.ComunidadApp && typeof window.ComunidadApp.cerrarHilo === 'function' && !window.ComunidadApp.cerrarHilo._cpNavMasterV990) {
-            const origHiloCerrar = window.ComunidadApp.cerrarHilo.bind(window.ComunidadApp);
-            const wrapHiloCerrar = function() {
-                const el = document.getElementById('vistaHiloComunidad');
-                Nav.animarYCerrarOverlay(el, origHiloCerrar);
-            };
-            wrapHiloCerrar._cpNavMasterV990 = true;
-            window.ComunidadApp.cerrarHilo = wrapHiloCerrar;
-        }
-
-        [
-            { fn: 'cerrarDetalleLista', id: 'detalleListaOverlay' },
-            { fn: 'cerrarCreadorListas', id: 'crearListaOverlay' },
-            { fn: 'cerrarCalendarioProximos', id: 'modalVerTodoProximos' }
-        ].forEach(function(par) {
-            if (typeof window[par.fn] === 'function' && !window[par.fn]._cpNavMasterV990) {
-                const origFn = window[par.fn];
-                const wrapFn = function() {
-                    const args = arguments;
-                    const el = document.getElementById(par.id);
-                    Nav.animarYCerrarOverlay(el, function() { origFn.apply(window, args); });
-                };
-                wrapFn._cpNavMasterV990 = true;
-                window[par.fn] = wrapFn;
-            }
-        });
-    };
-
-    window.CheckpointNavV990 = Nav;
-    instalarEnvoltoriosFinales();
-    document.addEventListener('DOMContentLoaded', instalarEnvoltoriosFinales);
-    setTimeout(instalarEnvoltoriosFinales, 600);
-    setTimeout(instalarEnvoltoriosFinales, 1800);
-})();
-</script>
-
-<script id="cpMotorNavegacionUniversalV990">
-(function inicializarNavegacionUniversalV991() {
-    if (window.CheckpointNavV990) return;
-
-    // Solo pantallas reales de contenido desde las que se puede abrir un juego (jamás Ajustes ni modales)
-    const IDS_OVERLAYS_NAVEGABLES = new Set([
-        'sagaJuegoOverlay',
-        'comunidadJuegoOverlay',
-        'vistaHiloComunidad',
-        'listasJuegoOverlay',
-        'detalleListaOverlay',
-        'crearListaOverlay',
-        'modalVerTodoProximos',
-        'verResenasOverlay',
-        'modalVistaListaCheckpointV47',
-        'modalVistaListaCheckpointV5',
-        'modalDetalleResenaGrandeV13',
-        'modalVistaTemaCheckpointV5',
-        'modalVistaTemaV47'
-    ]);
-
-    // Excluir siempre Ajustes, paneles principales, loaders y popups de confirmación/cuenta
-    const IDS_EXCLUIDOS = new Set([
-        'sideMenuOverlay', 'sideMenuBox',
-        'initialPanel', 'loginPanel', 'registerPanel',
-        'dashboardPanel', 'profilePanel', 'searchPanel', 'explorePanel', 'notificationsPanel',
-        'globalBottomNav', 'gameDetailScreen',
-        'deleteConfirmModal', 'reviewModal', 'favGameModalOverlay',
-        'visorImagenes', 'imageViewer', 'modalCrearTemaComunidad',
-        'customAlertOverlay', 'logoutModalOverlay', 'usernameModalOverlay', 'emailModalOverlay',
-        'termsModal', 'rankPopupOverlay', 'achievementsPopupOverlay', 'lockedAchievementOverlay',
-        'achDetailOverlay', 'playerCardOverlay', 'overlayCelebracionAscensoRPGV217',
-        'loaderAnimadoPortadaJuegoV286', 'pantallaCargaPreviaJuegoV40',
-        'loaderAperturaJuegoV40', 'overlayCargaFichaJuego',
-        'cpEscudoCargaFondoV983', 'cpEscudoCargaFondoV982',
-        'contenedorToastsRPGV212', 'avisoIronicoNoEstrenado'
-    ]);
-
-    const Nav = {
-        stack: [],
-        cerrando: false,
-        sinLoader: false,
-        ultimoOverlayTocado: null,
-        ultimoOverlayTocadoTs: 0,
-        origOpenGameDetail: null
-    };
-
-    const matarTodosLosLoaders = function() {
-        if (window._timerOcultarLoaderPortadaV286) {
-            clearTimeout(window._timerOcultarLoaderPortadaV286);
-            window._timerOcultarLoaderPortadaV286 = null;
-        }
-        if (window._pollerCortinaFichaListaV451) {
-            clearInterval(window._pollerCortinaFichaListaV451);
-            window._pollerCortinaFichaListaV451 = null;
-        }
-        [
-            'loaderAnimadoPortadaJuegoV286',
-            'pantallaCargaPreviaJuegoV40',
-            'loaderAperturaJuegoV40',
-            'overlayCargaFichaJuego',
-            'cpEscudoCargaFondoV983',
-            'cpEscudoCargaFondoV982'
-        ].forEach(function(idL) {
-            const el = document.getElementById(idL);
-            if (!el) return;
-            if (idL.indexOf('cpEscudo') === 0) {
-                if (el.parentNode) el.remove();
-            } else {
-                el.classList.remove('activo', 'cp-retener-carga-fondo-v983', 'cp-retener-carga-fondo-v982');
-                el.style.setProperty('display', 'none', 'important');
-                el.style.setProperty('opacity', '0', 'important');
-                el.style.setProperty('pointer-events', 'none', 'important');
-            }
-        });
-    };
-
-    const restaurarBarraInferior = function(mostrar) {
-        document.body.classList.toggle('juego-abierto-sin-nav-v286', !mostrar);
-        const navs = document.querySelectorAll('#globalBottomNav, .bottom-nav');
-        navs.forEach(function(nav) {
-            if (!mostrar) {
-                nav.style.setProperty('display', 'none', 'important');
-                nav.style.setProperty('visibility', 'hidden', 'important');
-                nav.style.setProperty('opacity', '0', 'important');
-                nav.style.setProperty('pointer-events', 'none', 'important');
-            } else {
-                nav.classList.remove('hidden');
-                nav.style.removeProperty('display');
-                nav.style.removeProperty('visibility');
-                nav.style.removeProperty('opacity');
-                nav.style.removeProperty('pointer-events');
-                nav.style.removeProperty('z-index');
-            }
-        });
-    };
-
-    // Comprueba que un elemento esté REALMENTE visible, interactivo y dentro del viewport (descarta cajones ocultos como Ajustes)
-    const esVisibleEnPantalla = function(el) {
-        if (!el || !el.isConnected) return false;
-        if (el.classList && el.classList.contains('hidden')) return false;
-        const cs = window.getComputedStyle(el);
-        if (cs.display === 'none' || cs.visibility !== 'visible') return false;
-        if (parseFloat(cs.opacity) < 0.5) return false;
-        if (cs.pointerEvents === 'none') return false;
-        const r = el.getBoundingClientRect();
-        if (r.width < 220 || r.height < 260) return false;
-        if (r.right <= 20 || r.left >= window.innerWidth - 20) return false;
-        if (r.bottom <= 20 || r.top >= window.innerHeight - 20) return false;
-        return true;
-    };
-
-    const esOverlayNavegable = function(el) {
-        if (!el || el.nodeType !== 1) return false;
-        if (el.id && IDS_EXCLUIDOS.has(el.id)) return false;
-        if (el.classList && el.classList.contains('app-wrapper')) return false;
-        if (el.id && IDS_OVERLAYS_NAVEGABLES.has(el.id)) return true;
-        // Permitir páginas dinámicas de catálogo (p. ej. filtro por plataforma/género/desarrollador) que sean pantallas fijas con botón volver
-        const cs = window.getComputedStyle(el);
-        if (cs.position !== 'fixed') return false;
-        const idLow = String(el.id || '').toLowerCase();
-        if (/menu|ajuste|setting|modal|popup|alert|toast|confirm|auth|login|loader|backdrop|splash/i.test(idLow)) return false;
-        return Boolean(el.querySelector('[onclick*="openGameDetail"], [onclick*="abrirJuego"], .grid-card, [data-saga-game-id]'));
-    };
-
-    const capturarScrollsInternos = function(raiz) {
-        const mapa = [];
-        if (!raiz) return mapa;
-        if (raiz.scrollTop > 0) mapa.push({ el: raiz, top: raiz.scrollTop });
-        Array.from(raiz.querySelectorAll('*')).forEach(function(nd) {
-            if (nd.scrollTop > 0) mapa.push({ el: nd, top: nd.scrollTop });
-        });
-        return mapa;
-    };
-
-    const restaurarScrollsInternos = function(mapa) {
-        if (!Array.isArray(mapa)) return;
-        const aplicar = function() {
-            mapa.forEach(function(it) {
-                if (it && it.el && it.el.isConnected) it.el.scrollTop = it.top;
-            });
-        };
-        aplicar();
-        requestAnimationFrame(aplicar);
-    };
-
-    const crearSnapshotOverlay = function(el, juegoDebajoId, juegoDebajoScroll) {
-        const cs = window.getComputedStyle(el);
-        return {
-            tipo: 'overlay',
-            el: el,
-            id: el.id || '',
-            displayPrev: (cs.display && cs.display !== 'none') ? cs.display : 'flex',
-            zPrev: el.style.getPropertyValue('z-index') || '',
-            zPrioPrev: el.style.getPropertyPriority('z-index') || '',
-            scrollMap: capturarScrollsInternos(el),
-            juegoDebajoId: String(juegoDebajoId || '').trim(),
-            juegoDebajoScroll: Number(juegoDebajoScroll || 0)
-        };
-    };
-
-    // Solo guardar el overlay si el toque ocurre DENTRO de él (así jamás se cuela Ajustes ni ningún cajón oculto)
-    const registrarToqueEnOverlay = function(ev) {
+        if (!ev.isTrusted) return;
         const t = ev.target;
         if (!t || !t.closest) return;
 
-        // Si el toque ocurre directamente en el perfil, inicio, explorar o buscar, no hay overlay intermedio
-        if (t.closest('#profilePanel, #dashboardPanel, #explorePanel, #searchPanel, #notificationsPanel')) {
-            if (!t.closest('#sagaJuegoOverlay, #comunidadJuegoOverlay, #listasJuegoOverlay, #detalleListaOverlay, #modalVerTodoProximos, #verResenasOverlay')) {
-                Nav.ultimoOverlayTocado = null;
-                return;
-            }
-        }
-
-        const gds = document.getElementById('gameDetailScreen');
-        const gdsVis = Boolean(gds && esVisibleEnPantalla(gds));
-
-        let cur = t;
-        while (cur && cur !== document.body && cur !== document.documentElement) {
-            if (cur === gds) break;
-            if (esOverlayNavegable(cur) && esVisibleEnPantalla(cur)) {
-                Nav.ultimoOverlayTocado = crearSnapshotOverlay(
-                    cur,
-                    gdsVis ? (window.juegoActualEnFichaId || window.currentGameId || '') : '',
-                    gdsVis ? (gds.scrollTop || 0) : 0
-                );
-                Nav.ultimoOverlayTocadoTs = Date.now();
-                return;
-            }
-            cur = cur.parentElement;
-        }
-    };
-    document.addEventListener('pointerdown', registrarToqueEnOverlay, true);
-    document.addEventListener('click', registrarToqueEnOverlay, true);
-
-    // Al cambiar de pestaña en la barra inferior, vaciar la pila
-    document.addEventListener('click', function(ev) {
-        if (ev.target && ev.target.closest && ev.target.closest('#globalBottomNav')) {
+        if (t.closest('#globalBottomNav')) {
             Nav.stack = [];
             Nav.ultimoOverlayTocado = null;
+            return;
         }
+
+        const btn = t.closest('button, [onclick]');
+        if (!btn) return;
+        const gds = document.getElementById('gameDetailScreen');
+        if (gds && gds.contains(btn)) return;
+
+        let ov = btn.parentElement;
+        while (ov && ov !== document.body && ov !== document.documentElement) {
+            if (esSubpaginaAnimable(ov) && esVisibleEnPantalla(ov)) break;
+            ov = ov.parentElement;
+        }
+        if (!ov || ov === document.body || ov === document.documentElement) return;
+        if (ov._cpCerrandoOvV990) return;
+
+        const rBtn = btn.getBoundingClientRect();
+        const txBtn = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+        const ocBtn = (btn.getAttribute('onclick') || '');
+        const esBotonVolverSubpag =
+            btn.getAttribute('data-flecha-unica-v322') === '1' ||
+            btn.id === 'btnAtrasVistaListaV328' ||
+            (rBtn.top < 110 && rBtn.left < 95 && rBtn.width <= 60 && (/^(arrow_back|close|chevron_left|←|✕|×|<)?$/i.test(txBtn) || Boolean(btn.querySelector('svg')))) ||
+            /cerrarModalDetalleResenaV13|SagaApp\.cerrar|ComunidadApp\.cerrar|cerrarDetalleLista|cerrarCreadorListas|cerrarCalendarioProximos|modalTodasLasResenasJuegoV309/i.test(ocBtn);
+
+        if (!esBotonVolverSubpag) return;
+
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+
+        Nav.animarYCerrarOverlay(ov, function() {
+            if (ov.id === 'sagaJuegoOverlay' && window.SagaApp && typeof window.SagaApp._origCerrarV999 === 'function') {
+                window.SagaApp._origCerrarV999();
+            } else if (ov.id === 'comunidadJuegoOverlay' && window.ComunidadApp && typeof window.ComunidadApp._origCerrarV999 === 'function') {
+                window.ComunidadApp._origCerrarV999();
+            } else if (ov.id === 'vistaHiloComunidad' && window.ComunidadApp && typeof window.ComunidadApp._origCerrarHiloV999 === 'function') {
+                window.ComunidadApp._origCerrarHiloV999();
+            } else if (ov.id === 'modalDetalleResenaGrandeV13' && typeof window._origCerrarModalDetalleResenaV999 === 'function') {
+                window._origCerrarModalDetalleResenaV999();
+            } else {
+                ov.classList.add('hidden');
+                ov.classList.remove('activo', 'active');
+                ov.style.setProperty('display', 'none', 'important');
+            }
+        });
     }, true);
 
     const abrirJuegoSilenciosoSinLoader = function(idJuego, scrollTopDest) {
@@ -120593,14 +120404,13 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
 
         const gds = document.getElementById('gameDetailScreen');
         if (gds) {
-            gds.classList.remove('hidden', 'anim-entrada-pagina-juego-v286', 'cp-anim-cerrar-pagina-v990');
+            gds.classList.remove('hidden', 'anim-entrada-pagina-juego-v286', 'cp-cerrando-ahora-v992', 'cp-pagina-salir-v999');
             gds.style.setProperty('display', 'block', 'important');
             gds.style.setProperty('opacity', '1', 'important');
             gds.style.setProperty('visibility', 'visible', 'important');
             if (scrollTopDest > 0) {
                 gds.scrollTop = scrollTopDest;
                 setTimeout(function() { gds.scrollTop = scrollTopDest; }, 80);
-                setTimeout(function() { gds.scrollTop = scrollTopDest; }, 220);
             }
         }
 
@@ -120612,7 +120422,7 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
             matarTodosLosLoaders();
             document.documentElement.classList.remove('cp-sin-loader-nav-v990');
             Nav.sinLoader = false;
-        }, 420);
+        }, 380);
     };
 
     const ocultarFichaDefinitivo = function(gds) {
@@ -120620,13 +120430,11 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         window._fichaJuegoAbiertaActivaV285 = false;
         matarTodosLosLoaders();
         if (gds) {
-            gds.classList.remove('anim-entrada-pagina-juego-v286', 'cp-anim-cerrar-pagina-v990', 'cp-anim-volver-pagina-v990');
+            gds.classList.remove('anim-entrada-pagina-juego-v286', 'cp-cerrando-ahora-v992', 'cp-pagina-salir-v999');
             gds.classList.add('hidden');
             gds.style.setProperty('display', 'none', 'important');
-            gds.style.removeProperty('transform');
-            gds.style.removeProperty('opacity');
-            gds.style.removeProperty('--cp-bg-close-top-v990');
         }
+        document.documentElement.classList.remove('cp-ficha-abierta-v1000');
         window._permitirCerrarFichaJuegoV285 = false;
     };
 
@@ -120642,11 +120450,11 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
 
         const destino = Nav.stack.length > 0 ? Nav.stack.pop() : { tipo: 'base' };
 
-        // CASO 1: Volver al overlay real desde el que abriste el juego (Saga, Comunidad, Listas, Calendario...)
         if (destino && destino.tipo === 'overlay' && destino.el && destino.el.isConnected && !IDS_EXCLUIDOS.has(destino.el.id)) {
             const ov = destino.el;
-
-            ov.classList.remove('hidden', 'cp-anim-cerrar-pagina-v990');
+            ov._cpSuprimirAnimEntradaV999 = true;
+            ov.setAttribute('data-cp-subpag-v1000', '1');
+            ov.classList.remove('hidden', 'cp-pagina-salir-v999', 'cp-pagina-entrar-v999');
             if (window.getComputedStyle(ov).display === 'none') {
                 ov.style.display = destino.displayPrev || 'flex';
             }
@@ -120654,6 +120462,7 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
             ov.style.opacity = '1';
             ov.style.pointerEvents = 'auto';
             ov.style.setProperty('z-index', '2147483640', 'important');
+            Nav.visiblesPrevios.add(ov);
             restaurarScrollsInternos(destino.scrollMap);
 
             if (destino.juegoDebajoId) {
@@ -120664,66 +120473,48 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
             }
 
             gds.style.setProperty('z-index', '2147483645', 'important');
-            gds.style.setProperty('--cp-bg-close-top-v990', (gds.scrollTop || 0) + 'px');
-            gds.classList.remove('anim-entrada-pagina-juego-v286');
-            void gds.offsetWidth;
-            gds.classList.add('cp-anim-cerrar-pagina-v990');
-
-            setTimeout(function() {
+            ejecutarCierreFichaFluido(gds, function() {
                 ocultarFichaDefinitivo(gds);
                 if (destino.zPrev) ov.style.setProperty('z-index', destino.zPrev, destino.zPrioPrev || '');
                 else ov.style.removeProperty('z-index');
                 restaurarScrollsInternos(destino.scrollMap);
+                sincronizarEstadoOverlayEncima();
                 Nav.cerrando = false;
-            }, 235);
+            });
             return;
         }
 
-        // CASO 2: Volver a otro juego anterior (p. ej. abierto desde Juegos Relacionados) SIN pantalla de carga
         if (destino && destino.tipo === 'juego' && destino.gameId) {
-            gds.style.setProperty('--cp-bg-close-top-v990', (gds.scrollTop || 0) + 'px');
-            gds.classList.remove('anim-entrada-pagina-juego-v286');
-            void gds.offsetWidth;
-            gds.classList.add('cp-anim-cerrar-pagina-v990');
-
-            setTimeout(function() {
-                gds.classList.remove('cp-anim-cerrar-pagina-v990');
-                gds.style.removeProperty('--cp-bg-close-top-v990');
+            ejecutarCierreFichaFluido(gds, function() {
                 abrirJuegoSilenciosoSinLoader(destino.gameId, destino.scrollTop || 0);
-                gds.classList.add('cp-anim-volver-pagina-v990');
-                setTimeout(function() {
-                    gds.classList.remove('cp-anim-volver-pagina-v990');
-                    Nav.cerrando = false;
-                }, 230);
-            }, 170);
+                Nav.cerrando = false;
+            });
             return;
         }
 
-        // CASO 3: Volver a la pantalla base (Perfil, Inicio, Explorar, Buscar, Notificaciones)
         restaurarBarraInferior(true);
-        gds.style.setProperty('--cp-bg-close-top-v990', (gds.scrollTop || 0) + 'px');
-        gds.classList.remove('anim-entrada-pagina-juego-v286');
-        void gds.offsetWidth;
-        gds.classList.add('cp-anim-cerrar-pagina-v990');
-
-        setTimeout(function() {
+        ejecutarCierreFichaFluido(gds, function() {
             ocultarFichaDefinitivo(gds);
             restaurarBarraInferior(true);
             if (window._uidPerfilPublicoAbiertoV19 && typeof window.restaurarPerfilPublicoAlCerrarFichaJuegoV247 === 'function') {
                 try { window.restaurarPerfilPublicoAlCerrarFichaJuegoV247(); } catch (e) {}
             }
+            sincronizarEstadoOverlayEncima();
             Nav.cerrando = false;
-        }, 235);
+        });
     };
 
     Nav.animarYCerrarOverlay = function(el, fnCierreReal) {
         if (!el || !esVisibleEnPantalla(el)) {
             if (typeof fnCierreReal === 'function') fnCierreReal();
+            sincronizarEstadoOverlayEncima();
             return;
         }
         if (el._cpCerrandoOvV990) return;
         el._cpCerrandoOvV990 = true;
         matarTodosLosLoaders();
+
+        document.documentElement.classList.add('cp-overlay-encima-v999');
 
         const juegoBajo = el._cpJuegoDebajoV990;
         if (juegoBajo && juegoBajo.id) {
@@ -120739,27 +120530,36 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
             }
         }
 
-        el.classList.remove('cp-anim-cerrar-pagina-v990');
+        cancelarAnimacionesAjenas(el);
+        limpiarEstilosZoomAntiguos(el);
+        el.classList.remove('cp-pagina-entrar-v999', 'cp-pagina-salir-v999');
         void el.offsetWidth;
-        el.classList.add('cp-anim-cerrar-pagina-v990');
+        el.classList.add('cp-pagina-salir-v999');
 
         setTimeout(function() {
-            el.classList.remove('cp-anim-cerrar-pagina-v990');
-            el.style.removeProperty('transform');
+            el.classList.remove('cp-pagina-salir-v999');
+            el.removeAttribute('data-cp-subpag-v1000');
+            limpiarEstilosZoomAntiguos(el);
+            el.style.removeProperty('will-change');
             el.style.removeProperty('opacity');
-            el.style.removeProperty('visibility');
             el.style.removeProperty('z-index');
             el._cpCerrandoOvV990 = false;
+            Nav.visiblesPrevios.delete(el);
+
             if (typeof fnCierreReal === 'function') {
                 try { fnCierreReal(); } catch (e) {}
             } else {
                 el.classList.add('hidden');
                 el.style.display = 'none';
             }
-        }, 225);
+
+            requestAnimationFrame(sincronizarEstadoOverlayEncima);
+        }, 170);
     };
 
     const instalarEnvoltoriosFinales = function() {
+        conectarObservadorSubpaginas();
+
         if (typeof window.openGameDetail === 'function' && !window.openGameDetail._cpNavMasterV990) {
             const prevOpen = window.openGameDetail;
             Nav.origOpenGameDetail = prevOpen;
@@ -120773,7 +120573,6 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
                     const gdsVisible = Boolean(gds && esVisibleEnPantalla(gds));
                     const idPrev = gdsVisible ? String(window.juegoActualEnFichaId || window.currentGameId || '').trim() : '';
 
-                    // Solo usar overlay si el toque reciente (<= 1.2s) ocurrió realmente dentro de ese overlay navegable
                     let snapOv = null;
                     if (
                         Nav.ultimoOverlayTocado &&
@@ -120804,10 +120603,11 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
 
                 const gdsPost = document.getElementById('gameDetailScreen');
                 if (gdsPost) {
-                    gdsPost.classList.remove('cp-anim-cerrar-pagina-v990');
+                    gdsPost.classList.remove('cp-cerrando-ahora-v992', 'cp-pagina-salir-v999', 'anim-entrada-pagina-juego-v286');
                     gdsPost.style.setProperty('z-index', '2147483645', 'important');
                 }
                 if (Nav.sinLoader) matarTodosLosLoaders();
+                sincronizarEstadoOverlayEncima();
 
                 return res;
             };
@@ -120828,9 +120628,9 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
 
         if (window.SagaApp && typeof window.SagaApp.cerrar === 'function' && !window.SagaApp.cerrar._cpNavMasterV990) {
             const origSagaCerrar = window.SagaApp.cerrar.bind(window.SagaApp);
+            window.SagaApp._origCerrarV999 = origSagaCerrar;
             const wrapSagaCerrar = function() {
-                const el = document.getElementById('sagaJuegoOverlay');
-                Nav.animarYCerrarOverlay(el, origSagaCerrar);
+                Nav.animarYCerrarOverlay(document.getElementById('sagaJuegoOverlay'), origSagaCerrar);
             };
             wrapSagaCerrar._cpNavMasterV990 = true;
             window.SagaApp.cerrar = wrapSagaCerrar;
@@ -120838,9 +120638,9 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
 
         if (window.ComunidadApp && typeof window.ComunidadApp.cerrar === 'function' && !window.ComunidadApp.cerrar._cpNavMasterV990) {
             const origComCerrar = window.ComunidadApp.cerrar.bind(window.ComunidadApp);
+            window.ComunidadApp._origCerrarV999 = origComCerrar;
             const wrapComCerrar = function() {
-                const el = document.getElementById('comunidadJuegoOverlay');
-                Nav.animarYCerrarOverlay(el, origComCerrar);
+                Nav.animarYCerrarOverlay(document.getElementById('comunidadJuegoOverlay'), origComCerrar);
             };
             wrapComCerrar._cpNavMasterV990 = true;
             window.ComunidadApp.cerrar = wrapComCerrar;
@@ -120848,12 +120648,25 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
 
         if (window.ComunidadApp && typeof window.ComunidadApp.cerrarHilo === 'function' && !window.ComunidadApp.cerrarHilo._cpNavMasterV990) {
             const origHiloCerrar = window.ComunidadApp.cerrarHilo.bind(window.ComunidadApp);
+            window.ComunidadApp._origCerrarHiloV999 = origHiloCerrar;
             const wrapHiloCerrar = function() {
-                const el = document.getElementById('vistaHiloComunidad');
-                Nav.animarYCerrarOverlay(el, origHiloCerrar);
+                Nav.animarYCerrarOverlay(document.getElementById('vistaHiloComunidad'), origHiloCerrar);
             };
             wrapHiloCerrar._cpNavMasterV990 = true;
             window.ComunidadApp.cerrarHilo = wrapHiloCerrar;
+        }
+
+        if (typeof window.cerrarModalDetalleResenaV13 === 'function' && !window.cerrarModalDetalleResenaV13._cpNavMasterV990) {
+            const origResCerrar = window.cerrarModalDetalleResenaV13;
+            window._origCerrarModalDetalleResenaV999 = origResCerrar;
+            const wrapResCerrar = function() {
+                const args = arguments;
+                Nav.animarYCerrarOverlay(document.getElementById('modalDetalleResenaGrandeV13'), function() {
+                    origResCerrar.apply(window, args);
+                });
+            };
+            wrapResCerrar._cpNavMasterV990 = true;
+            window.cerrarModalDetalleResenaV13 = wrapResCerrar;
         }
 
         [
