@@ -11124,7 +11124,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     var firma = miUid + '|' + window._subtabComprasPerfilV971 + '|' + q + '|' + stFilt.plat + '|' + stFilt.gen + '|' +
-      lista.map(function(x) { return x.id + ':' + (x.precio || 0) + ':' + (x.fecha || 0); }).join(',');
+      lista.map(function(x) { return x.id + ':' + (x.precio || 0) + ':' + (x.fecha || 0) + ':' + ((x.likesOferta && x.likesOferta.length) || 0); }).join(',');
     if (!forzar && cont.getAttribute('data-firma-compras-v971') === firma && cont.innerHTML.trim() !== '') return;
     cont.setAttribute('data-firma-compras-v971', firma);
 
@@ -11163,6 +11163,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var precioTxt = (Number(of.precio) || 0).toFixed(2).replace('.', ',') + ' €';
       var vOk = Array.isArray(of.votosActivo) ? of.votosActivo.length : 0;
       var vKo = Array.isArray(of.votosAgotado) ? of.votosAgotado.length : 0;
+      var nLikes = Array.isArray(of.likesOferta) ? of.likesOferta.length : 0;
       var agotada = (vKo >= 3 && vKo > vOk);
 
       var colTit = esOsc ? '#f4f4f6' : '#0f172a';
@@ -11193,7 +11194,7 @@ document.addEventListener('DOMContentLoaded', function() {
             (avAut ? '<img src="' + esc(avAut) + '" style="width:16px;height:16px;border-radius:50%;object-fit:cover;flex-shrink:0;display:block;">' : '') +
             '<span style="font-weight:700;color:' + colSub + ' !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(nomAut) + '</span>' +
             (fechaStr ? '<span>·</span><span style="white-space:nowrap;">' + esc(fechaStr) + '</span>' : '') +
-            '<span>·</span><span style="display:inline-flex;align-items:center;gap:2px;"><span class="material-symbols-rounded" style="font-size:12px;color:' + colPrecio + ';">thumb_up</span><span>' + vOk + '</span></span>' +
+            '<span>·</span><span style="display:inline-flex;align-items:center;gap:2px;color:' + (nLikes > 0 ? (esOsc ? '#f472b6' : '#ec4899') : colMuted) + ';"><span class="material-symbols-rounded" style="font-size:12px;font-variation-settings:\'FILL\' ' + (nLikes > 0 ? 1 : 0) + ';">' + (nLikes > 0 ? 'favorite' : 'favorite_border') + '</span><span>' + nLikes + '</span></span>' +
             (agotada ? '<span style="color:#d97706;font-weight:800;">· Agotada</span>' : '') +
           '</div>' +
         '</div>' +
@@ -118648,6 +118649,11 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
 
   function sincronizarUiTrasCambioOfertaV970(idJuego, listaActualizada, idEliminado) {
     cacheChollosRAM[idJuego] = listaActualizada;
+    window._ofertasPorJuegoActividadV875 = window._ofertasPorJuegoActividadV875 || {};
+    window._ofertasPorJuegoActividadV875[String(idJuego)] = listaActualizada;
+    if (typeof window.renderizarSeccionComprasPerfilV971 === 'function') {
+      window.renderizarSeccionComprasPerfilV971(true);
+    }
     if (estadoActualCompra && estadoActualCompra.datos && String(estadoActualCompra.datos.id) === String(idJuego)) {
       renderizarBloqueChollosComunidad();
     }
