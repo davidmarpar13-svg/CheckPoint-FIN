@@ -117366,6 +117366,54 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     var stLikeOf = document.createElement('style');
     stLikeOf.id = 'cpStyleLikeOfertaV1004';
     stLikeOf.textContent =
+      '@keyframes cpOfBtnPopV1005 {' +
+        '0% { transform: scale(0.92); }' +
+        '55% { transform: scale(1.05); }' +
+        '100% { transform: scale(1); }' +
+      '}' +
+      '@keyframes cpOfIcoHeartV1005 {' +
+        '0% { transform: scale(0.70) rotate(-14deg); }' +
+        '45% { transform: scale(1.38) rotate(10deg); }' +
+        '75% { transform: scale(0.94) rotate(-4deg); }' +
+        '100% { transform: scale(1) rotate(0deg); }' +
+      '}' +
+      '@keyframes cpOfIcoThumbV1005 {' +
+        '0% { transform: translateY(2px) rotate(12deg) scale(0.85); }' +
+        '48% { transform: translateY(-3.5px) rotate(-16deg) scale(1.26); }' +
+        '100% { transform: translateY(0) rotate(0deg) scale(1); }' +
+      '}' +
+      '@keyframes cpOfIcoBlockV1005 {' +
+        '0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }' +
+        '25% { transform: translateX(-2.5px) rotate(-12deg) scale(1.14); }' +
+        '55% { transform: translateX(2.5px) rotate(12deg) scale(1.14); }' +
+        '80% { transform: translateX(-1.5px) rotate(-6deg) scale(1.04); }' +
+      '}' +
+      '@keyframes cpOfNumPopV1005 {' +
+        '0% { opacity: 0.35; transform: translateY(4px) scale(0.84); }' +
+        '60% { opacity: 1; transform: translateY(-1px) scale(1.14); }' +
+        '100% { opacity: 1; transform: translateY(0) scale(1); }' +
+      '}' +
+      '#detalleOfertaOverlayV970 .cp-of-vote-btn {' +
+        'min-width: 0 !important;' +
+        'padding: 0 9px !important;' +
+        'gap: 5px !important;' +
+        'font-size: 0.72rem !important;' +
+        'white-space: nowrap !important;' +
+        'transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;' +
+      '}' +
+      '#detalleOfertaOverlayV970 .cp-of-vote-btn:active { transform: scale(0.94) !important; }' +
+      '#detalleOfertaOverlayV970 .cp-of-vote-num {' +
+        'font-variant-numeric: tabular-nums;' +
+        'font-weight: 800;' +
+        'opacity: 0.90;' +
+        'margin-left: 1px;' +
+        'display: inline-block;' +
+      '}' +
+      '#detalleOfertaOverlayV970 .cp-of-vote-btn.cp-anim-pop-btn { animation: cpOfBtnPopV1005 0.30s cubic-bezier(0.22, 1, 0.36, 1) both !important; }' +
+      '#detalleOfertaOverlayV970 .cp-of-vote-btn .cp-anim-ico-heart { display: inline-block; animation: cpOfIcoHeartV1005 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important; }' +
+      '#detalleOfertaOverlayV970 .cp-of-vote-btn .cp-anim-ico-thumb { display: inline-block; animation: cpOfIcoThumbV1005 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important; }' +
+      '#detalleOfertaOverlayV970 .cp-of-vote-btn .cp-anim-ico-block { display: inline-block; animation: cpOfIcoBlockV1005 0.36s ease-in-out both !important; }' +
+      '#detalleOfertaOverlayV970 .cp-of-vote-btn .cp-anim-num { animation: cpOfNumPopV1005 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important; }' +
       '#detalleOfertaOverlayV970 .cp-of-vote-btn.like-activo {' +
         'border-color: rgba(236, 72, 153, 0.45) !important;' +
         'background: rgba(236, 72, 153, 0.12) !important;' +
@@ -118654,7 +118702,10 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
 
     lista = sanearListaChollosParaFirestoreV874(lista);
     if (estadoActualCompra) estadoActualCompra.confirmarFalsoId = '';
-    if (ofertaDetalleActualV970) ofertaDetalleActualV970.confirmarFalso = false;
+    if (ofertaDetalleActualV970) {
+      ofertaDetalleActualV970.confirmarFalso = false;
+      ofertaDetalleActualV970.animVoto = tipo;
+    }
     sincronizarUiTrasCambioOfertaV970(idJuego, lista, null);
 
     await guardarChollosCompartidosFirestoreV874(idJuego, ctxJ.nombre, lista, null);
@@ -118697,6 +118748,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     lista[idx] = item;
 
     lista = sanearListaChollosParaFirestoreV874(lista);
+    if (ofertaDetalleActualV970) ofertaDetalleActualV970.animVoto = 'like';
     sincronizarUiTrasCambioOfertaV970(idJuego, lista, null);
 
     await guardarChollosCompartidosFirestoreV874(idJuego, ctxJ.nombre, lista, null);
@@ -119094,6 +119146,8 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     var rFal = Array.isArray(ch.reportesFalso) ? ch.reportesFalso : [];
     var likesOf = Array.isArray(ch.likesOferta) ? ch.likesOferta : [];
     var leDiLikeOf = Boolean(uid && likesOf.indexOf(uid) !== -1);
+    var animVoto = ofertaDetalleActualV970.animVoto || '';
+    ofertaDetalleActualV970.animVoto = '';
     var agotada = esOfertaAgotada(ch);
     var esVerificada = (vOk.length >= 2 && rFal.length === 0 && !agotada);
 
@@ -119222,19 +119276,20 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
           '<div style="font-size: 0.67rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.78;">VALORACIÓN Y VERIFICACIÓN</div>' +
           '<div style="font-size: 0.74rem; opacity: 0.68; line-height: 1.4;">Dale Me gusta si es un buen chollo, confirma si sigue activo o avisa si ya se ha agotado.</div>' +
           '<div class="cp-of-vote-row">' +
-            '<button type="button" class="cp-of-vote-btn ' + (leDiLikeOf ? 'like-activo' : '') + '" onclick="window.toggleLikeOfertaComunidadV1004(\'' + idSafe + '\')">' +
-              '<span class="material-symbols-rounded" style="font-size: 16px; font-variation-settings: \'FILL\' ' + (leDiLikeOf ? 1 : 0) + ';">' + (leDiLikeOf ? 'favorite' : 'favorite_border') + '</span><span>Chollazo (' + likesOf.length + ')</span>' +
+            '<button type="button" class="cp-of-vote-btn ' + (leDiLikeOf ? 'like-activo ' : '') + (animVoto === 'like' ? 'cp-anim-pop-btn' : '') + '" onclick="window.toggleLikeOfertaComunidadV1004(\'' + idSafe + '\')">' +
+              '<span class="material-symbols-rounded ' + (animVoto === 'like' ? 'cp-anim-ico-heart' : '') + '" style="font-size: 16px; font-variation-settings: \'FILL\' ' + (leDiLikeOf ? 1 : 0) + ';">' + (leDiLikeOf ? 'favorite' : 'favorite_border') + '</span><span>Chollazo</span><span class="cp-of-vote-num ' + (animVoto === 'like' ? 'cp-anim-num' : '') + '">' + likesOf.length + '</span>' +
             '</button>' +
-            '<button type="button" class="cp-of-vote-btn ' + (voteOk ? 'ok-activo' : '') + '" onclick="window.votarCholloComunidadV803(\'' + idSafe + '\', \'activo\')">' +
-              '<span class="material-symbols-rounded" style="font-size: 16px;">thumb_up</span><span>Activo (' + vOk.length + ')</span>' +
+            '<button type="button" class="cp-of-vote-btn ' + (voteOk ? 'ok-activo ' : '') + (animVoto === 'activo' ? 'cp-anim-pop-btn' : '') + '" onclick="window.votarCholloComunidadV803(\'' + idSafe + '\', \'activo\')">' +
+              '<span class="material-symbols-rounded ' + (animVoto === 'activo' ? 'cp-anim-ico-thumb' : '') + '" style="font-size: 16px; font-variation-settings: \'FILL\' ' + (voteOk ? 1 : 0) + ';">thumb_up</span><span>Activo</span><span class="cp-of-vote-num ' + (animVoto === 'activo' ? 'cp-anim-num' : '') + '">' + vOk.length + '</span>' +
             '</button>' +
-            '<button type="button" class="cp-of-vote-btn ' + (voteKo ? 'ko-activo' : '') + '" onclick="window.votarCholloComunidadV803(\'' + idSafe + '\', \'agotado\')">' +
-              '<span class="material-symbols-rounded" style="font-size: 16px;">block</span><span>Agotado (' + vKo.length + ')</span>' +
+            '<button type="button" class="cp-of-vote-btn ' + (voteKo ? 'ko-activo ' : '') + (animVoto === 'agotado' ? 'cp-anim-pop-btn' : '') + '" onclick="window.votarCholloComunidadV803(\'' + idSafe + '\', \'agotado\')">' +
+              '<span class="material-symbols-rounded ' + (animVoto === 'agotado' ? 'cp-anim-ico-block' : '') + '" style="font-size: 16px;">block</span><span>Agotado</span><span class="cp-of-vote-num ' + (animVoto === 'agotado' ? 'cp-anim-num' : '') + '">' + vKo.length + '</span>' +
             '</button>' +
             (!esMio
               ? '<button type="button" class="cp-of-vote-btn ' + (yaReporto ? 'falso-activo' : (confirmandoFalso ? 'falso-confirmar' : '')) + '" onclick="window.reportarOfertaFalsaV805(\'' + idSafe + '\')">' +
                   '<span class="material-symbols-rounded" style="font-size: 16px;">flag</span>' +
-                  '<span>' + (yaReporto ? ('Falso (' + rFal.length + ')') : (confirmandoFalso ? '¿Confirmar?' : 'Falso')) + '</span>' +
+                  '<span>' + (confirmandoFalso ? '¿Confirmar?' : 'Falso') + '</span>' +
+                  (yaReporto ? '<span class="cp-of-vote-num">' + rFal.length + '</span>' : '') +
                 '</button>'
               : '') +
           '</div>' +
