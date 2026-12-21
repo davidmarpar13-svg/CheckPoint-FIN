@@ -19985,10 +19985,27 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
 /* =====================================================================
-       BUBBLE WATER GLASS — MINIMALISTA Y ORGÁNICO (MODO CLARO Y OSCURO)
+       BUBBLE WATER GLASS — LEGIBLE + FLOTACIÓN EN BURBUJA (CLARO Y OSCURO)
        ===================================================================== */
 
-    /* Grid equilibrado y limpio */
+    @keyframes cpFlotarBurbujaA_V987 {
+        0%, 100% { transform: translate3d(0px, 0px, 0) scale(1, 1); }
+        33%      { transform: translate3d(1.2px, -2.6px, 0) scale(1.01, 0.992); }
+        68%      { transform: translate3d(-1px, 1.4px, 0) scale(0.993, 1.008); }
+    }
+    @keyframes cpFlotarBurbujaB_V987 {
+        0%, 100% { transform: translate3d(0px, 0px, 0) scale(1, 1); }
+        36%      { transform: translate3d(-1.2px, -2.4px, 0) scale(0.992, 1.01); }
+        70%      { transform: translate3d(1px, 1.5px, 0) scale(1.008, 0.993); }
+    }
+
+    /* Grid equilibrado con margen libre para que la flotación nunca se recorte */
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer > div,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 {
+        overflow: visible !important;
+    }
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer > div {
         gap: 9px !important;
         filter: none !important;
@@ -20014,7 +20031,7 @@ document.addEventListener('DOMContentLoaded', function() {
         border: none !important;
     }
 
-    /* Botones y barra de estado en burbuja de agua limpia */
+    /* Botones y barra de estado: burbuja de agua un poco menos transparente para leer nítido */
     html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295,
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button,
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button,
@@ -20029,20 +20046,57 @@ document.addEventListener('DOMContentLoaded', function() {
         padding-right: 14px !important;
         background-color: transparent !important;
         background-image:
-            radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.10) 100%) !important;
-        backdrop-filter: blur(5px) saturate(220%) brightness(1.07) !important;
-        -webkit-backdrop-filter: blur(5px) saturate(220%) brightness(1.07) !important;
+            radial-gradient(125% 95% at 50% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(12, 16, 26, 0.34) 50%, rgba(10, 14, 24, 0.44) 100%) !important;
+        backdrop-filter: blur(8px) saturate(200%) brightness(1.02) !important;
+        -webkit-backdrop-filter: blur(8px) saturate(200%) brightness(1.02) !important;
         box-shadow:
-            inset 0 1px 1px rgba(255, 255, 255, 0.44),
-            inset 0 -1px 1px rgba(255, 255, 255, 0.18),
-            inset 0 -6px 14px -8px rgba(255, 255, 255, 0.26),
-            inset 0 0 0 0.75px rgba(255, 255, 255, 0.16),
-            0 8px 20px -8px rgba(0, 0, 0, 0.28) !important;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.40) !important;
-        transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), background-image 0.2s ease, box-shadow 0.2s ease !important;
+            inset 0 1px 1px rgba(255, 255, 255, 0.20),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+            inset 0 -6px 14px -8px rgba(255, 255, 255, 0.10),
+            inset 0 0 0 0.5px rgba(255, 255, 255, 0.07),
+            0 10px 22px -8px rgba(0, 0, 0, 0.34) !important;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.58) !important;
+        will-change: transform !important;
+        transition: background-image 0.2s ease, box-shadow 0.2s ease !important;
     }
 
-    /* Eliminar capas de brillos/bordes poligonales anteriores */
+    /* Animación independiente de flotación en burbuja para cada botón principal */
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295 {
+        animation: cpFlotarBurbujaA_V987 5.2s ease-in-out infinite !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295:has(#panelAnimadoEstadosVerdeV295) {
+        animation: none !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .cp-fila-resena-diario-v900 button:nth-child(1),
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button:nth-child(1) {
+        animation: cpFlotarBurbujaB_V987 4.6s ease-in-out -0.8s infinite !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .cp-fila-resena-diario-v900 button:nth-child(2),
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button:nth-child(2) {
+        animation: cpFlotarBurbujaA_V987 4.9s ease-in-out -2.1s infinite !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458 {
+        animation: cpFlotarBurbujaA_V987 4.8s ease-in-out -0.6s infinite !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(1) {
+        animation: cpFlotarBurbujaA_V987 4.5s ease-in-out -1.4s infinite !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(2) {
+        animation: cpFlotarBurbujaB_V987 5.1s ease-in-out -2.8s infinite !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(3) {
+        animation: cpFlotarBurbujaB_V987 4.7s ease-in-out -0.4s infinite !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row:not(.cp-fila-resena-diario-v900) button:nth-child(4) {
+        animation: cpFlotarBurbujaA_V987 5.3s ease-in-out -3.2s infinite !important;
+    }
+
+    /* Acompañar limpiamente el icono interior sin doble bote desacompasado */
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row > .btn-accion-minimal-v458 > :first-child,
+    html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row > button > .icono-accion-anim-v458 {
+        animation: none !important;
+    }
+
     html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295::before,
     html body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295::after,
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button::before,
@@ -20076,21 +20130,26 @@ document.addEventListener('DOMContentLoaded', function() {
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button:active,
     html body #gameDetailScreen#gameDetailScreen #gdIconsContainer .btn-resenar-protagonista-v458:active,
     html body #gameDetailScreen#gameDetailScreen #bloqueNotaFlotanteFichaV306 button:active {
+        animation: none !important;
         transform: scale(0.955, 0.935) !important;
         box-shadow:
-            inset 0 1px 2px rgba(255, 255, 255, 0.56),
-            inset 0 -1px 2px rgba(255, 255, 255, 0.24),
-            inset 0 0 0 0.75px rgba(255, 255, 255, 0.22),
-            0 4px 12px -6px rgba(0, 0, 0, 0.24) !important;
+            inset 0 1px 1.5px rgba(255, 255, 255, 0.28),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.12),
+            inset 0 0 0 0.5px rgba(255, 255, 255, 0.10),
+            0 4px 12px -6px rgba(0, 0, 0, 0.30) !important;
     }
 
-    /* Flecha Atrás: SOLO el icono, sin recuadro ni fondo */
+    /* Flecha Atrás: sin recuadro, zona táctil amplia (48x48) y siempre por encima */
     html body #gameDetailScreen#gameDetailScreen .btn-atras-ficha-glass,
     html body #gameDetailScreen#gameDetailScreen .btn-back-game,
     html body #gameDetailScreen#gameDetailScreen [data-back-circulo-v307] {
-        width: 38px !important;
-        height: 38px !important;
-        min-width: 38px !important;
+        position: absolute !important;
+        top: 10px !important;
+        left: 10px !important;
+        z-index: 9999 !important;
+        width: 48px !important;
+        height: 48px !important;
+        min-width: 48px !important;
         border: none !important;
         border-radius: 0 !important;
         clip-path: none !important;
@@ -20100,30 +20159,36 @@ document.addEventListener('DOMContentLoaded', function() {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
         box-shadow: none !important;
+        pointer-events: auto !important;
+        touch-action: manipulation !important;
         filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)) !important;
         -webkit-filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)) !important;
     }
+    html body #gameDetailScreen#gameDetailScreen .btn-back-game svg,
+    html body #gameDetailScreen#gameDetailScreen [data-back-circulo-v307] svg {
+        pointer-events: none !important;
+    }
 
-    /* MODO OSCURO: burbuja ligeramente ahumada pero igual de líquida y viva */
+    /* MODO OSCURO: burbuja algo más densa con lectura nítida */
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #filaEstadoYPapeleraV295,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer .action-buttons-row button,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer .barra-split-anadir-v662 > button,
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #gdIconsContainer > div > button:not(#btnEstrellaFavFlotanteV306):not(.papelera-coleccion-roja),
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #bloqueNotaFlotanteFichaV306 button {
         background-image:
-            radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(10, 14, 24, 0.18) 55%, rgba(10, 14, 24, 0.28) 100%) !important;
-        backdrop-filter: blur(5px) saturate(200%) brightness(1.02) !important;
-        -webkit-backdrop-filter: blur(5px) saturate(200%) brightness(1.02) !important;
+            radial-gradient(125% 95% at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(8, 11, 20, 0.46) 52%, rgba(6, 9, 18, 0.56) 100%) !important;
+        backdrop-filter: blur(8px) saturate(190%) brightness(0.98) !important;
+        -webkit-backdrop-filter: blur(8px) saturate(190%) brightness(0.98) !important;
         box-shadow:
-            inset 0 1px 1px rgba(255, 255, 255, 0.30),
-            inset 0 -1px 1px rgba(255, 255, 255, 0.12),
-            inset 0 -6px 14px -8px rgba(255, 255, 255, 0.16),
-            inset 0 0 0 0.75px rgba(255, 255, 255, 0.10),
-            0 8px 20px -8px rgba(0, 0, 0, 0.42) !important;
+            inset 0 1px 1px rgba(255, 255, 255, 0.14),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+            inset 0 -6px 14px -8px rgba(255, 255, 255, 0.08),
+            inset 0 0 0 0.5px rgba(255, 255, 255, 0.05),
+            0 10px 22px -8px rgba(0, 0, 0, 0.48) !important;
     }
 
     /* =====================================================================
-       TARJETA FLOTANTE DE FICHA TÉCNICA / MULTIMEDIA — GOTA ORGÁNICA
+       TARJETA FLOTANTE DE FICHA TÉCNICA / MULTIMEDIA — GOTA MÁS LEGIBLE
        ===================================================================== */
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 {
         position: relative !important;
@@ -20138,16 +20203,16 @@ document.addEventListener('DOMContentLoaded', function() {
         border: none !important;
         clip-path: none !important;
         background:
-            radial-gradient(130% 60% at 50% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(10, 14, 24, 0.24) 100%) !important;
+            radial-gradient(130% 55% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(12, 16, 26, 0.40) 40%, rgba(8, 12, 22, 0.54) 100%) !important;
         background-color: transparent !important;
-        backdrop-filter: blur(9px) saturate(205%) brightness(1.04) !important;
-        -webkit-backdrop-filter: blur(9px) saturate(205%) brightness(1.04) !important;
+        backdrop-filter: blur(12px) saturate(190%) brightness(1.0) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(190%) brightness(1.0) !important;
         box-shadow:
-            inset 0 1px 1px rgba(255, 255, 255, 0.42),
-            inset 0 -1px 1px rgba(255, 255, 255, 0.16),
-            inset 0 16px 32px -24px rgba(255, 255, 255, 0.30),
-            inset 0 0 0 0.75px rgba(255, 255, 255, 0.14),
-            0 16px 38px -12px rgba(0, 0, 0, 0.38) !important;
+            inset 0 1px 1px rgba(255, 255, 255, 0.19),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.07),
+            inset 0 16px 32px -24px rgba(255, 255, 255, 0.14),
+            inset 0 0 0 0.5px rgba(255, 255, 255, 0.06),
+            0 16px 38px -12px rgba(0, 0, 0, 0.44) !important;
         overflow: hidden !important;
         box-sizing: border-box !important;
     }
@@ -20157,14 +20222,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 {
         background:
-            radial-gradient(130% 60% at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(10, 14, 24, 0.26) 46%, rgba(6, 9, 18, 0.42) 100%) !important;
-        backdrop-filter: blur(9px) saturate(190%) brightness(0.98) !important;
-        -webkit-backdrop-filter: blur(9px) saturate(190%) brightness(0.98) !important;
+            radial-gradient(130% 55% at 50% 0%, rgba(255, 255, 255, 0.09) 0%, rgba(8, 11, 20, 0.52) 42%, rgba(6, 9, 18, 0.64) 100%) !important;
+        backdrop-filter: blur(12px) saturate(180%) brightness(0.96) !important;
+        -webkit-backdrop-filter: blur(12px) saturate(180%) brightness(0.96) !important;
         box-shadow:
-            inset 0 1px 1px rgba(255, 255, 255, 0.26),
-            inset 0 -1px 1px rgba(255, 255, 255, 0.10),
-            inset 0 0 0 0.75px rgba(255, 255, 255, 0.09),
-            0 18px 40px -12px rgba(0, 0, 0, 0.52) !important;
+            inset 0 1px 1px rgba(255, 255, 255, 0.12),
+            inset 0 -1px 1px rgba(255, 255, 255, 0.05),
+            inset 0 0 0 0.5px rgba(255, 255, 255, 0.05),
+            0 18px 40px -12px rgba(0, 0, 0, 0.56) !important;
     }
 
     /* Transparencia total en bloques internos */
@@ -20212,7 +20277,7 @@ document.addEventListener('DOMContentLoaded', function() {
         gap: 6px !important;
         white-space: nowrap !important;
         font-size: 0.76rem !important;
-        color: rgba(255, 255, 255, 0.58) !important;
+        color: rgba(255, 255, 255, 0.66) !important;
         background: transparent !important;
         border: none !important;
         border-bottom: none !important;
@@ -20258,18 +20323,18 @@ document.addEventListener('DOMContentLoaded', function() {
         width: 50% !important;
         height: 2px !important;
         border-radius: 999px !important;
-        background: rgba(255, 255, 255, 0.92) !important;
-        box-shadow: 0 0 8px rgba(255, 255, 255, 0.45) !important;
+        background: rgba(255, 255, 255, 0.90) !important;
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.35) !important;
         pointer-events: none !important;
         z-index: 4 !important;
     }
 
-    /* Chips internos en burbujita suave minimalista */
+    /* Chips internos en burbujita con mayor contraste */
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-meta-grid .ficha-item > :first-child,
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-meta-grid .ficha-item > :first-child *,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-meta-grid .ficha-item > :first-child,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-meta-grid .ficha-item > :first-child * {
-        color: rgba(255, 255, 255, 0.76) !important;
+        color: rgba(255, 255, 255, 0.82) !important;
         opacity: 1 !important;
     }
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-meta-grid .ficha-item svg,
@@ -20277,7 +20342,7 @@ document.addEventListener('DOMContentLoaded', function() {
         color: #ffffff !important;
         filter: brightness(0) invert(1) !important;
         -webkit-filter: brightness(0) invert(1) !important;
-        opacity: 0.84 !important;
+        opacity: 0.88 !important;
     }
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .chip-ficha-tecnica-v108,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .chip-ficha-tecnica-v108 {
@@ -20286,22 +20351,22 @@ document.addEventListener('DOMContentLoaded', function() {
         clip-path: none !important;
         padding: 5px 10px 5px 12px !important;
         background-color: transparent !important;
-        background-image: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+        background-image: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(10, 14, 24, 0.30) 100%) !important;
         box-shadow:
-            inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
-            inset 0 -1px 0.5px rgba(255, 255, 255, 0.12),
-            inset 0 0 0 0.75px rgba(255, 255, 255, 0.12) !important;
+            inset 0 1px 0.5px rgba(255, 255, 255, 0.16),
+            inset 0 -1px 0.5px rgba(255, 255, 255, 0.06),
+            inset 0 0 0 0.5px rgba(255, 255, 255, 0.06) !important;
         color: #ffffff !important;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32) !important;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
         opacity: 1 !important;
         transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-image 0.18s ease !important;
     }
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .chip-ficha-tecnica-v108 {
-        background-image: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(10, 14, 24, 0.20) 100%) !important;
+        background-image: radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.10) 0%, rgba(8, 11, 20, 0.40) 100%) !important;
         box-shadow:
-            inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
-            inset 0 -1px 0.5px rgba(255, 255, 255, 0.08),
-            inset 0 0 0 0.75px rgba(255, 255, 255, 0.08) !important;
+            inset 0 1px 0.5px rgba(255, 255, 255, 0.11),
+            inset 0 -1px 0.5px rgba(255, 255, 255, 0.04),
+            inset 0 0 0 0.5px rgba(255, 255, 255, 0.05) !important;
     }
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .chip-ficha-tecnica-v108:active {
         transform: scale(0.94) !important;
@@ -20312,7 +20377,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .chip-ficha-tecnica-v108 .material-symbols-rounded,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .chip-ficha-tecnica-v108 .material-symbols-rounded {
-        color: rgba(255, 255, 255, 0.68) !important;
+        color: rgba(255, 255, 255, 0.72) !important;
     }
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-meta-grid .ficha-item > span,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-meta-grid .ficha-item > span,
@@ -20357,12 +20422,12 @@ document.addEventListener('DOMContentLoaded', function() {
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-description,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-description {
-        color: rgba(255, 255, 255, 0.94) !important;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.36) !important;
+        color: rgba(255, 255, 255, 0.96) !important;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
     }
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdMultimediaGallery p,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdMultimediaGallery p {
-        color: rgba(255, 255, 255, 0.74) !important;
+        color: rgba(255, 255, 255, 0.80) !important;
     }
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #seccionJuegosRelacionadosFichaV106,
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-bloque-relacionados-ficha-v814="1"],
@@ -20862,6 +20927,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 Array.from(gds.children).forEach(function(ch) {
                     if (ch === bg || ch === contentWrap) return;
                     if (ch.classList.contains('btn-back-game') || ch.hasAttribute('data-back-circulo-v307')) {
+                        setPropSiCambia(ch, 'position', 'absolute');
+                        setPropSiCambia(ch, 'top', '10px');
+                        setPropSiCambia(ch, 'left', '10px');
+                        setPropSiCambia(ch, 'width', '48px');
+                        setPropSiCambia(ch, 'height', '48px');
+                        setPropSiCambia(ch, 'min-width', '48px');
+                        setPropSiCambia(ch, 'z-index', '9999');
+                        setPropSiCambia(ch, 'pointer-events', 'auto');
+                        setPropSiCambia(ch, 'touch-action', 'manipulation');
                         setPropSiCambia(ch, 'background', 'transparent');
                         setPropSiCambia(ch, 'background-color', 'transparent');
                         setPropSiCambia(ch, 'background-image', 'none');
@@ -20902,22 +20976,77 @@ document.addEventListener('DOMContentLoaded', function() {
             }).observe(gds, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
 
             window.addEventListener('resize', sincronizarTarjetaFlotanteYFondo, { passive: true });
-            if (!gds._hookReflejoAguaScrollV985) {
-                gds._hookReflejoAguaScrollV985 = true;
-                var rafAgua = 0;
-                gds.addEventListener('scroll', function() {
-                    if (rafAgua) return;
-                    rafAgua = requestAnimationFrame(function() {
-                        rafAgua = 0;
-                        var y = gds.scrollTop || 0;
-                        var ondaX = Math.sin(y * 0.018) * 34;
-                        var ondaY = Math.cos(y * 0.014) * 14;
-                        var ondaCard = Math.sin(y * 0.012) * 42;
-                        gds.style.setProperty('--cp-agua-x', ondaX.toFixed(1) + 'px');
-                        gds.style.setProperty('--cp-agua-y', ondaY.toFixed(1) + 'px');
-                        gds.style.setProperty('--cp-agua-card-x', ondaCard.toFixed(1) + 'px');
-                    });
-                }, { passive: true });
+            if (!gds._hookBotonAtrasInfalibleV986) {
+                gds._hookBotonAtrasInfalibleV986 = true;
+                var toqueAtras = null;
+                var ultimoCierreTs = 0;
+
+                var obtenerBtnAtras = function() {
+                    return gds.querySelector('.btn-back-game, [data-back-circulo-v307], #btnBackGameDetail');
+                };
+
+                var tocaZonaAtras = function(ev) {
+                    var btn = obtenerBtnAtras();
+                    if (!btn) return false;
+                    if (ev.target && (ev.target === btn || btn.contains(ev.target))) return true;
+                    var r = btn.getBoundingClientRect();
+                    if (r.width <= 0 || r.height <= 0) return false;
+                    return (
+                        ev.clientX >= r.left - 8 &&
+                        ev.clientX <= r.right + 8 &&
+                        ev.clientY >= r.top - 8 &&
+                        ev.clientY <= r.bottom + 8
+                    );
+                };
+
+                var ejecutarCierreInmediato = function(ev) {
+                    var ahora = Date.now();
+                    if (ahora - ultimoCierreTs < 380) return;
+                    ultimoCierreTs = ahora;
+                    if (ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        ev.stopImmediatePropagation();
+                    }
+                    if (typeof window.forzarCierreRealFichaJuegoV285 === 'function') {
+                        window.forzarCierreRealFichaJuegoV285();
+                    } else if (typeof window.closeGameDetail === 'function') {
+                        window.closeGameDetail();
+                    }
+                };
+
+                gds.addEventListener('pointerdown', function(ev) {
+                    if (gds.classList.contains('hidden') || gds.style.display === 'none') return;
+                    if (tocaZonaAtras(ev)) {
+                        toqueAtras = { x: ev.clientX, y: ev.clientY, t: Date.now() };
+                    } else {
+                        toqueAtras = null;
+                    }
+                }, true);
+
+                gds.addEventListener('pointerup', function(ev) {
+                    if (!toqueAtras) return;
+                    var dx = Math.abs(ev.clientX - toqueAtras.x);
+                    var dy = Math.abs(ev.clientY - toqueAtras.y);
+                    var dt = Date.now() - toqueAtras.t;
+                    toqueAtras = null;
+                    if (dx < 14 && dy < 14 && dt < 650 && tocaZonaAtras(ev)) {
+                        ejecutarCierreInmediato(ev);
+                    }
+                }, true);
+
+                document.addEventListener('click', function(ev) {
+                    if (Date.now() - ultimoCierreTs < 420) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        ev.stopImmediatePropagation();
+                        return;
+                    }
+                    if (gds.classList.contains('hidden') || gds.style.display === 'none') return;
+                    if (gds.contains(ev.target) && tocaZonaAtras(ev)) {
+                        ejecutarCierreInmediato(ev);
+                    }
+                }, true);
             }
         }
 
