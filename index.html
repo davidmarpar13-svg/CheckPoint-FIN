@@ -97219,18 +97219,29 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             }
         }
 
-        // Retirar logros equipados que ya no cumplen requisito (excepto los permanentes)
-        if (forzarVerificacionPorBorrado === true && datosColeccionListos) {
-            let huboRetirada = false;
-            for (let i = 0; i < 5; i++) {
-                if (destacados[i] && !desbloqueadosIds.has(destacados[i])) {
-                    destacados[i] = null;
-                    huboRetirada = true;
-                }
+        // Retirar automáticamente IDs inexistentes (siempre) y logros que ya no están desbloqueados (cuando carga la colección)
+        const idsCatalogoValidos = new Set(RPG.CATALOGO_LOGROS.map(function(l) { return l.id; }));
+        let huboRetirada = false;
+        for (let i = 0; i < 5; i++) {
+            const idSlot = destacados[i];
+            if (!idSlot) continue;
+            const noExisteEnCatalogo = !idsCatalogoValidos.has(idSlot);
+            const yaNoDesbloqueado = datosColeccionListos && !desbloqueadosIds.has(idSlot);
+            if (noExisteEnCatalogo || yaNoDesbloqueado) {
+                destacados[i] = null;
+                huboRetirada = true;
             }
-            if (huboRetirada) {
-                RPG.guardarMisCincoLogrosDestacados(destacados);
-            }
+        }
+        if (huboRetirada && !RPG._limpiandoDestacadosV1006) {
+            RPG._limpiandoDestacadosV1006 = true;
+            setTimeout(function() {
+                Promise.resolve(RPG.guardarMisCincoLogrosDestacados(destacados)).finally(function() {
+                    RPG._limpiandoDestacadosV1006 = false;
+                    if (typeof RPG.renderizarTarjetasProgresionEnPerfilDOM === 'function') {
+                        RPG.renderizarTarjetasProgresionEnPerfilDOM();
+                    }
+                });
+            }, 0);
         }
 
         return {
@@ -97555,13 +97566,15 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             return;
         }
 
-        const actuales = RPG.obtenerMisCincoLogrosDestacados().slice(0, 5);
+        const actuales = RPG.obtenerMisCincoLogrosDestacados().slice(0, 5).map(function(idSlot) {
+            return (idSlot && estadoLogros.desbloqueadosIds.has(idSlot)) ? idSlot : null;
+        });
         const posExistente = actuales.indexOf(idLogro);
 
         if (posExistente !== -1) {
             actuales[posExistente] = null;
         } else {
-            const slotPreferido = Number(RPG._slotDestacadoSeleccionando) || 0;
+            const slotPreferido = Math.max(0, Math.min(4, Number(RPG._slotDestacadoSeleccionando) || 0));
             if (!actuales[slotPreferido]) {
                 actuales[slotPreferido] = idLogro;
             } else {
@@ -97576,6 +97589,9 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         }
         RPG.quitarBadgeNewLogroV869(idLogro);
         await RPG.guardarMisCincoLogrosDestacados(actuales);
+        if (typeof RPG.renderizarTarjetasProgresionEnPerfilDOM === 'function') {
+            RPG.renderizarTarjetasProgresionEnPerfilDOM();
+        }
         RPG.renderizarPaginaCompletaLogros();
     };
 
