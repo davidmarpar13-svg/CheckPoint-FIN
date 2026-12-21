@@ -20252,18 +20252,28 @@ document.addEventListener('DOMContentLoaded', function() {
         z-index: 25 !important;
     }
     html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 {
+        background-color: transparent !important;
         background-image:
-            linear-gradient(155deg,
-                rgba(241, 245, 249, 0.13) 0%,
-                rgba(148, 163, 184, 0.05) 32%,
-                rgba(226, 232, 240, 0.04) 64%,
-                rgba(148, 163, 184, 0.10) 100%) !important;
-        backdrop-filter: blur(22px) saturate(185%) brightness(0.70) contrast(1.06) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(185%) brightness(0.70) contrast(1.06) !important;
+            linear-gradient(135deg,
+                rgba(241, 245, 249, 0.16) 0%,
+                rgba(148, 163, 184, 0.05) 36%,
+                rgba(226, 232, 240, 0.09) 62%,
+                rgba(148, 163, 184, 0.04) 84%,
+                rgba(241, 245, 249, 0.14) 100%) !important;
+        backdrop-filter: blur(18px) saturate(200%) brightness(0.78) contrast(1.06) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(0.78) contrast(1.06) !important;
         box-shadow:
-            inset 0 1px 1px rgba(255, 255, 255, 0.10),
+            inset 0 1px 1px rgba(255, 255, 255, 0.12),
             inset 0 -1px 1px rgba(148, 163, 184, 0.05),
-            0 20px 44px -12px rgba(0, 0, 0, 0.54) !important;
+            0 18px 40px -12px rgba(0, 0, 0, 0.46) !important;
+    }
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .tab-section,
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #tab-ficha,
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #tab-multimedia,
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdMeta,
+    html.cp-dark-mode:root body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription {
+        background: transparent !important;
+        background-color: transparent !important;
     }
 
     /* Transparencia total en bloques internos */
@@ -20679,6 +20689,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var gds = document.getElementById('gameDetailScreen');
             var bg = document.getElementById('gdBackground');
             if (!gds || !bg || gds.classList.contains('hidden') || window.getComputedStyle(gds).display === 'none') return;
+            if (gds.classList.contains('cp-cerrando-ahora-v992')) return;
 
             enAjuste = true;
             try {
@@ -86402,32 +86413,43 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
             loader.id = 'loaderAnimadoPortadaJuegoV286';
             document.body.appendChild(loader);
         }
+        const esOscuro = document.documentElement.classList.contains('cp-dark-mode');
+        const bgLoader = esOscuro ? '#111318' : '#ffffff';
+        const colTitulo = esOscuro ? '#f8fafc' : '#1e293b';
+        const bgTrack = esOscuro ? 'rgba(255, 255, 255, 0.14)' : '#f1f5f9';
+        const bgFallback = esOscuro ? '#1c2029' : '#f8fafc';
+        const brilloDestello = esOscuro ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.55)';
+        const sombraPortada = esOscuro
+            ? '0 20px 45px rgba(0, 0, 0, 0.65), 0 6px 16px rgba(16, 185, 129, 0.18)'
+            : '0 20px 45px rgba(15, 23, 42, 0.18), 0 6px 16px rgba(16, 185, 129, 0.15)';
+
+        loader.setAttribute('data-cp-dm-skip', '1');
         const geo = obtenerGeometriaAppWrapper();
         loader.style.cssText =
             'position: fixed !important; top: 0px !important; ' +
             'left: ' + geo.left + ' !important; ' +
             'transform: ' + (geo.useTranslate ? 'translateX(-50%)' : 'none') + ' !important; ' +
             'width: ' + geo.width + ' !important; max-width: ' + geo.width + ' !important; height: 100vh !important; ' +
-            'background: #ffffff !important; border: none !important; outline: none !important; ' +
+            'background: ' + bgLoader + ' !important; background-color: ' + bgLoader + ' !important; border: none !important; outline: none !important; ' +
             'z-index: 2147483647 !important; display: flex !important; flex-direction: column !important; ' +
             'align-items: center !important; justify-content: center !important; gap: 18px !important; ' +
             'opacity: 1 !important; transition: opacity 0.20s ease !important; pointer-events: auto !important; ' +
             'font-family: \'Outfit\', sans-serif !important; padding: 24px !important; box-sizing: border-box !important;';
 
         const imgHTML = urlPortada
-            ? '<img src="' + urlPortada + '" style="width: 100%; height: 100%; object-fit: cover; display: block;">'
-            : '<div style="width:100%; height:100%; background:#f8fafc; display:flex; align-items:center; justify-content:center;"><span class="material-symbols-rounded" style="font-size:42px; color:#34d399;">sports_esports</span></div>';
+            ? '<img src="' + urlPortada + '" data-cp-dm-skip="1" style="width: 100%; height: 100%; object-fit: cover; display: block;">'
+            : '<div data-cp-dm-skip="1" style="width:100%; height:100%; background:' + bgFallback + '; display:flex; align-items:center; justify-content:center;"><span class="material-symbols-rounded" style="font-size:42px; color:#34d399;">sports_esports</span></div>';
 
         loader.innerHTML =
-            '<div style="position: relative; width: 136px; height: 182px; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18), 0 6px 16px rgba(16, 185, 129, 0.15); animation: levitacionPortadaBlancaV287 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;">' +
+            '<div data-cp-dm-skip="1" style="position: relative; width: 136px; height: 182px; border-radius: 18px; overflow: hidden; box-shadow: ' + sombraPortada + '; animation: levitacionPortadaBlancaV287 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;">' +
                 imgHTML +
-                '<div style="position: absolute; inset: 0; width: 65%; height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%); animation: destelloBrilloPortadaV287 0.65s ease-out forwards; pointer-events: none;"></div>' +
+                '<div data-cp-dm-skip="1" style="position: absolute; inset: 0; width: 65%; height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, ' + brilloDestello + ' 50%, rgba(255,255,255,0) 100%); animation: destelloBrilloPortadaV287 0.65s ease-out forwards; pointer-events: none;"></div>' +
             '</div>' +
-            '<div style="font-family: \'Cinzel\', serif; font-size: 0.92rem; font-weight: 800; color: #1e293b; text-align: center; letter-spacing: 0.8px; max-width: 270px; line-height: 1.3;">' +
+            '<div data-cp-dm-skip="1" style="font-family: \'Cinzel\', serif; font-size: 0.92rem; font-weight: 800; color: ' + colTitulo + ' !important; -webkit-text-fill-color: ' + colTitulo + ' !important; text-align: center; letter-spacing: 0.8px; max-width: 270px; line-height: 1.3;">' +
                 String(titulo || 'CARGANDO...').toUpperCase() +
             '</div>' +
-            '<div style="width: 84px; height: 4px; border-radius: 999px; background: #f1f5f9; overflow: hidden;">' +
-                '<div style="height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6ee7b7, #10b981); animation: barraProgresoCargaBlancaV287 1.15s ease-out forwards;"></div>' +
+            '<div data-cp-dm-skip="1" style="width: 84px; height: 4px; border-radius: 999px; background: ' + bgTrack + ' !important; overflow: hidden;">' +
+                '<div data-cp-dm-skip="1" style="height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6ee7b7, #10b981); animation: barraProgresoCargaBlancaV287 1.15s ease-out forwards;"></div>' +
             '</div>';
 
         if (window._timerOcultarLoaderPortadaV286) clearTimeout(window._timerOcultarLoaderPortadaV286);
@@ -119668,9 +119690,8 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         };
     };
 
-    // Ejecuta transición real de cierre (desbloqueando cualquier transform/opacity inline !important)
+    // Cierre sutil (micro-desplazamiento + desvanecido limpio sin exponer fondos negros)
     const ejecutarSlideCierreReal = function(el, esFicha, alTerminar) {
-        const rect = el.getBoundingClientRect();
         const scrollAct = el.scrollTop || 0;
         const bg = esFicha ? document.getElementById('gdBackground') : null;
 
@@ -119679,6 +119700,8 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
             window._fichaJuegoAbiertaActivaV285 = false;
             el.classList.remove('anim-entrada-pagina-juego-v286');
             el.classList.add('cp-cerrando-ahora-v992');
+            el.style.setProperty('background', 'transparent', 'important');
+            el.style.setProperty('background-color', 'transparent', 'important');
             if (bg) {
                 bg._aplicandoBgV789 = true;
                 bg.style.setProperty('position', 'absolute', 'important');
@@ -119686,14 +119709,10 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
                 bg.style.setProperty('left', '0px', 'important');
                 bg.style.setProperty('width', '100%', 'important');
                 bg.style.setProperty('height', '100%', 'important');
+                bg.style.setProperty('opacity', '1', 'important');
             }
         }
 
-        // Fijar posición exacta actual en píxeles para que nunca pegue salto lateral al iniciar la animación
-        if (rect.width > 0) {
-            el.style.setProperty('left', Math.round(rect.left) + 'px', 'important');
-            el.style.setProperty('width', Math.round(rect.width) + 'px', 'important');
-        }
         el.style.setProperty('animation', 'none', 'important');
         el.style.setProperty('transition', 'none', 'important');
         el.style.setProperty('transform', 'translate3d(0px, 0px, 0px) scale(1)', 'important');
@@ -119704,8 +119723,8 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
         void el.offsetWidth;
 
         requestAnimationFrame(function() {
-            el.style.setProperty('transition', 'transform 0.27s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.23s ease', 'important');
-            el.style.setProperty('transform', 'translate3d(34%, 0px, 0px) scale(0.97)', 'important');
+            el.style.setProperty('transition', 'transform 0.21s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.19s ease-out', 'important');
+            el.style.setProperty('transform', 'translate3d(0px, 14px, 0px) scale(0.98)', 'important');
             el.style.setProperty('opacity', '0', 'important');
         });
 
@@ -119717,12 +119736,16 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
             el.style.removeProperty('opacity');
             el.style.removeProperty('will-change');
             el.style.removeProperty('pointer-events');
+            if (esFicha) {
+                el.style.removeProperty('background');
+                el.style.removeProperty('background-color');
+            }
             if (bg) {
                 bg.style.removeProperty('position');
                 bg._aplicandoBgV789 = false;
             }
             if (typeof alTerminar === 'function') alTerminar();
-        }, 285);
+        }, 225);
     };
 
     const registrarToqueEnOverlay = function(ev) {
