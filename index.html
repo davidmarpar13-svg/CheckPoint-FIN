@@ -52472,26 +52472,25 @@ window.seleccionarMejorScreenshotV846 = function(screenshotsLista, coverHash, es
     return { hash: ganador.hash, tipo: 'screenshot', verificado: true };
 };
 
-(function asegurarCssRetencionLoaderV983() {
-    if (document.getElementById('cpCssRetencionLoaderV983')) return;
-    const st = document.createElement('style');
-    st.id = 'cpCssRetencionLoaderV983';
-    st.textContent =
-        'html body #pantallaCargaPreviaJuegoV40.cp-retener-carga-fondo-v983 {' +
-            'opacity: 1 !important;' +
-            'visibility: visible !important;' +
-            'pointer-events: auto !important;' +
-            'transition: none !important;' +
-        '}' +
-        'html body #pantallaCargaPreviaJuegoV40.cp-liberar-fade-carga-v983 {' +
-            'transition: opacity 0.24s ease !important;' +
-            'pointer-events: none !important;' +
-        '}';
-    document.head.appendChild(st);
-})();
-
 window._precargasBgV983 = window._precargasBgV983 || {};
-window._estadoLoaderFondoV983 = window._estadoLoaderFondoV983 || { id: '', esperando: false, timer: null, token: 0 };
+
+// Eliminar cualquier resto del antiguo cargador oscuro fantasma (#pantallaCargaPreviaJuegoV40 / escudos clonados)
+window._limpiarCargadoresFantasmaV990 = function() {
+    ['cpEscudoCargaFondoV983', 'cpEscudoCargaFondoV982', 'cpCssRetencionLoaderV983', 'cpCssRetencionLoaderV982'].forEach(function(idEl) {
+        const el = document.getElementById(idEl);
+        if (el && el.parentNode) el.remove();
+    });
+    ['pantallaCargaPreviaJuegoV40', 'loaderAperturaJuegoV40', 'overlayCargaFichaJuego'].forEach(function(idOld) {
+        const elOld = document.getElementById(idOld);
+        if (elOld) {
+            elOld.classList.remove('activo', 'cp-retener-carga-fondo-v983', 'cp-retener-carga-fondo-v982');
+            elOld.style.setProperty('display', 'none', 'important');
+            elOld.style.setProperty('opacity', '0', 'important');
+            elOld.style.setProperty('pointer-events', 'none', 'important');
+        }
+    });
+};
+window._limpiarCargadoresFantasmaV990();
 
 window._precargarImagenFondoUrlV983 = function(url, onReady) {
     if (!url) {
@@ -52532,116 +52531,11 @@ window._precargarImagenFondoUrlV983 = function(url, onReady) {
         img.onload = alCargar;
         img.onerror = finalizar;
         img.src = url;
-        if (img.complete && img.naturalWidth > 0) {
-            alCargar();
-        }
+        if (img.complete && img.naturalWidth > 0) alCargar();
     }
     if (typeof onReady === 'function') {
         if (reg.listo) onReady();
         else reg.callbacks.push(onReady);
-    }
-};
-
-window._crearEscudoClonLoaderV983 = function(el) {
-    const previo = document.getElementById('cpEscudoCargaFondoV983');
-    if (previo) previo.remove();
-    if (!el) return null;
-
-    const cs = window.getComputedStyle(el);
-    const clon = el.cloneNode(true);
-    clon.id = 'cpEscudoCargaFondoV983';
-    clon.classList.remove('cp-retener-carga-fondo-v983', 'cp-liberar-fade-carga-v983');
-
-    const zBase = parseInt(cs.zIndex, 10);
-    const zEscudo = (!isNaN(zBase) && zBase > 1) ? (zBase - 1) : 2147483000;
-
-    clon.style.setProperty('position', 'fixed', 'important');
-    clon.style.setProperty('inset', '0', 'important');
-    clon.style.setProperty('z-index', String(zEscudo), 'important');
-    clon.style.setProperty('opacity', '1', 'important');
-    clon.style.setProperty('visibility', 'visible', 'important');
-    clon.style.setProperty('pointer-events', 'none', 'important');
-    clon.style.setProperty('transition', 'opacity 0.24s ease', 'important');
-    if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') {
-        clon.style.setProperty('background-color', cs.backgroundColor, 'important');
-    }
-    if (cs.display && cs.display !== 'none') {
-        clon.style.setProperty('display', cs.display, 'important');
-    }
-
-    Array.from(clon.querySelectorAll('[id]')).forEach(function(n) { n.removeAttribute('id'); });
-    document.body.appendChild(clon);
-    return clon;
-};
-
-window._activarRetencionLoaderFondoV983 = function(idJuego) {
-    const est = window._estadoLoaderFondoV983;
-    const el = document.getElementById('pantallaCargaPreviaJuegoV40');
-    if (!el) return;
-
-    const idLim = String(idJuego || '').trim();
-    const gdBg = document.getElementById('gdBackground');
-    if (
-        gdBg &&
-        gdBg.dataset.esperandoFondoListoV983 === '0' &&
-        (!idLim || gdBg.dataset.idJuegoBgV980 === idLim) &&
-        gdBg.dataset.hashEsperadoV789 &&
-        gdBg.style.opacity === '1'
-    ) {
-        return;
-    }
-
-    if (est.timer) { clearTimeout(est.timer); est.timer = null; }
-    const token = ++est.token;
-    est.id = idLim || String((gdBg && gdBg.dataset.idJuegoBgV980) || '').trim();
-    est.esperando = true;
-
-    el.classList.remove('cp-liberar-fade-carga-v983');
-    el.classList.add('cp-retener-carga-fondo-v983');
-    window._crearEscudoClonLoaderV983(el);
-
-    est.timer = setTimeout(function() {
-        if (est.token === token && est.esperando) {
-            window._liberarRetencionLoaderFondoV983(est.id, true);
-        }
-    }, 2400);
-};
-
-window._liberarRetencionLoaderFondoV983 = function(idJuego, porTimeout) {
-    const est = window._estadoLoaderFondoV983;
-    const idLim = String(idJuego || '').trim();
-    if (idLim && est.id && idLim !== est.id && !porTimeout) return;
-
-    if (est.timer) { clearTimeout(est.timer); est.timer = null; }
-    est.esperando = false;
-
-    const el = document.getElementById('pantallaCargaPreviaJuegoV40');
-    const escudo = document.getElementById('cpEscudoCargaFondoV983');
-
-    if (el && el.isConnected) {
-        const csEl = window.getComputedStyle(el);
-        const ocultoPorDisplay = (el.style.display === 'none' || csEl.display === 'none');
-        const ocultoPorOpacidad = (el.style.opacity === '0');
-
-        if (ocultoPorDisplay) {
-            el.classList.remove('cp-retener-carga-fondo-v983', 'cp-liberar-fade-carga-v983');
-            if (escudo) {
-                escudo.style.setProperty('opacity', '0', 'important');
-                setTimeout(function() { if (escudo.parentNode) escudo.remove(); }, 260);
-            }
-        } else if (ocultoPorOpacidad) {
-            if (escudo && escudo.parentNode) escudo.remove();
-            el.classList.add('cp-liberar-fade-carga-v983');
-            void el.offsetWidth;
-            el.classList.remove('cp-retener-carga-fondo-v983');
-            setTimeout(function() { el.classList.remove('cp-liberar-fade-carga-v983'); }, 280);
-        } else {
-            el.classList.remove('cp-retener-carga-fondo-v983');
-            if (escudo && escudo.parentNode) escudo.remove();
-        }
-    } else if (escudo) {
-        escudo.style.setProperty('opacity', '0', 'important');
-        setTimeout(function() { if (escudo.parentNode) escudo.remove(); }, 260);
     }
 };
 
@@ -52684,12 +52578,8 @@ window.resolverFondoOficialJuegoGlobalV788 = function(idJuegoRaw, jInput, opcion
     const todosArtworks = [];
     const todosScreenshots = [];
     fuentes.forEach(function(f) {
-        if (Array.isArray(f.artworks)) {
-            f.artworks.forEach(function(a) { todosArtworks.push(a); });
-        }
-        if (Array.isArray(f.screenshots)) {
-            f.screenshots.forEach(function(s) { todosScreenshots.push(s); });
-        }
+        if (Array.isArray(f.artworks)) f.artworks.forEach(function(a) { todosArtworks.push(a); });
+        if (Array.isArray(f.screenshots)) f.screenshots.forEach(function(s) { todosScreenshots.push(s); });
     });
 
     const nomJuegoLow = String(opt.nombre || fusion.name || fusion.nombre || '').toLowerCase();
@@ -52797,14 +52687,11 @@ window._iniciarPrecargaFondoTempranaV983 = function(idRaw) {
 };
 
 window._pintarFondoConPrecargaSinParpadeoV980 = function(gdBg, idStr, hashFinal, esBorroso, conFadeSiYaAbierto) {
-    if (!gdBg || !hashFinal) {
-        window._liberarRetencionLoaderFondoV983(idStr, false);
-        return;
-    }
+    if (!gdBg || !hashFinal) return;
 
     const tamFinal = esBorroso ? 't_cover_big' : 't_720p';
     const urlOriginalHD = 'https://images.igdb.com/igdb/image/upload/' + tamFinal + '/' + hashFinal + '.jpg';
-    const firmaNueva = 'v983__' + idStr + '__' + hashFinal + '__' + (esBorroso ? 'blur' : 'hd');
+    const firmaNueva = 'v990__' + idStr + '__' + hashFinal + '__' + (esBorroso ? 'blur' : 'hd');
     const bgActualCss = gdBg.style.backgroundImage || '';
 
     if (
@@ -52812,8 +52699,7 @@ window._pintarFondoConPrecargaSinParpadeoV980 = function(gdBg, idStr, hashFinal,
         bgActualCss.indexOf(hashFinal) !== -1 &&
         gdBg.style.opacity !== '0'
     ) {
-        gdBg.dataset.esperandoFondoListoV983 = '0';
-        window._liberarRetencionLoaderFondoV983(idStr, false);
+        gdBg.setAttribute('data-fondo-listo-v451', '1');
         return;
     }
 
@@ -52830,7 +52716,6 @@ window._pintarFondoConPrecargaSinParpadeoV980 = function(gdBg, idStr, hashFinal,
         gdBg.dataset.firmaBgOriginalV72 = firmaNueva;
         gdBg.dataset.hashEsperadoV789 = hashFinal;
         gdBg.dataset.esperandoHidratacionV980 = '0';
-        gdBg.dataset.esperandoFondoListoV983 = '0';
         gdBg.setAttribute('data-fondo-listo-v451', '1');
         gdBg.setAttribute('data-fondo-borroso-v843', esBorroso ? '1' : '0');
 
@@ -52844,12 +52729,8 @@ window._pintarFondoConPrecargaSinParpadeoV980 = function(gdBg, idStr, hashFinal,
             gdBg.style.removeProperty('transform');
         }
 
-        const elPre = document.getElementById('pantallaCargaPreviaJuegoV40');
-        const loaderCubriendo = Boolean(
-            (window._estadoLoaderFondoV983 && window._estadoLoaderFondoV983.esperando) ||
-            document.getElementById('cpEscudoCargaFondoV983') ||
-            (elPre && window.getComputedStyle(elPre).display !== 'none' && window.getComputedStyle(elPre).opacity !== '0')
-        );
+        const loaderBlanco = document.getElementById('loaderAnimadoPortadaJuegoV286');
+        const loaderCubriendo = Boolean(loaderBlanco && window.getComputedStyle(loaderBlanco).display !== 'none' && window.getComputedStyle(loaderBlanco).opacity !== '0');
 
         gdBg.style.setProperty('background-size', 'cover', 'important');
         gdBg.style.setProperty('background-position', 'center top', 'important');
@@ -52859,7 +52740,6 @@ window._pintarFondoConPrecargaSinParpadeoV980 = function(gdBg, idStr, hashFinal,
 
         requestAnimationFrame(function() {
             gdBg._aplicandoBgV789 = false;
-            window._liberarRetencionLoaderFondoV983(idStr, false);
         });
     });
 };
@@ -52929,9 +52809,8 @@ window.actualizarFondoJuegoMaximaResolucionV72 = function(idJuego, tituloJuego, 
     });
 
     const tiempoEsperando = Date.now() - (gdBg._tsInicioEsperaV790 || 0);
-    if (!forzarSinEspera && resFondo && resFondo.necesitaEsperarIgdb && tiempoEsperando < 2100) {
+    if (!forzarSinEspera && resFondo && resFondo.necesitaEsperarIgdb && tiempoEsperando < 1500) {
         gdBg.dataset.esperandoHidratacionV980 = '1';
-        gdBg.dataset.esperandoFondoListoV983 = '1';
         return;
     }
 
@@ -52948,12 +52827,11 @@ window.actualizarFondoJuegoMaximaResolucionV72 = function(idJuego, tituloJuego, 
             }
         }
     } else {
-        gdBg.dataset.esperandoFondoListoV983 = '0';
-        window._liberarRetencionLoaderFondoV983(idStr, false);
+        gdBg.setAttribute('data-fondo-listo-v451', '1');
     }
 };
 
-// Blindaje + precarga instantánea en toque + sincronización con la pantalla de carga
+// Precarga temprana al tocar tarjeta + blindaje de #gdBackground (sin clonar cargadores antiguos)
 (function conectarHookFondoGlobalV788() {
     if (!window._listenerPrecargaToqueBgV983) {
         window._listenerPrecargaToqueBgV983 = true;
@@ -52972,6 +52850,7 @@ window.actualizarFondoJuegoMaximaResolucionV72 = function(idJuego, tituloJuego, 
     }
 
     const conectarObservadores = function() {
+        window._limpiarCargadoresFantasmaV990();
         const gdBg = document.getElementById('gdBackground');
         if (gdBg && !gdBg._obsEscudoFondoV789 && typeof MutationObserver !== 'undefined') {
             gdBg._obsEscudoFondoV789 = true;
@@ -52985,47 +52864,15 @@ window.actualizarFondoJuegoMaximaResolucionV72 = function(idJuego, tituloJuego, 
                 }
             }).observe(gdBg, { attributes: true, attributeFilter: ['style'] });
         }
-
-        if (document.body && !document.body._obsLoaderFondoV983 && typeof MutationObserver !== 'undefined') {
-            document.body._obsLoaderFondoV983 = true;
-            new MutationObserver(function(muts) {
-                for (let i = 0; i < muts.length; i++) {
-                    const added = muts[i].addedNodes;
-                    for (let j = 0; j < added.length; j++) {
-                        const n = added[j];
-                        if (n && n.id === 'pantallaCargaPreviaJuegoV40') {
-                            const idPre = String(window._idJuegoClicadoRecienteV65 || window.juegoActualEnFichaId || window.currentGameId || '').trim();
-                            if (idPre) window._iniciarPrecargaFondoTempranaV983(idPre);
-                            window._activarRetencionLoaderFondoV983(idPre);
-                        }
-                    }
-                }
-            }).observe(document.body, { childList: true });
-        }
     };
 
     const envolver = function() {
         conectarObservadores();
 
-        if (typeof window.mostrarPantallaPreviaCargaJuegoV40 === 'function' && !window.mostrarPantallaPreviaCargaJuegoV40._hookRetencionFondoV983) {
-            const origPrevia = window.mostrarPantallaPreviaCargaJuegoV40;
-            const wrapPrevia = function() {
-                const idPre = String(window._idJuegoClicadoRecienteV65 || window.juegoActualEnFichaId || window.currentGameId || '').trim();
-                if (idPre) window._iniciarPrecargaFondoTempranaV983(idPre);
-                const r = origPrevia.apply(this, arguments);
-                const gdBg = document.getElementById('gdBackground');
-                if (!gdBg || gdBg.dataset.esperandoFondoListoV983 !== '0' || gdBg.dataset.idJuegoBgV980 !== idPre) {
-                    window._activarRetencionLoaderFondoV983(idPre);
-                }
-                return r;
-            };
-            wrapPrevia._hookRetencionFondoV983 = true;
-            window.mostrarPantallaPreviaCargaJuegoV40 = wrapPrevia;
-        }
-
         if (typeof window.openGameDetail === 'function' && !window.openGameDetail._hookFondoGlobalV788) {
             const origOpen = window.openGameDetail;
             const wrapOpen = function(idJuego) {
+                window._limpiarCargadoresFantasmaV990();
                 const idS = String((idJuego && typeof idJuego === 'object') ? (idJuego.id || idJuego.idJuego || '') : (idJuego || '')).replace(/['"\s]/g, '').trim();
                 const gdBg = document.getElementById('gdBackground');
 
@@ -53041,16 +52888,11 @@ window.actualizarFondoJuegoMaximaResolucionV72 = function(idJuego, tituloJuego, 
                     gdBg.dataset.firmaBgOriginalV72 = '';
                     gdBg.dataset.hashEsperadoV789 = '';
                     gdBg.dataset.esperandoHidratacionV980 = '0';
-                    gdBg.dataset.esperandoFondoListoV983 = '1';
                     gdBg.setAttribute('data-fondo-borroso-v843', '0');
                     gdBg.style.setProperty('transition', 'none', 'important');
                     gdBg.style.setProperty('opacity', '0', 'important');
                     gdBg.style.setProperty('background-image', 'none', 'important');
                     gdBg._aplicandoBgV789 = false;
-                }
-
-                if (document.getElementById('pantallaCargaPreviaJuegoV40')) {
-                    window._activarRetencionLoaderFondoV983(idS);
                 }
 
                 const r = origOpen.apply(this, arguments);
@@ -53063,7 +52905,7 @@ window.actualizarFondoJuegoMaximaResolucionV72 = function(idJuego, tituloJuego, 
                             gdBg.dataset.esperandoHidratacionV980 = '0';
                             window.actualizarFondoJuegoMaximaResolucionV72(idS, '', true);
                         }
-                    }, 2200);
+                    }, 1600);
                 }
 
                 return r;
@@ -53084,21 +52926,6 @@ window.actualizarFondoJuegoMaximaResolucionV72 = function(idJuego, tituloJuego, 
             };
             wrapFijar._hookFondoV789 = true;
             window.fijarPortadaYFondoEnFichaJuegoV40 = wrapFijar;
-        }
-
-        if (typeof window.closeGameDetail === 'function' && !window.closeGameDetail._hookLimpiarLoaderV983) {
-            const origClose = window.closeGameDetail;
-            const wrapClose = function() {
-                const gdBg = document.getElementById('gdBackground');
-                if (gdBg && gdBg._timerFallbackBgV980) {
-                    clearTimeout(gdBg._timerFallbackBgV980);
-                    gdBg._timerFallbackBgV980 = null;
-                }
-                window._liberarRetencionLoaderFondoV983('', true);
-                return origClose.apply(this, arguments);
-            };
-            wrapClose._hookLimpiarLoaderV983 = true;
-            window.closeGameDetail = wrapClose;
         }
     };
     envolver();
@@ -119603,6 +119430,572 @@ if (!document.getElementById('cpFixMargenDescRelacionadosV979')) {
     } else {
         setTimeout(inicializar, 60);
     }
+})();
+</script>
+<style id="cpEstilosNavCierreV990">
+    /* Bloquear siempre el antiguo cargador oscuro fantasma */
+    html body #pantallaCargaPreviaJuegoV40,
+    html body #loaderAperturaJuegoV40,
+    html body #overlayCargaFichaJuego,
+    html body #cpEscudoCargaFondoV983,
+    html body #cpEscudoCargaFondoV982 {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    /* Al volver atrás, suprimir CUALQUIER pantalla de carga */
+    html.cp-sin-loader-nav-v990 #loaderAnimadoPortadaJuegoV286,
+    html.cp-sin-loader-nav-v990 [id*="loaderPortada"],
+    html.cp-sin-loader-nav-v990 [id*="pantallaCarga"] {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    /* Animación unificada y fluida de cierre para fichas, Saga, Comunidad, Listas y todas las páginas */
+    @keyframes cpCerrarPaginaSlideV990 {
+        0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        100% { opacity: 0; transform: translate3d(26%, 0, 0) scale(0.985); }
+    }
+    @keyframes cpReaparecerPaginaAnteriorV990 {
+        0%   { opacity: 0.72; transform: translate3d(-8%, 0, 0) scale(0.985); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    html body .cp-anim-cerrar-pagina-v990 {
+        pointer-events: none !important;
+        will-change: transform, opacity !important;
+        animation: cpCerrarPaginaSlideV990 0.23s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    html body #gameDetailScreen.cp-anim-cerrar-pagina-v990 {
+        overflow: hidden !important;
+    }
+    html body #gameDetailScreen.cp-anim-cerrar-pagina-v990 #gdBackground {
+        position: absolute !important;
+        top: var(--cp-bg-close-top-v990, 0px) !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+    html body .cp-anim-volver-pagina-v990 {
+        animation: cpReaparecerPaginaAnteriorV990 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+</style>
+
+<script id="cpMotorNavegacionUniversalV990">
+(function inicializarNavegacionUniversalV990() {
+    if (window.CheckpointNavV990) return;
+
+    const IDS_PANELES_BASE = new Set([
+        'initialPanel', 'loginPanel', 'registerPanel',
+        'dashboardPanel', 'profilePanel', 'searchPanel', 'explorePanel', 'notificationsPanel',
+        'globalBottomNav', 'gameDetailScreen',
+        'loaderAnimadoPortadaJuegoV286', 'pantallaCargaPreviaJuegoV40',
+        'loaderAperturaJuegoV40', 'overlayCargaFichaJuego',
+        'cpEscudoCargaFondoV983', 'cpEscudoCargaFondoV982',
+        'contenedorToastsRPGV212', 'avisoIronicoNoEstrenado'
+    ]);
+
+    const IDS_OVERLAYS_CONOCIDOS = [
+        'sagaJuegoOverlay',
+        'comunidadJuegoOverlay',
+        'vistaHiloComunidad',
+        'listasJuegoOverlay',
+        'detalleListaOverlay',
+        'crearListaOverlay',
+        'modalVerTodoProximos',
+        'verResenasOverlay',
+        'modalVistaListaCheckpointV47',
+        'modalVistaListaCheckpointV5',
+        'modalDetalleResenaGrandeV13',
+        'modalVistaTemaCheckpointV5',
+        'modalVistaTemaV47'
+    ];
+
+    const Nav = {
+        stack: [],
+        cerrando: false,
+        sinLoader: false,
+        ultimoOverlayTocado: null,
+        ultimoOverlayTocadoTs: 0,
+        origOpenGameDetail: null
+    };
+
+    const matarTodosLosLoaders = function() {
+        if (window._timerOcultarLoaderPortadaV286) {
+            clearTimeout(window._timerOcultarLoaderPortadaV286);
+            window._timerOcultarLoaderPortadaV286 = null;
+        }
+        if (window._pollerCortinaFichaListaV451) {
+            clearInterval(window._pollerCortinaFichaListaV451);
+            window._pollerCortinaFichaListaV451 = null;
+        }
+        [
+            'loaderAnimadoPortadaJuegoV286',
+            'pantallaCargaPreviaJuegoV40',
+            'loaderAperturaJuegoV40',
+            'overlayCargaFichaJuego',
+            'cpEscudoCargaFondoV983',
+            'cpEscudoCargaFondoV982'
+        ].forEach(function(idL) {
+            const el = document.getElementById(idL);
+            if (!el) return;
+            if (idL.indexOf('cpEscudo') === 0) {
+                if (el.parentNode) el.remove();
+            } else {
+                el.classList.remove('activo', 'cp-retener-carga-fondo-v983', 'cp-retener-carga-fondo-v982');
+                el.style.setProperty('display', 'none', 'important');
+                el.style.setProperty('opacity', '0', 'important');
+                el.style.setProperty('pointer-events', 'none', 'important');
+            }
+        });
+    };
+
+    const restaurarBarraInferior = function(mostrar) {
+        document.body.classList.toggle('juego-abierto-sin-nav-v286', !mostrar);
+        const navs = document.querySelectorAll('#globalBottomNav, .bottom-nav');
+        navs.forEach(function(nav) {
+            if (!mostrar) {
+                nav.style.setProperty('display', 'none', 'important');
+                nav.style.setProperty('visibility', 'hidden', 'important');
+                nav.style.setProperty('opacity', '0', 'important');
+                nav.style.setProperty('pointer-events', 'none', 'important');
+            } else {
+                nav.classList.remove('hidden');
+                nav.style.removeProperty('display');
+                nav.style.removeProperty('visibility');
+                nav.style.removeProperty('opacity');
+                nav.style.removeProperty('pointer-events');
+                nav.style.removeProperty('z-index');
+            }
+        });
+    };
+
+    const esElementoVisible = function(el) {
+        if (!el || !el.isConnected) return false;
+        if (el.classList && el.classList.contains('hidden')) return false;
+        const cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) <= 0.05) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 120 && r.height > 120;
+    };
+
+    const esOverlayPantallaCompleta = function(el) {
+        if (!el || el.nodeType !== 1) return false;
+        if (el.id && IDS_PANELES_BASE.has(el.id)) return false;
+        if (el.id && IDS_OVERLAYS_CONOCIDOS.indexOf(el.id) !== -1) return true;
+        const cs = window.getComputedStyle(el);
+        if (cs.position !== 'fixed') return false;
+        const r = el.getBoundingClientRect();
+        return r.width >= Math.min(window.innerWidth, 320) * 0.82 && r.height >= window.innerHeight * 0.72;
+    };
+
+    const detectarOverlaySuperiorVisible = function() {
+        const candidatos = [];
+        IDS_OVERLAYS_CONOCIDOS.forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el && esElementoVisible(el)) candidatos.push(el);
+        });
+        Array.from(document.body.children).forEach(function(el) {
+            if (candidatos.indexOf(el) !== -1) return;
+            if (esElementoVisible(el) && esOverlayPantallaCompleta(el)) {
+                candidatos.push(el);
+            }
+        });
+        if (candidatos.length === 0) return null;
+
+        candidatos.sort(function(a, b) {
+            const za = parseInt(window.getComputedStyle(a).zIndex, 10) || 0;
+            const zb = parseInt(window.getComputedStyle(b).zIndex, 10) || 0;
+            return zb - za;
+        });
+        return candidatos[0];
+    };
+
+    const capturarScrollsInternos = function(raiz) {
+        const mapa = [];
+        if (!raiz) return mapa;
+        if (raiz.scrollTop > 0) mapa.push({ el: raiz, top: raiz.scrollTop });
+        Array.from(raiz.querySelectorAll('*')).forEach(function(nd) {
+            if (nd.scrollTop > 0) mapa.push({ el: nd, top: nd.scrollTop });
+        });
+        return mapa;
+    };
+
+    const restaurarScrollsInternos = function(mapa) {
+        if (!Array.isArray(mapa)) return;
+        const aplicar = function() {
+            mapa.forEach(function(it) {
+                if (it && it.el && it.el.isConnected) it.el.scrollTop = it.top;
+            });
+        };
+        aplicar();
+        requestAnimationFrame(aplicar);
+    };
+
+    const crearSnapshotOverlay = function(el, juegoDebajoId, juegoDebajoScroll) {
+        const cs = window.getComputedStyle(el);
+        return {
+            tipo: 'overlay',
+            el: el,
+            id: el.id || '',
+            classNamePrev: el.className,
+            displayPrev: (cs.display && cs.display !== 'none') ? cs.display : 'flex',
+            zPrev: el.style.getPropertyValue('z-index') || '',
+            scrollMap: capturarScrollsInternos(el),
+            juegoDebajoId: String(juegoDebajoId || '').trim(),
+            juegoDebajoScroll: Number(juegoDebajoScroll || 0)
+        };
+    };
+
+    // Rastrear desde qué overlay tocó el usuario antes de que un onclick pudiera ocultarlo
+    const registrarToqueEnOverlay = function(ev) {
+        const t = ev.target;
+        if (!t || !t.closest) return;
+        const gds = document.getElementById('gameDetailScreen');
+        if (gds && gds.contains(t) && esElementoVisible(gds)) {
+            const zGds = parseInt(window.getComputedStyle(gds).zIndex, 10) || 0;
+            const topOv = detectarOverlaySuperiorVisible();
+            if (!topOv || (parseInt(window.getComputedStyle(topOv).zIndex, 10) || 0) < zGds) {
+                return;
+            }
+        }
+        let cur = t;
+        while (cur && cur !== document.body && cur !== document.documentElement) {
+            if (esElementoVisible(cur) && esOverlayPantallaCompleta(cur)) {
+                Nav.ultimoOverlayTocado = crearSnapshotOverlay(
+                    cur,
+                    (gds && esElementoVisible(gds)) ? (window.juegoActualEnFichaId || window.currentGameId || '') : '',
+                    (gds && esElementoVisible(gds)) ? (gds.scrollTop || 0) : 0
+                );
+                Nav.ultimoOverlayTocadoTs = Date.now();
+                break;
+            }
+            cur = cur.parentElement;
+        }
+    };
+    document.addEventListener('pointerdown', registrarToqueEnOverlay, true);
+    document.addEventListener('click', registrarToqueEnOverlay, true);
+
+    // Al pulsar un botón de la barra inferior, limpiar historial para empezar limpio en esa pestaña
+    document.addEventListener('click', function(ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('#globalBottomNav')) {
+            Nav.stack = [];
+            Nav.ultimoOverlayTocado = null;
+        }
+    }, true);
+
+    const abrirJuegoSilenciosoSinLoader = function(idJuego, scrollTopDest) {
+        const idS = String(idJuego || '').trim();
+        if (!idS || typeof Nav.origOpenGameDetail !== 'function') return;
+
+        Nav.sinLoader = true;
+        document.documentElement.classList.add('cp-sin-loader-nav-v990');
+        matarTodosLosLoaders();
+
+        try {
+            Nav.origOpenGameDetail.call(window, idS);
+        } catch (e) {}
+
+        matarTodosLosLoaders();
+
+        const gds = document.getElementById('gameDetailScreen');
+        if (gds) {
+            gds.classList.remove('hidden', 'anim-entrada-pagina-juego-v286', 'cp-anim-cerrar-pagina-v990');
+            gds.style.setProperty('display', 'block', 'important');
+            gds.style.setProperty('opacity', '1', 'important');
+            gds.style.setProperty('visibility', 'visible', 'important');
+            if (scrollTopDest > 0) {
+                gds.scrollTop = scrollTopDest;
+                setTimeout(function() { gds.scrollTop = scrollTopDest; }, 80);
+                setTimeout(function() { gds.scrollTop = scrollTopDest; }, 220);
+            }
+        }
+
+        if (typeof window.actualizarFondoJuegoMaximaResolucionV72 === 'function') {
+            window.actualizarFondoJuegoMaximaResolucionV72(idS, '', true);
+        }
+
+        setTimeout(function() {
+            matarTodosLosLoaders();
+            document.documentElement.classList.remove('cp-sin-loader-nav-v990');
+            Nav.sinLoader = false;
+        }, 420);
+    };
+
+    const ocultarFichaDefinitivo = function(gds) {
+        window._permitirCerrarFichaJuegoV285 = true;
+        window._fichaJuegoAbiertaActivaV285 = false;
+        matarTodosLosLoaders();
+        if (gds) {
+            gds.classList.remove('anim-entrada-pagina-juego-v286', 'cp-anim-cerrar-pagina-v990', 'cp-anim-volver-pagina-v990');
+            gds.classList.add('hidden');
+            gds.style.setProperty('display', 'none', 'important');
+            gds.style.removeProperty('transform');
+            gds.style.removeProperty('opacity');
+            gds.style.removeProperty('--cp-bg-close-top-v990');
+        }
+        window._permitirCerrarFichaJuegoV285 = false;
+    };
+
+    Nav.cerrarFichaJuego = function() {
+        const gds = document.getElementById('gameDetailScreen');
+        if (!gds || gds.classList.contains('hidden') || gds.style.display === 'none') {
+            matarTodosLosLoaders();
+            return;
+        }
+        if (Nav.cerrando) return;
+        Nav.cerrando = true;
+        matarTodosLosLoaders();
+
+        const destino = Nav.stack.length > 0 ? Nav.stack.pop() : { tipo: 'base' };
+
+        // CASO 1: Volver a un overlay previo (ej. Saga, Comunidad, Listas, Calendario...)
+        if (destino && destino.tipo === 'overlay' && destino.el && destino.el.isConnected) {
+            const ov = destino.el;
+
+            // Dejar el overlay listo y visible justo debajo de la ficha antes de animar el cierre
+            ov.classList.remove('hidden', 'cp-anim-cerrar-pagina-v990');
+            if (destino.classNamePrev && /\b(activo|active|open|visible|show)\b/.test(destino.classNamePrev)) {
+                ov.className = destino.classNamePrev.replace(/\bcp-anim-cerrar-pagina-v990\b/g, '').trim();
+            }
+            ov.style.setProperty('display', destino.displayPrev || 'flex', 'important');
+            ov.style.setProperty('visibility', 'visible', 'important');
+            ov.style.setProperty('opacity', '1', 'important');
+            ov.style.setProperty('transform', 'none', 'important');
+            ov.style.setProperty('pointer-events', 'auto', 'important');
+            ov.style.setProperty('z-index', '2147483640', 'important');
+            restaurarScrollsInternos(destino.scrollMap);
+
+            // Guardar qué juego había debajo de ese overlay (por si después cierran también Saga)
+            if (destino.juegoDebajoId) {
+                ov._cpJuegoDebajoV990 = {
+                    id: destino.juegoDebajoId,
+                    scrollTop: destino.juegoDebajoScroll || 0
+                };
+            }
+
+            // Animar el cierre deslizante de la ficha dejando ver Saga debajo sin ningún pantallazo
+            gds.style.setProperty('z-index', '2147483645', 'important');
+            gds.style.setProperty('--cp-bg-close-top-v990', (gds.scrollTop || 0) + 'px');
+            gds.classList.remove('anim-entrada-pagina-juego-v286');
+            void gds.offsetWidth;
+            gds.classList.add('cp-anim-cerrar-pagina-v990');
+
+            setTimeout(function() {
+                ocultarFichaDefinitivo(gds);
+                if (destino.zPrev) ov.style.setProperty('z-index', destino.zPrev, 'important');
+                else ov.style.setProperty('z-index', '2147483644', 'important');
+                restaurarScrollsInternos(destino.scrollMap);
+                Nav.cerrando = false;
+            }, 235);
+            return;
+        }
+
+        // CASO 2: Volver a otro juego anterior (ej. abierto desde Juegos Relacionados) SIN pantalla de carga
+        if (destino && destino.tipo === 'juego' && destino.gameId) {
+            gds.style.setProperty('--cp-bg-close-top-v990', (gds.scrollTop || 0) + 'px');
+            gds.classList.remove('anim-entrada-pagina-juego-v286');
+            void gds.offsetWidth;
+            gds.classList.add('cp-anim-cerrar-pagina-v990');
+
+            setTimeout(function() {
+                gds.classList.remove('cp-anim-cerrar-pagina-v990');
+                gds.style.removeProperty('--cp-bg-close-top-v990');
+                abrirJuegoSilenciosoSinLoader(destino.gameId, destino.scrollTop || 0);
+                gds.classList.add('cp-anim-volver-pagina-v990');
+                setTimeout(function() {
+                    gds.classList.remove('cp-anim-volver-pagina-v990');
+                    Nav.cerrando = false;
+                }, 230);
+            }, 170);
+            return;
+        }
+
+        // CASO 3: Volver a la pantalla base (Perfil, Inicio, Explorar, Buscar, Notificaciones)
+        restaurarBarraInferior(true);
+        gds.style.setProperty('--cp-bg-close-top-v990', (gds.scrollTop || 0) + 'px');
+        gds.classList.remove('anim-entrada-pagina-juego-v286');
+        void gds.offsetWidth;
+        gds.classList.add('cp-anim-cerrar-pagina-v990');
+
+        setTimeout(function() {
+            ocultarFichaDefinitivo(gds);
+            restaurarBarraInferior(true);
+            if (window._uidPerfilPublicoAbiertoV19 && typeof window.restaurarPerfilPublicoAlCerrarFichaJuegoV247 === 'function') {
+                try { window.restaurarPerfilPublicoAlCerrarFichaJuegoV247(); } catch (e) {}
+            }
+            Nav.cerrando = false;
+        }, 235);
+    };
+
+    // Animar suavemente el cierre de cualquier overlay (Saga, Comunidad, Hilos, Listas, Calendario...)
+    Nav.animarYCerrarOverlay = function(el, fnCierreReal) {
+        if (!el || !esElementoVisible(el)) {
+            if (typeof fnCierreReal === 'function') fnCierreReal();
+            return;
+        }
+        if (el._cpCerrandoOvV990) return;
+        el._cpCerrandoOvV990 = true;
+        matarTodosLosLoaders();
+
+        // Si bajo este overlay había un juego anterior (ej. FF7 Remake bajo Saga), restaurarlo en silencio detrás antes de deslizar
+        const juegoBajo = el._cpJuegoDebajoV990;
+        if (juegoBajo && juegoBajo.id) {
+            el._cpJuegoDebajoV990 = null;
+            const gds = document.getElementById('gameDetailScreen');
+            el.style.setProperty('z-index', '2147483646', 'important');
+            abrirJuegoSilenciosoSinLoader(juegoBajo.id, juegoBajo.scrollTop || 0);
+            if (gds) gds.style.setProperty('z-index', '2147483642', 'important');
+        } else {
+            const gds = document.getElementById('gameDetailScreen');
+            if (!gds || !esElementoVisible(gds)) {
+                restaurarBarraInferior(true);
+            }
+        }
+
+        el.classList.remove('cp-anim-cerrar-pagina-v990');
+        void el.offsetWidth;
+        el.classList.add('cp-anim-cerrar-pagina-v990');
+
+        setTimeout(function() {
+            el.classList.remove('cp-anim-cerrar-pagina-v990');
+            el.style.removeProperty('transform');
+            el.style.removeProperty('opacity');
+            el._cpCerrandoOvV990 = false;
+            if (typeof fnCierreReal === 'function') {
+                try { fnCierreReal(); } catch (e) {}
+            } else {
+                el.classList.add('hidden');
+                el.style.setProperty('display', 'none', 'important');
+            }
+        }, 225);
+    };
+
+    const instalarEnvoltoriosFinales = function() {
+        // 1. Envolver openGameDetail como capa más externa para registrar el origen exacto en la pila
+        if (typeof window.openGameDetail === 'function' && !window.openGameDetail._cpNavMasterV990) {
+            const prevOpen = window.openGameDetail;
+            Nav.origOpenGameDetail = prevOpen;
+
+            const masterOpen = function(idRaw) {
+                matarTodosLosLoaders();
+                const idNuevo = String((idRaw && typeof idRaw === 'object') ? (idRaw.id || idRaw.idJuego || '') : (idRaw || '')).replace(/['"\s]/g, '').trim();
+
+                if (!Nav.sinLoader) {
+                    const gds = document.getElementById('gameDetailScreen');
+                    const gdsVisible = Boolean(gds && esElementoVisible(gds));
+                    const idPrev = gdsVisible ? String(window.juegoActualEnFichaId || window.currentGameId || '').trim() : '';
+
+                    // Comprobar si venimos desde un overlay visible (Saga, Comunidad, Listas, Calendario, etc.)
+                    const ovVisible = detectarOverlaySuperiorVisible();
+                    let snapOv = null;
+                    if (ovVisible) {
+                        snapOv = crearSnapshotOverlay(ovVisible, idPrev, gdsVisible ? (gds.scrollTop || 0) : 0);
+                    } else if (Nav.ultimoOverlayTocado && (Date.now() - Nav.ultimoOverlayTocadoTs) < 850 && Nav.ultimoOverlayTocado.el && Nav.ultimoOverlayTocado.el.isConnected) {
+                        snapOv = Nav.ultimoOverlayTocado;
+                    }
+                    Nav.ultimoOverlayTocado = null;
+
+                    if (snapOv) {
+                        // Mantener el overlay detrás de la ficha sin destruirlo
+                        snapOv.el.style.setProperty('z-index', '2147483635', 'important');
+                        Nav.stack.push(snapOv);
+                    } else if (gdsVisible && idPrev && idNuevo && idPrev !== idNuevo) {
+                        Nav.stack.push({
+                            tipo: 'juego',
+                            gameId: idPrev,
+                            scrollTop: gds.scrollTop || 0
+                        });
+                    } else if (!gdsVisible) {
+                        Nav.stack = [{ tipo: 'base' }];
+                    }
+                }
+
+                const res = prevOpen.apply(this, arguments);
+
+                const gdsPost = document.getElementById('gameDetailScreen');
+                if (gdsPost) {
+                    gdsPost.classList.remove('cp-anim-cerrar-pagina-v990');
+                    gdsPost.style.setProperty('z-index', '2147483645', 'important');
+                }
+                if (Nav.sinLoader) matarTodosLosLoaders();
+
+                return res;
+            };
+            masterOpen._cpNavMasterV990 = true;
+            window.openGameDetail = masterOpen;
+        }
+
+        // 2. Autoridad única al cerrar ficha de juego (evita que pilas antiguas reabran juegos con loader)
+        if (!window.forzarCierreRealFichaJuegoV285 || !window.forzarCierreRealFichaJuegoV285._cpNavMasterV990) {
+            const cierreUnico = function() { Nav.cerrarFichaJuego(); };
+            cierreUnico._cpNavMasterV990 = true;
+            window.forzarCierreRealFichaJuegoV285 = cierreUnico;
+        }
+        if (!window.closeGameDetail || !window.closeGameDetail._cpNavMasterV990) {
+            const closeUnico = function() { Nav.cerrarFichaJuego(); };
+            closeUnico._cpNavMasterV990 = true;
+            window.closeGameDetail = closeUnico;
+        }
+
+        // 3. Animación suave al cerrar Saga, Comunidad, Hilo, Listas y Calendario
+        if (window.SagaApp && typeof window.SagaApp.cerrar === 'function' && !window.SagaApp.cerrar._cpNavMasterV990) {
+            const origSagaCerrar = window.SagaApp.cerrar.bind(window.SagaApp);
+            const wrapSagaCerrar = function() {
+                const el = document.getElementById('sagaJuegoOverlay');
+                Nav.animarYCerrarOverlay(el, origSagaCerrar);
+            };
+            wrapSagaCerrar._cpNavMasterV990 = true;
+            window.SagaApp.cerrar = wrapSagaCerrar;
+        }
+
+        if (window.ComunidadApp && typeof window.ComunidadApp.cerrar === 'function' && !window.ComunidadApp.cerrar._cpNavMasterV990) {
+            const origComCerrar = window.ComunidadApp.cerrar.bind(window.ComunidadApp);
+            const wrapComCerrar = function() {
+                const el = document.getElementById('comunidadJuegoOverlay');
+                Nav.animarYCerrarOverlay(el, origComCerrar);
+            };
+            wrapComCerrar._cpNavMasterV990 = true;
+            window.ComunidadApp.cerrar = wrapComCerrar;
+        }
+
+        if (window.ComunidadApp && typeof window.ComunidadApp.cerrarHilo === 'function' && !window.ComunidadApp.cerrarHilo._cpNavMasterV990) {
+            const origHiloCerrar = window.ComunidadApp.cerrarHilo.bind(window.ComunidadApp);
+            const wrapHiloCerrar = function() {
+                const el = document.getElementById('vistaHiloComunidad');
+                Nav.animarYCerrarOverlay(el, origHiloCerrar);
+            };
+            wrapHiloCerrar._cpNavMasterV990 = true;
+            window.ComunidadApp.cerrarHilo = wrapHiloCerrar;
+        }
+
+        [
+            { fn: 'cerrarDetalleLista', id: 'detalleListaOverlay' },
+            { fn: 'cerrarCreadorListas', id: 'crearListaOverlay' },
+            { fn: 'cerrarCalendarioProximos', id: 'modalVerTodoProximos' }
+        ].forEach(function(par) {
+            if (typeof window[par.fn] === 'function' && !window[par.fn]._cpNavMasterV990) {
+                const origFn = window[par.fn];
+                const wrapFn = function() {
+                    const args = arguments;
+                    const el = document.getElementById(par.id);
+                    Nav.animarYCerrarOverlay(el, function() { origFn.apply(window, args); });
+                };
+                wrapFn._cpNavMasterV990 = true;
+                window[par.fn] = wrapFn;
+            }
+        });
+    };
+
+    window.CheckpointNavV990 = Nav;
+    instalarEnvoltoriosFinales();
+    document.addEventListener('DOMContentLoaded', instalarEnvoltoriosFinales);
+    setTimeout(instalarEnvoltoriosFinales, 600);
+    setTimeout(instalarEnvoltoriosFinales, 1800);
 })();
 </script>
 </body>
