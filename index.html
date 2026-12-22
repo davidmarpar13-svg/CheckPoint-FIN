@@ -64549,29 +64549,137 @@ window.gestionarJuegosRelacionadosYCompactarFichaV106 = function() {
             'box-sizing: border-box !important; font-family: \'Outfit\', sans-serif !important; ' +
             'display: block !important; text-align: left !important; position: relative !important; z-index: 10 !important;';
 
-        const tarjetasHTML = listaRel.map(function(jRel) {
-            const idSafe = String(jRel.id || '').replace(/'/g, "\\'");
-            const nomSafe = String(jRel.nombre || 'Juego').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-            const nomMostrar = String(jRel.nombre || 'Juego').replace(/</g, '&lt;');
-            const carSegura = window.asegurarUrlPortadaIgdbCompletaV108(jRel.caratulaUrl);
-            return '<div onclick="window._ultimaFichaAbiertaEstadoV109.abierta = false; window.navegarAJuegoOComunidadDesdeTemaV75(\'' + idSafe + '\', \'' + nomSafe + '\', false, this)" style="cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0; text-align: left;">' +
-                '<div style="position: relative; aspect-ratio: 3/4; width: 100%; border-radius: 11px; overflow: hidden; background: #1e293b; box-shadow: none; border: none;">' +
-                    '<img src="' + carSegura + '" alt="' + nomSafe + '" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
-                '</div>' +
-                '<div style="font-size: 0.72rem; font-weight: 600; color: rgba(255, 255, 255, 0.90); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; padding: 0 2px; text-align: left;">' + nomMostrar + '</div>' +
-            '</div>';
-        }).join('');
+        window.construirHTMLTarjetasRelacionadosV1012 = function(arrRel) {
+            return (Array.isArray(arrRel) ? arrRel : []).slice(0, 6).map(function(jRel) {
+                const idSafe = String(jRel.id || '').replace(/'/g, "\\'");
+                const nomSafe = String(jRel.nombre || jRel.name || 'Juego').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const nomMostrar = String(jRel.nombre || jRel.name || 'Juego').replace(/</g, '&lt;');
+                const rawC = jRel.caratulaUrl || jRel.caratula || (jRel.cover && (jRel.cover.image_id || jRel.cover.url)) || '';
+                const carSegura = window.asegurarUrlPortadaIgdbCompletaV108 ? window.asegurarUrlPortadaIgdbCompletaV108(rawC) : rawC;
+                return '<div data-rel-game-id="' + idSafe + '" onclick="window.abrirJuegoDesdeRelacionadosV1012(\'' + idSafe + '\', \'' + nomSafe + '\', event)" style="cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0; text-align: left;">' +
+                    '<div style="position: relative; aspect-ratio: 3/4; width: 100%; border-radius: 11px; overflow: hidden; background: #1e293b; box-shadow: none; border: none;">' +
+                        '<img src="' + carSegura + '" alt="' + nomSafe + '" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
+                    '</div>' +
+                    '<div style="font-size: 0.72rem; font-weight: 600; color: rgba(255, 255, 255, 0.90); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; padding: 0 2px; text-align: left;">' + nomMostrar + '</div>' +
+                '</div>';
+            }).join('');
+        };
 
-        const titAttr = String(tituloActual || 'este juego').replace(/"/g, '&quot;');
+        window.abrirJuegoDesdeRelacionadosV1012 = function(idRaw, nomRaw, ev) {
+            if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+            const idS = String(idRaw || '').trim();
+            if (!idS) return;
+            const pool = Array.isArray(window._todosRelacionadosJuegoActualV107) ? window._todosRelacionadosJuegoActualV107 : [];
+            const objRel = pool.find(function(x) { return x && String(x.id) === idS; });
+            if (objRel) {
+                window.juegosCargados = window.juegosCargados || {};
+                window.juegosCargados[idS] = Object.assign({}, window.juegosCargados[idS] || {}, objRel);
+            }
+            if (window.CheckpointNavV990 && typeof window.CheckpointNavV990.navegarEntreJuegosOrganico === 'function') {
+                window.CheckpointNavV990.navegarEntreJuegosOrganico(idS);
+                return;
+            }
+            if (typeof window.openGameDetail === 'function') {
+                window.openGameDetail(idS);
+            } else if (typeof window.navegarAJuegoOComunidadDesdeTemaV75 === 'function') {
+                window.navegarAJuegoOComunidadDesdeTemaV75(idS, nomRaw || '', false, null);
+            }
+        };
+
+        window.refrescarSeisJuegosRelacionadosV1012 = function(btnEl, ev) {
+            if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+            const gridEl = document.getElementById('gridSeisRelacionadosFichaV1012');
+            if (!gridEl) return;
+
+            if (btnEl) {
+                const ico = btnEl.querySelector('.material-symbols-rounded');
+                if (ico) {
+                    ico.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+                    const rotAct = Number(ico.dataset.rotV1012 || 0) + 360;
+                    ico.dataset.rotV1012 = String(rotAct);
+                    ico.style.transform = 'rotate(' + rotAct + 'deg)';
+                }
+            }
+
+            const idActual = String(window.juegoActualEnFichaId || window.currentGameId || '').trim();
+            const visiblesIds = new Set(Array.from(gridEl.querySelectorAll('[data-rel-game-id]')).map(function(n) {
+                return String(n.getAttribute('data-rel-game-id') || '').trim();
+            }).filter(Boolean));
+
+            const mapaPool = new Map();
+            const agregarCand = function(g) {
+                if (!g || typeof g !== 'object') return;
+                const idG = String(g.id || '').trim();
+                const nomG = String(g.nombre || g.name || '').trim();
+                const rawC = g.caratulaUrl || g.caratula || (g.cover && (g.cover.image_id || g.cover.url)) || '';
+                if (!idG || idG === idActual || !nomG || !rawC || mapaPool.has(idG)) return;
+                mapaPool.set(idG, { id: idG, nombre: nomG, caratulaUrl: rawC, cover: g.cover, caratula: g.caratula });
+            };
+
+            (window._todosRelacionadosJuegoActualV107 || []).forEach(agregarCand);
+
+            // Si el pool inicial tiene 6 o menos, ampliar con juegos del mismo género o estudio en caché
+            if (mapaPool.size <= 6) {
+                const jAct = (idActual && window.juegosCargados && window.juegosCargados[idActual]) || {};
+                const gensAct = new Set((Array.isArray(jAct.genres) ? jAct.genres.map(function(x) { return String((x && x.name) || x).toLowerCase(); }) : []).filter(Boolean));
+                [window.juegosCargados, window._bovedaJuegosIgdbV40, window.miColeccionActiva].forEach(function(src) {
+                    if (!src) return;
+                    Object.values(src).forEach(function(g) {
+                        if (!g || !g.id) return;
+                        if (gensAct.size === 0) {
+                            agregarCand(g);
+                            return;
+                        }
+                        const gGens = Array.isArray(g.genres) ? g.genres.map(function(x) { return String((x && x.name) || x).toLowerCase(); }) : [];
+                        if (gGens.some(function(gn) { return gensAct.has(gn); })) agregarCand(g);
+                    });
+                });
+                // Si aún faltan, rellenar con cualquier juego con portada en memoria
+                if (mapaPool.size <= 6 && window.juegosCargados) {
+                    Object.values(window.juegosCargados).forEach(agregarCand);
+                }
+            }
+
+            const barajar = function(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+                }
+                return a;
+            };
+
+            const todos = Array.from(mapaPool.values());
+            const noVistos = barajar(todos.filter(function(g) { return !visiblesIds.has(g.id); }));
+            const yaVistos = barajar(todos.filter(function(g) { return visiblesIds.has(g.id); }));
+            const nuevosSeis = noVistos.concat(yaVistos).slice(0, 6);
+            if (nuevosSeis.length === 0) return;
+
+            window._todosRelacionadosJuegoActualV107 = todos;
+
+            gridEl.style.transition = 'opacity 0.14s ease, transform 0.14s ease';
+            gridEl.style.opacity = '0.25';
+            gridEl.style.transform = 'translate3d(0, 4px, 0)';
+            setTimeout(function() {
+                gridEl.innerHTML = window.construirHTMLTarjetasRelacionadosV1012(nuevosSeis);
+                requestAnimationFrame(function() {
+                    gridEl.style.transition = 'opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+                    gridEl.style.opacity = '1';
+                    gridEl.style.transform = 'translate3d(0, 0, 0)';
+                });
+            }, 130);
+        };
+
+        const tarjetasHTML = window.construirHTMLTarjetasRelacionadosV1012(listaRel);
         secRel.innerHTML =
-            '<div class="btn-ver-mas-relacionados-v108" data-titulo-rel="' + titAttr + '" style="display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important; margin-bottom: 14px !important; cursor: pointer !important; text-align: left !important; width: 100% !important;">' +
-                '<span style="font-family: \'Outfit\', sans-serif !important; font-size: 0.80rem !important; font-weight: 700 !important; color: #ffffff !important; letter-spacing: 1.2px !important; text-transform: uppercase !important; white-space: nowrap !important; flex-shrink: 0 !important;">JUEGOS RELACIONADOS</span>' +
-                '<span style="font-family: \'Outfit\', sans-serif !important; font-size: 0.70rem !important; font-weight: 600 !important; color: rgba(255, 255, 255, 0.65) !important; letter-spacing: 0.8px !important; text-transform: uppercase !important; display: inline-flex !important; align-items: center !important; gap: 2px !important; white-space: nowrap !important; flex-shrink: 0 !important;">' +
-                    '<span>VER MÁS</span>' +
-                    '<span class="material-symbols-rounded" style="font-size: 15px;">chevron_right</span>' +
-                '</span>' +
+            '<div style="display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; margin-bottom: 14px !important; width: 100% !important;">' +
+                '<span style="font-family: \'Outfit\', sans-serif !important; font-size: 0.80rem !important; font-weight: 700 !important; color: #ffffff !important; letter-spacing: 1.2px !important; text-transform: uppercase !important; white-space: nowrap !important;">JUEGOS RELACIONADOS</span>' +
+                '<button type="button" id="btnRefrescarRelacionadosV1012" onclick="window.refrescarSeisJuegosRelacionadosV1012(this, event)" style="display: inline-flex !important; align-items: center !important; gap: 5px !important; padding: 5px 11px !important; border-radius: 999px !important; border: none !important; background: rgba(255, 255, 255, 0.10) !important; color: rgba(255, 255, 255, 0.88) !important; font-family: \'Outfit\', sans-serif !important; font-size: 0.68rem !important; font-weight: 600 !important; letter-spacing: 0.3px !important; cursor: pointer !important; outline: none !important; flex-shrink: 0 !important;">' +
+                    '<span class="material-symbols-rounded" style="font-size: 15px !important; color: rgba(255, 255, 255, 0.90) !important;">refresh</span>' +
+                    '<span>Actualizar</span>' +
+                '</button>' +
             '</div>' +
-            '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; width: 100%; box-sizing: border-box;">' +
+            '<div id="gridSeisRelacionadosFichaV1012" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; width: 100%; box-sizing: border-box;">' +
                 tarjetasHTML +
             '</div>' +
             '<div style="margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.07); text-align: center; font-family: \'Outfit\', sans-serif; font-size: 0.67rem; font-weight: 500; color: rgba(255, 255, 255, 0.36); letter-spacing: 0.3px;">' +
@@ -64612,17 +64720,6 @@ if (!window._hookCapturaPrioritariaBotonesTemaV110) {
             } else if (tipo && valor) {
                 window.abrirPaginaJuegosPorDatoFichaTecnicaV107(tipo, valor);
             }
-            return;
-        }
-
-        // 2. Clic en "JUEGOS RELACIONADOS  VER MÁS >"
-        const btnVerMasRel = t.closest('.btn-ver-mas-relacionados-v108');
-        if (btnVerMasRel) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            ev.stopImmediatePropagation();
-            const titRel = btnVerMasRel.getAttribute('data-titulo-rel') || 'este juego';
-            window.abrirPaginaJuegosPorDatoFichaTecnicaV107('relacionados', 'Relacionados · ' + titRel);
             return;
         }
 
@@ -65116,7 +65213,6 @@ window.decorarTarjetasJuegosConNotaCompactaV121 = function() {
     if (estaVis('profilePanel')) selsActivos.push('#realCollection img');
     if (estaVis('gameDetailScreen')) selsActivos.push('#bloqueJuegosRelacionadosFichaV106 img', '#seccionJuegosRelacionadosFichaV106 img');
     if (estaVis('modalPaginaSolaEstrenosV95')) selsActivos.push('#modalPaginaSolaEstrenosV95 img');
-    if (estaVis('modalExplorarDatoFichaV107')) selsActivos.push('#modalExplorarDatoFichaV107 img');
     if (estaVis('modalPerfilPublicoUsuarioV19')) selsActivos.push('#gridColeccionPerfilPublicoV19 img');
     if (estaVis('modalPerfilPublicoUnificadoV131')) selsActivos.push('#gridColeccionPublicaV131 img');
     if (selsActivos.length === 0) return;
@@ -65544,8 +65640,9 @@ window.limpiarNombreDesarrolladorPrincipalV809 = function(nombreRaw) {
     return s;
 };
 
-window.extraerTodasLasEmpresasParticipantesJuegoV124 = function(jInput) {
+window.extraerTodasLasEmpresasParticipantesJuegoV124 = function(jInput, opciones) {
     if (!jInput || typeof jInput !== 'object') return [];
+    const incluirPubs = Boolean(opciones && opciones.incluirPublishers === true);
     const j = (typeof window.resolverJuegoCompletoConMetadatosV105 === 'function')
         ? window.resolverJuegoCompletoConMetadatosV105(jInput)
         : jInput;
@@ -65565,30 +65662,53 @@ window.extraerTodasLasEmpresasParticipantesJuegoV124 = function(jInput) {
         });
     };
 
-    if (Array.isArray(j.involved_companies)) {
-        j.involved_companies.forEach(function(ic) {
-            if (ic && ic.developer === true && ic.company && ic.company.name) {
-                agregarEmpresa(ic.company.name);
+    const listaIC = Array.isArray(j.involved_companies) ? j.involved_companies : [];
+    const tieneBanderasReales = listaIC.some(function(ic) {
+        return ic && typeof ic === 'object' && ('developer' in ic || 'publisher' in ic || 'supporting' in ic);
+    });
+
+    if (listaIC.length > 0) {
+        if (incluirPubs || !tieneBanderasReales) {
+            // Primero desarrolladores, luego el resto de colaboradores/editoras
+            listaIC.forEach(function(ic) {
+                if (ic && (ic.developer === true || ic.supporting === true) && ic.company && ic.company.name) {
+                    agregarEmpresa(ic.company.name);
+                }
+            });
+            listaIC.forEach(function(ic) {
+                if (!ic) return;
+                if (typeof ic === 'string') agregarEmpresa(ic);
+                else if (ic.company && ic.company.name) agregarEmpresa(ic.company.name);
+                else if (ic.name) agregarEmpresa(ic.name);
+            });
+        } else {
+            // Solo desarrolladores y co-desarrolladores reales (sin distribuidoras regionales)
+            const devsReales = listaIC.filter(function(ic) {
+                return ic && (ic.developer === true || ic.supporting === true) && ic.company && ic.company.name;
+            });
+            if (devsReales.length > 0) {
+                devsReales.forEach(function(ic) { agregarEmpresa(ic.company.name); });
+            } else {
+                listaIC.forEach(function(ic) {
+                    if (ic && ic.company && ic.company.name) agregarEmpresa(ic.company.name);
+                });
             }
-        });
-        j.involved_companies.forEach(function(ic) {
-            if (!ic) return;
-            if (typeof ic === 'string') agregarEmpresa(ic);
-            else if (ic.company && ic.company.name) agregarEmpresa(ic.company.name);
-            else if (ic.name) agregarEmpresa(ic.name);
-        });
+        }
     }
 
-    if (Array.isArray(j.empresas)) {
-        j.empresas.forEach(function(e) {
-            if (typeof e === 'string') agregarEmpresa(e);
-            else if (e && e.company && e.company.name) agregarEmpresa(e.company.name);
-            else if (e && e.name) agregarEmpresa(e.name);
-        });
+    // Incluir empresas/desarrollador guardados cuando no había banderas o cuando se piden todas las colaboradoras
+    if (incluirPubs || empresasOrdenadas.length === 0) {
+        if (Array.isArray(j.empresas)) {
+            j.empresas.forEach(function(e) {
+                if (typeof e === 'string') agregarEmpresa(e);
+                else if (e && e.company && e.company.name) agregarEmpresa(e.company.name);
+                else if (e && e.name) agregarEmpresa(e.name);
+            });
+        }
+        agregarEmpresa(j.desarrollador);
+        agregarEmpresa(j.developer);
+        agregarEmpresa(j.developers);
     }
-    agregarEmpresa(j.desarrollador);
-    agregarEmpresa(j.developer);
-    agregarEmpresa(j.developers);
 
     const tituloRaw = String(j.name || j.nombre || j.titulo || '').trim();
     const titNorm = window.normalizarNombreEmpresaV121(tituloRaw);
@@ -65639,12 +65759,15 @@ window.normalizarMetadatosJuegoParaFichaV122 = function(g) {
         }
     }
 
-    const todasEmpresas = window.extraerTodasLasEmpresasParticipantesJuegoV124(g);
-    if (todasEmpresas.length > 0) {
-        g.desarrollador = todasEmpresas.join(', ');
-        g.involved_companies = todasEmpresas.map(function(nomEmp) {
-            return { developer: true, company: { name: nomEmp } };
-        });
+    // Conservar intactas las banderas developer/publisher reales de IGDB (jamás sobrescribirlas)
+    const soloDevs = window.extraerTodasLasEmpresasParticipantesJuegoV124(g, { incluirPublishers: false });
+    if (soloDevs.length > 0) {
+        g.desarrollador = soloDevs.join(', ');
+        if (!Array.isArray(g.involved_companies) || g.involved_companies.length === 0) {
+            g.involved_companies = soloDevs.map(function(nomEmp) {
+                return { company: { name: nomEmp } };
+            });
+        }
     }
 
     return g;
@@ -65674,7 +65797,10 @@ window.juegoPerteneceADesarrolladoraV121 = function(jInput, empresaBuscadaRaw) {
     const nucleoBuscado = window.extraerNucleoMarcaDesarrolladoraV121(empresaBuscadaRaw);
     if (!buscadaNorm) return false;
 
-    const todasEmpresasJuego = window.extraerTodasLasEmpresasParticipantesJuegoV124(jInput);
+    // En fabricantes de consolas/grandes distribuidoras evitamos mezclar juegos solo distribuidos;
+    // en estudios y editoras específicas (ej. Crimson Cow, Focus, FX Interactive) sí se incluyen colaboraciones
+    const esMegaDistribuidora = /^(nintendo|sony|sony interactive entertainment|microsoft|xbox|sega|bandai namco|square enix|capcom|ubisoft|electronic arts|activision|konami|ea sports)$/i.test(buscadaNorm);
+    const todasEmpresasJuego = window.extraerTodasLasEmpresasParticipantesJuegoV124(jInput, { incluirPublishers: !esMegaDistribuidora });
     if (todasEmpresasJuego.length === 0) return false;
 
     for (let i = 0; i < todasEmpresasJuego.length; i++) {
@@ -66088,28 +66214,48 @@ window.resolverConfiguracionGeneroIGDBV130 = function(valorTexto) {
 window._urlsPortadasYaCargadasV135 = window._urlsPortadasYaCargadasV135 || new Set();
 
 window.crearNodoTarjetaJuegoSinParpadeoV135 = function(j, cerrarModalId) {
-    const idJSafe = String(j.id || '').replace(/'/g, "\\'");
+    const idStr = String(j.id || '').trim();
+    const idJSafe = idStr.replace(/'/g, "\\'");
     const nomJSafe = String(j.nombre || j.name || 'Juego').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     const nomMostrar = String(j.nombre || j.name || 'Juego').replace(/</g, '&lt;');
+    const keyUnicaCard = (idStr && idStr.indexOf('dom_') !== 0) ? ('id_' + idStr) : ('tit_' + nomJSafe.toLowerCase());
     const car = window.asegurarUrlPortadaIgdbCompletaV108
         ? window.asegurarUrlPortadaIgdbCompletaV108(j.caratulaUrl || j.caratula || (window.obtenerPortadaVerticalDeTemaV88 && window.obtenerPortadaVerticalDeTemaV88({ idJuego: j.id, juegoTitulo: j.nombre }, j.id)))
         : (j.caratula ? 'https://images.igdb.com/igdb/image/upload/t_cover_big/' + j.caratula + '.jpg' : '');
     const pf = j._partesFechaV107 || (window.extraerPartesFechaLanzamientoJuegoV107 ? window.extraerPartesFechaLanzamientoJuegoV107(j) : {});
     const txtFecha = pf.textoCorto || 'Estreno';
-    const badgeNota = window.generarHTMLBadgeNotaCompactaJuegoV121 ? window.generarHTMLBadgeNotaCompactaJuegoV121(j, j.id) : '';
-    const modalCerrarSafe = String(cerrarModalId || '').replace(/'/g, "\\'");
+    const tsLanz = Number(pf.ts || (j.first_release_date ? Number(j.first_release_date) * 1000 : 0) || 0);
+    const esFuturo = (tsLanz > Date.now()) || /pr[óo]x|tbd|tba/i.test(txtFecha);
 
+    // Insignia Liquid Glass tipo cristal translúcido (formato 9/10 sin raya neón)
+    const notaVal = window.obtenerPuntuacionDeVideojuegoV121 ? Number(window.obtenerPuntuacionDeVideojuegoV121(j, j.id) || 0) : 0;
+    let badgeNota = '';
+    if (!esFuturo && notaVal > 0) {
+        const notaTxt = Number.isInteger(notaVal) ? String(notaVal) : notaVal.toFixed(1);
+        const colCls = notaVal >= 7.5 ? 'alta' : (notaVal >= 5 ? 'media' : 'baja');
+        badgeNota =
+            '<div class="cp-badge-nota-cat-v1012 ' + colCls + '">' +
+                '<span class="cp-lg-score">' +
+                    '<span class="cp-lg-num">' + notaTxt + '</span>' +
+                    '<span class="cp-lg-den">/10</span>' +
+                '</span>' +
+            '</div>';
+    } else if (esFuturo) {
+        badgeNota = '<div class="cp-badge-nota-cat-v1012 prox">Próx.</div>';
+    }
+
+    const modalCerrarSafe = String(cerrarModalId || '').replace(/'/g, "\\'");
     const yaCargada = Boolean(car && window._urlsPortadasYaCargadasV135.has(car));
     const claseCaja = yaCargada ? 'caja-portada-skeleton-blanco portada-ya-cargada' : 'caja-portada-skeleton-blanco';
     const claseImg = yaCargada ? 'img-portada-progresiva-v130 portada-lista' : 'img-portada-progresiva-v130 cargando-portada';
 
-    return '<div class="item-juego-progresivo-v130" data-juego-key="' + nomJSafe.toLowerCase() + '" onclick="window.abrirJuegoDesdeModalEtiquetaV123(\'' + idJSafe + '\', \'' + nomJSafe + '\', \'' + modalCerrarSafe + '\', this)" style="display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0; text-align: left;">' +
+    return '<div class="item-juego-progresivo-v130" data-juego-key="' + keyUnicaCard + '" onclick="window.abrirJuegoDesdeModalEtiquetaV123(\'' + idJSafe + '\', \'' + nomJSafe + '\', \'' + modalCerrarSafe + '\', this)" style="display: flex; flex-direction: column; gap: 5px; cursor: pointer; min-width: 0; text-align: left;">' +
         '<div class="' + claseCaja + '">' +
             '<img src="' + car + '" alt="' + nomJSafe + '" class="' + claseImg + '" onload="const im=this; if(im.src && window._urlsPortadasYaCargadasV135) window._urlsPortadasYaCargadasV135.add(im.src); im.classList.remove(\'cargando-portada\'); im.classList.add(\'portada-lista\'); if(im.parentElement) im.parentElement.classList.add(\'portada-ya-cargada\');" onerror="this.closest(\'.item-juego-progresivo-v130\').style.display=\'none\';">' +
             badgeNota +
         '</div>' +
-        '<div style="font-size: 0.72rem; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px;">' + nomMostrar + '</div>' +
-        '<div style="display: inline-flex; align-items: center; gap: 3px; font-size: 0.65rem; font-weight: 700; color: #db2777; padding: 0 2px;">' +
+        '<div class="cp-cat-tit-v1012">' + nomMostrar + '</div>' +
+        '<div class="cp-cat-fecha-v1012' + (esFuturo ? ' es-futuro' : '') + '">' +
             '<span class="material-symbols-rounded" style="font-size: 12px;">event</span>' +
             '<span>' + txtFecha + '</span>' +
         '</div>' +
@@ -66131,7 +66277,7 @@ window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192 = {
     'playstation 5': {
         igdbIds: [167, 390],
         regex: /(?:^|[^a-z0-9])(ps5|playstation\s*5|ps\s*vr2|playstation\s*vr2)(?![a-z0-9])/i,
-        terminosBusqueda: ['PlayStation 5', 'Marvel\'s Spider-Man 2', 'Ratchet & Clank: Rift Apart', 'Final Fantasy VII Rebirth', 'Stellar Blade', 'Helldivers 2', 'God of War Ragnarök', 'Horizon Forbidden West', 'Gran Turismo 7', 'Demon\'s Souls', 'Final Fantasy XVI', 'Rise of the Ronin', 'Death Stranding 2']
+        terminosBusqueda: ['PlayStation 5', 'Marvel\'s Spider-Man 2', 'Ratchet & Clank: Rift Apart', 'Final Fantasy VII Rebirth', 'Stellar Blade', 'Helldivers 2', 'God of War Ragnarök', 'Horizon Forbidden West', 'Gran Turismo 7', 'Demon\'s Souls', 'Final Fantasy XVI', 'Rise of the Ronin', 'Death Stranding 2', 'Astro Bot', 'Returnal']
     },
     'playstation 4': {
         igdbIds: [48, 165],
@@ -66148,10 +66294,25 @@ window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192 = {
         regex: /(?:^|[^a-z0-9])(ps2|playstation\s*2)(?![a-z0-9])/i,
         terminosBusqueda: ['PlayStation 2', 'Final Fantasy X', 'God of War II', 'Gran Turismo 4', 'Metal Gear Solid 3', 'Metal Gear Solid 2', 'Kingdom Hearts II', 'Shadow of the Colossus', 'Grand Theft Auto: San Andreas', 'Devil May Cry 3', 'Silent Hill 3', 'Jak and Daxter', 'Ratchet & Clank', 'Sly Cooper', 'Dragon Quest VIII']
     },
+    'playstation': {
+        igdbIds: [7],
+        regex: /(?:^|[^a-z0-9])(ps1|psx|playstation\s*1|^playstation$)(?![a-z0-9])/i,
+        terminosBusqueda: ['Final Fantasy VII', 'Final Fantasy VIII', 'Final Fantasy IX', 'Metal Gear Solid', 'Castlevania: Symphony of the Night', 'Crash Bandicoot', 'Spyro the Dragon', 'Resident Evil 2', 'Resident Evil 3: Nemesis', 'Silent Hill', 'Parasite Eve', 'Chrono Cross', 'Vagrant Story', 'Xenogears']
+    },
+    'psp': {
+        igdbIds: [38],
+        regex: /(?:^|[^a-z0-9])(psp|playstation\s*portable)(?![a-z0-9])/i,
+        terminosBusqueda: ['Crisis Core: Final Fantasy VII', 'God of War: Chains of Olympus', 'God of War: Ghost of Sparta', 'Daxter', 'Patapon', 'LocoRoco', 'Monster Hunter Freedom Unite', 'Kingdom Hearts Birth by Sleep', 'Metal Gear Solid: Peace Walker', 'Final Fantasy Tactics: The War of the Lions']
+    },
+    'playstation vita': {
+        igdbIds: [46],
+        regex: /(?:^|[^a-z0-9])(ps\s*vita|playstation\s*vita|\bvita\b)(?![a-z0-9])/i,
+        terminosBusqueda: ['Persona 4 Golden', 'Gravity Rush', 'Uncharted: Golden Abyss', 'Tearaway', 'Killzone: Mercenary', 'Soul Sacrifice', 'Muramasa Rebirth', 'Danganronpa', 'Wipeout 2048']
+    },
     'playstation (ps1 / psp)': {
         igdbIds: [7, 38, 46],
         regex: /(?:^|[^a-z0-9])(ps1|psx|psp|ps\s*vita|playstation\s*1|playstation\s*portable|playstation\s*vita|vita|^playstation$)(?![a-z0-9])/i,
-        terminosBusqueda: ['Final Fantasy VII', 'Final Fantasy VIII', 'Final Fantasy IX', 'Metal Gear Solid', 'Castlevania: Symphony of the Night', 'Crash Bandicoot', 'Spyro the Dragon', 'Resident Evil 2', 'Resident Evil 3: Nemesis', 'Silent Hill', 'Parasite Eve', 'Chrono Cross', 'Crisis Core: Final Fantasy VII', 'Persona 4 Golden', 'God of War: Chains of Olympus']
+        terminosBusqueda: ['Final Fantasy VII', 'Final Fantasy VIII', 'Final Fantasy IX', 'Metal Gear Solid', 'Castlevania: Symphony of the Night', 'Crash Bandicoot', 'Spyro the Dragon', 'Resident Evil 2', 'Silent Hill', 'Crisis Core: Final Fantasy VII', 'Persona 4 Golden', 'God of War: Chains of Olympus']
     },
     'playstation 3 / ps2 / ps1': {
         igdbIds: [9, 8, 7],
@@ -66161,42 +66322,127 @@ window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192 = {
     'playstation psp / ps vita': {
         igdbIds: [38, 46],
         regex: /(?:^|[^a-z0-9])(psp|ps\s*vita|playstation\s*portable|playstation\s*vita|vita)(?![a-z0-9])/i,
-        terminosBusqueda: ['Persona 4 Golden', 'Crisis Core: Final Fantasy VII', 'God of War: Chains of Olympus', 'God of War: Ghost of Sparta', 'Daxter', 'Patapon', 'Gravity Rush', 'Uncharted: Golden Abyss', 'Tearaway', 'Monster Hunter Freedom Unite', 'Kingdom Hearts Birth by Sleep']
+        terminosBusqueda: ['Persona 4 Golden', 'Crisis Core: Final Fantasy VII', 'God of War: Chains of Olympus', 'God of War: Ghost of Sparta', 'Daxter', 'Patapon', 'Gravity Rush', 'Uncharted: Golden Abyss', 'Tearaway', 'Kingdom Hearts Birth by Sleep']
+    },
+    'nintendo switch 2': {
+        igdbIds: [508],
+        regex: /(?:^|[^a-z0-9])(switch\s*2|nintendo\s*switch\s*2)(?![a-z0-9])/i,
+        terminosBusqueda: ['Nintendo Switch 2', 'Mario Kart World', 'Donkey Kong Bananza', 'Metroid Prime 4', 'Pokémon Legends: Z-A', 'Hyrule Warriors: Age of Imprisonment', 'Kirby Air Riders', 'The Duskbloods', 'Drag x Drive', 'Hollow Knight: Silksong', 'Hades II', 'Cyberpunk 2077', 'Elden Ring', 'Final Fantasy VII Remake', 'Street Fighter 6']
     },
     'nintendo switch': {
-        igdbIds: [130, 508],
-        regex: /(?:^|[^a-z0-9])(switch|nintendo\s*switch|switch\s*2)(?![a-z0-9])/i,
+        igdbIds: [130],
+        regex: /(?:^|[^a-z0-9])(nintendo\s*switch|switch)(?!\s*2|[a-z0-9])/i,
         terminosBusqueda: ['Nintendo Switch', 'The Legend of Zelda: Breath of the Wild', 'The Legend of Zelda: Tears of the Kingdom', 'Super Mario Odyssey', 'Super Mario Bros. Wonder', 'Mario Kart 8 Deluxe', 'Super Smash Bros. Ultimate', 'Animal Crossing: New Horizons', 'Metroid Dread', 'Xenoblade Chronicles 3', 'Fire Emblem: Three Houses', 'Splatoon 3', 'Pikmin 4', 'Luigi\'s Mansion 3', 'Kirby and the Forgotten Land']
+    },
+    'nintendo 3ds': {
+        igdbIds: [37, 137],
+        regex: /(?:^|[^a-z0-9])(3ds|2ds|nintendo\s*3ds|new\s*nintendo\s*3ds)(?![a-z0-9])/i,
+        terminosBusqueda: ['The Legend of Zelda: A Link Between Worlds', 'Super Mario 3D Land', 'Mario Kart 7', 'Fire Emblem: Awakening', 'Animal Crossing: New Leaf', 'Kid Icarus: Uprising', 'Luigi\'s Mansion: Dark Moon', 'Metroid: Samus Returns', 'Pokémon X', 'Bravely Default', 'Monster Hunter 4 Ultimate']
+    },
+    'nintendo ds': {
+        igdbIds: [20, 159],
+        regex: /(?:^|[^a-z0-9])(nintendo\s*ds|nintendo\s*dsi|\bnds\b|\bds\b)(?![a-z0-9])/i,
+        terminosBusqueda: ['Pokémon HeartGold', 'Pokémon Black', 'New Super Mario Bros.', 'Mario Kart DS', 'Professor Layton', 'Phoenix Wright: Ace Attorney', 'Mario & Luigi: Bowser\'s Inside Story', 'Castlevania: Dawn of Sorrow', 'The World Ends with You', 'The Legend of Zelda: Phantom Hourglass', 'Chrono Trigger']
     },
     'nintendo 3ds / ds': {
         igdbIds: [37, 20, 159, 137],
         regex: /(?:^|[^a-z0-9])(3ds|2ds|nintendo\s*3ds|nintendo\s*ds|nds|nintendo\s*dsi)(?![a-z0-9])/i,
-        terminosBusqueda: ['Nintendo 3DS', 'Nintendo DS', 'The Legend of Zelda: A Link Between Worlds', 'Super Mario 3D Land', 'Mario Kart 7', 'Fire Emblem: Awakening', 'Animal Crossing: New Leaf', 'Pokémon HeartGold', 'Pokémon Black', 'Professor Layton', 'Phoenix Wright: Ace Attorney', 'Mario & Luigi: Bowser\'s Inside Story', 'Castlevania: Dawn of Sorrow', 'The World Ends with You', 'Kid Icarus: Uprising']
+        terminosBusqueda: ['Nintendo 3DS', 'Nintendo DS', 'The Legend of Zelda: A Link Between Worlds', 'Super Mario 3D Land', 'Mario Kart 7', 'Fire Emblem: Awakening', 'Animal Crossing: New Leaf', 'Pokémon HeartGold', 'Professor Layton', 'Phoenix Wright: Ace Attorney', 'Castlevania: Dawn of Sorrow', 'The World Ends with You']
+    },
+    'wii u': {
+        igdbIds: [41],
+        regex: /(?:^|[^a-z0-9])(wii\s*u)(?![a-z0-9])/i,
+        terminosBusqueda: ['Super Mario 3D World', 'Mario Kart 8', 'Bayonetta 2', 'Splatoon', 'Xenoblade Chronicles X', 'Donkey Kong Country: Tropical Freeze', 'Pikmin 3', 'The Legend of Zelda: The Wind Waker HD', 'Super Mario Maker']
+    },
+    'wii': {
+        igdbIds: [5],
+        regex: /(?:^|[^a-z0-9])(wii)(?!\s*u|[a-z0-9])/i,
+        terminosBusqueda: ['Super Mario Galaxy', 'Super Mario Galaxy 2', 'The Legend of Zelda: Twilight Princess', 'The Legend of Zelda: Skyward Sword', 'Super Smash Bros. Brawl', 'Mario Kart Wii', 'Xenoblade Chronicles', 'Metroid Prime 3', 'Wii Sports', 'Donkey Kong Country Returns']
+    },
+    'nintendo gamecube': {
+        igdbIds: [21],
+        regex: /(?:^|[^a-z0-9])(gamecube|nintendo\s*gamecube|\bgcn\b)(?![a-z0-9])/i,
+        terminosBusqueda: ['The Legend of Zelda: The Wind Waker', 'Super Mario Sunshine', 'Metroid Prime', 'Super Smash Bros. Melee', 'Paper Mario: The Thousand-Year Door', 'Luigi\'s Mansion', 'Pikmin', 'Resident Evil 4', 'Eternal Darkness', 'F-Zero GX', 'Mario Kart: Double Dash']
+    },
+    'nintendo 64': {
+        igdbIds: [4],
+        regex: /(?:^|[^a-z0-9])(n64|nintendo\s*64)(?![a-z0-9])/i,
+        terminosBusqueda: ['Super Mario 64', 'The Legend of Zelda: Ocarina of Time', 'The Legend of Zelda: Majora\'s Mask', 'GoldenEye 007', 'Banjo-Kazooie', 'Mario Kart 64', 'Star Fox 64', 'Perfect Dark', 'Paper Mario', 'Donkey Kong 64', 'Conker\'s Bad Fur Day']
     },
     'wii / gamecube / n64': {
         igdbIds: [5, 41, 21, 4],
         regex: /(?:^|[^a-z0-9])(wii|wii\s*u|gamecube|nintendo\s*gamecube|nintendo\s*64|n64)(?![a-z0-9])/i,
-        terminosBusqueda: ['Nintendo 64', 'GameCube', 'Wii', 'Super Mario 64', 'The Legend of Zelda: Ocarina of Time', 'The Legend of Zelda: Majora\'s Mask', 'The Legend of Zelda: The Wind Waker', 'Super Mario Sunshine', 'Metroid Prime', 'Super Smash Bros. Melee', 'Paper Mario: The Thousand-Year Door', 'Super Mario Galaxy', 'The Legend of Zelda: Twilight Princess', 'GoldenEye 007', 'Banjo-Kazooie']
+        terminosBusqueda: ['Nintendo 64', 'GameCube', 'Wii', 'Super Mario 64', 'The Legend of Zelda: Ocarina of Time', 'The Legend of Zelda: Majora\'s Mask', 'The Legend of Zelda: The Wind Waker', 'Super Mario Sunshine', 'Metroid Prime', 'Super Smash Bros. Melee', 'Paper Mario: The Thousand-Year Door', 'Super Mario Galaxy', 'Banjo-Kazooie']
+    },
+    'super nintendo': {
+        igdbIds: [19, 58],
+        regex: /(?:^|[^a-z0-9])(snes|super\s*nintendo|super\s*famicom)(?![a-z0-9])/i,
+        terminosBusqueda: ['Super Mario World', 'The Legend of Zelda: A Link to the Past', 'Chrono Trigger', 'Super Metroid', 'Donkey Kong Country', 'EarthBound', 'Final Fantasy VI', 'Super Mario Kart', 'Yoshi\'s Island', 'Secret of Mana', 'Mega Man X']
+    },
+    'nes': {
+        igdbIds: [18, 99],
+        regex: /(?:^|[^a-z0-9])(nes|nintendo\s*entertainment\s*system|famicom)(?![a-z0-9])/i,
+        terminosBusqueda: ['Super Mario Bros.', 'Super Mario Bros. 3', 'The Legend of Zelda', 'Metroid', 'Castlevania', 'Mega Man 2', 'Contra', 'DuckTales', 'Punch-Out!!', 'Final Fantasy', 'Dragon Quest']
+    },
+    'game boy advance': {
+        igdbIds: [24],
+        regex: /(?:^|[^a-z0-9])(gba|game\s*boy\s*advance)(?![a-z0-9])/i,
+        terminosBusqueda: ['The Legend of Zelda: The Minish Cap', 'Metroid Fusion', 'Metroid: Zero Mission', 'Golden Sun', 'Castlevania: Aria of Sorrow', 'Advance Wars', 'Pokémon Emerald', 'Mario & Luigi: Superstar Saga', 'Fire Emblem', 'Mother 3', 'Final Fantasy Tactics Advance']
+    },
+    'game boy color': {
+        igdbIds: [22],
+        regex: /(?:^|[^a-z0-9])(gbc|game\s*boy\s*color)(?![a-z0-9])/i,
+        terminosBusqueda: ['The Legend of Zelda: Oracle of Seasons', 'The Legend of Zelda: Oracle of Ages', 'The Legend of Zelda: Link\'s Awakening DX', 'Pokémon Gold', 'Pokémon Crystal', 'Shantae', 'Metal Gear Solid', 'Wario Land 3']
+    },
+    'game boy': {
+        igdbIds: [33],
+        regex: /(?:^|[^a-z0-9])(game\s*boy)(?!\s*(color|advance)|[a-z0-9])/i,
+        terminosBusqueda: ['Tetris', 'Pokémon Red', 'The Legend of Zelda: Link\'s Awakening', 'Super Mario Land', 'Super Mario Land 2', 'Kirby\'s Dream Land', 'Metroid II', 'Donkey Kong']
     },
     'snes / nes / game boy': {
-        igdbIds: [19, 18, 33, 22, 24],
+        igdbIds: [19, 18, 33, 22, 24, 58, 99],
         regex: /(?:^|[^a-z0-9])(snes|super\s*nintendo|super\s*famicom|nes|nintendo\s*entertainment\s*system|famicom|game\s*boy|gba|gbc)(?![a-z0-9])/i,
-        terminosBusqueda: ['Super Nintendo', 'Game Boy Advance', 'Super Mario World', 'The Legend of Zelda: A Link to the Past', 'Chrono Trigger', 'Super Metroid', 'Donkey Kong Country', 'EarthBound', 'Final Fantasy VI', 'Super Mario Bros. 3', 'The Legend of Zelda: Link\'s Awakening', 'The Legend of Zelda: The Minish Cap', 'Metroid Fusion', 'Golden Sun', 'Castlevania: Aria of Sorrow']
+        terminosBusqueda: ['Super Mario World', 'The Legend of Zelda: A Link to the Past', 'Chrono Trigger', 'Super Metroid', 'Donkey Kong Country', 'EarthBound', 'Final Fantasy VI', 'Super Mario Bros. 3', 'The Legend of Zelda: The Minish Cap', 'Metroid Fusion', 'Golden Sun', 'Castlevania: Aria of Sorrow']
     },
     'xbox series x|s': {
         igdbIds: [169],
         regex: /(?:^|[^a-z0-9])(xbox\s*series|series\s*x|series\s*s)(?![a-z0-9])/i,
-        terminosBusqueda: ['Xbox Series', 'Forza Horizon 5', 'Halo Infinite', 'Starfield', 'Hi-Fi Rush', 'Senua\'s Saga: Hellblade II', 'Microsoft Flight Simulator', 'Indiana Jones and the Great Circle', 'Gears 5', 'Sea of Thieves', 'Age of Empires IV', 'Grounded', 'Psychonauts 2', 'Ori and the Will of the Wisps', 'State of Decay 2']
+        terminosBusqueda: ['Xbox Series', 'Forza Horizon 5', 'Halo Infinite', 'Starfield', 'Hi-Fi Rush', 'Senua\'s Saga: Hellblade II', 'Microsoft Flight Simulator', 'Indiana Jones and the Great Circle', 'Gears 5', 'Sea of Thieves', 'Age of Empires IV', 'Grounded', 'Psychonauts 2', 'Ori and the Will of the Wisps']
+    },
+    'xbox one': {
+        igdbIds: [49],
+        regex: /(?:^|[^a-z0-9])(xbox\s*one|xone)(?![a-z0-9])/i,
+        terminosBusqueda: ['Forza Horizon 4', 'Forza Horizon 3', 'Sunset Overdrive', 'Quantum Break', 'Ori and the Blind Forest', 'Halo 5: Guardians', 'Gears of War 4', 'Cuphead', 'Sea of Thieves', 'Rare Replay']
+    },
+    'xbox 360': {
+        igdbIds: [12],
+        regex: /(?:^|[^a-z0-9])(xbox\s*360|x360)(?![a-z0-9])/i,
+        terminosBusqueda: ['Halo 3', 'Halo: Reach', 'Gears of War', 'Gears of War 2', 'Fable II', 'Lost Odyssey', 'Blue Dragon', 'Alan Wake', 'Mass Effect', 'Red Dead Redemption', 'BioShock']
+    },
+    'xbox': {
+        igdbIds: [11],
+        regex: /(?:^|[^a-z0-9])(xbox)(?!\s*(one|360|series)|[a-z0-9])/i,
+        terminosBusqueda: ['Halo: Combat Evolved', 'Halo 2', 'Fable', 'Ninja Gaiden Black', 'Star Wars: Knights of the Old Republic', 'Jet Set Radio Future', 'Panzer Dragoon Orta', 'Jade Empire']
     },
     'xbox one / xbox 360': {
         igdbIds: [49, 12, 11],
         regex: /(?:^|[^a-z0-9])(xbox\s*one|xbox\s*360|xone|x360|^xbox$)(?![a-z0-9])/i,
-        terminosBusqueda: ['Xbox 360', 'Xbox One', 'Halo 3', 'Halo: Reach', 'Gears of War', 'Gears of War 2', 'Forza Horizon 4', 'Forza Horizon 3', 'Fable II', 'Lost Odyssey', 'Blue Dragon', 'Alan Wake', 'Sunset Overdrive', 'Quantum Break', 'Red Dead Redemption']
+        terminosBusqueda: ['Halo 3', 'Halo: Reach', 'Gears of War', 'Gears of War 2', 'Forza Horizon 4', 'Forza Horizon 3', 'Fable II', 'Lost Odyssey', 'Alan Wake', 'Sunset Overdrive', 'Quantum Break', 'Red Dead Redemption']
     },
     'pc (windows / steam)': {
         igdbIds: [6, 14, 3, 82],
         regex: /(?:^|[^a-z0-9])(pc|microsoft\s*windows|windows|steam|linux|mac|macos|dos)(?![a-z0-9])/i,
         terminosBusqueda: ['Baldur\'s Gate 3', 'Cyberpunk 2077', 'The Witcher 3', 'Half-Life 2', 'Portal 2', 'Counter-Strike 2', 'Elden Ring', 'World of Warcraft', 'StarCraft II', 'Civilization VI', 'Age of Empires II', 'Diablo IV', 'Disco Elysium', 'Hades']
+    },
+    'ios': {
+        igdbIds: [39],
+        regex: /(?:^|[^a-z0-9])(ios|iphone|ipad)(?![a-z0-9])/i,
+        terminosBusqueda: ['Monument Valley', 'Fantasian', 'Genshin Impact', 'Honkai: Star Rail', 'Balatro', 'Stardew Valley', 'Vampire Survivors', 'Dead Cells', 'Slay the Spire']
+    },
+    'android': {
+        igdbIds: [34],
+        regex: /(?:^|[^a-z0-9])(android)(?![a-z0-9])/i,
+        terminosBusqueda: ['Genshin Impact', 'Monument Valley', 'Stardew Valley', 'Vampire Survivors', 'Balatro', 'Dead Cells', 'Slay the Spire', 'Terraria', 'Minecraft']
     }
 };
 
@@ -66204,27 +66450,55 @@ window.resolverConfiguracionPlataformaIGDBV192 = function(valorTexto) {
     const raw = String(valorTexto || '').toLowerCase().replace(/\s+/g, ' ').trim();
     if (!raw) return null;
     if (window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192[raw]) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192[raw];
+
+    // Grupos del menú lateral (llevan barra "/")
+    if (raw.indexOf('/') !== -1) {
+        if (/3ds.*ds/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nintendo 3ds / ds'];
+        if (/wii.*gamecube|gamecube.*n64/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['wii / gamecube / n64'];
+        if (/snes.*nes|nes.*game\s*boy/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['snes / nes / game boy'];
+        if (/ps3.*ps2/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation 3 / ps2 / ps1'];
+        if (/psp.*vita/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation psp / ps vita'];
+        if (/ps1.*psp/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation (ps1 / psp)'];
+        if (/xbox\s*one.*360/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['xbox one / xbox 360'];
+        if (/windows|steam|pc/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['pc (windows / steam)'];
+    }
+
+    // Consolas individuales (orden estricto: Switch 2 antes que Switch, Wii U antes que Wii, etc.)
+    if (/switch\s*2/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nintendo switch 2'];
+    if (/switch/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nintendo switch'];
     if (/playstation\s*5|\bps5\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation 5'];
     if (/playstation\s*4|\bps4\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation 4'];
-    if (/^playstation\s*3$|\bps3\b/i.test(raw) && !/ps2/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation 3'];
-    if (/^playstation\s*2$|\bps2\b/i.test(raw) && !/ps3/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation 2'];
-    if (/ps1|psp|vita|^playstation$/i.test(raw) && !/ps2|ps3/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation (ps1 / psp)'];
-    if (/ps3.*ps2/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation 3 / ps2 / ps1'];
-    if (/switch/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nintendo switch'];
-    if (/3ds|\bds\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nintendo 3ds / ds'];
-    if (/wii|gamecube|n64|nintendo\s*64/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['wii / gamecube / n64'];
-    if (/snes|\bnes\b|game\s*boy/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['snes / nes / game boy'];
+    if (/playstation\s*3|\bps3\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation 3'];
+    if (/playstation\s*2|\bps2\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation 2'];
+    if (/vita/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation vita'];
+    if (/\bpsp\b|playstation\s*portable/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['psp'];
+    if (/ps1|psx|playstation\s*1|^playstation$/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['playstation'];
+    if (/3ds|2ds/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nintendo 3ds'];
+    if (/nintendo\s*ds|dsi|\bnds\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nintendo ds'];
+    if (/wii\s*u/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['wii u'];
+    if (/\bwii\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['wii'];
+    if (/gamecube/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nintendo gamecube'];
+    if (/nintendo\s*64|\bn64\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nintendo 64'];
+    if (/super\s*nintendo|snes|super\s*famicom/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['super nintendo'];
+    if (/game\s*boy\s*advance|\bgba\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['game boy advance'];
+    if (/game\s*boy\s*color|\bgbc\b/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['game boy color'];
+    if (/game\s*boy/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['game boy'];
+    if (/\bnes\b|nintendo\s*entertainment\s*system|famicom/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['nes'];
     if (/series\s*x|series\s*s|xbox\s*series/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['xbox series x|s'];
-    if (/xbox\s*one|xbox\s*360|^xbox$/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['xbox one / xbox 360'];
+    if (/xbox\s*one|xone/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['xbox one'];
+    if (/xbox\s*360|x360/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['xbox 360'];
+    if (/^xbox$/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['xbox'];
     if (/\bpc\b|windows|steam|linux|mac/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['pc (windows / steam)'];
+    if (/\bios\b|iphone|ipad/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['ios'];
+    if (/android/i.test(raw)) return window.MAPA_PLATAFORMAS_COMPLETO_IGDB_V192['android'];
+
     return null;
 };
 
-// Verificación estricta de plataforma basada exclusivamente en los IDs y nombres reales de plataformas de IGDB
+// Verificación estricta de plataforma basada en IDs y nombres reales de plataformas de IGDB
 window.juegoCumplePlataformaMenuV192 = function(jInput, valorPlataformaMenu) {
     if (!jInput || typeof jInput !== 'object') return false;
     const cfgPlat = window.resolverConfiguracionPlataformaIGDBV192(valorPlataformaMenu);
-    if (!cfgPlat) return false;
 
     const idsJuego = [];
     const nombresPlataformas = [];
@@ -66243,23 +66517,33 @@ window.juegoCumplePlataformaMenuV192 = function(jInput, valorPlataformaMenu) {
         });
     }
 
-    // 1. Si el juego tiene IDs numéricos de plataforma de IGDB, el filtro por ID es 100% autoritativo
-    if (idsJuego.length > 0 && Array.isArray(cfgPlat.igdbIds) && cfgPlat.igdbIds.length > 0) {
-        return cfgPlat.igdbIds.some(function(id) { return idsJuego.indexOf(id) !== -1; });
-    }
-
-    // 2. Si solo tiene nombres de plataformas, comprobar cada plataforma individualmente (sin usar plataformas_texto contaminado)
     const rawPlatString = jInput.plataformas || jInput.plataforma || jInput.platform || '';
-    if (typeof rawPlatString === 'string' && rawPlatString.trim()) {
+    if (Array.isArray(rawPlatString)) {
+        rawPlatString.forEach(function(p) {
+            const txt = (p && typeof p === 'object') ? (p.name || p.abbreviation || '') : String(p || '');
+            if (txt.trim()) nombresPlataformas.push(txt.trim());
+        });
+    } else if (typeof rawPlatString === 'string' && rawPlatString.trim()) {
         rawPlatString.split(/\s*,\s*/).forEach(function(parte) {
             if (parte && parte.trim()) nombresPlataformas.push(parte.trim());
         });
     }
 
-    if (nombresPlataformas.length === 0) return false;
+    if (cfgPlat) {
+        if (idsJuego.length > 0 && Array.isArray(cfgPlat.igdbIds) && cfgPlat.igdbIds.length > 0) {
+            return cfgPlat.igdbIds.some(function(id) { return idsJuego.indexOf(id) !== -1; });
+        }
+        if (nombresPlataformas.length === 0) return false;
+        return nombresPlataformas.some(function(nomP) {
+            return cfgPlat.regex.test(nomP);
+        });
+    }
 
+    // Fallback exacto para plataformas retro menos frecuentes (Dreamcast, Saturn, etc.)
+    const buscNorm = String(valorPlataformaMenu || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!buscNorm || nombresPlataformas.length === 0) return false;
     return nombresPlataformas.some(function(nomP) {
-        return cfgPlat.regex.test(nomP);
+        return nomP.toLowerCase().replace(/\s+/g, ' ').trim() === buscNorm;
     });
 };
 
@@ -66288,7 +66572,12 @@ window.juegoCumpleGeneroMenuV193 = function(jInput, valorGeneroMenu) {
     }
 
     const rawGenString = jInput.generos || jInput.genero || jInput.genre || '';
-    if (typeof rawGenString === 'string' && rawGenString.trim()) {
+    if (Array.isArray(rawGenString)) {
+        rawGenString.forEach(function(p) {
+            const txt = (p && typeof p === 'object') ? (p.name || '') : String(p || '');
+            if (txt.trim()) nombresGen.push(txt.trim());
+        });
+    } else if (typeof rawGenString === 'string' && rawGenString.trim()) {
         rawGenString.split(/\s*,\s*/).forEach(function(parte) {
             if (parte && parte.trim()) nombresGen.push(parte.trim());
         });
@@ -66296,9 +66585,14 @@ window.juegoCumpleGeneroMenuV193 = function(jInput, valorGeneroMenu) {
 
     if (nombresGen.length === 0) return false;
     const textoGen = nombresGen.join(' ').toLowerCase();
+    const valLow = String(valorGeneroMenu || '').toLowerCase().trim();
 
-    if (/point.*click|aventura\s*gr[áa]fica/i.test(valorGeneroMenu)) {
+    if (/point.*click|aventura\s*gr[áa]fica/i.test(valLow)) {
         return /point-and-click|point\s*&\s*click|point\s+and\s+click|aventura\s+gr[áa]fica|graphic\s+adventure/i.test(textoGen);
+    }
+    // Coincidencia exacta por nombre de género IGDB (cubre Hack and slash, Arcade, Music, TBS, RTS, etc.)
+    if (nombresGen.some(function(ng) { return ng.toLowerCase() === valLow || ng.toLowerCase().indexOf(valLow) !== -1; })) {
+        return true;
     }
     if (typeof window.itemCumplePlataformaYGeneroVerMasV137 === 'function') {
         return window.itemCumplePlataformaYGeneroVerMasV137({ genres: jInput.genres, generos: nombresGen.join(', ') }, 'todos', valorGeneroMenu);
@@ -66316,47 +66610,95 @@ window._idSesionCargaModalEtiquetaV193 = 0;
 window.invalidarIndiceRapidoJuegosV193 = function() {
     window._cacheIndiceJuegosVersionV193 = 0;
 };
-
 window.asegurarIndiceRapidoJuegosV193 = function() {
     const numCargados = Object.keys(window.juegosCargados || {}).length;
     const numEstrenos = Array.isArray(window._estrenosIgdbCapturadosV96) ? window._estrenosIgdbCapturadosV96.length : 0;
     const numCol = Object.keys(window.miColeccionActiva || {}).length;
-    const firmaActual = (numCargados * 10000) + (numEstrenos * 100) + numCol;
+    const numBov = Object.keys(window._bovedaJuegosIgdbV40 || {}).length + Object.keys(window._bovedaJuegosIgdbV48 || {}).length;
+    const firmaActual = numCargados + '|' + numEstrenos + '|' + numCol + '|' + numBov + '|' + String(window.juegoActualEnFichaId || '');
 
-    if (window._cacheIndiceJuegosVersionV193 === firmaActual && window._mapaRapidoJuegosPorTituloV193.size > 0) {
+    if (window._cacheIndiceJuegosVersionV193 === firmaActual && window._mapaRapidoJuegosPorIdV193.size > 0) {
         return;
     }
     window._cacheIndiceJuegosVersionV193 = firmaActual;
     window._mapaRapidoJuegosPorIdV193.clear();
     window._mapaRapidoJuegosPorTituloV193.clear();
 
+    const tieneBanderasIC = function(arr) {
+        return Array.isArray(arr) && arr.some(function(ic) {
+            return ic && typeof ic === 'object' && ('developer' in ic || 'publisher' in ic || 'supporting' in ic);
+        });
+    };
+
     const registrarEnIndice = function(g) {
         if (!g || typeof g !== 'object') return;
-        // Limpiar cualquier contaminación previa en plataformas_texto o generos_texto
         if (g.plataformas_texto) delete g.plataformas_texto;
         if (g.generos_texto) delete g.generos_texto;
 
         const nom = String(g.nombre || g.name || g.titulo || '').trim();
         if (!nom || /^Estreno\s+\d+$/i.test(nom) || /^Juego$/i.test(nom) || /^Portada$/i.test(nom)) return;
 
-        const idStr = String(g.id || '').trim();
+        const idRaw = String(g.id || '').trim();
+        const tieneIdReal = Boolean(idRaw && idRaw.indexOf('dom_') !== 0 && idRaw.indexOf('cal_dom_') !== 0);
         const keyTit = (typeof window.normV12 === 'function') ? window.normV12(nom) : nom.toLowerCase();
 
-        const existente = (idStr && window._mapaRapidoJuegosPorIdV193.get(idStr)) ||
-                          (keyTit && window._mapaRapidoJuegosPorTituloV193.get(keyTit)) || {};
+        // Clave estricta por ID: dos juegos con distinto ID y mismo título (ej. Yesterday 2012 vs otro Yesterday) NUNCA se pisan
+        let claveMapa = tieneIdReal ? idRaw : ('tit_' + keyTit);
+        let existente = window._mapaRapidoJuegosPorIdV193.get(claveMapa) || null;
+
+        if (!tieneIdReal && !existente && keyTit && window._mapaRapidoJuegosPorTituloV193.has(keyTit)) {
+            const porTit = window._mapaRapidoJuegosPorTituloV193.get(keyTit);
+            if (porTit && porTit.id) {
+                claveMapa = String(porTit.id).trim();
+                existente = porTit;
+            }
+        }
+        existente = existente || {};
 
         const fusionado = Object.assign({}, existente, g, { nombre: nom });
+        if (tieneIdReal) fusionado.id = idRaw;
+
+        // Nunca machacar datos buenos con null, "" o [] al fusionar fuentes
         if (Array.isArray(existente.platforms) && existente.platforms.length > 0 && (!Array.isArray(g.platforms) || g.platforms.length === 0)) {
             fusionado.platforms = existente.platforms;
         }
         if (Array.isArray(existente.genres) && existente.genres.length > 0 && (!Array.isArray(g.genres) || g.genres.length === 0)) {
             fusionado.genres = existente.genres;
         }
+        if (existente.first_release_date && (!g.first_release_date || isNaN(Number(g.first_release_date)))) {
+            fusionado.first_release_date = existente.first_release_date;
+        }
+        if (existente.lanzamiento && (!g.lanzamiento || /^(pr[óo]ximamente|estreno|-)$/i.test(String(g.lanzamiento).trim()))) {
+            fusionado.lanzamiento = existente.lanzamiento;
+        }
+        if (existente.caratula && !g.caratula) fusionado.caratula = existente.caratula;
+        if (existente.caratulaUrl && !g.caratulaUrl) fusionado.caratulaUrl = existente.caratulaUrl;
+        if (existente.cover && !g.cover) fusionado.cover = existente.cover;
 
-        if (idStr) window._mapaRapidoJuegosPorIdV193.set(idStr, fusionado);
-        if (keyTit) window._mapaRapidoJuegosPorTituloV193.set(keyTit, fusionado);
+        // Conservar siempre el involved_companies más rico (priorizando el que trae developer/publisher de IGDB)
+        const exTieneIC = Array.isArray(existente.involved_companies) && existente.involved_companies.length > 0;
+        const gTieneIC = Array.isArray(g.involved_companies) && g.involved_companies.length > 0;
+        if (exTieneIC && (!gTieneIC || (tieneBanderasIC(existente.involved_companies) && !tieneBanderasIC(g.involved_companies)))) {
+            fusionado.involved_companies = existente.involved_companies;
+        }
+        if (Array.isArray(existente.empresas) && existente.empresas.length > 0 && (!Array.isArray(g.empresas) || g.empresas.length === 0)) {
+            fusionado.empresas = existente.empresas;
+        }
+        if (existente.desarrollador && (!g.desarrollador || /^(desconocido|no\s+especificado)$/i.test(String(g.desarrollador).trim()))) {
+            fusionado.desarrollador = existente.desarrollador;
+        }
+
+        delete fusionado._partesFechaV107;
+
+        window._mapaRapidoJuegosPorIdV193.set(claveMapa, fusionado);
+        if (keyTit && !window._mapaRapidoJuegosPorTituloV193.has(keyTit)) {
+            window._mapaRapidoJuegosPorTituloV193.set(keyTit, fusionado);
+        }
     };
 
+    if (Array.isArray(window._todosRelacionadosJuegoActualV107)) window._todosRelacionadosJuegoActualV107.forEach(registrarEnIndice);
+    if (Array.isArray(window.juegosProximosCache)) window.juegosProximosCache.forEach(registrarEnIndice);
+    if (window._bovedaJuegosIgdbV48) Object.values(window._bovedaJuegosIgdbV48).forEach(registrarEnIndice);
     if (window._bovedaJuegosIgdbV40) Object.values(window._bovedaJuegosIgdbV40).forEach(registrarEnIndice);
     if (window.miColeccionActiva) Object.values(window.miColeccionActiva).forEach(registrarEnIndice);
     if (Array.isArray(window._estrenosIgdbCapturadosV96)) window._estrenosIgdbCapturadosV96.forEach(registrarEnIndice);
@@ -66488,11 +66830,48 @@ window._estadoFiltrosModalEtiquetaFichaV134 = {
             'border: 2px solid rgba(244, 114, 182, 0.24); border-top-color: #f472b6; ' +
             'animation: cpGiroCargaEtiquetaV912 0.72s linear infinite; flex-shrink: 0;' +
         '}' +
-        '.cp-etq-btn-mas {' +
-            'display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; ' +
-            'background: #ffffff; border: 1px solid rgba(44, 40, 38, 0.10); color: #2c2826; ' +
-            'font-family: "Outfit", sans-serif; font-size: 0.74rem; font-weight: 600; cursor: pointer;' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012 {' +
+            'position: absolute; top: 6px; right: 6px; z-index: 12; min-width: 36px; height: 30px; padding: 0 7px; border-radius: 11px; ' +
+            'background-color: rgba(16, 20, 28, 0.52); ' +
+            'background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.12) 100%); ' +
+            'backdrop-filter: blur(14px) saturate(185%); -webkit-backdrop-filter: blur(14px) saturate(185%); ' +
+            'border: 1px solid rgba(255, 255, 255, 0.34); ' +
+            'box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 1.5px rgba(255, 255, 255, 0.42), inset 0 -1px 2px rgba(255, 255, 255, 0.10); ' +
+            'color: #ffffff; font-family: "Outfit", sans-serif; font-variant-numeric: tabular-nums; ' +
+            'display: inline-flex; align-items: center; justify-content: center; line-height: 1; ' +
+            'text-shadow: 0 1px 4px rgba(0, 0, 0, 0.48); pointer-events: none; box-sizing: border-box;' +
         '}' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012 .cp-lg-score { display: inline-flex; align-items: baseline; gap: 1px; line-height: 1; }' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012 .cp-lg-num { font-size: 0.92rem; font-weight: 800; letter-spacing: -0.3px; color: #ffffff; }' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012 .cp-lg-den { font-size: 0.56rem; font-weight: 700; color: rgba(255, 255, 255, 0.84); }' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012.alta {' +
+            'background-color: rgba(6, 36, 28, 0.58) !important; ' +
+            'background-image: linear-gradient(145deg, rgba(52, 211, 153, 0.30) 0%, rgba(16, 185, 129, 0.08) 55%, rgba(52, 211, 153, 0.16) 100%) !important; ' +
+            'border-color: rgba(52, 211, 153, 0.62) !important; ' +
+            'box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px 1.5px rgba(167, 243, 208, 0.50), inset 0 -1px 2px rgba(16, 185, 129, 0.18) !important;' +
+        '}' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012.alta .cp-lg-num { color: #34d399 !important; text-shadow: 0 1px 6px rgba(16, 185, 129, 0.45) !important; }' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012.media {' +
+            'background-color: rgba(42, 26, 6, 0.60) !important; ' +
+            'background-image: linear-gradient(145deg, rgba(251, 191, 36, 0.30) 0%, rgba(245, 158, 11, 0.08) 55%, rgba(251, 191, 36, 0.16) 100%) !important; ' +
+            'border-color: rgba(251, 191, 36, 0.62) !important; ' +
+            'box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px 1.5px rgba(253, 230, 138, 0.50), inset 0 -1px 2px rgba(245, 158, 11, 0.18) !important;' +
+        '}' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012.media .cp-lg-num { color: #fbbf24 !important; text-shadow: 0 1px 6px rgba(245, 158, 11, 0.45) !important; }' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012.baja {' +
+            'background-color: rgba(46, 12, 20, 0.60) !important; ' +
+            'background-image: linear-gradient(145deg, rgba(251, 113, 133, 0.30) 0%, rgba(244, 63, 94, 0.08) 55%, rgba(251, 113, 133, 0.16) 100%) !important; ' +
+            'border-color: rgba(251, 113, 133, 0.62) !important; ' +
+            'box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px 1.5px rgba(254, 205, 211, 0.48), inset 0 -1px 2px rgba(244, 63, 94, 0.18) !important;' +
+        '}' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012.baja .cp-lg-num { color: #fb7185 !important; text-shadow: 0 1px 6px rgba(244, 63, 94, 0.45) !important; }' +
+        '#modalExplorarDatoFichaV107 .cp-badge-nota-cat-v1012.prox { min-width: 0; height: 24px; padding: 0 8px; border-radius: 9px; background-color: rgba(16, 20, 28, 0.48); font-size: 0.58rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }' +
+        '#modalExplorarDatoFichaV107 .cp-cat-tit-v1012 { font-size: 0.73rem; font-weight: 700; color: #1c1917; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; line-height: 1.25; }' +
+        '#modalExplorarDatoFichaV107 .cp-cat-fecha-v1012 { display: inline-flex; align-items: center; gap: 3px; font-size: 0.63rem; font-weight: 600; color: #78716c; padding: 0 2px; }' +
+        '#modalExplorarDatoFichaV107 .cp-cat-fecha-v1012.es-futuro { color: #db2777; }' +
+        'html.cp-dark-mode #modalExplorarDatoFichaV107 .cp-cat-tit-v1012 { color: #f4f4f6; }' +
+        'html.cp-dark-mode #modalExplorarDatoFichaV107 .cp-cat-fecha-v1012 { color: #9ca3af; }' +
+        'html.cp-dark-mode #modalExplorarDatoFichaV107 .cp-cat-fecha-v1012.es-futuro { color: #f472b6; }' +
         /* Modo oscuro */
         'html.cp-dark-mode #modalExplorarDatoFichaV107, html.cp-dark-mode #modalExplorarDatoFichaV107 header { background: #16171d !important; }' +
         'html.cp-dark-mode #modalExplorarDatoFichaV107 .cp-etq-orden-bar, html.cp-dark-mode #modalExplorarDatoFichaV107 .cp-etq-fila-filtro { border-bottom-color: rgba(255, 255, 255, 0.09); }' +
@@ -66730,7 +67109,7 @@ window.repintarCuerpoModalEtiquetaFichaV134 = function(forzarInmediato) {
             lista = (window._todosRelacionadosJuegoActualV107 || []).slice();
         } else {
             lista = [];
-            window._mapaRapidoJuegosPorTituloV193.forEach(function(j) {
+            window._mapaRapidoJuegosPorIdV193.forEach(function(j) {
                 let coincide = false;
                 if (tipoDato === 'desarrollador') {
                     coincide = window.juegoPerteneceADesarrolladoraV121(j, valorLimpio);
@@ -66827,7 +67206,9 @@ window.repintarCuerpoModalEtiquetaFichaV134 = function(forzarInmediato) {
         const nuevosNodosOrdenados = [];
 
         listaPaginada.forEach(function(j) {
-            const k = String(j.nombre || j.name || 'Juego').replace(/'/g, "\\'").replace(/"/g, '&quot;').toLowerCase();
+            const idStrK = String(j.id || '').trim();
+            const nomK = String(j.nombre || j.name || 'Juego').replace(/'/g, "\\'").replace(/"/g, '&quot;').toLowerCase();
+            const k = (idStrK && idStrK.indexOf('dom_') !== 0) ? ('id_' + idStrK) : ('tit_' + nomK);
             if (mapaNodosActuales.has(k)) {
                 nuevosNodosOrdenados.push(mapaNodosActuales.get(k));
                 mapaNodosActuales.delete(k);
@@ -66860,14 +67241,11 @@ window.repintarCuerpoModalEtiquetaFichaV134 = function(forzarInmediato) {
     if (pieCarga) {
         if (st.cargandoLotesRed) {
             pieCarga.innerHTML = '<div class="cp-etq-loader-pill"><span class="cp-etq-spinner"></span><span>Cargando más juegos...</span></div>';
-        } else if (hayMasParaMostrarOCargar) {
-            pieCarga.innerHTML =
-                '<button type="button" class="cp-etq-btn-mas" onclick="window._estadoFiltrosModalEtiquetaFichaV134.limiteVisible += 12; window.repintarCuerpoModalEtiquetaFichaV134(false); window.cargarSiguienteLoteProgresivoModalEtiquetaV192();">' +
-                    '<span class="material-symbols-rounded" style="font-size: 16px;">expand_more</span>' +
-                    '<span>Cargar más juegos</span>' +
-                '</button>';
         } else {
             pieCarga.innerHTML = '';
+            if (hayMasParaMostrarOCargar && typeof window.comprobarAutoCargaScrollEtiquetaV1012 === 'function') {
+                requestAnimationFrame(window.comprobarAutoCargaScrollEtiquetaV1012);
+            }
         }
     }
 };
@@ -66877,6 +67255,9 @@ window.abrirPaginaJuegosPorDatoFichaTecnicaV107 = function(tipoDato, valorTexto)
     if (!valorLimpio) return;
 
     window._idSesionCargaModalEtiquetaV193 = (window._idSesionCargaModalEtiquetaV193 || 0) + 1;
+    if (typeof window.invalidarIndiceRapidoJuegosV193 === 'function') {
+        window.invalidarIndiceRapidoJuegosV193();
+    }
 
     const menuHome = document.getElementById('menuDesplegableHomePlatGenV92');
     if (menuHome) menuHome.style.display = 'none';
@@ -66906,6 +67287,9 @@ window.abrirPaginaJuegosPorDatoFichaTecnicaV107 = function(tipoDato, valorTexto)
         const normEmp = window.normalizarNombreEmpresaV121(valorLimpio);
         const nucleo = window.extraerNucleoMarcaDesarrolladoraV121(valorLimpio);
         if (nucleo) agregarTermino(nucleo);
+        if (normEmp.indexOf('pendulo') !== -1) {
+            ['Runaway', 'Yesterday', 'Blacksad', 'Hollywood Monsters', 'The Next Big Thing', 'Vertigo', 'Tintin'].forEach(agregarTermino);
+        }
         Object.keys(window.MAPA_SAGAS_PARA_CONSULTAR_ESTUDIO_IGDB_V124 || {}).forEach(function(kEst) {
             if (normEmp.indexOf(kEst) !== -1 || (nucleo && nucleo.indexOf(kEst) !== -1)) {
                 window.MAPA_SAGAS_PARA_CONSULTAR_ESTUDIO_IGDB_V124[kEst].forEach(agregarTermino);
@@ -67027,26 +67411,46 @@ window.abrirPaginaJuegosPorDatoFichaTecnicaV107 = function(tipoDato, valorTexto)
     setTimeout(function() { window.actualizarRayasModalEtiquetaV912(false); }, 90);
 
     const cuerpoScroll = document.getElementById('cuerpoModalDatoFichaV107');
+    if (window._obsAutoCargaEtiquetaV1012) {
+        try { window._obsAutoCargaEtiquetaV1012.disconnect(); } catch (e) {}
+        window._obsAutoCargaEtiquetaV1012 = null;
+    }
+
+    window.comprobarAutoCargaScrollEtiquetaV1012 = function() {
+        const sc = document.getElementById('cuerpoModalDatoFichaV107');
+        const stAct = window._estadoFiltrosModalEtiquetaFichaV134;
+        if (!sc || !stAct || stAct.cargandoLotesRed) return;
+        const cercaDelFinal = (sc.scrollTop + sc.clientHeight) >= (sc.scrollHeight - 380);
+        if (!cercaDelFinal) return;
+
+        const totalEnCache = stAct.listaFiltradaCache ? stAct.listaFiltradaCache.length : 0;
+        if (stAct.limiteVisible < totalEnCache) {
+            stAct.limiteVisible += 15;
+            window.repintarCuerpoModalEtiquetaFichaV134(false);
+        }
+        if (!stAct.sinMasResultadosRed && !stAct.cargandoLotesRed) {
+            window.cargarSiguienteLoteProgresivoModalEtiquetaV192();
+        }
+    };
+
     if (cuerpoScroll) {
         let ultimoScrollMs = 0;
         cuerpoScroll.onscroll = function() {
             const ahora = Date.now();
-            if (ahora - ultimoScrollMs < 140) return;
-            const stAct = window._estadoFiltrosModalEtiquetaFichaV134;
-            if (!stAct) return;
-            const cercaDelFinal = (cuerpoScroll.scrollTop + cuerpoScroll.clientHeight) >= (cuerpoScroll.scrollHeight - 280);
-            if (cercaDelFinal) {
-                ultimoScrollMs = ahora;
-                const totalEnCache = stAct.listaFiltradaCache ? stAct.listaFiltradaCache.length : 0;
-                if (stAct.limiteVisible < totalEnCache) {
-                    stAct.limiteVisible += 12;
-                    window.repintarCuerpoModalEtiquetaFichaV134(false);
-                }
-                if (!stAct.sinMasResultadosRed && !stAct.cargandoLotesRed) {
-                    window.cargarSiguienteLoteProgresivoModalEtiquetaV192();
-                }
-            }
+            if (ahora - ultimoScrollMs < 110) return;
+            ultimoScrollMs = ahora;
+            window.comprobarAutoCargaScrollEtiquetaV1012();
         };
+
+        const pieObs = document.getElementById('pieCargaModalEtiquetaV912');
+        if (pieObs && typeof IntersectionObserver !== 'undefined') {
+            window._obsAutoCargaEtiquetaV1012 = new IntersectionObserver(function(entries) {
+                if (entries && entries.some(function(e) { return e.isIntersecting; })) {
+                    window.comprobarAutoCargaScrollEtiquetaV1012();
+                }
+            }, { root: cuerpoScroll, rootMargin: '360px 0px' });
+            window._obsAutoCargaEtiquetaV1012.observe(pieObs);
+        }
     }
 
     window.repintarCuerpoModalEtiquetaFichaV134(true);
@@ -69123,7 +69527,7 @@ window.itemCumplePlataformaYGeneroVerMasV137 = function(juegoObj, platId, genId)
             cumplePlat = idsPlat.some(function(id) { return [49, 169, 11, 12].indexOf(id) !== -1; }) ||
                          /xbox|series\s*x|series\s*s|xone/i.test(textoPlatUnido);
         } else if (pLow === 'nintendo' || pLow === 'switch' || pLow === '130') {
-            cumplePlat = idsPlat.some(function(id) { return [130, 508, 41, 37, 20, 4, 18, 19, 21, 24, 33].indexOf(id) !== -1; }) ||
+            cumplePlat = idsPlat.some(function(id) { return [130, 508, 41, 5, 37, 137, 20, 159, 4, 18, 19, 21, 22, 24, 33, 58, 99].indexOf(id) !== -1; }) ||
                          /nintendo|switch|wii|3ds|2ds|\bds\b|gamecube|n64|snes|nes|game\s*boy/i.test(textoPlatUnido);
         } else if (pLow === 'pc' || pLow === '6') {
             cumplePlat = idsPlat.some(function(id) { return [6, 14, 3, 82].indexOf(id) !== -1; }) ||
@@ -95823,7 +96227,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             '.svg-logro-animado-v225 svg .destello-anim.d2, .slot-logro-equipado-v225 svg .destello-anim.d2 { animation-delay: -0.75s; }' +
             '.svg-logro-animado-v225 svg .destello-anim.d3, .slot-logro-equipado-v225 svg .destello-anim.d3 { animation-delay: -1.4s; }' +
             '#paginaCompletaLogrosRPG {' +
-                'position: fixed !important; top: 0 !important; left: 50% !important; transform: translateX(-50%) !important; ' +
+                'position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; margin: 0 auto !important; ' +
                 'width: 100% !important; max-width: 450px !important; height: 100vh !important; ' +
                 'background: #faf8f5 !important; z-index: 2147483646 !important; ' +
                 'display: none; flex-direction: column !important; overflow: hidden !important; ' +
@@ -120949,14 +121353,30 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     }
     html body #comunidadJuegoOverlay#comunidadJuegoOverlay,
     html body #listasJuegoOverlay#listasJuegoOverlay,
-    html body #sagaJuegoOverlay#sagaJuegoOverlay {
+    html body #sagaJuegoOverlay#sagaJuegoOverlay,
+    html body #paginaCompletaLogrosRPG#paginaCompletaLogrosRPG {
         z-index: 2147483646 !important;
     }
     html body #comunidadJuegoOverlay#comunidadJuegoOverlay:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009),
     html body #listasJuegoOverlay#listasJuegoOverlay:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009),
     html body #sagaJuegoOverlay#sagaJuegoOverlay:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009),
+    html body #paginaCompletaLogrosRPG#paginaCompletaLogrosRPG:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009),
+    html body #paginaTablonMisionesRPG#paginaTablonMisionesRPG:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009),
+    html body #modalDetalleProgresionRPGV213#modalDetalleProgresionRPGV213:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009),
     html body [data-cp-subpag-v1000="1"]:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009) {
         transform: none !important;
+    }
+    /* Transición orgánica entre dos fichas de juego (cero pantalla en blanco) */
+    html body #gameDetailScreen.cp-swap-juego-v1012 {
+        background: #121318 !important;
+        background-color: #121318 !important;
+    }
+    html body #gameDetailScreen.cp-swap-juego-v1012 #gdBackground {
+        transition: opacity 0.22s ease !important;
+    }
+    html body #gameDetailScreen.cp-swap-juego-v1012 .game-content-wrapper {
+        will-change: transform, opacity !important;
+        transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease !important;
     }
 </style>
 
@@ -121665,10 +122085,45 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
         }
 
         if (destino && destino.tipo === 'juego' && destino.gameId) {
-            ejecutarCierreFichaFluido(gds, function() {
+            const bgEl = document.getElementById('gdBackground');
+            const wrapCont = gds.querySelector('.game-content-wrapper');
+            gds.classList.add('cp-swap-juego-v1012');
+            if (wrapCont) {
+                wrapCont.style.setProperty('opacity', '0', 'important');
+                wrapCont.style.setProperty('transform', 'translate3d(0px, 16px, 0px)', 'important');
+            }
+            if (bgEl) bgEl.style.setProperty('opacity', '0.32', 'important');
+
+            setTimeout(function() {
                 abrirJuegoSilenciosoSinLoader(destino.gameId, destino.scrollTop || 0);
-                Nav.cerrando = false;
-            });
+                const wrapNuevo = gds.querySelector('.game-content-wrapper');
+                const bgNuevo = document.getElementById('gdBackground');
+                if (wrapNuevo) {
+                    wrapNuevo.style.setProperty('transition', 'none', 'important');
+                    wrapNuevo.style.setProperty('opacity', '0', 'important');
+                    wrapNuevo.style.setProperty('transform', 'translate3d(0px, -12px, 0px)', 'important');
+                    void wrapNuevo.offsetWidth;
+                    requestAnimationFrame(function() {
+                        wrapNuevo.style.removeProperty('transition');
+                        wrapNuevo.style.setProperty('opacity', '1', 'important');
+                        wrapNuevo.style.setProperty('transform', 'translate3d(0px, 0px, 0px)', 'important');
+                    });
+                }
+                if (bgNuevo) {
+                    requestAnimationFrame(function() {
+                        bgNuevo.style.setProperty('opacity', '1', 'important');
+                    });
+                }
+                setTimeout(function() {
+                    gds.classList.remove('cp-swap-juego-v1012');
+                    if (wrapNuevo) {
+                        wrapNuevo.style.removeProperty('opacity');
+                        wrapNuevo.style.removeProperty('transform');
+                        wrapNuevo.style.removeProperty('will-change');
+                    }
+                    Nav.cerrando = false;
+                }, 230);
+            }, 135);
             return;
         }
 
@@ -121928,7 +122383,57 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
             }
         });
     };
+Nav.navegarEntreJuegosOrganico = function(idDestino) {
+        const idS = String(idDestino || '').trim();
+        const gds = document.getElementById('gameDetailScreen');
+        if (!idS || !gds || !esVisibleEnPantalla(gds)) {
+            if (typeof window.openGameDetail === 'function') window.openGameDetail(idS);
+            return;
+        }
+        const idPrev = String(window.juegoActualEnFichaId || window.currentGameId || '').trim();
+        if (idPrev && idPrev !== idS) {
+            Nav.stack.push({ tipo: 'juego', gameId: idPrev, scrollTop: gds.scrollTop || 0 });
+        }
 
+        const bgEl = document.getElementById('gdBackground');
+        const wrapCont = gds.querySelector('.game-content-wrapper');
+        gds.classList.add('cp-swap-juego-v1012');
+        if (wrapCont) {
+            wrapCont.style.setProperty('opacity', '0', 'important');
+            wrapCont.style.setProperty('transform', 'translate3d(0px, -12px, 0px)', 'important');
+        }
+        if (bgEl) bgEl.style.setProperty('opacity', '0.32', 'important');
+
+        setTimeout(function() {
+            abrirJuegoSilenciosoSinLoader(idS, 0);
+            const wrapNuevo = gds.querySelector('.game-content-wrapper');
+            const bgNuevo = document.getElementById('gdBackground');
+            if (wrapNuevo) {
+                wrapNuevo.style.setProperty('transition', 'none', 'important');
+                wrapNuevo.style.setProperty('opacity', '0', 'important');
+                wrapNuevo.style.setProperty('transform', 'translate3d(0px, 16px, 0px)', 'important');
+                void wrapNuevo.offsetWidth;
+                requestAnimationFrame(function() {
+                    wrapNuevo.style.removeProperty('transition');
+                    wrapNuevo.style.setProperty('opacity', '1', 'important');
+                    wrapNuevo.style.setProperty('transform', 'translate3d(0px, 0px, 0px)', 'important');
+                });
+            }
+            if (bgNuevo) {
+                requestAnimationFrame(function() {
+                    bgNuevo.style.setProperty('opacity', '1', 'important');
+                });
+            }
+            setTimeout(function() {
+                gds.classList.remove('cp-swap-juego-v1012');
+                if (wrapNuevo) {
+                    wrapNuevo.style.removeProperty('opacity');
+                    wrapNuevo.style.removeProperty('transform');
+                    wrapNuevo.style.removeProperty('will-change');
+                }
+            }, 230);
+        }, 125);
+    };
     window.CheckpointNavV990 = Nav;
     instalarEnvoltoriosFinales();
     document.addEventListener('DOMContentLoaded', instalarEnvoltoriosFinales);
