@@ -33421,6 +33421,52 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
         });
         return window._promesaFeelsDiarioV1027;
     };
+window.abrirJuegoDesdeFeelsV1028 = function(idJ, nomJ, elCard) {
+        const scBody = document.getElementById('bodyModalFeelsEstacionalV737');
+        const scrollPrev = scBody ? scBody.scrollTop : 0;
+        if (typeof window.abrirJuegoDesdeModalEtiquetaV123 === 'function') {
+            window.abrirJuegoDesdeModalEtiquetaV123(idJ, nomJ, 'modalFeelsEstacionalExplorarV737', elCard);
+        } else if (typeof window.openGameDetail === 'function') {
+            window.openGameDetail(idJ);
+        }
+        window._pilaRetornoDesdeFichaJuegoV111 = Array.isArray(window._pilaRetornoDesdeFichaJuegoV111) ? window._pilaRetornoDesdeFichaJuegoV111 : [];
+        const ult = window._pilaRetornoDesdeFichaJuegoV111[window._pilaRetornoDesdeFichaJuegoV111.length - 1];
+        if (ult && ult.id === 'modalFeelsEstacionalExplorarV737') {
+            ult.display = 'flex';
+            ult.scrollId = 'bodyModalFeelsEstacionalV737';
+            ult.scrollTop = scrollPrev;
+        } else {
+            window._pilaRetornoDesdeFichaJuegoV111.push({
+                id: 'modalFeelsEstacionalExplorarV737',
+                display: 'flex',
+                scrollId: 'bodyModalFeelsEstacionalV737',
+                scrollTop: scrollPrev
+            });
+        }
+    };
+    window.abrirJuegoDesdeFeelsV1028 = function(idJ, nomJ, elCard) {
+        const scBody = document.getElementById('bodyModalFeelsEstacionalV737');
+        const scrollPrev = scBody ? scBody.scrollTop : 0;
+        if (typeof window.abrirJuegoDesdeModalEtiquetaV123 === 'function') {
+            window.abrirJuegoDesdeModalEtiquetaV123(idJ, nomJ, 'modalFeelsEstacionalExplorarV737', elCard);
+        } else if (typeof window.openGameDetail === 'function') {
+            window.openGameDetail(idJ);
+        }
+        window._pilaRetornoDesdeFichaJuegoV111 = Array.isArray(window._pilaRetornoDesdeFichaJuegoV111) ? window._pilaRetornoDesdeFichaJuegoV111 : [];
+        const ult = window._pilaRetornoDesdeFichaJuegoV111[window._pilaRetornoDesdeFichaJuegoV111.length - 1];
+        if (ult && ult.id === 'modalFeelsEstacionalExplorarV737') {
+            ult.display = 'flex';
+            ult.scrollId = 'bodyModalFeelsEstacionalV737';
+            ult.scrollTop = scrollPrev;
+        } else {
+            window._pilaRetornoDesdeFichaJuegoV111.push({
+                id: 'modalFeelsEstacionalExplorarV737',
+                display: 'flex',
+                scrollId: 'bodyModalFeelsEstacionalV737',
+                scrollTop: scrollPrev
+            });
+        }
+    };
 
     window.renderizarContenidoModalFeelsV737 = function() {
         const bodyEl = document.getElementById('bodyModalFeelsEstacionalV737');
@@ -33522,7 +33568,7 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
                               window.juegosCargados = window.juegosCargados || {};
                               window.juegosCargados[idS] = Object.assign({}, window.juegosCargados[idS] || {}, j);
 
-                              return '<article class="cp-feels-card-v1026" data-game-id="' + esc(idS) + '" onclick="window.abrirJuegoDesdeModalEtiquetaV123(\'' + idSafe + '\', \'' + nomSafe + '\', \'modalFeelsEstacionalExplorarV737\', this)">' +
+                              return '<article class="cp-feels-card-v1026" data-game-id="' + esc(idS) + '" onclick="window.abrirJuegoDesdeFeelsV1028(\'' + idSafe + '\', \'' + nomSafe + '\', this)">' +
                                   '<div class="cp-feels-head-v1026">' +
                                       '<div class="cp-feels-title-v1026">' + esc(nom) + '</div>' +
                                       (metaLinea ? '<div class="cp-feels-meta-v1026">' + esc(metaLinea) + '</div>' : '') +
@@ -34789,29 +34835,74 @@ setTimeout(function() {
     window.sincronizarCabeceraActividadConExplorarV760();
 }, 450);
 
+(function inyectarEstilosRankingAnimadoV1028() {
+    const prev = document.getElementById('estilosRankingAnimadoV1028');
+    if (prev) prev.remove();
+    const st = document.createElement('style');
+    st.id = 'estilosRankingAnimadoV1028';
+    st.textContent =
+        '@keyframes cpActModalInV1028 { 0% { transform: translate3d(100%, 0, 0); } 100% { transform: translate3d(0, 0, 0); } }' +
+        '@keyframes cpActModalOutV1028 { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(100%, 0, 0); } }' +
+        '@keyframes cpRankCardCascadaV1028 { 0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.98); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }' +
+        '@keyframes cpRankSheenV1028 { 0%, 58% { transform: translateX(-140%) skewX(-20deg); } 100% { transform: translateX(260%) skewX(-20deg); } }' +
+        '@keyframes cpRankCopaFloatV1028 { 0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 4px 10px rgba(251,191,36,0.38)); } 50% { transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 8px 16px rgba(251,191,36,0.62)); } }' +
+        '@keyframes cpRankCoronaFloatV1028 { 0%, 100% { transform: translate(-50%, 0) rotate(-6deg); } 50% { transform: translate(-50%, -2.5px) rotate(6deg); } }' +
+        '@keyframes cpBtnCopaBrilloV1028 { 0%, 76%, 100% { transform: translateY(-50%) scale(1) rotate(0deg); } 84% { transform: translateY(-50%) scale(1.12) rotate(-8deg); } 92% { transform: translateY(-50%) scale(1.08) rotate(6deg); } }' +
+        '#btnCopaRankingGlobalActV760 { animation: cpBtnCopaBrilloV1028 4.2s ease-in-out infinite !important; }' +
+        '.cp-act-modal-in-v1028 { animation: cpActModalInV1028 0.30s cubic-bezier(0.22, 1, 0.36, 1) both !important; will-change: transform !important; backface-visibility: hidden !important; }' +
+        '.cp-act-modal-out-v1028 { animation: cpActModalOutV1028 0.22s cubic-bezier(0.4, 0, 1, 1) both !important; will-change: transform !important; pointer-events: none !important; }' +
+        '.cp-rank-card-anim-v1028 { animation: cpRankCardCascadaV1028 0.34s cubic-bezier(0.22, 1, 0.36, 1) both !important; }' +
+        '.cp-rank-podio-1 { box-shadow: 0 16px 34px -14px rgba(245, 158, 11, 0.55), inset 0 0 0 1.4px rgba(253, 224, 71, 0.65) !important; }' +
+        '.cp-rank-podio-2 { box-shadow: 0 12px 26px -14px rgba(148, 163, 184, 0.45), inset 0 0 0 1.2px rgba(226, 232, 240, 0.50) !important; }' +
+        '.cp-rank-podio-3 { box-shadow: 0 12px 26px -14px rgba(251, 146, 60, 0.42), inset 0 0 0 1.2px rgba(253, 186, 116, 0.50) !important; }' +
+        '.cp-rank-shimmer-v1028 {' +
+            'position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.22) 50%, transparent 100%); ' +
+            'pointer-events: none; z-index: 2; animation: cpRankSheenV1028 3.8s ease-in-out infinite;' +
+        '}' +
+        '.cp-rank-copa-hero-v1028 { display: inline-flex; align-items: center; justify-content: center; animation: cpRankCopaFloatV1028 2.6s ease-in-out infinite; }' +
+        '.cp-rank-corona-top1-v1028 {' +
+            'position: absolute; top: -11px; left: 50%; z-index: 4; pointer-events: none; ' +
+            'animation: cpRankCoronaFloatV1028 2.4s ease-in-out infinite; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.65));' +
+        '}';
+    document.head.appendChild(st);
+})();
+
 window.abrirModalActividadConTransicionV761 = function(modalEl) {
     if (!modalEl) return;
-    if (typeof window.abrirModalConTransicionHomeV733 === 'function') {
-        window.abrirModalConTransicionHomeV733(modalEl);
-        return;
+    if (modalEl._timerCerrarActV1028) {
+        clearTimeout(modalEl._timerCerrarActV1028);
+        modalEl._timerCerrarActV1028 = null;
     }
-    modalEl.style.cssText = 'position:fixed; inset:0; max-width:450px; margin:0 auto; background:#faf8f5; z-index:9500; display:flex; flex-direction:column;';
-    modalEl.classList.remove('quiz-anim-cerrar-v751', 'quiz-anim-abrir-v751');
+    const wrap = document.querySelector('.app-wrapper');
+    const refRect = (wrap && wrap.getBoundingClientRect().width >= 260) ? wrap.getBoundingClientRect() : null;
+    const anchoObj = refRect ? Math.round(refRect.width) : Math.min(window.innerWidth, 450);
+    const izqObj = refRect ? Math.round(refRect.left) : Math.max(0, Math.round((window.innerWidth - anchoObj) / 2));
+
+    modalEl.classList.remove('hidden', 'modal-pagina-home-v733', 'abierto-v733', 'cp-act-modal-out-v1028', 'cp-act-modal-in-v1028');
+    modalEl.style.cssText =
+        'position: fixed !important; top: 0 !important; bottom: 0 !important; left: ' + izqObj + 'px !important; ' +
+        'width: ' + anchoObj + 'px !important; max-width: 100vw !important; height: 100vh !important; ' +
+        'background: var(--cp-bg, #faf8f5) !important; color: var(--cp-text, #111827) !important; ' +
+        'z-index: 9500 !important; display: flex !important; flex-direction: column !important; ' +
+        'font-family: "Outfit", sans-serif !important; box-sizing: border-box !important; overflow: hidden !important; ' +
+        'box-shadow: -14px 0 34px rgba(15, 23, 42, 0.16) !important; opacity: 1 !important;';
+
     void modalEl.offsetWidth;
-    modalEl.classList.add('quiz-anim-abrir-v751');
+    modalEl.classList.add('cp-act-modal-in-v1028');
 };
 
 window.cerrarModalActividadAnimadoV760 = function(idModal) {
-    if (typeof window.cerrarModalConTransicionHomeV733 === 'function') {
-        window.cerrarModalConTransicionHomeV733(idModal);
-        return;
-    }
     const m = document.getElementById(idModal);
     if (!m) return;
-    m.classList.remove('quiz-anim-abrir-v751');
+    if (m._timerCerrarActV1028) clearTimeout(m._timerCerrarActV1028);
+    m.classList.remove('cp-act-modal-in-v1028', 'abierto-v733');
     void m.offsetWidth;
-    m.classList.add('quiz-anim-cerrar-v751');
-    setTimeout(function() { m.style.display = 'none'; m.classList.remove('quiz-anim-cerrar-v751'); }, 220);
+    m.classList.add('cp-act-modal-out-v1028');
+    m._timerCerrarActV1028 = setTimeout(function() {
+        m._timerCerrarActV1028 = null;
+        m.classList.remove('cp-act-modal-out-v1028');
+        m.style.setProperty('display', 'none', 'important');
+    }, 220);
 };
 
 window.abrirPerfilDesdeModalActividadV760 = function(uid, nombre, idModalOrigen, ev) {
@@ -34889,10 +34980,7 @@ window.obtenerDatosRpgCompletosUsuarioV760 = function(uidRaw) {
     };
 };
 
-// =========================================================================
-// PÁGINA DE RANKING GLOBAL (PINTADO PREVIO A LA TRANSICIÓN = CERO PARPADEO)
-// =========================================================================
-window.abrirModalRankingGlobalActividadV760 = async function(ev) {
+window.abrirModalRankingGlobalActividadV760 = function(ev) {
     if (ev) { ev.preventDefault(); ev.stopPropagation(); }
 
     let modal = document.getElementById('modalRankingGlobalActV760');
@@ -34909,6 +34997,21 @@ window.abrirModalRankingGlobalActividadV760 = async function(ev) {
         (typeof window.obtenerMiUidSeguroV186 === 'function' ? window.obtenerMiUidSeguroV186() : '') ||
         ((typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser.uid : '') || ''
     ).trim();
+
+    const svgCopaHero =
+        '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+            '<defs><linearGradient id="cpGradCopaHeroV1028" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="52%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>' +
+            '<path d="M6 9H4.2a2.4 2.4 0 0 1 0-4.8H6" stroke="#fbbf24" stroke-width="1.9"/>' +
+            '<path d="M18 9h1.8a2.4 2.4 0 0 0 0-4.8H18" stroke="#fbbf24" stroke-width="1.9"/>' +
+            '<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" fill="url(#cpGradCopaHeroV1028)" stroke="#fef9c3" stroke-width="1.2"/>' +
+            '<path d="M10 14.6V17.5c0 .6-.4 1-.9 1.3C7.9 19.3 7 20.4 7 22h10c0-1.6-.9-2.7-2.1-3.2-.5-.3-.9-.7-.9-1.3V14.6" fill="#f59e0b" stroke="#fef08a" stroke-width="1.1"/>' +
+            '<polygon points="12,4.8 12.8,6.8 15,7 13.3,8.3 13.8,10.4 12,9.2 10.2,10.4 10.7,8.3 9,7 11.2,6.8" fill="#ffffff"/>' +
+        '</svg>';
+
+    const svgCoronaTop1 =
+        '<svg width="20" height="15" viewBox="0 0 24 18" fill="none">' +
+            '<path d="M2 15L4.5 5L9.5 9.5L12 3L14.5 9.5L19.5 5L22 15H2Z" fill="#fde047" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '</svg>';
 
     const construirRankingHtml = function() {
         const uids = Array.from(new Set(
@@ -34944,33 +35047,50 @@ window.abrirModalRankingGlobalActividadV760 = async function(ev) {
             return 'rgba(255,255,255,0.72)';
         };
 
+        const bannerSalonHtml =
+            '<div style="display: flex; align-items: center; gap: 12px; padding: 13px 15px; margin-bottom: 14px; border-radius: 18px; background: linear-gradient(135deg, rgba(251,191,36,0.14) 0%, rgba(244,114,182,0.10) 100%); border: 1px solid rgba(251,191,36,0.28); text-align: left;">' +
+                '<div class="cp-rank-copa-hero-v1028" style="flex-shrink: 0;">' + svgCopaHero + '</div>' +
+                '<div style="min-width: 0; flex: 1;">' +
+                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.84rem; font-weight: 800; letter-spacing: 0.8px; color: var(--cp-text, #1c1917);">SALÓN DE LEYENDAS</div>' +
+                    '<div style="font-size: 0.71rem; color: var(--cp-text-muted, #78716c); line-height: 1.35; margin-top: 2px;">Los jugadores con más nivel, clase y reconocimiento de toda la comunidad.</div>' +
+                '</div>' +
+            '</div>';
+
         const html = ranking.length === 0
-            ? '<div style="text-align: center; padding: 54px 20px; color: #9ca3af; font-size: 0.82rem;">Cargando clasificación global...</div>'
-            : '<div style="font-size: 0.72rem; color: #78716c; text-align: left; margin: 0 2px 12px 2px;">Clasificación histórica por nivel de clase y reconocimiento</div>' +
+            ? bannerSalonHtml + '<div style="text-align: center; padding: 48px 20px; color: #9ca3af; font-size: 0.82rem;">Cargando clasificación global...</div>'
+            : bannerSalonHtml +
               ranking.map(function(u, idx) {
+                const esTop3 = idx < 3;
+                const clasePodio = idx === 0 ? ' es-top1-v761 cp-rank-podio-1' : (idx === 1 ? ' cp-rank-podio-2' : (idx === 2 ? ' cp-rank-podio-3' : ''));
+                const bordeAv = idx === 0 ? '#fde047' : (idx === 1 ? '#e2e8f0' : (idx === 2 ? '#fdba74' : (u.esYo ? '#f9a8d4' : 'rgba(255,255,255,0.82)')));
                 const avHtml = u.avatar
-                    ? '<img src="' + esc(u.avatar) + '" loading="eager" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid ' + (u.esYo ? '#f9a8d4' : 'rgba(255,255,255,0.85)') + '; box-shadow: 0 4px 12px rgba(0,0,0,0.35); display: block;">'
-                    : '<div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.22); color: #ffffff; display: flex; align-items: center; justify-content: center; font-family: \'Cinzel\', serif; font-weight: 800; font-size: 0.96rem; border: 2px solid rgba(255,255,255,0.75); flex-shrink: 0;">' + esc((u.nombre || 'J').charAt(0).toUpperCase()) + '</div>';
+                    ? '<img src="' + esc(u.avatar) + '" loading="eager" style="width: ' + (idx === 0 ? '52px' : '48px') + '; height: ' + (idx === 0 ? '52px' : '48px') + '; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid ' + bordeAv + '; box-shadow: 0 4px 14px rgba(0,0,0,0.42); display: block;">'
+                    : '<div style="width: ' + (idx === 0 ? '52px' : '48px') + '; height: ' + (idx === 0 ? '52px' : '48px') + '; border-radius: 50%; background: rgba(255,255,255,0.22); color: #ffffff; display: flex; align-items: center; justify-content: center; font-family: \'Cinzel\', serif; font-weight: 800; font-size: 0.96rem; border: 2px solid ' + bordeAv + '; flex-shrink: 0;">' + esc((u.nombre || 'J').charAt(0).toUpperCase()) + '</div>';
 
-                const detalles = ['Clase Nv.' + u.nivelClase, 'Reconocimiento Nv.' + u.nivelRec];
+                const detalles = ['Clase Nv.' + u.nivelClase, 'Fama Nv.' + u.nivelRec];
                 if (u.totalLogros > 0) detalles.push(u.totalLogros + (u.totalLogros === 1 ? ' logro' : ' logros'));
+                const delayMs = Math.min(360, 70 + (idx * 45));
 
-                return '<div class="fila-banner-flotante-v761' + (idx === 0 ? ' es-top1-v761' : '') + '" onclick="window.abrirPerfilDesdeModalActividadV760(\'' + escJs(u.uid) + '\', \'' + escJs(u.nombre) + '\', \'modalRankingGlobalActV760\', event)">' +
+                return '<div class="fila-banner-flotante-v761 cp-rank-card-anim-v1028' + clasePodio + '" style="animation-delay: ' + delayMs + 'ms !important;" onclick="window.abrirPerfilDesdeModalActividadV760(\'' + escJs(u.uid) + '\', \'' + escJs(u.nombre) + '\', \'modalRankingGlobalActV760\', event)">' +
                     '<div class="fila-banner-bg-v761" style="background-image: ' + u.bannerCss + ';"></div>' +
-                    '<div style="position: absolute; inset: 0; background: linear-gradient(95deg, rgba(16,14,13,0.76) 0%, rgba(16,14,13,0.50) 52%, rgba(16,14,13,0.74) 100%); z-index: 1; pointer-events: none;"></div>' +
-                    '<div style="position: relative; z-index: 2; width: 28px; text-align: center; font-family: \'Cinzel\', serif; font-size: ' + (idx < 3 ? '1.05rem' : '0.84rem') + '; font-weight: 800; color: ' + colRank(idx) + '; text-shadow: 0 2px 8px rgba(0,0,0,0.65); flex-shrink: 0;">' + (idx + 1) + '</div>' +
-                    '<div style="position: relative; z-index: 2; flex-shrink: 0;">' + avHtml + '</div>' +
-                    '<div style="position: relative; z-index: 2; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; text-shadow: 0 1px 6px rgba(0,0,0,0.65);">' +
+                    '<div style="position: absolute; inset: 0; background: linear-gradient(95deg, rgba(16,14,13,0.78) 0%, rgba(16,14,13,0.50) 52%, rgba(16,14,13,0.74) 100%); z-index: 1; pointer-events: none;"></div>' +
+                    (esTop3 ? '<div class="cp-rank-shimmer-v1028" style="animation-delay: ' + (idx * 0.9) + 's;"></div>' : '') +
+                    '<div style="position: relative; z-index: 3; width: 30px; text-align: center; font-family: \'Cinzel\', serif; font-size: ' + (idx === 0 ? '1.22rem' : (esTop3 ? '1.06rem' : '0.84rem')) + '; font-weight: 900; color: ' + colRank(idx) + '; text-shadow: 0 2px 10px rgba(0,0,0,0.75); flex-shrink: 0;">' + (idx + 1) + '</div>' +
+                    '<div style="position: relative; z-index: 3; flex-shrink: 0;">' +
+                        (idx === 0 ? '<div class="cp-rank-corona-top1-v1028">' + svgCoronaTop1 + '</div>' : '') +
+                        avHtml +
+                    '</div>' +
+                    '<div style="position: relative; z-index: 3; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; text-shadow: 0 1px 6px rgba(0,0,0,0.65);">' +
                         '<div style="display: flex; align-items: baseline; gap: 6px; min-width: 0;">' +
-                            '<span style="font-size: 0.92rem; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + esc(u.nombre) + '</span>' +
+                            '<span style="font-size: ' + (idx === 0 ? '0.98rem' : '0.92rem') + '; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + esc(u.nombre) + '</span>' +
                             (u.esYo ? '<span style="font-size: 0.60rem; font-weight: 800; letter-spacing: 0.7px; color: #fbcfe8; text-transform: uppercase; flex-shrink: 0;">TÚ</span>' : '') +
                         '</div>' +
                         '<div style="font-size: 0.72rem; font-weight: 500; color: rgba(255,255,255,0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + esc(u.claseTitulo) + ' · ' + esc(u.repTitulo) + '</div>' +
                         '<div style="font-size: 0.65rem; font-weight: 600; color: ' + (idx === 0 ? '#fef08a' : '#fbcfe8') + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.95;">' + esc(detalles.join(' · ')) + '</div>' +
                     '</div>' +
-                    '<div style="position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0; text-shadow: 0 2px 8px rgba(0,0,0,0.65);">' +
+                    '<div style="position: relative; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex-shrink: 0; text-shadow: 0 2px 8px rgba(0,0,0,0.65);">' +
                         '<span style="font-size: 0.56rem; font-weight: 700; letter-spacing: 0.9px; color: rgba(255,255,255,0.68);">NIVEL</span>' +
-                        '<span style="font-family: \'Cinzel\', serif; font-size: 1.06rem; font-weight: 900; color: #ffffff; line-height: 1;">' + u.nivelTotal + '</span>' +
+                        '<span style="font-family: \'Cinzel\', serif; font-size: ' + (idx === 0 ? '1.18rem' : '1.06rem') + '; font-weight: 900; color: ' + (idx === 0 ? '#fde047' : '#ffffff') + '; line-height: 1;">' + u.nivelTotal + '</span>' +
                     '</div>' +
                 '</div>';
             }).join('');
@@ -34978,14 +35098,14 @@ window.abrirModalRankingGlobalActividadV760 = async function(ev) {
         return { firma: firma, html: html };
     };
 
-    // 1. Pintar TODO antes de iniciar la animación de apertura
+    // 1. Pintar primero y lanzar animación GPU garantizada desde el primer clic
     const inicial = construirRankingHtml();
     modal.innerHTML =
-        '<div style="position: relative; display: flex; align-items: center; justify-content: center; padding: 14px 16px 10px 16px; min-height: 28px; border-bottom: 1px solid rgba(44,40,38,0.08); background: #faf8f5; flex-shrink: 0;">' +
-            '<button type="button" onclick="window.cerrarModalActividadAnimadoV760(\'modalRankingGlobalActV760\')" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent; color: #2c2826; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;">' +
-                '<span class="material-symbols-rounded" style="font-size: 22px;">arrow_back</span>' +
+        '<div style="position: relative; display: flex; align-items: center; justify-content: center; padding: 14px 16px 10px 16px; min-height: 28px; border-bottom: 1px solid var(--cp-border, rgba(44,40,38,0.08)); background: var(--cp-bg, #faf8f5); flex-shrink: 0;">' +
+            '<button type="button" onclick="window.cerrarModalActividadAnimadoV760(\'modalRankingGlobalActV760\')" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent; color: var(--cp-text-warm, #2c2826); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;">' +
+                '<span class="material-symbols-rounded" style="font-size: 22px; color: inherit;">arrow_back</span>' +
             '</button>' +
-            '<span style="font-family: \'Cinzel\', serif; font-size: 0.94rem; font-weight: 700; letter-spacing: 1.4px; color: #2c2826;">RANKING GLOBAL</span>' +
+            '<span style="font-family: \'Cinzel\', serif; font-size: 0.94rem; font-weight: 700; letter-spacing: 1.4px; color: var(--cp-text-warm, #2c2826);">RANKING GLOBAL</span>' +
         '</div>' +
         '<div id="bodyRankingGlobalActV760" data-firma-rank-v763="' + esc(inicial.firma) + '" style="flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px 96px 16px; box-sizing: border-box;">' +
             inicial.html +
@@ -34993,36 +35113,38 @@ window.abrirModalRankingGlobalActividadV760 = async function(ev) {
 
     window.abrirModalActividadConTransicionV761(modal);
 
-    // 2. Refrescar en segundo plano solo si toca, y actualizar DOM únicamente si cambió la firma
+    // 2. Refrescar desde Firestore tras acabar la transición (cero tirones en la apertura)
     if (typeof db !== 'undefined' && typeof collection === 'function' && typeof getDocs === 'function' && (Date.now() - (window._cacheColeccionesActividadV697.ts || 0) > 60000 || window._uidsRealesFirestoreV761.size === 0)) {
-        try {
-            const snapUsers = await getDocs(collection(db, 'users'));
-            const uidsValidos = new Set();
-            snapUsers.forEach(function(uDoc) {
-                const uid = String(uDoc.id).trim();
-                const dU = uDoc.data() || {};
-                const nom = String(dU.username || dU.nombre || dU.displayName || '').trim();
-                if (!nom || /^(jugador|usuario|cargando\.\.\.)$/i.test(nom)) return;
-                uidsValidos.add(uid);
-                const av = dU.avatarUrl || dU.avatar || '';
-                const ban = dU.bannerUrl || dU.banner || dU.fotoBanner || dU.fondoTarjetaUrl || (dU.perfilVisual && (dU.perfilVisual.bannerUrl || dU.perfilVisual.banner)) || '';
-                window.catalogoGlobalUsuarios = window.catalogoGlobalUsuarios || {};
-                window.catalogoGlobalUsuarios[uid] = Object.assign({}, window.catalogoGlobalUsuarios[uid] || {}, {
-                    uid: uid, nombre: nom, username: nom, avatar: av, avatarUrl: av,
-                    banner: ban || (window.catalogoGlobalUsuarios[uid] && window.catalogoGlobalUsuarios[uid].banner) || '',
-                    bannerUrl: ban || (window.catalogoGlobalUsuarios[uid] && window.catalogoGlobalUsuarios[uid].bannerUrl) || '',
-                    rpg: (dU.rpg && typeof dU.rpg === 'object') ? dU.rpg : ((window.catalogoGlobalUsuarios[uid] && window.catalogoGlobalUsuarios[uid].rpg) || {}),
-                    logrosDestacadosRPG: Array.isArray(dU.logrosDestacadosRPG) ? dU.logrosDestacadosRPG : undefined
+        setTimeout(async function() {
+            try {
+                const snapUsers = await getDocs(collection(db, 'users'));
+                const uidsValidos = new Set();
+                snapUsers.forEach(function(uDoc) {
+                    const uid = String(uDoc.id).trim();
+                    const dU = uDoc.data() || {};
+                    const nom = String(dU.username || dU.nombre || dU.displayName || '').trim();
+                    if (!nom || /^(jugador|usuario|cargando\.\.\.)$/i.test(nom)) return;
+                    uidsValidos.add(uid);
+                    const av = dU.avatarUrl || dU.avatar || '';
+                    const ban = dU.bannerUrl || dU.banner || dU.fotoBanner || dU.fondoTarjetaUrl || (dU.perfilVisual && (dU.perfilVisual.bannerUrl || dU.perfilVisual.banner)) || '';
+                    window.catalogoGlobalUsuarios = window.catalogoGlobalUsuarios || {};
+                    window.catalogoGlobalUsuarios[uid] = Object.assign({}, window.catalogoGlobalUsuarios[uid] || {}, {
+                        uid: uid, nombre: nom, username: nom, avatar: av, avatarUrl: av,
+                        banner: ban || (window.catalogoGlobalUsuarios[uid] && window.catalogoGlobalUsuarios[uid].banner) || '',
+                        bannerUrl: ban || (window.catalogoGlobalUsuarios[uid] && window.catalogoGlobalUsuarios[uid].bannerUrl) || '',
+                        rpg: (dU.rpg && typeof dU.rpg === 'object') ? dU.rpg : ((window.catalogoGlobalUsuarios[uid] && window.catalogoGlobalUsuarios[uid].rpg) || {}),
+                        logrosDestacadosRPG: Array.isArray(dU.logrosDestacadosRPG) ? dU.logrosDestacadosRPG : undefined
+                    });
                 });
-            });
-            if (uidsValidos.size > 0) window._uidsRealesFirestoreV761 = uidsValidos;
-            const fresco = construirRankingHtml();
-            const bodyRank = document.getElementById('bodyRankingGlobalActV760');
-            if (bodyRank && bodyRank.getAttribute('data-firma-rank-v763') !== fresco.firma) {
-                bodyRank.setAttribute('data-firma-rank-v763', fresco.firma);
-                bodyRank.innerHTML = fresco.html;
-            }
-        } catch (e) {}
+                if (uidsValidos.size > 0) window._uidsRealesFirestoreV761 = uidsValidos;
+                const fresco = construirRankingHtml();
+                const bodyRank = document.getElementById('bodyRankingGlobalActV760');
+                if (bodyRank && bodyRank.getAttribute('data-firma-rank-v763') !== fresco.firma) {
+                    bodyRank.setAttribute('data-firma-rank-v763', fresco.firma);
+                    bodyRank.innerHTML = fresco.html;
+                }
+            } catch (e) {}
+        }, 310);
     }
 };
 
@@ -47681,13 +47803,19 @@ window.formatearFechaResenaV9 = function(ts) {
 // Función de cierre seguro que usa SIEMPRE setProperty(..., 'important') para no dejar capas invisibles bloqueando clics
 window.cerrarElementoConTransicionV27 = function(el) {
     if (!el) return;
+    if (el._timerCerrarV27) clearTimeout(el._timerCerrarV27);
     el.style.setProperty('pointer-events', 'none', 'important');
+    el.style.setProperty('transition', 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease', 'important');
+    el.style.setProperty('transform', 'translate3d(28%, 0, 0)', 'important');
     el.style.setProperty('opacity', '0', 'important');
-    setTimeout(function() {
+    el._timerCerrarV27 = setTimeout(function() {
+        el._timerCerrarV27 = null;
         el.style.setProperty('display', 'none', 'important');
+        el.style.removeProperty('transition');
+        el.style.removeProperty('transform');
         el.style.removeProperty('opacity');
         el.style.removeProperty('pointer-events');
-    }, 150);
+    }, 220);
 };
 
 window.cerrarModalDetalleResenaV13 = function() {
@@ -50713,9 +50841,58 @@ window.irABuscadorGlobalDeUsuariosDesdeFollowV26 = function() {
     }, 50);
 };
 
+(function inyectarEstilosModalFollowV1028() {
+    const prev = document.getElementById('estilosModalFollowV1028');
+    if (prev) prev.remove();
+    const st = document.createElement('style');
+    st.id = 'estilosModalFollowV1028';
+    st.textContent =
+        '@keyframes cpFollowSlideInDerV1028 { 0% { transform: translate3d(100%, 0, 0); } 100% { transform: translate3d(0, 0, 0); } }' +
+        '@keyframes cpFollowPaneDerV1028 { 0% { opacity: 0.35; transform: translate3d(28px, 0, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }' +
+        '@keyframes cpFollowPaneIzqV1028 { 0% { opacity: 0.35; transform: translate3d(-28px, 0, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }' +
+        '#modalSeguidoresYSiguiendoV20.cp-follow-abrir-v1028 {' +
+            'animation: cpFollowSlideInDerV1028 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important; will-change: transform;' +
+        '}' +
+        '#modalSeguidoresYSiguiendoV20 .cp-follow-tabs-bar-v1028 {' +
+            'position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; ' +
+            'background: var(--cp-bg, #faf8f5); border-bottom: 1px solid rgba(44, 40, 38, 0.09); box-sizing: border-box;' +
+        '}' +
+        'html.cp-dark-mode body #modalSeguidoresYSiguiendoV20 .cp-follow-tabs-bar-v1028 {' +
+            'border-bottom-color: rgba(255, 255, 255, 0.09) !important;' +
+        '}' +
+        '#modalSeguidoresYSiguiendoV20 .cp-follow-tab-btn-v1028 {' +
+            'display: inline-flex; align-items: center; justify-content: center; gap: 6px; ' +
+            'background: transparent; border: none; padding: 11px 6px; margin: 0; ' +
+            'font-family: "Outfit", sans-serif; font-size: 0.74rem; font-weight: 500; ' +
+            'letter-spacing: 0.9px; text-transform: uppercase; color: #9ca3af; cursor: pointer; outline: none; ' +
+            'transition: color 0.2s ease;' +
+        '}' +
+        '#modalSeguidoresYSiguiendoV20 .cp-follow-tab-btn-v1028.activo {' +
+            'color: var(--cp-tab-active, #2c2826); font-weight: 700;' +
+        '}' +
+        '#modalSeguidoresYSiguiendoV20 .cp-follow-tab-cnt-v1028 {' +
+            'font-size: 0.68rem; font-weight: 600; opacity: 0.72;' +
+        '}' +
+        '#modalSeguidoresYSiguiendoV20 #rayaTabsFollowV1028 {' +
+            'position: absolute; left: 0; bottom: -1px; width: 50%; height: 2px; ' +
+            'background: var(--cp-tab-active, #2c2826); border-radius: 999px; pointer-events: none; ' +
+            'transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;' +
+        '}' +
+        'html.cp-dark-mode body #modalSeguidoresYSiguiendoV20 #rayaTabsFollowV1028 {' +
+            'background: #ffffff !important;' +
+        '}' +
+        '#modalSeguidoresYSiguiendoV20 .cp-follow-entrar-der { animation: cpFollowPaneDerV1028 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }' +
+        '#modalSeguidoresYSiguiendoV20 .cp-follow-entrar-izq { animation: cpFollowPaneIzqV1028 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }';
+    document.head.appendChild(st);
+})();
+
 window.cambiarTabModalSeguidoresV20 = function(nuevaTab) {
-    window._tabModalFollowActivaV20 = (nuevaTab === 'siguiendo') ? 'siguiendo' : 'seguidores';
-    window.renderizarInteriorModalSeguidoresV20();
+    const dest = (nuevaTab === 'siguiendo') ? 'siguiendo' : 'seguidores';
+    const prev = window._tabModalFollowActivaV20 || 'seguidores';
+    if (dest === prev) return;
+    window._tabModalFollowActivaV20 = dest;
+    const dir = (dest === 'siguiendo') ? 'der' : 'izq';
+    window.renderizarInteriorModalSeguidoresV20(dir);
 };
 
 window.abrirModalSeguidoresOSiguiendoV20 = function(uidUsuario, pestanaInicial) {
@@ -50727,24 +50904,40 @@ window.abrirModalSeguidoresOSiguiendoV20 = function(uidUsuario, pestanaInicial) 
     window._tabModalFollowActivaV20 = (pestanaInicial === 'siguiendo') ? 'siguiendo' : 'seguidores';
     window._filtroTextoModalFollowV26 = '';
 
-    const perfTarget = window.obtenerPerfilUsuarioPorUidV10(uidTarget, '', '');
     let modal = document.getElementById('modalSeguidoresYSiguiendoV20');
     if (!modal) {
         modal = document.createElement('div');
         modal.id = 'modalSeguidoresYSiguiendoV20';
         document.body.appendChild(modal);
     }
-    modal.style.cssText = 'position: fixed; inset: 0; width: 100vw; height: 100vh; background: var(--cp-bg, #faf8f5); color: var(--cp-text, #111827); z-index: 2147483646; display: block; overflow-y: auto;';
 
-    // Mostrar primero la animación de carga del perfil mientras prepara la lista de seguidores
-    modal.innerHTML = window.generarHTMLIconoPerfilCargandoV30(perfTarget.avatar);
-    setTimeout(function() {
-        window.renderizarInteriorModalSeguidoresV20();
-        if (modal.firstElementChild) modal.firstElementChild.classList.add('anim-entrada-perfil-v30');
-    }, 260);
+    // Cancelar cualquier cierre pendiente y limpiar .hidden / estilos residuales para poder reabrir siempre
+    if (modal._timerCerrarV27) {
+        clearTimeout(modal._timerCerrarV27);
+        modal._timerCerrarV27 = null;
+    }
+    if (modal.dataset) delete modal.dataset.cerrandoV682;
+    modal.classList.remove('hidden', 'cp-follow-abrir-v1028');
+    modal.dataset.uidRenderV1028 = '';
+
+    const wrap = document.querySelector('.app-wrapper');
+    const refRect = (wrap && wrap.getBoundingClientRect().width >= 260) ? wrap.getBoundingClientRect() : null;
+    const anchoObj = refRect ? Math.round(refRect.width) : Math.min(window.innerWidth, 450);
+    const izqObj = refRect ? Math.round(refRect.left) : Math.max(0, Math.round((window.innerWidth - anchoObj) / 2));
+
+    modal.style.cssText =
+        'position: fixed !important; top: 0 !important; bottom: 0 !important; left: ' + izqObj + 'px !important; ' +
+        'width: ' + anchoObj + 'px !important; max-width: 100vw !important; height: 100vh !important; ' +
+        'background: var(--cp-bg, #faf8f5) !important; color: var(--cp-text, #111827) !important; ' +
+        'z-index: 2147483646 !important; display: flex !important; flex-direction: column !important; ' +
+        'opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; overflow: hidden !important; box-sizing: border-box !important;';
+
+    window.renderizarInteriorModalSeguidoresV20('');
+    void modal.offsetWidth;
+    modal.classList.add('cp-follow-abrir-v1028');
 };
 
-window.renderizarInteriorModalSeguidoresV20 = function() {
+window.renderizarInteriorModalSeguidoresV20 = function(dirAnim) {
     const modal = document.getElementById('modalSeguidoresYSiguiendoV20');
     if (!modal) return;
     const uidTarget = String(window._uidModalFollowActivoV20 || '').trim();
@@ -50755,18 +50948,14 @@ window.renderizarInteriorModalSeguidoresV20 = function() {
     const uidsMostrar = (modo === 'siguiendo') ? stats.siguiendo : stats.seguidores;
     const esSeguidores = (modo !== 'siguiendo');
 
-    const barraBusquedaHTML =
-        '<div style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--cp-bg, #faf8f5); border-bottom: 1px solid var(--cp-border-soft, #f1f5f9);">' +
-            '<div style="flex: 1; position: relative; display: flex; align-items: center;">' +
-                '<span class="material-symbols-rounded" style="position: absolute; left: 12px; font-size: 18px; color: var(--cp-text-subtle, #9ca3af);">search</span>' +
-                '<input type="text" value="' + (window._filtroTextoModalFollowV26 || '').replace(/"/g, '&quot;') + '" oninput="window.filtrarListaModalSeguidoresEnVivoV26(this.value)" placeholder="Buscar en ' + (esSeguidores ? 'seguidores' : 'siguiendo') + '..." style="width: 100%; height: 36px; padding: 0 12px 0 36px; border-radius: 999px; border: 1px solid var(--cp-border-input, #e5e7eb); background: var(--cp-surface-2, #f9fafb); color: var(--cp-text, #111827); font-family: \'Outfit\', sans-serif; font-size: 0.80rem; outline: none; box-sizing: border-box;">' +
-            '</div>' +
-            '<button type="button" onclick="window.irABuscadorGlobalDeUsuariosDesdeFollowV26()" style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--cp-pill-active-bg, #111827); background: var(--cp-pill-active-bg, #111827); color: var(--cp-pill-active-txt, #ffffff); font-family: \'Outfit\', sans-serif; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 16px; color: inherit;">person_search</span><span>Explorar</span></button>' +
-        '</div>';
-
-    const listaUsuariosHTML = uidsMostrar.length === 0
-        ? '<div style="text-align: center; padding: 48px 20px; color: var(--cp-text-subtle, #94a3b8); font-family: \'Outfit\', sans-serif;"><span class="material-symbols-rounded" style="font-size: 46px; color: var(--cp-text-subtle, #cbd5e1); display: block; margin-bottom: 10px;">group_off</span><div style="font-size: 0.95rem; font-weight: 800; color: var(--cp-text, #1e293b); margin-bottom: 4px;">' + (esSeguidores ? 'Aún no tiene seguidores' : 'Aún no sigue a nadie') + '</div></div>'
-        : uidsMostrar.map(function(uId) {
+    const construirListaHtml = function() {
+        if (uidsMostrar.length === 0) {
+            return '<div style="text-align: center; padding: 48px 20px; color: var(--cp-text-subtle, #94a3b8); font-family: \'Outfit\', sans-serif;">' +
+                '<span class="material-symbols-rounded" style="font-size: 46px; color: var(--cp-text-subtle, #cbd5e1); display: block; margin-bottom: 10px;">group_off</span>' +
+                '<div style="font-size: 0.95rem; font-weight: 800; color: var(--cp-text, #1e293b); margin-bottom: 4px;">' + (esSeguidores ? 'Aún no tiene seguidores' : 'Aún no sigue a nadie') + '</div>' +
+            '</div>';
+        }
+        return uidsMostrar.map(function(uId) {
             const uData = (window.catalogoGlobalUsuarios && window.catalogoGlobalUsuarios[uId]) || {};
             const perfU = window.obtenerPerfilUsuarioPorUidV10(uId, uData.nombre, uData.avatar || uData.avatarUrl);
             const bioU = uData.bio || 'Sin descripción.';
@@ -50783,20 +50972,78 @@ window.renderizarInteriorModalSeguidoresV20 = function() {
             return '<div data-item-follow-uid="' + uSafe + '" data-item-follow-nombre="' + nomSafe + '" onclick="' + accionClick + '" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; margin-bottom: 10px; background: var(--cp-surface, #ffffff); border-radius: 16px; border: 1px solid var(--cp-border-soft, #f1f5f9); box-shadow: var(--cp-shadow); cursor: pointer;">' +
                 '<div style="display: flex; align-items: center; gap: 12px; min-width: 0;"><img src="' + perfU.avatar + '" style="width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--cp-border-input, #e5e7eb); flex-shrink: 0;"><div style="min-width: 0;"><div style="display: flex; align-items: center; gap: 6px;"><span style="font-family: \'Cinzel\', serif; font-weight: 800; font-size: 0.95rem; color: var(--cp-text, #111827);">' + (perfU.nombre || 'Jugador') + '</span><span style="font-family: \'Outfit\', sans-serif; font-size: 0.66rem; font-weight: 800; background: var(--cp-surface-2, #f3f4f6); color: var(--cp-text-body, #374151); padding: 2px 7px; border-radius: 999px;">LVL ' + lvlRealU + '</span></div><div style="font-family: \'Outfit\', sans-serif; font-size: 0.76rem; color: var(--cp-text-muted, #6b7280); margin-top: 2px;">' + bioU + '</div></div></div><span class="material-symbols-rounded" style="color: var(--cp-text-subtle, #9ca3af); font-size: 20px;">chevron_right</span></div>';
         }).join('') + '<div id="msgSinResultadosFiltroFollowV26" style="display: none; text-align: center; padding: 32px 16px; color: var(--cp-text-subtle, #94a3b8); font-size: 0.84rem;">No hay usuarios en esta lista con ese nombre.</div>';
+    };
 
-    modal.innerHTML =
-        '<div style="width: 100vw; min-height: 100vh; background: var(--cp-bg, #faf8f5); color: var(--cp-text, #111827); display: flex; flex-direction: column; box-sizing: border-box; font-family: \'Outfit\', sans-serif;">' +
-            '<div style="display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; background: var(--cp-bg, #faf8f5); border-bottom: 1px solid var(--cp-border-soft, #f1f5f9); position: sticky; top: 0; z-index: 5;">' +
-                '<button type="button" onclick="window.cerrarModalSeguidoresYSiguiendoV20()" style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--cp-border, transparent); background: var(--cp-surface-2, #f3f4f6); color: var(--cp-text, #111827); display: flex; align-items: center; justify-content: center; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 20px; color: inherit;">arrow_back</span></button>' +
-                '<h2 style="margin: 0; font-family: \'Cinzel\', serif; font-size: 1.02rem; font-weight: 800; color: var(--cp-text, #111827);">' + (perfDueño.nombre || 'Jugador').toUpperCase() + '</h2><div style="width: 36px;"></div>' +
-            '</div>' +
-            '<div style="display: flex; gap: 8px; padding: 12px 16px; background: var(--cp-bg, #faf8f5); border-bottom: 1px solid var(--cp-border-soft, #f1f5f9);">' +
-                '<button type="button" onclick="window.cambiarTabModalSeguidoresV20(\'seguidores\')" style="flex: 1; height: 36px; border-radius: 999px; border: none; font-family: \'Outfit\', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; background: ' + (esSeguidores ? 'var(--cp-pill-active-bg, #111827)' : 'var(--cp-surface-2, #f3f4f6)') + '; color: ' + (esSeguidores ? 'var(--cp-pill-active-txt, #ffffff)' : 'var(--cp-text-body, #374151)') + ';">Seguidores (' + stats.numSegs + ')</button>' +
-                '<button type="button" onclick="window.cambiarTabModalSeguidoresV20(\'siguiendo\')" style="flex: 1; height: 36px; border-radius: 999px; border: none; font-family: \'Outfit\', sans-serif; font-size: 0.78rem; font-weight: 800; cursor: pointer; background: ' + (!esSeguidores ? 'var(--cp-pill-active-bg, #111827)' : 'var(--cp-surface-2, #f3f4f6)') + '; color: ' + (!esSeguidores ? 'var(--cp-pill-active-txt, #ffffff)' : 'var(--cp-text-body, #374151)') + ';">Siguiendo (' + stats.numSig + ')</button>' +
-            '</div>' +
-            barraBusquedaHTML +
-            '<div id="contenedorItemsListaFollowV26" style="padding: 16px; flex: 1; overflow-y: auto;">' + listaUsuariosHTML + '</div>' +
-        '</div>';
+    const estructuraExistente = modal.querySelector('#contenedorItemsListaFollowV26') && modal.dataset.uidRenderV1028 === uidTarget;
+
+    if (!estructuraExistente) {
+        modal.dataset.uidRenderV1028 = uidTarget;
+        modal.innerHTML =
+            '<div style="width: 100%; height: 100%; background: var(--cp-bg, #faf8f5); color: var(--cp-text, #111827); display: flex; flex-direction: column; box-sizing: border-box; font-family: \'Outfit\', sans-serif;">' +
+                '<div style="position: relative; display: flex; align-items: center; justify-content: center; padding: 14px 16px 10px 16px; min-height: 28px; background: var(--cp-bg, #faf8f5); flex-shrink: 0;">' +
+                    '<button type="button" onclick="window.cerrarModalSeguidoresYSiguiendoV20()" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent; color: var(--cp-text-warm, #2c2826); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;"><span class="material-symbols-rounded" style="font-size: 22px; color: inherit;">arrow_back</span></button>' +
+                    '<h2 style="margin: 0; font-family: \'Cinzel\', serif; font-size: 0.96rem; font-weight: 700; letter-spacing: 1.3px; color: var(--cp-text-warm, #2c2826);">' + (perfDueño.nombre || 'Jugador').toUpperCase() + '</h2>' +
+                '</div>' +
+                '<div class="cp-follow-tabs-bar-v1028">' +
+                    '<button type="button" id="btnTabFollowSegsV1028" class="cp-follow-tab-btn-v1028' + (esSeguidores ? ' activo' : '') + '" onclick="window.cambiarTabModalSeguidoresV20(\'seguidores\')"><span>SEGUIDORES</span><span class="cp-follow-tab-cnt-v1028">' + stats.numSegs + '</span></button>' +
+                    '<button type="button" id="btnTabFollowSigV1028" class="cp-follow-tab-btn-v1028' + (!esSeguidores ? ' activo' : '') + '" onclick="window.cambiarTabModalSeguidoresV20(\'siguiendo\')"><span>SIGUIENDO</span><span class="cp-follow-tab-cnt-v1028">' + stats.numSig + '</span></button>' +
+                    '<div id="rayaTabsFollowV1028" style="transform: translate3d(' + (esSeguidores ? '0%' : '100%') + ', 0, 0);"></div>' +
+                '</div>' +
+                '<div style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--cp-bg, #faf8f5); border-bottom: 1px solid var(--cp-border-soft, #f1f5f9); flex-shrink: 0;">' +
+                    '<div style="flex: 1; position: relative; display: flex; align-items: center;">' +
+                        '<span class="material-symbols-rounded" style="position: absolute; left: 12px; font-size: 18px; color: var(--cp-text-subtle, #9ca3af);">search</span>' +
+                        '<input id="inputBusqFollowV1028" type="text" value="' + (window._filtroTextoModalFollowV26 || '').replace(/"/g, '&quot;') + '" oninput="window.filtrarListaModalSeguidoresEnVivoV26(this.value)" placeholder="Buscar en ' + (esSeguidores ? 'seguidores' : 'siguiendo') + '..." style="width: 100%; height: 36px; padding: 0 12px 0 36px; border-radius: 999px; border: 1px solid var(--cp-border-input, #e5e7eb); background: var(--cp-surface-2, #f9fafb); color: var(--cp-text, #111827); font-family: \'Outfit\', sans-serif; font-size: 0.80rem; outline: none; box-sizing: border-box;">' +
+                    '</div>' +
+                    '<button type="button" onclick="window.irABuscadorGlobalDeUsuariosDesdeFollowV26()" style="height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--cp-pill-active-bg, #111827); background: var(--cp-pill-active-bg, #111827); color: var(--cp-pill-active-txt, #ffffff); font-family: \'Outfit\', sans-serif; font-size: 0.74rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;"><span class="material-symbols-rounded" style="font-size: 16px; color: inherit;">person_search</span><span>Explorar</span></button>' +
+                '</div>' +
+                '<div id="contenedorItemsListaFollowV26" style="padding: 16px; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;">' + construirListaHtml() + '</div>' +
+            '</div>';
+
+        // Swipe horizontal entre SEGUIDORES y SIGUIENDO
+        const listEl = modal.querySelector('#contenedorItemsListaFollowV26');
+        if (listEl && !listEl._swipeFollowV1028) {
+            listEl._swipeFollowV1028 = true;
+            let sx = 0, sy = 0;
+            listEl.addEventListener('touchstart', function(ev) {
+                if (ev.touches && ev.touches.length === 1) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }
+            }, { passive: true });
+            listEl.addEventListener('touchend', function(ev) {
+                if (!ev.changedTouches || !ev.changedTouches[0]) return;
+                const dx = ev.changedTouches[0].clientX - sx;
+                const dy = ev.changedTouches[0].clientY - sy;
+                if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                    if (dx < 0 && window._tabModalFollowActivaV20 !== 'siguiendo') window.cambiarTabModalSeguidoresV20('siguiendo');
+                    else if (dx > 0 && window._tabModalFollowActivaV20 !== 'seguidores') window.cambiarTabModalSeguidoresV20('seguidores');
+                }
+            }, { passive: true });
+        }
+        return;
+    }
+
+    // Cambio animado sin destruir la cabecera ni la raya deslizante
+    const bSeg = modal.querySelector('#btnTabFollowSegsV1028');
+    const bSig = modal.querySelector('#btnTabFollowSigV1028');
+    const raya = modal.querySelector('#rayaTabsFollowV1028');
+    const inpF = modal.querySelector('#inputBusqFollowV1028');
+    const contList = modal.querySelector('#contenedorItemsListaFollowV26');
+
+    if (bSeg) bSeg.classList.toggle('activo', esSeguidores);
+    if (bSig) bSig.classList.toggle('activo', !esSeguidores);
+    if (raya) raya.style.transform = 'translate3d(' + (esSeguidores ? '0%' : '100%') + ', 0, 0)';
+    if (inpF) {
+        inpF.placeholder = 'Buscar en ' + (esSeguidores ? 'seguidores' : 'siguiendo') + '...';
+        inpF.value = '';
+        window._filtroTextoModalFollowV26 = '';
+    }
+    if (contList) {
+        contList.classList.remove('cp-follow-entrar-der', 'cp-follow-entrar-izq');
+        contList.innerHTML = construirListaHtml();
+        contList.scrollTop = 0;
+        if (dirAnim) {
+            void contList.offsetWidth;
+            contList.classList.add(dirAnim === 'der' ? 'cp-follow-entrar-der' : 'cp-follow-entrar-izq');
+        }
+    }
 };
 
 // Perfil público de otros usuarios
@@ -89295,6 +89542,28 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
             gds.style.setProperty('display', 'none', 'important');
         }
         window._permitirCerrarFichaJuegoV285 = false;
+
+        // Devolver al modal de origen (FEELS, Más Esperados, Populares, Estrenos, etc.)
+        if (Array.isArray(window._pilaRetornoDesdeFichaJuegoV111) && window._pilaRetornoDesdeFichaJuegoV111.length > 0) {
+            const ret = window._pilaRetornoDesdeFichaJuegoV111.pop();
+            if (ret && ret.id) {
+                const mRes = document.getElementById(ret.id);
+                if (mRes) {
+                    mRes.classList.remove('hidden');
+                    mRes.style.setProperty('display', ret.display || 'flex', 'important');
+                    mRes.style.removeProperty('transform');
+                    mRes.style.removeProperty('opacity');
+                    if (mRes.classList.contains('modal-pagina-home-v733')) {
+                        mRes.classList.add('abierto-v733');
+                    }
+                    if (ret.scrollId && typeof ret.scrollTop === 'number') {
+                        const sc = document.getElementById(ret.scrollId);
+                        if (sc) sc.scrollTop = ret.scrollTop;
+                    }
+                }
+            }
+        }
+
         if (typeof window.restaurarPerfilPublicoAlCerrarFichaJuegoV247 === 'function') {
             setTimeout(window.restaurarPerfilPublicoAlCerrarFichaJuegoV247, 20);
         }
@@ -89313,6 +89582,7 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
         if (!t || !t.closest) return;
 
         if (ev.type === 'click' && t.closest('#globalBottomNav')) {
+            window._pilaRetornoDesdeFichaJuegoV111 = [];
             window.forzarCierreRealFichaJuegoV285();
             return;
         }
@@ -96858,32 +97128,80 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         return h + 'h ' + m + 'm ' + s + 's';
     };
 
+    (function inyectarEstilosSlide60fpsRpgV1028() {
+        const prev = document.getElementById('estilosSlide60fpsRpgV1028');
+        if (prev) prev.remove();
+        const st = document.createElement('style');
+        st.id = 'estilosSlide60fpsRpgV1028';
+        st.textContent =
+            '@keyframes cpRpgSlideInDerV1028 { 0% { transform: translate3d(100%, 0, 0); } 100% { transform: translate3d(0, 0, 0); } }' +
+            '@keyframes cpRpgSlideOutDerV1028 { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(100%, 0, 0); } }' +
+            '#paginaTablonMisionesRPG.cp-rpg-slide-in-v1028, #paginaCompletaLogrosRPG.cp-rpg-slide-in-v1028 {' +
+                'animation: cpRpgSlideInDerV1028 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important; ' +
+                'will-change: transform !important; backface-visibility: hidden !important; contain: layout style paint !important;' +
+            '}' +
+            '#paginaTablonMisionesRPG.cp-rpg-slide-out-v1028, #paginaCompletaLogrosRPG.cp-rpg-slide-out-v1028 {' +
+                'animation: cpRpgSlideOutDerV1028 0.22s cubic-bezier(0.4, 0, 1, 1) both !important; ' +
+                'will-change: transform !important; backface-visibility: hidden !important; pointer-events: none !important;' +
+            '}' +
+            /* Pausar animaciones internas de SVGs y tarjetas durante los 280ms del deslizamiento para 60fps constantes */
+            '.cp-pausa-hijos-slide-v1028 *, .cp-pausa-hijos-slide-v1028 *::before, .cp-pausa-hijos-slide-v1028 *::after {' +
+                'animation-play-state: paused !important;' +
+            '}' +
+            '.cp-pausa-hijos-slide-v1028 .anim-item-pastel-rpg {' +
+                'animation: none !important; opacity: 1 !important;' +
+            '}';
+        document.head.appendChild(st);
+    })();
+
+    const aplicarGeometriaSlideRpgV1028 = function(el) {
+        const wrap = document.querySelector('.app-wrapper');
+        const r = (wrap && wrap.getBoundingClientRect().width >= 260) ? wrap.getBoundingClientRect() : null;
+        const w = r ? Math.round(r.width) : Math.min(window.innerWidth, 450);
+        const l = r ? Math.round(r.left) : Math.max(0, Math.round((window.innerWidth - w) / 2));
+        el.style.setProperty('left', l + 'px', 'important');
+        el.style.setProperty('right', 'auto', 'important');
+        el.style.setProperty('margin', '0px', 'important');
+        el.style.setProperty('width', w + 'px', 'important');
+        el.style.setProperty('max-width', w + 'px', 'important');
+        el.style.setProperty('transform', 'none', 'important');
+    };
+
     RPG.abrirTablonMisiones = function(pestanaOpcional) {
         if (pestanaOpcional && ['diarias', 'expediciones', 'pregunta'].indexOf(pestanaOpcional) !== -1) {
             RPG._tabActivaTablonMisiones = pestanaOpcional;
         } else if (['diarias', 'expediciones', 'pregunta'].indexOf(RPG._tabActivaTablonMisiones) === -1) {
             RPG._tabActivaTablonMisiones = 'diarias';
         }
-        RPG.sincronizarProgresoContratosSemanalesYMensuales();
 
         let pagina = document.getElementById('paginaTablonMisionesRPG');
-     if (!pagina) {
-         pagina = document.createElement('div');
-         pagina.id = 'paginaTablonMisionesRPG';
-         document.body.appendChild(pagina);
-     } else if (pagina.parentElement !== document.body) {
-         document.body.appendChild(pagina);
-     }
-     pagina.classList.remove('hidden', 'anim-abrir-vista-v765');
-     if (pagina.dataset) delete pagina.dataset.cerrandoV682;
-     pagina.style.removeProperty('opacity');
-     pagina.style.setProperty('display', 'flex', 'important');
-     pagina.style.setProperty('visibility', 'visible', 'important');
-     pagina.style.setProperty('pointer-events', 'auto', 'important');
-     pagina._tsAnimV765 = Date.now();
-     void pagina.offsetWidth;
-     pagina.classList.add('anim-abrir-vista-v765');
+        if (!pagina) {
+            pagina = document.createElement('div');
+            pagina.id = 'paginaTablonMisionesRPG';
+            document.body.appendChild(pagina);
+        } else if (pagina.parentElement !== document.body) {
+            document.body.appendChild(pagina);
+        }
+        if (pagina._timerCerrarSlideV1028) { clearTimeout(pagina._timerCerrarSlideV1028); pagina._timerCerrarSlideV1028 = null; }
+        if (pagina.dataset) delete pagina.dataset.cerrandoV682;
+
+        // Pintar una sola vez antes del slide con animaciones hijas pausadas -> 60 fps reales
+        pagina.classList.remove('hidden', 'anim-abrir-vista-v765', 'cp-rpg-slide-out-v1028', 'cp-rpg-slide-in-v1028');
+        pagina.classList.add('cp-pausa-hijos-slide-v1028', 'cp-tablon-sin-reanim');
+        aplicarGeometriaSlideRpgV1028(pagina);
+        pagina.style.setProperty('display', 'flex', 'important');
+        pagina.style.setProperty('visibility', 'visible', 'important');
+        pagina.style.setProperty('opacity', '1', 'important');
+        pagina.style.setProperty('pointer-events', 'auto', 'important');
+        pagina._tsAnimV765 = Date.now();
+
         RPG.renderizarTablonMisiones();
+
+        void pagina.offsetWidth;
+        pagina.classList.add('cp-rpg-slide-in-v1028');
+        setTimeout(function() {
+            pagina.classList.remove('cp-pausa-hijos-slide-v1028', 'cp-rpg-slide-in-v1028');
+        }, 300);
 
         if (RPG._intervalRelojTablon) clearInterval(RPG._intervalRelojTablon);
         RPG._intervalRelojTablon = setInterval(function() {
@@ -96898,10 +97216,71 @@ window.CheckpointRPG = window.CheckpointRPG || {};
 
     RPG.cerrarTablonMisiones = function() {
         const pagina = document.getElementById('paginaTablonMisionesRPG');
-        if (pagina) pagina.style.display = 'none';
         if (RPG._intervalRelojTablon) clearInterval(RPG._intervalRelojTablon);
-        RPG.renderizarTarjetasProgresionEnPerfilDOM();
+        if (!pagina || window.getComputedStyle(pagina).display === 'none') return;
+
+        if (pagina._timerCerrarSlideV1028) clearTimeout(pagina._timerCerrarSlideV1028);
+        pagina.classList.remove('cp-rpg-slide-in-v1028');
+        pagina.classList.add('cp-pausa-hijos-slide-v1028', 'cp-rpg-slide-out-v1028');
+        pagina._timerCerrarSlideV1028 = setTimeout(function() {
+            pagina._timerCerrarSlideV1028 = null;
+            pagina.classList.remove('cp-rpg-slide-out-v1028', 'cp-pausa-hijos-slide-v1028');
+            pagina.style.setProperty('display', 'none', 'important');
+            RPG.renderizarTarjetasProgresionEnPerfilDOM();
+        }, 220);
     };
+
+    // Enlazar la misma animación 60fps en apertura y cierre de Logros (#paginaCompletaLogrosRPG)
+    (function enlazarAnimacion60fpsLogrosV1028() {
+        const conectar = function() {
+            if (typeof RPG.abrirPaginaCompletaLogros === 'function' && !RPG.abrirPaginaCompletaLogros._anim60V1028) {
+                const _origLog = RPG.abrirPaginaCompletaLogros;
+                const _wrapLog = function() {
+                    const pagAntes = document.getElementById('paginaCompletaLogrosRPG');
+                    const estabaOculta = !pagAntes || pagAntes.classList.contains('hidden') || window.getComputedStyle(pagAntes).display === 'none';
+
+                    const res = _origLog.apply(this, arguments);
+                    const pag = document.getElementById('paginaCompletaLogrosRPG');
+                    if (pag && estabaOculta) {
+                        if (pag._timerCerrarSlideV1028) { clearTimeout(pag._timerCerrarSlideV1028); pag._timerCerrarSlideV1028 = null; }
+                        pag.classList.remove('hidden', 'anim-abrir-vista-v765', 'cp-rpg-slide-out-v1028', 'cp-rpg-slide-in-v1028');
+                        pag.classList.add('cp-pausa-hijos-slide-v1028');
+                        aplicarGeometriaSlideRpgV1028(pag);
+                        void pag.offsetWidth;
+                        pag.classList.add('cp-rpg-slide-in-v1028');
+                        setTimeout(function() {
+                            pag.classList.remove('cp-pausa-hijos-slide-v1028', 'cp-rpg-slide-in-v1028');
+                        }, 300);
+                    }
+                    return res;
+                };
+                _wrapLog._anim60V1028 = true;
+                RPG.abrirPaginaCompletaLogros = _wrapLog;
+            }
+            if (typeof RPG.cerrarPaginaCompletaLogros === 'function' && !RPG.cerrarPaginaCompletaLogros._anim60V1028) {
+                const _origCerrarLog = RPG.cerrarPaginaCompletaLogros;
+                const _wrapCerrarLog = function() {
+                    const pag = document.getElementById('paginaCompletaLogrosRPG');
+                    if (!pag || window.getComputedStyle(pag).display === 'none') {
+                        return _origCerrarLog.apply(this, arguments);
+                    }
+                    if (pag._timerCerrarSlideV1028) clearTimeout(pag._timerCerrarSlideV1028);
+                    pag.classList.remove('cp-rpg-slide-in-v1028');
+                    pag.classList.add('cp-pausa-hijos-slide-v1028', 'cp-rpg-slide-out-v1028');
+                    pag._timerCerrarSlideV1028 = setTimeout(function() {
+                        pag._timerCerrarSlideV1028 = null;
+                        pag.classList.remove('cp-rpg-slide-out-v1028', 'cp-pausa-hijos-slide-v1028');
+                        _origCerrarLog.apply(RPG, arguments);
+                    }, 220);
+                };
+                _wrapCerrarLog._anim60V1028 = true;
+                RPG.cerrarPaginaCompletaLogros = _wrapCerrarLog;
+            }
+        };
+        conectar();
+        setTimeout(conectar, 300);
+        setTimeout(conectar, 1200);
+    })();
 
     RPG.cambiarPestanaTablonMisiones = function(nuevaTab) {
         RPG._tabActivaTablonMisiones = (['diarias', 'expediciones', 'pregunta'].indexOf(nuevaTab) !== -1) ? nuevaTab : 'diarias';
