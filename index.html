@@ -2541,13 +2541,14 @@ html.iconos-listos #globalBottomNav .material-symbols-rounded {
 #comunidadJuegoOverlay {
     position: fixed !important;
     top: 0 !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: 100vw !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: 100% !important;
     max-width: 450px !important;
     height: 100vh !important;
     background: #fcfaf7 !important;
-    z-index: 2147483642 !important;
+    z-index: 2147483646 !important;
     display: none;
     flex-direction: column !important;
     overflow: hidden !important;
@@ -77927,15 +77928,32 @@ window.estilizarDesplegablesExplorarYProximamenteV241 = function() {
        // 2. ABRIR COMUNIDAD Y LISTAS ENCIMA DE LA FICHA EN UN SOLO PASO (SIN TIMERS NI REAPERTURAS)
         const elevarOverlayJuegoUnaVez = function(idOverlay) {
             const ov = document.getElementById(idOverlay);
-            if (!ov) return;
+            if (!ov) return null;
             if (ov.parentElement !== document.body) document.body.appendChild(ov);
-            ov.classList.remove('hidden');
+            ov.classList.remove('hidden', 'cp-bloqueo-reapertura-v1008');
             ov.classList.add('activo');
             ov.style.setProperty('display', 'flex', 'important');
             ov.style.setProperty('z-index', '2147483646', 'important');
             ov.style.setProperty('visibility', 'visible', 'important');
             ov.style.setProperty('opacity', '1', 'important');
+            return ov;
         };
+
+        ['abrirModalListasJuego', 'abrirListasJuego'].forEach(function(fnNom) {
+            if (typeof window[fnNom] === 'function' && !window[fnNom]._hookElevarListasV1011) {
+                const origFn = window[fnNom];
+                const wrapFn = function() {
+                    const res = origFn.apply(this, arguments);
+                    elevarOverlayJuegoUnaVez('listasJuegoOverlay');
+                    if (typeof window.repararModalListasDelJuegoV486 === 'function') {
+                        window.repararModalListasDelJuegoV486();
+                    }
+                    return res;
+                };
+                wrapFn._hookElevarListasV1011 = true;
+                window[fnNom] = wrapFn;
+            }
+        });
 
         window.abrirComunidadDesdeCualquierLugarV311 = function(idJuego, tituloJuego) {
             const resuelto = window.resolverDatosCanonicosJuegoResenaV308(idJuego, tituloJuego);
@@ -77974,6 +77992,36 @@ window.estilizarDesplegablesExplorarYProximamenteV241 = function() {
                         window.prepararVistaDetalleResenaActivaV308(true);
                     }
                 });
+            }
+
+            if (!ev.isTrusted) return;
+            const t = ev.target;
+            if (!t || !t.closest) return;
+            const gds = document.getElementById('gameDetailScreen');
+            if (!gds || !gds.contains(t)) return;
+
+            const btn = t.closest('button, a, [onclick]');
+            if (!btn || btn.getAttribute('data-bloqueado-estreno') === '1') return;
+            const txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+            const oc = (btn.getAttribute('onclick') || '');
+            const idAct = String(window.juegoActualEnFichaId || window.currentGameId || gds.getAttribute('data-canonical-game-id') || '').trim();
+
+            if (/^(forum\s*)?Comunidad$/i.test(txt) || /tuFuncionDeComunidad/i.test(oc)) {
+                setTimeout(function() {
+                    elevarOverlayJuegoUnaVez('comunidadJuegoOverlay');
+                }, 0);
+            }
+
+            if (/^(format_list_bulleted\s*)?Listas$/i.test(txt) || /abrirModalListasJuego|abrirListasJuego|tuFuncionDeListas/i.test(oc)) {
+                setTimeout(function() {
+                    const ov = elevarOverlayJuegoUnaVez('listasJuegoOverlay');
+                    if (idAct && typeof window.abrirListasJuego === 'function' && typeof window.abrirModalListasJuego !== 'function') {
+                        try { window.abrirListasJuego(idAct); } catch (e) {}
+                    }
+                    if (ov && typeof window.repararModalListasDelJuegoV486 === 'function') {
+                        window.repararModalListasDelJuegoV486();
+                    }
+                }, 0);
             }
         }, true);
 
@@ -120899,6 +120947,14 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
         width: 100% !important;
         height: 100vh !important;
     }
+    html body #comunidadJuegoOverlay#comunidadJuegoOverlay,
+    html body #listasJuegoOverlay#listasJuegoOverlay,
+    html body #sagaJuegoOverlay#sagaJuegoOverlay {
+        z-index: 2147483646 !important;
+    }
+    html body #comunidadJuegoOverlay#comunidadJuegoOverlay:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009),
+    html body #listasJuegoOverlay#listasJuegoOverlay:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009),
+    html body #sagaJuegoOverlay#sagaJuegoOverlay:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009),
     html body [data-cp-subpag-v1000="1"]:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009) {
         transform: none !important;
     }
@@ -121686,9 +121742,11 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
 
                     if (typeof fnCierreReal === 'function') {
                         try { fnCierreReal(); } catch (e) {}
-                    } else {
+                    }
+                    if (el.isConnected) {
                         el.classList.add('hidden');
-                        el.style.display = 'none';
+                        el.classList.remove('activo', 'active');
+                        el.style.setProperty('display', 'none', 'important');
                     }
 
                     requestAnimationFrame(sincronizarEstadoOverlayEncima);
