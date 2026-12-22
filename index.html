@@ -5607,7 +5607,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 <link rel="manifest" href="./manifest.json">
 <script>
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && !/googleusercontent\.com|script\.google\.com/i.test(location.hostname)) {
     window.addEventListener('load', function() {
       navigator.serviceWorker.register('./sw.js').catch(function() {});
     });
@@ -20521,6 +20521,8 @@ document.addEventListener('DOMContentLoaded', function() {
         box-shadow: none !important;
         box-sizing: border-box !important;
     }
+   html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-tabs .game-tab-btn,
+    html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-icono-tab-ficha],
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-tabs .game-tab-btn,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-icono-tab-ficha] {
         position: relative !important;
@@ -20540,16 +20542,20 @@ document.addEventListener('DOMContentLoaded', function() {
         font-weight: 400 !important;
         letter-spacing: 0.9px !important;
         color: rgba(255, 255, 255, 0.56) !important;
+        -webkit-text-fill-color: rgba(255, 255, 255, 0.56) !important;
         background: transparent !important;
         border: none !important;
         border-bottom: none !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         text-shadow: none !important;
+        transition: none !important;
         box-sizing: border-box !important;
     }
+    html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-tabs .game-tab-btn.active,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-tabs .game-tab-btn.active {
         color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
         font-weight: 500 !important;
     }
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 [data-icono-tab-ficha]::before {
@@ -20566,6 +20572,7 @@ document.addEventListener('DOMContentLoaded', function() {
         font-size: 16px !important;
         line-height: 1 !important;
         color: inherit !important;
+        -webkit-text-fill-color: inherit !important;
         text-transform: none !important;
         letter-spacing: normal !important;
     }
@@ -20579,6 +20586,7 @@ document.addEventListener('DOMContentLoaded', function() {
         display: none !important;
         content: none !important;
     }
+    html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #cpLineaActivaTabsFichaV814,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #cpLineaActivaTabsFichaV814 {
         display: block !important;
         position: absolute !important;
@@ -20588,6 +20596,7 @@ document.addEventListener('DOMContentLoaded', function() {
         height: 1.5px !important;
         border-radius: 999px !important;
         background: rgba(255, 255, 255, 0.85) !important;
+        background-color: rgba(255, 255, 255, 0.85) !important;
         box-shadow: none !important;
         pointer-events: none !important;
         z-index: 4 !important;
@@ -20687,13 +20696,35 @@ document.addEventListener('DOMContentLoaded', function() {
         animation: cpGiroFichaV962 0.72s linear infinite !important;
     }
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription,
+    html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription *,
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-description,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription,
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription *,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 .game-description {
-        color: rgba(255, 255, 255, 0.90) !important;
+        color: rgba(255, 255, 255, 0.92) !important;
+        -webkit-text-fill-color: rgba(255, 255, 255, 0.92) !important;
         font-weight: 400 !important;
         line-height: 1.6 !important;
         text-shadow: none !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription .cp-loader-sinopsis-v1010 {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 9px !important;
+        width: 100% !important;
+        padding: 14px 0 !important;
+        text-align: center !important;
+        font-size: 0.82rem !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+    }
+    html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdDescription .cp-loader-sinopsis-v1010 .cp-spinner-ficha-v962 {
+        width: 16px !important;
+        height: 16px !important;
+        border: 2px solid rgba(255, 255, 255, 0.28) !important;
+        border-top-color: #ffffff !important;
+        flex-shrink: 0 !important;
     }
     html:not(.cp-dark-mode) body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdMultimediaGallery p,
     html body #gameDetailScreen#gameDetailScreen #tarjetaFlotanteFichaV848 #gdMultimediaGallery p {
@@ -21181,6 +21212,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                     });
 
+                    var esColorOscuroTab = function(v) {
+                        var s = String(v || '').trim().toLowerCase();
+                        return Boolean(s && s.indexOf('255') === -1 && s.indexOf('#fff') === -1 && s !== 'white' && s !== 'inherit' && s !== 'transparent');
+                    };
                     var bTabs = tarjeta.querySelector('.game-tabs');
                     if (bTabs) {
                         var galM = document.getElementById('gdMultimediaGallery');
@@ -21188,10 +21223,43 @@ document.addEventListener('DOMContentLoaded', function() {
                         Array.from(bTabs.querySelectorAll('[data-icono-tab-ficha], .game-tab-btn')).forEach(function(bt) {
                             var esM = bt.getAttribute('data-icono-tab-ficha') === 'multi';
                             var act = bt.hasAttribute('data-icono-tab-ficha') ? (esM === enMulti) : bt.classList.contains('active');
-                            setPropSiCambia(bt, 'color', act ? '#ffffff' : 'rgba(255, 255, 255, 0.56)');
+                            var colObj = act ? '#ffffff' : 'rgba(255, 255, 255, 0.56)';
+                            if (!bt._blindadoColorBlancoV1010) {
+                                bt._blindadoColorBlancoV1010 = true;
+                                var origSetBt = bt.style.setProperty.bind(bt.style);
+                                bt._origSetPropTabV1010 = origSetBt;
+                                bt.style.setProperty = function(prop, val, prio) {
+                                    var pLow = String(prop || '').toLowerCase();
+                                    if ((pLow === 'color' || pLow === '-webkit-text-fill-color') && esColorOscuroTab(val)) {
+                                        var actNow = bt.classList.contains('active');
+                                        return origSetBt(prop, actNow ? '#ffffff' : 'rgba(255, 255, 255, 0.56)', 'important');
+                                    }
+                                    return origSetBt(prop, val, prio);
+                                };
+                            }
+                            bt._origSetPropTabV1010('color', colObj, 'important');
+                            bt._origSetPropTabV1010('-webkit-text-fill-color', colObj, 'important');
                         });
-                    }
 
+                        var lineaTab = bTabs.querySelector('#cpLineaActivaTabsFichaV814');
+                        if (lineaTab) {
+                            if (!lineaTab._blindadoLineaBlancaV1010) {
+                                lineaTab._blindadoLineaBlancaV1010 = true;
+                                var origSetLin = lineaTab.style.setProperty.bind(lineaTab.style);
+                                lineaTab._origSetPropLinV1010 = origSetLin;
+                                lineaTab.style.setProperty = function(prop, val, prio) {
+                                    var pLow = String(prop || '').toLowerCase();
+                                    if ((pLow === 'background' || pLow === 'background-color') && esColorOscuroTab(val)) {
+                                        return origSetLin(prop, 'rgba(255, 255, 255, 0.85)', 'important');
+                                    }
+                                    return origSetLin(prop, val, prio);
+                                };
+                            }
+                            lineaTab._origSetPropLinV1010('background', 'rgba(255, 255, 255, 0.85)', 'important');
+                            lineaTab._origSetPropLinV1010('background-color', 'rgba(255, 255, 255, 0.85)', 'important');
+                            lineaTab._origSetPropLinV1010('transform', enMulti ? 'translateX(100%)' : 'translateX(0%)', 'important');
+                        }
+                    }
                     var bloqRel = tarjeta.querySelector('#seccionJuegosRelacionadosFichaV106') || tarjeta.querySelector('[data-bloque-relacionados-ficha-v814="1"]');
                     if (bloqRel) {
                         setPropSiCambia(bloqRel, 'border-top-color', 'rgba(255, 255, 255, 0.14)');
@@ -21226,14 +21294,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     };
                     window.sincronizarTemaBloqueRelacionadosV815._glassV856 = true;
                 }
-                if (typeof window._syncTabsTemaFichaV816 === 'function' && !window._syncTabsTemaFichaV816._glassV856) {
-                    var _origTabsGlass = window._syncTabsTemaFichaV816;
+                if (typeof window._syncTabsTemaFichaV816 === 'function' && !window._syncTabsTemaFichaV816._glassV1010) {
                     window._syncTabsTemaFichaV816 = function() {
-                        var res = _origTabsGlass.apply(this, arguments);
                         sincronizarTextoBlancoTarjetaGlass();
-                        return res;
                     };
-                    window._syncTabsTemaFichaV816._glassV856 = true;
+                    window._syncTabsTemaFichaV816._glassV1010 = true;
                 }
 
                 // 8. Ocultar cualquier copia del texto de IGDB dentro de la tarjeta blanca
@@ -23510,16 +23575,101 @@ window.openGameDetail = window._openGameDetailOriginalFuncional = function(idRaw
 
     const descElement = document.getElementById('gdDescription');
     if (descElement) {
-        const textoOriginal = game.summary || game.storyline || "";
-        if (textoOriginal) {
-            descElement.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,0.72);font-size:0.82rem;"><span class="cp-spinner-ficha-v962" style="width:15px!important;height:15px!important;border-width:2px!important;flex-shrink:0;"></span><span>Cargando sinopsis...</span></span>';
-            google.script.run.withSuccessHandler(function(textoEspanol) {
-                if (String(window.currentGameId || '') === String(id)) {
-                    descElement.innerText = textoEspanol;
-                }
-            }).traducirSinopsis(textoOriginal);
+        const textoOriginal = String(game.summary || game.storyline || '').trim();
+        const tokenSinopsis = (descElement._tokenSinopsisV1010 || 0) + 1;
+        descElement._tokenSinopsisV1010 = tokenSinopsis;
+
+        if (!textoOriginal) {
+            descElement.textContent = 'Sinopsis no disponible.';
         } else {
-            descElement.innerText = "Sinopsis no disponible.";
+            window._cacheSinopsisTradV1010 = window._cacheSinopsisTradV1010 || {};
+            const claveCacheSin = 'cp_sinopsis_es_v1010_' + String(id);
+            let tradGuardada = window._cacheSinopsisTradV1010[String(id)] || '';
+            if (!tradGuardada) {
+                try { tradGuardada = localStorage.getItem(claveCacheSin) || ''; } catch (e) {}
+            }
+
+            const yaEsEspanol = (function(t) {
+                const hitsEs = (t.match(/\b(los|las|una|unos|unas|del|por|para|con|como|sobre|entre|hasta|mientras|historia|aventura|mundo|jugadores)\b/gi) || []).length;
+                const hitsEn = (t.match(/\b(the|and|with|from|your|this|that|into|where|which|their|you)\b/gi) || []).length;
+                return hitsEs >= 3 && hitsEn <= 1;
+            })(textoOriginal);
+
+            const pintarSinopsisFinal = function(txtFinal, guardarEnCache) {
+                if (descElement._tokenSinopsisV1010 !== tokenSinopsis) return;
+                if (String(window.currentGameId || window.juegoActualEnFichaId || '') !== String(id)) return;
+                const limpio = String(txtFinal || textoOriginal).trim();
+                descElement.textContent = limpio || textoOriginal;
+                if (guardarEnCache && limpio) {
+                    window._cacheSinopsisTradV1010[String(id)] = limpio;
+                    try { localStorage.setItem(claveCacheSin, limpio); } catch (e) {}
+                }
+            };
+
+            if (tradGuardada) {
+                pintarSinopsisFinal(tradGuardada, false);
+            } else if (yaEsEspanol) {
+                pintarSinopsisFinal(textoOriginal, true);
+            } else {
+                descElement.innerHTML =
+                    '<div class="cp-loader-sinopsis-v1010">' +
+                        '<span class="cp-spinner-ficha-v962"></span>' +
+                        '<span>Cargando sinopsis...</span>' +
+                    '</div>';
+
+                let resueltoSin = false;
+                let respaldoLanzado = false;
+
+                const finalizarCon = function(txt, cachear) {
+                    if (resueltoSin) return;
+                    resueltoSin = true;
+                    pintarSinopsisFinal(txt, cachear);
+                };
+
+                const ejecutarRespaldoCliente = function() {
+                    if (resueltoSin || respaldoLanzado) return;
+                    respaldoLanzado = true;
+                    const trozo = textoOriginal.slice(0, 1800);
+                    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                    const tAbort = setTimeout(function() { if (ctrl) ctrl.abort(); }, 3500);
+
+                    fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q=' + encodeURIComponent(trozo), ctrl ? { signal: ctrl.signal } : undefined)
+                        .then(function(r) { return r.ok ? r.json() : null; })
+                        .then(function(data) {
+                            clearTimeout(tAbort);
+                            if (Array.isArray(data) && Array.isArray(data[0])) {
+                                const trad = data[0].map(function(p) { return (p && p[0]) || ''; }).join('').trim();
+                                if (trad) {
+                                    finalizarCon(trad, true);
+                                    return;
+                                }
+                            }
+                            finalizarCon(textoOriginal, false);
+                        })
+                        .catch(function() {
+                            clearTimeout(tAbort);
+                            finalizarCon(textoOriginal, false);
+                        });
+                };
+
+                // Si el servidor tarda más de 2.5 s o falla, traduce al vuelo sin quedarse colgado
+                setTimeout(ejecutarRespaldoCliente, 2500);
+
+                if (window.google && window.google.script && window.google.script.run && typeof window.google.script.run.traducirSinopsis === 'function') {
+                    window.google.script.run
+                        .withSuccessHandler(function(textoEspanol) {
+                            const tLim = String(textoEspanol || '').trim();
+                            if (tLim) finalizarCon(tLim, true);
+                            else ejecutarRespaldoCliente();
+                        })
+                        .withFailureHandler(function() {
+                            ejecutarRespaldoCliente();
+                        })
+                        .traducirSinopsis(textoOriginal);
+                } else {
+                    ejecutarRespaldoCliente();
+                }
+            }
         }
     }
 
@@ -64475,208 +64625,13 @@ if (!window._hookCapturaPrioritariaBotonesTemaV110) {
             return;
         }
 
-        // 3. Botones de acción de la Ficha del Juego (Saga, Comunidad, Listas, Comprar)
-        //    Sin pantallas de colores: zoom directo desde/hacia el botón clicado
-        const gds = document.getElementById('gameDetailScreen');
-        if (gds && !gds.classList.contains('hidden') && gds.style.display !== 'none' && gds.contains(t) && !t.closest('#visorGlobalResenasJuegoV12') && !t.closest('#seccionJuegosRelacionadosFichaV106')) {
-            const btnAccion = t.closest('button, a, [onclick]');
-            if (btnAccion && btnAccion.offsetHeight > 0 && btnAccion.offsetHeight <= 58 && btnAccion.offsetWidth <= 240) {
-                if (btnAccion.getAttribute('data-bloqueado-estreno') === '1') return;
-                const txtB = window.extraerTextoSinIconosV108(btnAccion);
-                const ocB = (btnAccion.getAttribute('onclick') || '');
-
-                if (/^Saga$/i.test(txtB) || /abrirModalSaga|tuFuncionDeSaga/i.test(ocB)) {
-                    window.animarZoomOverlayDesdeBotonV801('sagaJuegoOverlay', btnAccion);
-                    return;
-                }
-                if (/^Comunidad$/i.test(txtB) || /tuFuncionDeComunidad/i.test(ocB)) {
-                    window.animarZoomOverlayDesdeBotonV801('comunidadJuegoOverlay', btnAccion);
-                    return;
-                }
-                if (/^Listas$/i.test(txtB) || /ListasJuego/i.test(ocB)) {
-                    window.animarZoomOverlayDesdeBotonV801('listasJuegoOverlay', btnAccion);
-                    return;
-                }
-                if (/^Comprar$/i.test(txtB) || /abrirPaginaComprarJuegoV802/i.test(ocB)) {
-                    window.animarZoomOverlayDesdeBotonV801('comprarJuegoOverlay', btnAccion);
-                    return;
-                }
-            }
-        }
-    }, true);
-
-    // Anular cualquier pantalla de carga de colores residual en toda la app
-    window.mostrarPortalColorBotonV62 = function() {};
-
-    window._zoomFichaHaciaBotonV801 = function(cx, cy, entrando) {
-        const gds = document.getElementById('gameDetailScreen');
-        if (!gds || gds.classList.contains('hidden')) return;
-        if (gds._timerZoomGdsV801) clearTimeout(gds._timerZoomGdsV801);
-
-        const rG = gds.getBoundingClientRect();
-        const ox = Math.max(0, Math.min(Math.round(rG.width), Math.round(cx - rG.left)));
-        const oy = Math.max(0, Math.min(Math.round(rG.height), Math.round(cy - rG.top)));
-        const usaCenter = (gds.style.left === '50%');
-        const baseT = usaCenter ? 'translateX(-50%) ' : '';
-
-        if (entrando) {
-            gds.style.setProperty('transform-origin', ox + 'px ' + oy + 'px', 'important');
-            gds.style.setProperty('transition', 'transform 0.27s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
-            gds.style.setProperty('transform', baseT + 'scale(1.07)', 'important');
-            gds._timerZoomGdsV801 = setTimeout(function() {
-                gds.style.removeProperty('transition');
-                gds.style.removeProperty('transform-origin');
-                gds.style.setProperty('transform', usaCenter ? 'translateX(-50%)' : 'none', 'important');
-                gds._timerZoomGdsV801 = null;
-            }, 300);
-        } else {
-            gds.style.setProperty('transition', 'none', 'important');
-            gds.style.setProperty('transform-origin', ox + 'px ' + oy + 'px', 'important');
-            gds.style.setProperty('transform', baseT + 'scale(1.07)', 'important');
-            void gds.offsetWidth;
-            requestAnimationFrame(function() {
-                gds.style.setProperty('transition', 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
-                gds.style.setProperty('transform', baseT + 'scale(1)', 'important');
-                gds._timerZoomGdsV801 = setTimeout(function() {
-                    gds.style.removeProperty('transition');
-                    gds.style.removeProperty('transform-origin');
-                    gds.style.setProperty('transform', usaCenter ? 'translateX(-50%)' : 'none', 'important');
-                    gds._timerZoomGdsV801 = null;
-                }, 270);
-            });
-        }
-    };
-
-    window._conectarCierreZoomBotonV801 = function(ov) {
-        if (!ov || ov._cierreZoomConectadoV801) return;
-        ov._cierreZoomConectadoV801 = true;
-
-        ov.addEventListener('click', function(ev) {
-            if (ov._cerrandoZoomRealV801 || ov._animandoZoomCierreV801) return;
-            const target = ev.target;
-            if (!target || !target.closest) return;
-
-            // No interceptar si estamos cerrando un hilo o sub-modal interior
-            if (target.closest('#vistaHiloComunidad, #vistaDetalleTemaCompletaV412, #modalCrearTemaComunidad, #detalleListaOverlay')) return;
-            if (ov.id === 'comunidadJuegoOverlay') {
-                const hilo = document.getElementById('vistaHiloComunidad');
-                if (hilo && window.getComputedStyle(hilo).display !== 'none') return;
-            }
-
-            const btn = target.closest('button, a, span[onclick], [onclick*="cerrar"], [onclick*="close"], [data-flecha-unica-v322], [data-flecha-izquierda-listas-v487]');
-            if (!btn || !ov.contains(btn)) return;
-
-            const rOv = ov.getBoundingClientRect();
-            const rBtn = btn.getBoundingClientRect();
-            const enSupIzq = (rBtn.top - rOv.top) < 95 && (rBtn.left - rOv.left) < 95 && rBtn.width <= 76 && rBtn.height <= 76;
-            const txt = (btn.textContent || '').trim();
-            const oc = (btn.getAttribute('onclick') || '');
-            const esAtras = enSupIzq && (
-                /arrow_back|chevron_left|close|←|</i.test(txt) ||
-                Boolean(btn.querySelector('svg')) ||
-                /cerrar|close|atras|back|none|hidden/i.test(oc) ||
-                btn.hasAttribute('data-flecha-unica-v322') ||
-                btn.hasAttribute('data-flecha-izquierda-listas-v487')
-            );
-            if (!esAtras) return;
-
-            ev.preventDefault();
-            ev.stopPropagation();
-            ev.stopImmediatePropagation();
-
-            ov._animandoZoomCierreV801 = true;
-            if (ov._timerLimpiarZoomV801) { clearTimeout(ov._timerLimpiarZoomV801); ov._timerLimpiarZoomV801 = null; }
-
-            const cs = window.getComputedStyle(ov);
-            const mTx = (cs.transform || '').match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*(-?[\d.]+)/);
-            const baseTx = mTx ? (Math.round(parseFloat(mTx[1])) + 'px') : '0px';
-            const origen = ov._zoomOrigenV801 || { cx: Math.round(rOv.left + rOv.width / 2), cy: Math.round(rOv.top + rOv.height / 2) };
-            const ox = Math.max(12, Math.min(Math.round(rOv.width - 12), Math.round(origen.cx - rOv.left)));
-            const oy = Math.max(12, Math.min(Math.round(rOv.height - 12), Math.round(origen.cy - rOv.top)));
-
-            window._zoomFichaHaciaBotonV801(origen.cx, origen.cy, false);
-
-            ov.style.setProperty('overflow', 'hidden', 'important');
-            ov.style.setProperty('transform-origin', ox + 'px ' + oy + 'px', 'important');
-            ov.style.setProperty('will-change', 'transform, opacity, border-radius', 'important');
-            ov.style.setProperty('transition', 'transform 0.23s cubic-bezier(0.4, 0, 0.8, 1), opacity 0.19s ease, border-radius 0.23s ease', 'important');
-            ov.style.setProperty('transform', 'translate3d(' + baseTx + ', 0, 0) scale(0.14)', 'important');
-            ov.style.setProperty('border-radius', '28px', 'important');
-            ov.style.setProperty('opacity', '0', 'important');
-
-            setTimeout(function() {
-                ov.style.removeProperty('transition');
-                ov.style.removeProperty('transform-origin');
-                ov.style.removeProperty('transform');
-                ov.style.removeProperty('border-radius');
-                ov.style.removeProperty('opacity');
-                ov.style.removeProperty('will-change');
-                ov.style.removeProperty('overflow');
-
-                ov._cerrandoZoomRealV801 = true;
-                try { btn.click(); } finally {
-                    ov._cerrandoZoomRealV801 = false;
-                    ov._animandoZoomCierreV801 = false;
-                }
-            }, 225);
         }, true);
-    };
 
-    window.animarZoomOverlayDesdeBotonV801 = function(overlayId, btnAccion) {
-        const rB = btnAccion.getBoundingClientRect();
-        const cx = Math.round(rB.left + rB.width / 2);
-        const cy = Math.round(rB.top + rB.height / 2);
-
-        window._zoomFichaHaciaBotonV801(cx, cy, true);
-
-        const intentarAbrir = function(intento) {
-            const ov = document.getElementById(overlayId);
-            const visible = Boolean(ov && !ov.classList.contains('hidden') && window.getComputedStyle(ov).display !== 'none' && ov.offsetWidth > 100);
-            if (!visible) {
-                if (intento < 18) requestAnimationFrame(function() { intentarAbrir(intento + 1); });
-                return;
-            }
-
-            window._conectarCierreZoomBotonV801(ov);
-            if (ov._timerLimpiarZoomV801) clearTimeout(ov._timerLimpiarZoomV801);
-
-            const cs = window.getComputedStyle(ov);
-            const mTx = (cs.transform || '').match(/matrix\([^,]+,[^,]+,[^,]+,[^,]+,\s*(-?[\d.]+)/);
-            const baseTx = mTx ? (Math.round(parseFloat(mTx[1])) + 'px') : '0px';
-            const rOv = ov.getBoundingClientRect();
-            const ox = Math.max(12, Math.min(Math.round(rOv.width - 12), Math.round(cx - rOv.left)));
-            const oy = Math.max(12, Math.min(Math.round(rOv.height - 12), Math.round(cy - rOv.top)));
-
-            ov._zoomOrigenV801 = { cx: cx, cy: cy };
-            ov.style.setProperty('overflow', 'hidden', 'important');
-            ov.style.setProperty('transition', 'none', 'important');
-            ov.style.setProperty('transform-origin', ox + 'px ' + oy + 'px', 'important');
-            ov.style.setProperty('transform', 'translate3d(' + baseTx + ', 0, 0) scale(0.14)', 'important');
-            ov.style.setProperty('border-radius', '28px', 'important');
-            ov.style.setProperty('opacity', '0.18', 'important');
-            ov.style.setProperty('will-change', 'transform, opacity, border-radius', 'important');
-            void ov.offsetWidth;
-
-            requestAnimationFrame(function() {
-                ov.style.setProperty('transition', 'transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-radius 0.30s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
-                ov.style.setProperty('transform', 'translate3d(' + baseTx + ', 0, 0) scale(1)', 'important');
-                ov.style.setProperty('border-radius', '0px', 'important');
-                ov.style.setProperty('opacity', '1', 'important');
-
-                ov._timerLimpiarZoomV801 = setTimeout(function() {
-                    ov.style.removeProperty('transition');
-                    ov.style.removeProperty('transform-origin');
-                    ov.style.removeProperty('transform');
-                    ov.style.removeProperty('border-radius');
-                    ov.style.removeProperty('will-change');
-                    ov.style.removeProperty('overflow');
-                    ov._timerLimpiarZoomV801 = null;
-                }, 320);
-            });
-        };
-
-        Promise.resolve().then(function() { intentarAbrir(0); });
-    };
+    // Anular cualquier pantalla de carga de colores o zoom-desde-botón antiguo (ahora gestionado por CheckpointNavV990)
+    window.mostrarPortalColorBotonV62 = function() {};
+    window._zoomFichaHaciaBotonV801 = function() {};
+    window._conectarCierreZoomBotonV801 = function() {};
+    window.animarZoomOverlayDesdeBotonV801 = function() {};
 }
 
 window.gestionarHomeMenuYSeccionesDelMesV92();
@@ -77969,42 +77924,17 @@ window.estilizarDesplegablesExplorarYProximamenteV241 = function() {
             return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
         };
 
-        // =========================================================================
-        // 2. ABRIR COMUNIDAD Y LISTAS SIEMPRE ENCIMA DE LA FICHA
-        // =========================================================================
-        const forzarAperturaOverlayJuego = function(idOverlay) {
-            [40, 220, 480, 780].forEach(function(ms) {
-                setTimeout(function() {
-                    const ov = document.getElementById(idOverlay);
-                    if (!ov) return;
-                    if (ov.parentElement !== document.body) document.body.appendChild(ov);
-                    ov.classList.remove('hidden');
-                    ov.classList.add('activo');
-                    ov.style.removeProperty('display');
-                    ov.style.setProperty('display', 'flex', 'important');
-                    ov.style.setProperty('z-index', '2147483646', 'important');
-                    ov.style.setProperty('visibility', 'visible', 'important');
-                    ov.style.setProperty('opacity', '1', 'important');
-
-                    if (idOverlay === 'listasJuegoOverlay') {
-                        Array.from(ov.querySelectorAll('button, a, [onclick*="cerrar"], [onclick*="listasJuegoOverlay"]')).forEach(function(btnClose) {
-                            const tx = (btnClose.textContent || '').trim();
-                            const oc = (btnClose.getAttribute('onclick') || '');
-                            if (/^(arrow_back|close|×|✕|←|<)$/i.test(tx) || /cerrar|none/i.test(oc)) {
-                                if (!btnClose._hookCerrarListaV310) {
-                                    btnClose._hookCerrarListaV310 = true;
-                                    btnClose.addEventListener('click', function(eC) {
-                                        eC.stopPropagation();
-                                        ov.classList.add('hidden');
-                                        ov.style.removeProperty('display');
-                                        ov.style.display = 'none';
-                                    }, true);
-                                }
-                            }
-                        });
-                    }
-                }, ms);
-            });
+       // 2. ABRIR COMUNIDAD Y LISTAS ENCIMA DE LA FICHA EN UN SOLO PASO (SIN TIMERS NI REAPERTURAS)
+        const elevarOverlayJuegoUnaVez = function(idOverlay) {
+            const ov = document.getElementById(idOverlay);
+            if (!ov) return;
+            if (ov.parentElement !== document.body) document.body.appendChild(ov);
+            ov.classList.remove('hidden');
+            ov.classList.add('activo');
+            ov.style.setProperty('display', 'flex', 'important');
+            ov.style.setProperty('z-index', '2147483646', 'important');
+            ov.style.setProperty('visibility', 'visible', 'important');
+            ov.style.setProperty('opacity', '1', 'important');
         };
 
         window.abrirComunidadDesdeCualquierLugarV311 = function(idJuego, tituloJuego) {
@@ -78023,22 +77953,15 @@ window.estilizarDesplegablesExplorarYProximamenteV241 = function() {
                 window.currentGameId = idFinal;
             }
 
-            const comOv = document.getElementById('comunidadJuegoOverlay');
-            if (comOv) {
-                comOv.classList.remove('hidden');
-                comOv.style.removeProperty('display');
-            }
-
             if (typeof window.tuFuncionDeComunidad === 'function' && idFinal) {
                 try { window.tuFuncionDeComunidad(idFinal); } catch (e) {}
             } else if (typeof window.abrirComunidadJuego === 'function' && idFinal) {
                 try { window.abrirComunidadJuego(idFinal); } catch (e) {}
             }
 
-            forzarAperturaOverlayJuego('comunidadJuegoOverlay');
+            elevarOverlayJuegoUnaVez('comunidadJuegoOverlay');
         };
 
-        // Al hacer clic en cualquier reseña o botón de la app, transformar MI CRÍTICA en 0ms antes del primer pintado
         document.addEventListener('click', function(ev) {
             setTimeout(function() {
                 if (typeof window.prepararVistaDetalleResenaActivaV308 === 'function') {
@@ -78051,41 +77974,6 @@ window.estilizarDesplegablesExplorarYProximamenteV241 = function() {
                         window.prepararVistaDetalleResenaActivaV308(true);
                     }
                 });
-            }
-
-            if (!ev.isTrusted) return;
-            const t = ev.target;
-            if (!t || !t.closest) return;
-            const gds = document.getElementById('gameDetailScreen');
-            if (!gds || !gds.contains(t)) return;
-
-            const btn = t.closest('button, a, [onclick]');
-            if (!btn) return;
-            const txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-            const oc = (btn.getAttribute('onclick') || '');
-            const idAct = String(window.juegoActualEnFichaId || window.currentGameId || gds.getAttribute('data-canonical-game-id') || '').trim();
-
-            if (/^(forum\s*)?Comunidad$/i.test(txt) || /tuFuncionDeComunidad/i.test(oc)) {
-                const comOv = document.getElementById('comunidadJuegoOverlay');
-                if (comOv) {
-                    comOv.classList.remove('hidden');
-                    comOv.style.removeProperty('display');
-                }
-                forzarAperturaOverlayJuego('comunidadJuegoOverlay');
-            }
-
-            if (/^(format_list_bulleted\s*)?Listas$/i.test(txt) || /abrirModalListasJuego|abrirListasJuego|tuFuncionDeListas/i.test(oc)) {
-                const lisOv = document.getElementById('listasJuegoOverlay');
-                if (lisOv) {
-                    lisOv.classList.remove('hidden');
-                    lisOv.style.removeProperty('display');
-                }
-                if (idAct && typeof window.abrirListasJuego === 'function') {
-                    setTimeout(function() {
-                        try { window.abrirListasJuego(idAct); } catch (e) {}
-                    }, 380);
-                }
-                forzarAperturaOverlayJuego('listasJuegoOverlay');
             }
         }, true);
 
@@ -120828,6 +120716,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     }
 })();
 </script>
+
 <style id="cpEstilosNavCierreV990">
     /* Bloquear siempre cualquier cargador oscuro fantasma */
     html body #pantallaCargaPreviaJuegoV40,
@@ -121009,6 +120898,9 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
         left: 0 !important;
         width: 100% !important;
         height: 100vh !important;
+    }
+    html body [data-cp-subpag-v1000="1"]:not(.cp-pagina-entrar-v999):not(.cp-subpag-salir-prep-v1009) {
+        transform: none !important;
     }
 </style>
 
@@ -121258,13 +121150,33 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
         document.documentElement.classList.toggle('cp-overlay-encima-v999', hayEncima);
     };
 
+    const alinearOverlaySobreApp = function(el) {
+        if (!el || !el.style) return;
+        const wrap = document.querySelector('.app-wrapper');
+        const rW = (wrap && wrap.getBoundingClientRect().width >= 260) ? wrap.getBoundingClientRect() : null;
+        if (rW) {
+            el.style.setProperty('left', Math.round(rW.left) + 'px', 'important');
+            el.style.setProperty('right', 'auto', 'important');
+            el.style.setProperty('width', Math.round(rW.width) + 'px', 'important');
+            el.style.setProperty('max-width', Math.round(rW.width) + 'px', 'important');
+            el.style.setProperty('margin-left', '0px', 'important');
+            el.style.setProperty('margin-right', '0px', 'important');
+        } else {
+            el.style.setProperty('left', '0px', 'important');
+            el.style.setProperty('right', '0px', 'important');
+            el.style.setProperty('margin-left', 'auto', 'important');
+            el.style.setProperty('margin-right', 'auto', 'important');
+        }
+    };
+
     const animarEntradaUnificada = function(el) {
         if (!el || el._cpCerrandoOvV990 || el.classList.contains('cp-subpag-salir-prep-v1009')) return;
         const ahora = Date.now();
-        if (el._cpUltimaEntradaTsV999 && (ahora - el._cpUltimaEntradaTsV999) < 280) return;
+        if (el._cpUltimaEntradaTsV999 && (ahora - el._cpUltimaEntradaTsV999) < 220) return;
         el._cpUltimaEntradaTsV999 = ahora;
 
         el.setAttribute('data-cp-subpag-v1000', '1');
+        alinearOverlaySobreApp(el);
         cancelarAnimacionesAjenas(el);
         limpiarEstilosZoomAntiguos(el);
         el.classList.remove('cp-subpag-salir-prep-v1009', 'cp-subpag-salir-go-v1009', 'cp-pagina-entrar-v999');
@@ -121744,6 +121656,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
             restaurarBarraInferior(true);
         }
 
+        alinearOverlaySobreApp(el);
         cancelarAnimacionesAjenas(el);
         limpiarEstilosZoomAntiguos(el);
         el.classList.remove('cp-pagina-entrar-v999', 'cp-subpag-salir-go-v1009');
@@ -121776,11 +121689,6 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
                     } else {
                         el.classList.add('hidden');
                         el.style.display = 'none';
-                    }
-
-                    if (el.id === 'listasJuegoOverlay' || el.id === 'comunidadJuegoOverlay') {
-                        el.classList.add('cp-bloqueo-reapertura-v1008');
-                        setTimeout(function() { el.classList.remove('cp-bloqueo-reapertura-v1008'); }, 850);
                     }
 
                     requestAnimationFrame(sincronizarEstadoOverlayEncima);
