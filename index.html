@@ -10286,8 +10286,14 @@ document.addEventListener('DOMContentLoaded', function() {
       };
     }
 
+    window.juegoActualEnFichaId = idJ;
+    window.currentGameId = idJ;
+    if (window.ComunidadApp) window.ComunidadApp.idJuegoActual = idJ;
+
     window.cerrarModalDiarioV900(true);
     window._tabDestinoComunidadV900 = 'diarios';
+    window._tabDestinoComunidadTsV900 = Date.now();
+    window._tabActivaComunidadV900 = 'diarios';
 
     var ovCom = document.getElementById('comunidadJuegoOverlay');
     var comYaAbiertaMismoJuego = Boolean(
@@ -10297,18 +10303,35 @@ document.addEventListener('DOMContentLoaded', function() {
     );
 
     if (comYaAbiertaMismoJuego) {
-      window._tabActivaComunidadV900 = 'diarios';
       window._tabDestinoComunidadV900 = '';
+      window._tabDestinoComunidadTsV900 = 0;
       if (typeof window.actualizarVistaComunidadDiariosV900 === 'function') {
         window.actualizarVistaComunidadDiariosV900();
       }
       return;
     }
 
+    if (ovCom) {
+      if (ovCom.parentElement !== document.body) document.body.appendChild(ovCom);
+      ovCom.classList.remove('hidden', 'cp-bloqueo-reapertura-v1008');
+      ovCom.classList.add('activo');
+      ovCom.style.setProperty('display', 'flex', 'important');
+      ovCom.style.setProperty('z-index', '2147483646', 'important');
+      ovCom.style.setProperty('visibility', 'visible', 'important');
+      ovCom.style.setProperty('opacity', '1', 'important');
+    }
+
     if (typeof window.tuFuncionDeComunidad === 'function') {
       window.tuFuncionDeComunidad(idJ);
     } else if (window.ComunidadApp && typeof window.ComunidadApp.abrir === 'function') {
       window.ComunidadApp.abrir(idJ);
+    }
+
+    if (typeof window.actualizarVistaComunidadDiariosV900 === 'function') {
+      window.actualizarVistaComunidadDiariosV900();
+      requestAnimationFrame(window.actualizarVistaComunidadDiariosV900);
+      setTimeout(window.actualizarVistaComunidadDiariosV900, 120);
+      setTimeout(window.actualizarVistaComunidadDiariosV900, 420);
     }
   };
 
@@ -11592,8 +11615,21 @@ document.addEventListener('DOMContentLoaded', function() {
   };
 
   function resetearFiltrosAlAbrirComunidadV900() {
-    window._tabActivaComunidadV900 = window._tabDestinoComunidadV900 || 'temas';
+    var ahora = Date.now();
+    // Evitar doble reseteo cuando tuFuncionDeComunidad llama inmediatamente a ComunidadApp.abrir
+    if (window._ultimoResetComunidadTsV900 && (ahora - window._ultimoResetComunidadTsV900) < 250) {
+      return;
+    }
+    window._ultimoResetComunidadTsV900 = ahora;
+
+    var tieneDestinoReciente = Boolean(
+      window._tabDestinoComunidadV900 &&
+      (!window._tabDestinoComunidadTsV900 || (ahora - window._tabDestinoComunidadTsV900) < 2500)
+    );
+    window._tabActivaComunidadV900 = tieneDestinoReciente ? window._tabDestinoComunidadV900 : 'temas';
     window._tabDestinoComunidadV900 = '';
+    window._tabDestinoComunidadTsV900 = 0;
+
     window._comunidadSortV900 = 'cronologia';
     window._comunidadSortDirV900 = 'desc';
     window._comunidadQueryV900 = '';
@@ -11607,6 +11643,7 @@ document.addEventListener('DOMContentLoaded', function() {
       window.ComunidadApp.abrir = async function() {
         resetearFiltrosAlAbrirComunidadV900();
         var r = await origAbrirCom.apply(window.ComunidadApp, arguments);
+        window.actualizarVistaComunidadDiariosV900();
         setTimeout(window.actualizarVistaComunidadDiariosV900, 60);
         setTimeout(window.actualizarVistaComunidadDiariosV900, 320);
         setTimeout(window.actualizarVistaComunidadDiariosV900, 700);
@@ -11619,6 +11656,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var wrapFnCom = function() {
         resetearFiltrosAlAbrirComunidadV900();
         var r = origFnCom.apply(this, arguments);
+        window.actualizarVistaComunidadDiariosV900();
         setTimeout(window.actualizarVistaComunidadDiariosV900, 80);
         setTimeout(window.actualizarVistaComunidadDiariosV900, 360);
         setTimeout(window.actualizarVistaComunidadDiariosV900, 750);
@@ -13670,13 +13708,19 @@ document.addEventListener('DOMContentLoaded', function() {
             100% { opacity: 1; transform: translate3d(0, 0, 0); }
         }
 
-        /* 5 Pestañas principales limpias: SOLO iconos grandes (24px) en 5 columnas + línea fina (1px) */
+       /* 6 Pestañas principales limpias: Colección · Reseñas · Partidas · Temas · Listas · Compras */
         html body #profilePanel #cpV740MainTabsRow {
             position: relative !important;
             display: grid !important; grid-template-columns: repeat(6, 1fr) !important;
             align-items: stretch !important; width: 100% !important; box-sizing: border-box !important;
             border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important; margin: 0 !important; padding: 0 !important;
         }
+        html body #profilePanel #cpV740MainTabsRow #btnTabColeccion { order: 1 !important; }
+        html body #profilePanel #cpV740MainTabsRow #btnTabResenas   { order: 2 !important; }
+        html body #profilePanel #cpV740MainTabsRow #btnTabDiarios   { order: 3 !important; }
+        html body #profilePanel #cpV740MainTabsRow #btnTabTemas     { order: 4 !important; }
+        html body #profilePanel #cpV740MainTabsRow #btnTabListas    { order: 5 !important; }
+        html body #profilePanel #cpV740MainTabsRow #btnTabCompras   { order: 6 !important; }
         html body #profilePanel #cpV740MainTabsRow .stat-btn,
         html body #profilePanel #cpV740MainTabsRow .stat-btn.active-tab,
         html body #profilePanel #cpV740MainTabsRow .stat-btn.active,
@@ -14765,10 +14809,24 @@ document.addEventListener('DOMContentLoaded', function() {
         { id: 'coleccion', btnId: 'btnTabColeccion', panelId: 'tab-coleccion' },
         { id: 'resenas',   btnId: 'btnTabResenas',   panelId: 'tab-resenasPerfil' },
         { id: 'diarios',   btnId: 'btnTabDiarios',   panelId: 'tab-diarios' },
-        { id: 'listas',    btnId: 'btnTabListas',    panelId: 'tab-listas' },
         { id: 'temas',     btnId: 'btnTabTemas',     panelId: 'tab-temas' },
+        { id: 'listas',    btnId: 'btnTabListas',    panelId: 'tab-listas' },
         { id: 'compras',   btnId: 'btnTabCompras',   panelId: 'tab-compras' }
     ];
+
+    const asegurarOrdenDomTabsPerfilV1015 = function() {
+        const fila = document.getElementById('cpV740MainTabsRow');
+        const bTemas = document.getElementById('btnTabTemas');
+        const bListas = document.getElementById('btnTabListas');
+        if (fila && bTemas && bListas && bTemas.parentElement === fila && bListas.parentElement === fila) {
+            if (bListas.compareDocumentPosition(bTemas) & Node.DOCUMENT_POSITION_FOLLOWING) {
+                fila.insertBefore(bTemas, bListas);
+            }
+        }
+    };
+    asegurarOrdenDomTabsPerfilV1015();
+    document.addEventListener('DOMContentLoaded', asegurarOrdenDomTabsPerfilV1015);
+    setTimeout(asegurarOrdenDomTabsPerfilV1015, 600);
 
     window._swipeHorizontalPerfilActivoV937 = false;
     window._bloqueoSubtabPorSwipePerfilHastaV937 = 0;
@@ -27463,6 +27521,8 @@ window.repararLayoutExplorarV712 = function() {
 
         const grid = document.getElementById('exploreForYouGrid');
         if (grid) {
+            const esParaTiEd = String(window.pestanaActivaExplorar || 'parati').toLowerCase() === 'parati';
+            grid.classList.toggle('cp-parati-editorial-v1015', esParaTiEd);
             grid.style.setProperty('width', '100%', 'important');
             grid.style.setProperty('max-width', '100%', 'important');
             grid.style.setProperty('min-width', '0px', 'important');
@@ -27472,8 +27532,8 @@ window.repararLayoutExplorarV712 = function() {
             grid.style.setProperty('margin-right', '0px', 'important');
             grid.style.setProperty('padding-left', '0px', 'important');
             grid.style.setProperty('padding-right', '0px', 'important');
-            grid.style.setProperty('grid-template-columns', 'repeat(3, minmax(0, 1fr))', 'important');
-            grid.style.setProperty('gap', '10px', 'important');
+            grid.style.setProperty('grid-template-columns', esParaTiEd ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))', 'important');
+            grid.style.setProperty('gap', esParaTiEd ? '18px' : '10px', 'important');
             grid.style.setProperty('box-sizing', 'border-box', 'important');
         }
 
@@ -29550,6 +29610,7 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
 
         pendientes.forEach(function(card) {
             card.setAttribute('data-plat-ok-v749', '1');
+            if (card.classList.contains('cp-parati-card-v1015') || card.classList.contains('cp-parati-skeleton-v1015') || card.classList.contains('cp-parati-fin-v1015')) return;
             if (card.classList.contains('skeleton-card-explorar-v720') || card.classList.contains('texto-carga-explorar')) return;
             if (!card.querySelector || !card.querySelector('img')) return;
             if (card.querySelector('.sub-plataforma-card-v722')) return;
@@ -29993,11 +30054,14 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
                 'background: transparent !important; border: none !important; padding: 0 0 0 8px !important; margin: 0 !important; ' +
                 'color: #2c2826 !important; cursor: pointer !important; flex-shrink: 0 !important; outline: none !important;' +
             '}' +
-            /* === GRID DE PARA TI LIGERO IGUAL QUE HOME === */
+            /* === GRID DE AMIGOS (3 COLS) Y FEED EDITORIAL DE PARA TI (1 COL A ANCHO COMPLETO) === */
             'html body #explorePanel #exploreForYouGrid {' +
                 'width: 100% !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; ' +
                 'gap: 12px 10px !important; margin-top: 0 !important; padding-top: 0 !important; ' +
                 'overflow-anchor: none !important;' +
+            '}' +
+            'html body #explorePanel #exploreForYouGrid.cp-parati-editorial-v1015 {' +
+                'grid-template-columns: minmax(0, 1fr) !important; gap: 18px !important;' +
             '}' +
             'html body #explorePanel #exploreForYouGrid > div, ' +
             'html body #explorePanel #exploreForYouGrid .carta-juego-anim-v720, ' +
@@ -30005,6 +30069,82 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
                 'opacity: 1 !important; animation: none !important; transform: none !important; will-change: auto !important;' +
             '}' +
             'html body #explorePanel #exploreForYouGrid img { opacity: 1 !important; transition: none !important; }' +
+            '.cp-parati-card-v1015 {' +
+                'display: flex !important; flex-direction: column !important; width: 100% !important; ' +
+                'border-radius: 18px !important; overflow: hidden !important; background: #ffffff !important; ' +
+                'border: 1px solid rgba(44, 40, 38, 0.08) !important; ' +
+                'box-shadow: 0 8px 22px -14px rgba(15, 23, 42, 0.14) !important; ' +
+                'cursor: pointer !important; text-align: left !important; box-sizing: border-box !important; ' +
+                'font-family: "Outfit", sans-serif !important; transition: transform 0.16s ease !important;' +
+            '}' +
+            '.cp-parati-card-v1015:active { transform: scale(0.988) !important; }' +
+            '.cp-parati-head-v1015 {' +
+                'padding: 13px 15px 11px 15px !important; display: flex !important; ' +
+                'flex-direction: column !important; gap: 3px !important; box-sizing: border-box !important;' +
+            '}' +
+            '.cp-parati-title-v1015 {' +
+                'font-family: "Cinzel", serif !important; font-size: 1.00rem !important; font-weight: 800 !important; ' +
+                'color: #1c1917 !important; line-height: 1.24 !important; letter-spacing: 0.3px !important; ' +
+                'display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; ' +
+                'overflow: hidden !important;' +
+            '}' +
+            '.cp-parati-meta-v1015 {' +
+                'font-size: 0.68rem !important; font-weight: 500 !important; color: #8a837d !important; ' +
+                'white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;' +
+            '}' +
+            '.cp-parati-cover-wrap-v1015 {' +
+                'position: relative !important; width: 100% !important; aspect-ratio: 3 / 4 !important; ' +
+                'background: #1c1917 !important; overflow: hidden !important;' +
+            '}' +
+            '.cp-parati-cover-wrap-v1015 img {' +
+                'width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important;' +
+            '}' +
+            '.cp-parati-reason-v1015 {' +
+                'padding: 12px 15px 14px 15px !important; display: flex !important; align-items: flex-start !important; ' +
+                'gap: 9px !important; box-sizing: border-box !important; ' +
+                'border-top: 1px solid rgba(44, 40, 38, 0.06) !important;' +
+            '}' +
+            '.cp-parati-reason-ico-v1015 {' +
+                'font-size: 17px !important; color: #f472b6 !important; flex-shrink: 0 !important; margin-top: 1px !important;' +
+            '}' +
+            '.cp-parati-reason-txt-v1015 {' +
+                'font-size: 0.80rem !important; font-weight: 450 !important; color: #44403c !important; ' +
+                'line-height: 1.45 !important; margin: 0 !important;' +
+            '}' +
+            '.cp-parati-skeleton-v1015 {' +
+                'width: 100% !important; border-radius: 18px !important; overflow: hidden !important; ' +
+                'background: #ffffff !important; border: 1px solid rgba(44, 40, 38, 0.06) !important; ' +
+                'padding: 14px 0 16px 0 !important; display: flex !important; flex-direction: column !important; gap: 12px !important;' +
+            '}' +
+            '.cp-parati-fin-v1015 {' +
+                'width: 100% !important; padding: 22px 18px 26px 18px !important; margin: 6px 0 12px 0 !important; ' +
+                'border-radius: 18px !important; text-align: center !important; box-sizing: border-box !important; ' +
+                'background: rgba(44, 40, 38, 0.035) !important; border: 1px dashed rgba(44, 40, 38, 0.14) !important; ' +
+                'font-family: "Outfit", sans-serif !important; pointer-events: auto !important;' +
+            '}' +
+            '.cp-parati-fin-btn-v1015 {' +
+                'margin-top: 12px !important; height: 34px !important; padding: 0 16px !important; border-radius: 999px !important; ' +
+                'border: 1px solid rgba(44, 40, 38, 0.14) !important; background: #ffffff !important; color: #1c1917 !important; ' +
+                'font-family: "Outfit", sans-serif !important; font-size: 0.74rem !important; font-weight: 700 !important; ' +
+                'display: inline-flex !important; align-items: center !important; gap: 6px !important; cursor: pointer !important;' +
+            '}' +
+            'html.cp-dark-mode body #explorePanel .cp-parati-card-v1015 {' +
+                'background: #20222b !important; border-color: rgba(255, 255, 255, 0.08) !important; ' +
+                'box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.55) !important;' +
+            '}' +
+            'html.cp-dark-mode body #explorePanel .cp-parati-title-v1015 { color: #f4f4f6 !important; }' +
+            'html.cp-dark-mode body #explorePanel .cp-parati-meta-v1015 { color: #9ca3af !important; }' +
+            'html.cp-dark-mode body #explorePanel .cp-parati-reason-v1015 { border-top-color: rgba(255, 255, 255, 0.07) !important; }' +
+            'html.cp-dark-mode body #explorePanel .cp-parati-reason-txt-v1015 { color: #cbd5e1 !important; }' +
+            'html.cp-dark-mode body #explorePanel .cp-parati-skeleton-v1015 {' +
+                'background: #20222b !important; border-color: rgba(255, 255, 255, 0.07) !important;' +
+            '}' +
+            'html.cp-dark-mode body #explorePanel .cp-parati-fin-v1015 {' +
+                'background: rgba(255, 255, 255, 0.04) !important; border-color: rgba(255, 255, 255, 0.14) !important;' +
+            '}' +
+            'html.cp-dark-mode body #explorePanel .cp-parati-fin-btn-v1015 {' +
+                'background: #262934 !important; border-color: rgba(255, 255, 255, 0.14) !important; color: #f4f4f6 !important;' +
+            '}' +
             'html body #explorePanel #seccionesSocialesExplorarAbajoV694 { margin-top: 8px !important; }' +
             'html body #explorePanel:not(.hidden) #centinelaScrollInfinitoExplorarV717 {' +
                 'display: flex !important; align-items: center !important; justify-content: center !important; ' +
@@ -30012,7 +30152,8 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
                 'margin: 0 !important; padding: 0 !important; overflow: hidden !important; pointer-events: none !important;' +
             '}' +
             'html body #explorePanel:not(.hidden) #centinelaScrollInfinitoExplorarV717:has(> div) {' +
-                'min-height: 34px !important; height: auto !important; margin: 10px 0 6px 0 !important; padding: 4px 0 !important;' +
+                'min-height: 34px !important; height: auto !important; margin: 10px 0 6px 0 !important; ' +
+                'padding: 4px 0 !important; overflow: visible !important; pointer-events: auto !important;' +
             '}' +
             /* === OCULTAR BLOQUES DE EXPLORAR EN BÚSQUEDA Y EN QUIZ === */
             'html body #explorePanel.modo-busqueda-activo-v640 #contenedorResultadosBuscadorHibridoV640, ' +
@@ -30357,104 +30498,29 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
         return m ? m[1].toLowerCase() : str.toLowerCase();
     };
 
-    window._scrollExpCacheV750 = {
-        ids: new Set(),
-        titulos: new Set(),
-        covers: new Set(),
-        cola: [],
-        inicializado: false,
-        construyendoCola: false,
-        cargandoIgdb: false,
-        enRafAppend: false,
-        ultimoAppendMs: 0
-    };
+    let autorizandoEscrituraParaTiV1016 = false;
 
-    const actualizarSpinnerCentinelaExpV750 = function(mostrar) {
-        const cent = document.getElementById('centinelaScrollInfinitoExplorarV717');
-        if (!cent) return;
-        const tieneSpin = Boolean(cent.firstElementChild);
-        if (mostrar && !tieneSpin) {
-            cent.innerHTML = '<div style="width: 22px; height: 22px; border: 2.4px solid rgba(244, 114, 182, 0.22); border-top-color: #f472b6; border-radius: 50%; animation: giroSpinnerHomeInfinitoV620 0.72s linear infinite;"></div>';
-        } else if (!mostrar && tieneSpin) {
-            cent.innerHTML = '';
+    const conEscrituraAutorizadaParaTiV1016 = function(fn) {
+        autorizandoEscrituraParaTiV1016 = true;
+        try {
+            return fn();
+        } finally {
+            autorizandoEscrituraParaTiV1016 = false;
         }
     };
 
-    const resetearCacheScrollParaTiV750 = function() {
-        const c = window._scrollExpCacheV750;
-        c.ids.clear();
-        c.titulos.clear();
-        c.covers.clear();
-        c.cola = [];
-        c.inicializado = false;
-        c.enRafAppend = false;
-        actualizarSpinnerCentinelaExpV750(false);
+    const esEscrituraBloqueadaParaTiV1016 = function() {
+        if (autorizandoEscrituraParaTiV1016) return false;
+        const tabAct = String(window.pestanaActivaExplorar || 'parati').toLowerCase();
+        const catAct = window._categoriaActivaExplorarV710 || 'juegos';
+        return tabAct === 'parati' && catAct === 'juegos';
     };
 
-    const sincronizarCacheDesdeGridUnaVezV750 = function(grid) {
-        const c = window._scrollExpCacheV750;
-        if (c.inicializado || !grid) return;
-        c.inicializado = true;
-        Array.from(grid.children).forEach(function(ch) {
-            if (!ch || ch.nodeType !== 1) return;
-            const dId = ch.getAttribute('data-game-id') || ch.getAttribute('data-id') || '';
-            if (dId) c.ids.add(String(dId).trim());
-            const oc = ch.getAttribute('onclick') || '';
-            const m = oc.match(/openGameDetail\s*\(\s*['"]?(\d+)['"]?/i);
-            if (m && m[1]) c.ids.add(String(m[1]).trim());
-
-            const img = ch.querySelector('img');
-            if (img) {
-                const h = extraerHashCoverV747(img.getAttribute('src') || img.src || '');
-                if (h) c.covers.add(h);
-                const altN = normalizarClaveTituloV747(img.getAttribute('alt') || '');
-                if (altN && altN !== 'portada' && altN !== 'juego') c.titulos.add(altN);
-            }
-            const spTit = ch.querySelector('span:not(.sub-plataforma-card-v722)');
-            if (spTit) {
-                const tN = normalizarClaveTituloV747(spTit.textContent || '');
-                if (tN && tN.length >= 3) c.titulos.add(tN);
-            }
-        });
-    };
-
-    const rellenarColaAsyncV750 = function(cb) {
-        const c = window._scrollExpCacheV750;
-        if (c.construyendoCola || typeof window.recolectarCandidatosInfinitosExplorarV720 !== 'function') {
-            if (typeof cb === 'function') cb();
-            return;
-        }
-        c.construyendoCola = true;
-        const ejecutar = function() {
-            try {
-                const cands = window.recolectarCandidatosInfinitosExplorarV720(c.ids) || [];
-                for (let i = 0; i < cands.length; i++) {
-                    const item = cands[i];
-                    if (!item || !item.id || !item.caratula) continue;
-                    const idS = String(item.id).trim();
-                    const titK = normalizarClaveTituloV747(item.nombre || '');
-                    const covK = extraerHashCoverV747(item.caratula);
-                    if (!idS || c.ids.has(idS) || (titK && c.titulos.has(titK)) || (covK && c.covers.has(covK))) continue;
-                    c.ids.add(idS);
-                    if (titK) c.titulos.add(titK);
-                    if (covK) c.covers.add(covK);
-                    c.cola.push(item);
-                }
-            } finally {
-                c.construyendoCola = false;
-                if (typeof cb === 'function') cb();
-            }
-        };
-        if (typeof window.requestIdleCallback === 'function') {
-            window.requestIdleCallback(ejecutar, { timeout: 120 });
-        } else {
-            setTimeout(ejecutar, 0);
-        }
-    };
-
+    // Escudo en #exploreForYouGrid: impide que scripts antiguos inyecten tarjetas viejas al hacer scroll en Para ti
     const blindarGridExplorarAntiSaltoV746 = function() {
         const grid = document.getElementById('exploreForYouGrid');
-        if (!grid || grid._blindadoInnerHtmlV750) return;
+        if (!grid || grid._escudoEditorialV1016) return;
+        grid._escudoEditorialV1016 = true;
 
         const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
         if (desc && desc.set && desc.get) {
@@ -30462,87 +30528,516 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
                 configurable: true,
                 get: function() { return desc.get.call(this); },
                 set: function(val) {
-                    const cardsActuales = this.querySelectorAll('[onclick*="openGameDetail"], [data-game-id]').length;
-                    if (cardsActuales >= 3 && !window._permitirResetGridExpV746) return;
+                    if (esEscrituraBloqueadaParaTiV1016()) return;
                     desc.set.call(this, val);
-                    resetearCacheScrollParaTiV750();
-                    const cardsNuevas = this.querySelectorAll('[onclick*="openGameDetail"], [data-game-id]').length;
-                    if (cardsNuevas >= 3) {
-                        window._permitirResetGridExpV746 = false;
-                        sincronizarCacheDesdeGridUnaVezV750(this);
-                        rellenarColaAsyncV750();
-                    }
                 }
             });
         }
 
         const origInsertAdj = Element.prototype.insertAdjacentHTML;
         grid.insertAdjacentHTML = function(pos, html) {
-            const esAmigos = (String(window.pestanaActivaExplorar || 'parati').toLowerCase() === 'amigos_exp');
-            if (!esAmigos && !window._permitirResetGridExpV746 && this.querySelectorAll('[onclick*="openGameDetail"], [data-game-id]').length >= 3) {
-                return;
-            }
-            return origInsertAdj.call(this, pos, html);
+            if (esEscrituraBloqueadaParaTiV1016()) return;
+            return origInsertAdj.apply(this, arguments);
         };
 
-        grid._blindadoInnerHtmlV750 = true;
+        const origAppendChild = Node.prototype.appendChild;
+        grid.appendChild = function(node) {
+            if (esEscrituraBloqueadaParaTiV1016()) return node;
+            return origAppendChild.apply(this, arguments);
+        };
+
+        if (typeof Element.prototype.append === 'function') {
+            const origAppend = Element.prototype.append;
+            grid.append = function() {
+                if (esEscrituraBloqueadaParaTiV1016()) return;
+                return origAppend.apply(this, arguments);
+            };
+        }
+
+        if (typeof Element.prototype.replaceChildren === 'function') {
+            const origReplace = Element.prototype.replaceChildren;
+            grid.replaceChildren = function() {
+                if (esEscrituraBloqueadaParaTiV1016()) return;
+                return origReplace.apply(this, arguments);
+            };
+        }
+    };
+    window.blindarGridExplorarAntiSaltoV746 = blindarGridExplorarAntiSaltoV746;
+
+    window._estadoParaTiEditorialV1015 = {
+        ids: new Set(),
+        titulos: new Set(),
+        covers: new Set(),
+        cargando: false,
+        hasMore: true,
+        agotado: false,
+        sinColeccion: false,
+        tamanoColeccion: 0,
+        topeCatalogo: 0,
+        firmaColeccion: '',
+        reqId: 0
+    };
+    window._scrollExpCacheV750 = window._estadoParaTiEditorialV1015;
+
+    const aplicarModoGridParaTiOAmigosV1015 = function(esParaTi) {
+        const grid = document.getElementById('exploreForYouGrid');
+        if (!grid) return;
+        grid.classList.toggle('cp-parati-editorial-v1015', Boolean(esParaTi));
+        grid.style.setProperty('grid-template-columns', esParaTi ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))', 'important');
+        grid.style.setProperty('gap', esParaTi ? '18px' : '12px 10px', 'important');
     };
 
-    window.mostrarSkeletonsCargaExplorarV720 = function() {};
+    const obtenerDatosCatalogoParaTiV1015 = function() {
+        const favIds = [];
+        const favSet = new Set();
+        const colIds = [];
+        const colSet = new Set();
 
-    window.insertarJuegosUnoAUnoExplorarV720 = function(grid, listaJuegos) {
-        if (!grid || !Array.isArray(listaJuegos) || listaJuegos.length === 0) return;
+        (Array.isArray(window.misFavoritos) ? window.misFavoritos : []).forEach(function(fid) {
+            const s = String(fid || '').trim();
+            if (/^\d+$/.test(s) && !favSet.has(s)) {
+                favSet.add(s);
+                favIds.push(s);
+            }
+        });
+
+        Object.entries(window.miColeccionActiva || {}).forEach(function(par) {
+            const idS = String(par[0] || '').trim();
+            const it = par[1];
+            if (!/^\d+$/.test(idS) || !it || typeof it !== 'object' || it.borrada) return;
+            const estL = String(it.estado || '').trim().toLowerCase();
+            if (it.enWishlist === true || estL === 'wishlist' || estL === 'avisos') return;
+            if (!colSet.has(idS)) {
+                colSet.add(idS);
+                colIds.push(idS);
+            }
+            if (it.favorito === true && !favSet.has(idS)) {
+                favSet.add(idS);
+                favIds.push(idS);
+            }
+        });
+
+        const firma = colIds.slice().sort().join(',') + '|' + favIds.slice().sort().join(',');
+        return { favIds: favIds, colIds: colIds, total: colIds.length, firma: firma };
+    };
+
+    const actualizarCentinelaParaTiV1015 = function(modo) {
+        const cent = document.getElementById('centinelaScrollInfinitoExplorarV717');
+        if (!cent) return;
+        const st = window._estadoParaTiEditorialV1015;
+
+        if (modo === 'limpiar') {
+            cent.innerHTML = '';
+            return;
+        }
+        if (modo === 'cargando') {
+            cent.innerHTML = '<div style="width: 24px; height: 24px; border: 2.5px solid rgba(244, 114, 182, 0.22); border-top-color: #f472b6; border-radius: 50%; animation: giroSpinnerHomeInfinitoV620 0.72s linear infinite;"></div>';
+            return;
+        }
+        if (modo === 'sin_coleccion') {
+            cent.innerHTML =
+                '<div class="cp-parati-fin-v1015">' +
+                    '<span class="material-symbols-rounded" style="font-size: 32px; color: #f472b6; display: block; margin-bottom: 6px;">sports_esports</span>' +
+                    '<div style="font-size: 0.90rem; font-weight: 800; color: inherit; margin-bottom: 5px;">Tu Para ti necesita juegos</div>' +
+                    '<div style="font-size: 0.77rem; opacity: 0.75; line-height: 1.48; max-width: 300px; margin: 0 auto;">Añade juegos a tu colección o márcalos como favoritos para generar recomendaciones personalizadas según tus gustos.</div>' +
+                '</div>';
+            return;
+        }
+        if (modo === 'fin') {
+            const nCol = st.tamanoColeccion || obtenerDatosCatalogoParaTiV1015().total;
+            cent.innerHTML =
+                '<div class="cp-parati-fin-v1015">' +
+                    '<span class="material-symbols-rounded" style="font-size: 28px; color: #f472b6; display: block; margin-bottom: 6px;">auto_awesome</span>' +
+                    '<div style="font-size: 0.88rem; font-weight: 800; color: inherit; margin-bottom: 5px;">Has llegado al final de tus recomendaciones</div>' +
+                    '<div style="font-size: 0.76rem; opacity: 0.75; line-height: 1.48; max-width: 310px; margin: 0 auto;">' +
+                        'Con los <strong>' + nCol + (nCol === 1 ? ' juego' : ' juegos') + '</strong> de tu catálogo ya no quedan más recomendaciones distintas. Añade más juegos a tu colección para descubrir mayor variedad o actualiza para verlas en otro orden.' +
+                    '</div>' +
+                    '<button type="button" class="cp-parati-fin-btn-v1015" onclick="window.reordenarParaTiEditorialV1015(event)">' +
+                        '<span class="material-symbols-rounded" style="font-size: 16px; color: #f472b6;">shuffle</span>' +
+                        '<span>Mostrar en otro orden</span>' +
+                    '</button>' +
+                '</div>';
+        }
+    };
+
+    const resetearCacheScrollParaTiV750 = function() {
+        const st = window._estadoParaTiEditorialV1015;
+        st.ids.clear();
+        st.titulos.clear();
+        st.covers.clear();
+        st.cargando = false;
+        st.hasMore = true;
+        st.agotado = false;
+        st.sinColeccion = false;
+        st.reqId++;
+        actualizarCentinelaParaTiV1015('limpiar');
+    };
+
+    const resolverUrlPortadaNitidaV1015 = function(j) {
+        const raw = (j && ((j.cover && (j.cover.image_id || j.cover.url)) || j.caratula || j.caratulaUrl || j.portada)) || '';
+        if (!raw) return { hd: '', fallback: '' };
+        const str = String(raw).trim();
+        const m = str.match(/\/([a-z0-9_]+)\.(?:jpg|jpeg|png|webp)/i);
+        const hash = m ? m[1] : (/^[a-z0-9_]{4,25}$/i.test(str) ? str : '');
+        if (hash) {
+            return {
+                hd: 'https://images.igdb.com/igdb/image/upload/t_1080p/' + hash + '.jpg',
+                fallback: 'https://images.igdb.com/igdb/image/upload/t_cover_big/' + hash + '.jpg'
+            };
+        }
+        return { hd: str, fallback: str };
+    };
+
+    const TRAD_GEN_PARATI_V1015 = {
+        'point-and-click': 'aventuras gráficas',
+        'adventure': 'aventura',
+        'role-playing (rpg)': 'RPG',
+        'action': 'acción',
+        'platform': 'plataformas',
+        'shooter': 'shooters',
+        'puzzle': 'puzles',
+        'indie': 'juegos indie',
+        'strategy': 'estrategia',
+        'tactical': 'estrategia táctica',
+        'simulator': 'simulación',
+        'fighting': 'lucha',
+        'racing': 'conducción',
+        'sport': 'deportes',
+        'visual novel': 'novelas visuales',
+        'hack and slash/beat \'em up': 'acción cuerpo a cuerpo'
+    };
+
+    const construirMotivoPersonalizadoV1015 = function(j) {
+        if (j && j.motivoParaTi && String(j.motivoParaTi).trim()) {
+            return String(j.motivoParaTi).trim();
+        }
+
+        const norm = function(s) {
+            return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+        };
+        const extraerGens = function(obj) {
+            if (!obj || typeof obj !== 'object') return [];
+            const raw = [].concat(
+                Array.isArray(obj.generos) ? obj.generos : (typeof obj.generos === 'string' ? obj.generos.split(',') : []),
+                Array.isArray(obj.genres) ? obj.genres.map(function(g) { return (g && g.name) || g; }) : []
+            );
+            return Array.from(new Set(raw.map(function(x) { return String(x || '').trim(); }).filter(function(x) {
+                return x && !/^no especificado$/i.test(x);
+            })));
+        };
+        const extraerDevs = function(obj) {
+            if (!obj || typeof obj !== 'object') return [];
+            const raw = [].concat(
+                Array.isArray(obj.involved_companies)
+                    ? obj.involved_companies.filter(function(c) { return c && c.developer && c.company && c.company.name; }).map(function(c) { return c.company.name; })
+                    : [],
+                Array.isArray(obj.empresas) ? obj.empresas : []
+            );
+            return Array.from(new Set(raw.map(function(x) { return String(x || '').trim(); }).filter(Boolean)));
+        };
+
+        const gensJ = extraerGens(j);
+        const gensJNorm = new Set(gensJ.map(norm));
+        const devsJ = extraerDevs(j);
+        const devsJNorm = new Set(devsJ.map(norm));
+        const raizJ = norm(j && (j.name || j.nombre || '')).split(/[:\-–—]/)[0].trim();
+
+        const favSet = new Set((Array.isArray(window.misFavoritos) ? window.misFavoritos : []).filter(Boolean).map(String));
+        const propios = Object.entries(window.miColeccionActiva || {}).map(function(par) {
+            const idC = String(par[0]);
+            const it = par[1];
+            if (!it || typeof it !== 'object' || it.borrada) return null;
+            const est = String(it.estado || '').toLowerCase();
+            if (it.enWishlist === true || est === 'wishlist' || est === 'avisos') return null;
+            const full = Object.assign({}, (window.juegosCargados && window.juegosCargados[idC]) || {}, it);
+            return {
+                id: idC,
+                nombre: String(full.nombre || full.name || '').trim(),
+                esFav: Boolean(it.favorito === true || favSet.has(idC)),
+                gens: extraerGens(full),
+                devs: extraerDevs(full)
+            };
+        }).filter(function(x) { return x && x.nombre; });
+
+        propios.sort(function(a, b) { return (b.esFav ? 1 : 0) - (a.esFav ? 1 : 0); });
+
+        if (devsJNorm.size > 0) {
+            for (let i = 0; i < propios.length; i++) {
+                const matchDev = propios[i].devs.find(function(d) { return devsJNorm.has(norm(d)); });
+                if (matchDev) {
+                    return 'Del mismo estudio (' + matchDev + ') responsable de «' + propios[i].nombre + '».';
+                }
+            }
+        }
+
+        if (raizJ.length >= 4) {
+            for (let i = 0; i < propios.length; i++) {
+                const raizP = norm(propios[i].nombre).split(/[:\-–—]/)[0].trim();
+                if (raizP.length >= 4 && (raizP === raizJ || raizJ.indexOf(raizP) !== -1 || raizP.indexOf(raizJ) !== -1)) {
+                    return 'Porque tienes «' + propios[i].nombre + '» en tu colección y comparte su universo y estilo.';
+                }
+            }
+        }
+
+        let mejorRef = null;
+        let mejorComunes = [];
+        for (let i = 0; i < propios.length; i++) {
+            const comunes = propios[i].gens.filter(function(g) { return gensJNorm.has(norm(g)); });
+            if (comunes.length > mejorComunes.length) {
+                mejorComunes = comunes;
+                mejorRef = propios[i];
+            }
+        }
+        if (mejorRef && mejorComunes.length > 0) {
+            const esTxt = mejorComunes.slice(0, 2).map(function(g) {
+                return TRAD_GEN_PARATI_V1015[norm(g)] || g;
+            }).join(' y ');
+            return mejorRef.esFav
+                ? ('Encaja con tu gusto por ' + esTxt + ', muy en la línea de tu favorito «' + mejorRef.nombre + '».')
+                : ('Encaja con tu gusto por ' + esTxt + ', en la línea de «' + mejorRef.nombre + '».');
+        }
+
+        if (gensJ.length > 0) {
+            const esJ = gensJ.slice(0, 2).map(function(g) { return TRAD_GEN_PARATI_V1015[norm(g)] || g; }).join(' y ');
+            return 'Seleccionado por tu afinidad con ' + esJ + ' en tu colección.';
+        }
+        return 'Seleccionado especialmente según los gustos de tu catálogo.';
+    };
+
+    const crearTarjetaEditorialParaTiV1015 = function(j) {
+        const idS = String(j.id || '').trim();
+        const nom = String(j.name || j.nombre || 'Juego').trim();
+        const urls = resolverUrlPortadaNitidaV1015(j);
+        const motivo = construirMotivoPersonalizadoV1015(j);
+        const platTxt = (typeof window.formatearPlataformasCortasPopularesV716 === 'function')
+            ? window.formatearPlataformasCortasPopularesV716(j)
+            : '';
+        const tsRaw = Number(j.first_release_date || j.lanzamiento || 0);
+        const anio = tsRaw > 0 ? new Date(tsRaw < 10000000000 ? tsRaw * 1000 : tsRaw).getFullYear() : 0;
+        const metaLinea = [anio > 1970 ? String(anio) : '', platTxt].filter(Boolean).join(' · ');
+
         const esc = function(s) {
             return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         };
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < listaJuegos.length; i++) {
-            const item = listaJuegos[i];
-            if (!item || !item.id || !item.caratula) continue;
-            const idS = String(item.id).trim();
-            window.juegosCargados = window.juegosCargados || {};
-            if (!window.juegosCargados[idS]) window.juegosCargados[idS] = item.juego;
 
-            const card = document.createElement('div');
-            card.setAttribute('data-game-id', idS);
-            card.setAttribute('data-anim-v720', '1');
-            card.setAttribute('data-plat-ok-v749', '1');
-            card.className = 'animate-fade-up';
-            card.style.cssText = 'cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 3px; width: 100%; min-width: 0;';
-            card.setAttribute('onclick', "window.openGameDetail('" + idS.replace(/'/g, "\\'") + "')");
-            const platTxtItem = (typeof window.formatearPlataformasCortasPopularesV716 === 'function')
-                ? window.formatearPlataformasCortasPopularesV716(item.juego)
-                : 'Multiplataforma';
-            card.innerHTML =
-                '<div style="position: relative; aspect-ratio: 3/4; width: 100%; border-radius: 10px; overflow: hidden; background: #f1f5f9; border: 1px solid #e2e8f0; box-sizing: border-box;">' +
-                    '<img src="' + esc(item.caratula) + '" alt="' + esc(item.nombre) + '" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover; display: block;">' +
-                '</div>' +
-                '<span style="font-family: \'Outfit\', sans-serif; font-size: 0.74rem; font-weight: 400; color: #2c2826; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; line-height: 1.2; padding: 0 1px; box-sizing: border-box;">' + esc(item.nombre) + '</span>' +
-                '<span class="sub-plataforma-card-v722" style="display: block; font-family: \'Outfit\', sans-serif; font-size: 0.61rem; font-weight: 500; color: #9ca3af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; line-height: 1.15; padding: 0 1px; box-sizing: border-box;">' + esc(platTxtItem) + '</span>';
+        window.juegosCargados = window.juegosCargados || {};
+        window.juegosCargados[idS] = Object.assign({}, window.juegosCargados[idS] || {}, j);
 
-            frag.appendChild(card);
-        }
-        grid.appendChild(frag);
+        const card = document.createElement('article');
+        card.className = 'cp-parati-card-v1015';
+        card.setAttribute('data-game-id', idS);
+        card.setAttribute('data-plat-ok-v749', '1');
+        card.setAttribute('onclick', "window.openGameDetail('" + idS.replace(/'/g, "\\'") + "')");
+        card.innerHTML =
+            '<div class="cp-parati-head-v1015">' +
+                '<div class="cp-parati-title-v1015">' + esc(nom) + '</div>' +
+                (metaLinea ? '<div class="cp-parati-meta-v1015">' + esc(metaLinea) + '</div>' : '') +
+            '</div>' +
+            '<div class="cp-parati-cover-wrap-v1015">' +
+                '<img src="' + esc(urls.hd) + '" alt="' + esc(nom) + '" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb=\'1\';this.src=\'' + esc(urls.fallback).replace(/'/g, "\\'") + '\';}">' +
+            '</div>' +
+            '<div class="cp-parati-reason-v1015">' +
+                '<span class="material-symbols-rounded cp-parati-reason-ico-v1015">auto_awesome</span>' +
+                '<p class="cp-parati-reason-txt-v1015">' + esc(motivo) + '</p>' +
+            '</div>';
+        return card;
     };
 
-    const soltarSiguienteTandaDesdeColaV750 = function(grid) {
-        const c = window._scrollExpCacheV750;
-        if (c.enRafAppend || c.cola.length < 3) return false;
-        const ahora = Date.now();
-        if (ahora - c.ultimoAppendMs < 200) return false;
+    const pedirLoteServidorParaTiV1015 = function(catData, excluirArr, limitNum) {
+        return new Promise(function(resolve) {
+            const payload = {
+                favIds: catData.favIds,
+                coleccionIds: catData.colIds,
+                excluirIds: excluirArr,
+                plataforma: 'Todos',
+                genero: 'todos',
+                limit: limitNum
+            };
 
-        c.enRafAppend = true;
-        c.ultimoAppendMs = ahora;
-        const cant = c.cola.length >= 9 ? 9 : (Math.floor(c.cola.length / 3) * 3);
-        const tanda = c.cola.splice(0, cant);
+            const fallbackFetch = function() {
+                if (typeof APPS_SCRIPT_URL === 'undefined' || !APPS_SCRIPT_URL) {
+                    resolve({ success: false, data: [], hasMore: false });
+                    return;
+                }
+                const sep = APPS_SCRIPT_URL.indexOf('?') !== -1 ? '&' : '?';
+                const url = APPS_SCRIPT_URL + sep + 'action=recommended' +
+                    '&favs=' + encodeURIComponent(catData.favIds.join(',')) +
+                    '&col=' + encodeURIComponent(catData.colIds.join(',')) +
+                    '&exclude=' + encodeURIComponent(excluirArr.join(',')) +
+                    '&t=' + Date.now();
+                fetch(url)
+                    .then(function(r) { return r.json(); })
+                    .then(function(json) {
+                        const arr = Array.isArray(json) ? json : (Array.isArray(json && json.data) ? json.data : []);
+                        resolve({ success: true, data: arr });
+                    })
+                    .catch(function() { resolve({ success: false, data: [], hasMore: false }); });
+            };
 
-        requestAnimationFrame(function() {
-            window.insertarJuegosUnoAUnoExplorarV720(grid, tanda);
-            actualizarSpinnerCentinelaExpV750(false);
-            c.enRafAppend = false;
+            if (window.google && window.google.script && window.google.script.run && typeof window.google.script.run.obtenerRecomendacionesParaTiIGDB === 'function') {
+                window.google.script.run
+                    .withSuccessHandler(function(res) {
+                        if (res && typeof res === 'object') resolve(res);
+                        else fallbackFetch();
+                    })
+                    .withFailureHandler(fallbackFetch)
+                    .obtenerRecomendacionesParaTiIGDB(payload);
+                return;
+            }
+            fallbackFetch();
         });
-        return true;
     };
+
+    window.cargarSiguienteLoteParaTiEditorialV1015 = async function(esInicial) {
+        const exp = document.getElementById('explorePanel');
+        const grid = document.getElementById('exploreForYouGrid');
+        if (!grid) return;
+        if (String(window.pestanaActivaExplorar || 'parati').toLowerCase() !== 'parati') return;
+
+        blindarGridExplorarAntiSaltoV746();
+        window.isFetchingExplore = true;
+
+        const st = window._estadoParaTiEditorialV1015;
+        if (st.cargando || (!esInicial && (!st.hasMore || st.agotado))) return;
+
+        aplicarModoGridParaTiOAmigosV1015(true);
+
+        let catData = obtenerDatosCatalogoParaTiV1015();
+        if (esInicial && catData.total === 0 && !window._sincronizacionInicialFirebaseCompletadaV30) {
+            conEscrituraAutorizadaParaTiV1016(function() {
+                grid.innerHTML =
+                    '<div class="cp-parati-skeleton-v1015">' +
+                        '<div class="skeleton-line-v720" style="width: 58%; height: 14px; margin: 0 15px;"></div>' +
+                        '<div class="skeleton-cover-v720" style="border-radius: 0;"></div>' +
+                        '<div class="skeleton-line-v720" style="width: 82%; margin: 0 15px;"></div>' +
+                    '</div>';
+            });
+            for (let w = 0; w < 6 && catData.total === 0; w++) {
+                await new Promise(function(r) { setTimeout(r, 260); });
+                catData = obtenerDatosCatalogoParaTiV1015();
+            }
+        }
+
+        if (catData.total === 0) {
+            st.sinColeccion = true;
+            st.hasMore = false;
+            st.agotado = true;
+            st.tamanoColeccion = 0;
+            conEscrituraAutorizadaParaTiV1016(function() { grid.innerHTML = ''; });
+            actualizarCentinelaParaTiV1015('sin_coleccion');
+            return;
+        }
+
+        const topeLocal = Math.min(60, Math.max(8, catData.total * 4));
+        if (!esInicial && st.ids.size >= (st.topeCatalogo || topeLocal)) {
+            st.hasMore = false;
+            st.agotado = true;
+            actualizarCentinelaParaTiV1015('fin');
+            return;
+        }
+
+        const miReq = ++st.reqId;
+        st.cargando = true;
+        st.tamanoColeccion = catData.total;
+        st.topeCatalogo = topeLocal;
+        st.firmaColeccion = catData.firma;
+
+        if (esInicial) {
+            conEscrituraAutorizadaParaTiV1016(function() {
+                grid.innerHTML =
+                    '<div class="cp-parati-skeleton-v1015">' +
+                        '<div class="skeleton-line-v720" style="width: 56%; height: 14px; margin: 0 15px;"></div>' +
+                        '<div class="skeleton-cover-v720" style="border-radius: 0;"></div>' +
+                        '<div class="skeleton-line-v720" style="width: 84%; margin: 0 15px;"></div>' +
+                    '</div>';
+            });
+            actualizarCentinelaParaTiV1015('limpiar');
+        } else {
+            actualizarCentinelaParaTiV1015('cargando');
+        }
+
+        try {
+            const cupoLote = Math.min(6, Math.max(1, (st.topeCatalogo || topeLocal) - st.ids.size));
+            const res = await pedirLoteServidorParaTiV1015(catData, Array.from(st.ids), cupoLote);
+            if (miReq !== st.reqId || String(window.pestanaActivaExplorar || 'parati').toLowerCase() !== 'parati') return;
+
+            if (esInicial) {
+                conEscrituraAutorizadaParaTiV1016(function() { grid.innerHTML = ''; });
+            }
+
+            if (res && res.sinColeccion) {
+                st.sinColeccion = true;
+                st.hasMore = false;
+                st.agotado = true;
+                actualizarCentinelaParaTiV1015('sin_coleccion');
+                return;
+            }
+
+            if (res && typeof res.topeCatalogo === 'number' && res.topeCatalogo > 0) st.topeCatalogo = res.topeCatalogo;
+            if (res && typeof res.tamanoColeccion === 'number' && res.tamanoColeccion > 0) st.tamanoColeccion = res.tamanoColeccion;
+
+            const listaRaw = Array.isArray(res && res.data) ? res.data : [];
+            const frag = document.createDocumentFragment();
+            let anadidos = 0;
+
+            for (let i = 0; i < listaRaw.length; i++) {
+                if (st.ids.size >= (st.topeCatalogo || topeLocal)) break;
+                const g = listaRaw[i];
+                if (!g || !g.id) continue;
+                const idS = String(g.id).trim();
+                const titK = normalizarClaveTituloV747(g.name || g.nombre || '');
+                const urls = resolverUrlPortadaNitidaV1015(g);
+                const covK = extraerHashCoverV747(urls.hd);
+                if (!idS || !urls.hd || st.ids.has(idS) || (titK && st.titulos.has(titK)) || (covK && st.covers.has(covK))) continue;
+
+                st.ids.add(idS);
+                if (titK) st.titulos.add(titK);
+                if (covK) st.covers.add(covK);
+                frag.appendChild(crearTarjetaEditorialParaTiV1015(g));
+                anadidos++;
+                if (anadidos >= cupoLote) break;
+            }
+
+            if (anadidos > 0) {
+                conEscrituraAutorizadaParaTiV1016(function() { grid.appendChild(frag); });
+            }
+
+            const topeReal = st.topeCatalogo || topeLocal;
+            const hayMas = (typeof (res && res.hasMore) === 'boolean')
+                ? Boolean(res.hasMore && anadidos > 0 && st.ids.size < topeReal)
+                : Boolean(anadidos > 0 && st.ids.size < topeReal);
+
+            st.hasMore = hayMas;
+            st.agotado = !hayMas;
+
+            if (st.agotado) {
+                actualizarCentinelaParaTiV1015('fin');
+            } else {
+                actualizarCentinelaParaTiV1015('limpiar');
+                if (exp && !exp.classList.contains('hidden')) {
+                    const restante = exp.scrollHeight - (exp.scrollTop + exp.clientHeight);
+                    if (restante < 320 && st.ids.size < Math.min(8, topeReal)) {
+                        setTimeout(function() { window.dispararCargaInfinitaExplorarV717(); }, 180);
+                    }
+                }
+            }
+        } finally {
+            if (miReq === st.reqId) st.cargando = false;
+        }
+    };
+
+    window.reordenarParaTiEditorialV1015 = function(ev) {
+        if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+        const cab = document.getElementById('cabeceraParaTiAmigosV747');
+        if (cab && typeof cab.scrollIntoView === 'function') {
+            try { cab.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        }
+        resetearCacheScrollParaTiV750();
+        window.cargarSiguienteLoteParaTiEditorialV1015(true);
+    };
+
+    window.mostrarSkeletonsCargaExplorarV720 = function() {};
+    window.insertarJuegosUnoAUnoExplorarV720 = function() {};
 
     window.dispararCargaInfinitaExplorarV717 = function() {
         const exp = document.getElementById('explorePanel');
@@ -30562,39 +31057,7 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
             return;
         }
 
-        const c = window._scrollExpCacheV750;
-        if (!c.inicializado) {
-            if (grid.querySelectorAll('[onclick*="openGameDetail"], [data-game-id]').length < 3) return;
-            sincronizarCacheDesdeGridUnaVezV750(grid);
-        }
-
-        if (c.cola.length >= 3) {
-            soltarSiguienteTandaDesdeColaV750(grid);
-        } else {
-            rellenarColaAsyncV750(function() {
-                if (c.cola.length >= 3) soltarSiguienteTandaDesdeColaV750(grid);
-            });
-        }
-
-        if (c.cola.length < 24 && !c.cargandoIgdb && typeof window.pedirMasJuegosIGDBParaExplorarV720 === 'function') {
-            c.cargandoIgdb = true;
-            if (c.cola.length < 3) actualizarSpinnerCentinelaExpV750(true);
-
-            window.pedirMasJuegosIGDBParaExplorarV720().then(function() {
-                c.cargandoIgdb = false;
-                if (String(window.pestanaActivaExplorar || 'parati').toLowerCase() !== 'parati') return;
-                rellenarColaAsyncV750(function() {
-                    actualizarSpinnerCentinelaExpV750(false);
-                    const restante = exp.scrollHeight - (exp.scrollTop + exp.clientHeight);
-                    if (restante < 750 && c.cola.length >= 3) {
-                        soltarSiguienteTandaDesdeColaV750(grid);
-                    }
-                });
-            }).catch(function() {
-                c.cargandoIgdb = false;
-                actualizarSpinnerCentinelaExpV750(false);
-            });
-        }
+        window.cargarSiguienteLoteParaTiEditorialV1015(false);
     };
 
     const conectarObservadorScrollFluidoExpV750 = function() {
@@ -30608,7 +31071,7 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
                 if (entries.some(function(en) { return en.isIntersecting; })) {
                     window.dispararCargaInfinitaExplorarV717();
                 }
-            }, { root: exp, rootMargin: '700px 0px' }).observe(cent);
+            }, { root: exp, rootMargin: '650px 0px' }).observe(cent);
         }
 
         if (!exp._scrollFluidoV750) {
@@ -30624,25 +31087,96 @@ window.renderizarContenidoSocialEnExplorarV199 = function(rotarResultados) {
                         estabaScrolleado = ahoraScrolleado;
                         exp.classList.toggle('exp-scrolleado-v750', ahoraScrolleado);
                     }
+                    const restante = exp.scrollHeight - (exp.scrollTop + exp.clientHeight);
+                    if (restante < 550) {
+                        window.dispararCargaInfinitaExplorarV717();
+                    }
                 });
             }, { passive: true });
         }
     };
 
+    const fnEditorialParaTiV1015 = async function(forzarRecarga) {
+        if (String(window.pestanaActivaExplorar || 'parati').toLowerCase() === 'amigos_exp') {
+            window.isFetchingExplore = false;
+            aplicarModoGridParaTiOAmigosV1015(false);
+            actualizarCentinelaParaTiV1015('limpiar');
+            return await window.cargarContenidoTabAmigosExplorarV707(Boolean(forzarRecarga));
+        }
+
+        blindarGridExplorarAntiSaltoV746();
+        window.isFetchingExplore = true;
+        aplicarModoGridParaTiOAmigosV1015(true);
+
+        const grid = document.getElementById('exploreForYouGrid');
+        const st = window._estadoParaTiEditorialV1015;
+        const catNow = obtenerDatosCatalogoParaTiV1015();
+        const yaPintadoEditorial = Boolean(grid && grid.querySelector('.cp-parati-card-v1015'));
+
+        if (!forzarRecarga && yaPintadoEditorial && st.firmaColeccion === catNow.firma) {
+            return;
+        }
+
+        resetearCacheScrollParaTiV750();
+        return await window.cargarSiguienteLoteParaTiEditorialV1015(true);
+    };
+    fnEditorialParaTiV1015._editorialV1015 = true;
+
     const protegerCargarParaTiV750 = function() {
         blindarGridExplorarAntiSaltoV746();
-        if (typeof window.cargarParaTi === 'function' && !window.cargarParaTi._antiParpadeoV750) {
-            const _origCpt = window.cargarParaTi;
-            const _wrapCpt = function() {
-                const grid = document.getElementById('exploreForYouGrid');
-                const yaTieneCards = Boolean(grid && grid.querySelectorAll('[onclick*="openGameDetail"], [data-game-id]').length >= 3);
-                if (yaTieneCards && !window._permitirResetGridExpV746) {
-                    return Promise.resolve();
-                }
-                return _origCpt.apply(this, arguments);
+
+        if (typeof window.cargarContenidoTabAmigosExplorarV707 === 'function' && !window.cargarContenidoTabAmigosExplorarV707._grid3ColsV1015) {
+            const _origAm = window.cargarContenidoTabAmigosExplorarV707;
+            const _wrapAm = function() {
+                window.isFetchingExplore = false;
+                aplicarModoGridParaTiOAmigosV1015(false);
+                actualizarCentinelaParaTiV1015('limpiar');
+                return _origAm.apply(this, arguments);
             };
-            _wrapCpt._antiParpadeoV750 = true;
-            window.cargarParaTi = _wrapCpt;
+            _wrapAm._grid3ColsV1015 = true;
+            window.cargarContenidoTabAmigosExplorarV707 = _wrapAm;
+        }
+
+        if (!window._cargarParaTiBlindadoV1015) {
+            window._cargarParaTiBlindadoV1015 = true;
+            try {
+                Object.defineProperty(window, 'cargarParaTi', {
+                    configurable: true,
+                    get: function() { return fnEditorialParaTiV1015; },
+                    set: function() {}
+                });
+            } catch (e) {
+                window.cargarParaTi = fnEditorialParaTiV1015;
+            }
+        }
+
+        if (typeof window.switchPanel === 'function' && !window.switchPanel._hookParaTiEditorialV1016) {
+            const _origSwPT = window.switchPanel;
+            const _wrapSwPT = function(panelId) {
+                const r = _origSwPT.apply(this, arguments);
+                if (panelId === 'explorePanel' && String(window.pestanaActivaExplorar || 'parati').toLowerCase() === 'parati' && (window._categoriaActivaExplorarV710 || 'juegos') === 'juegos') {
+                    const g = document.getElementById('exploreForYouGrid');
+                    const st = window._estadoParaTiEditorialV1015;
+                    if (g && !g.querySelector('.cp-parati-card-v1015') && !st.cargando && !st.agotado) {
+                        fnEditorialParaTiV1015(true);
+                    }
+                }
+                return r;
+            };
+            _wrapSwPT._hookParaTiEditorialV1016 = true;
+            window.switchPanel = _wrapSwPT;
+        }
+
+        // Si en la carga inicial había quedado alguna tarjeta antigua antes de activar el escudo, sustituirla una sola vez
+        const grid = document.getElementById('exploreForYouGrid');
+        const st = window._estadoParaTiEditorialV1015;
+        if (grid && String(window.pestanaActivaExplorar || 'parati').toLowerCase() === 'parati' && (window._categoriaActivaExplorarV710 || 'juegos') === 'juegos') {
+            const tieneViejas = !grid.querySelector('.cp-parati-card-v1015') && Array.from(grid.children).some(function(ch) {
+                return ch && ch.nodeType === 1 && !ch.classList.contains('cp-parati-skeleton-v1015') && Boolean(ch.querySelector && ch.querySelector('img'));
+            });
+            if (tieneViejas && !st.cargando) {
+                fnEditorialParaTiV1015(true);
+            }
         }
     };
     protegerCargarParaTiV750();
@@ -101556,7 +102090,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                 '</div>' +
             '</div>' +
             '<div style="padding: 0 14px 10px 14px; display: flex; align-items: flex-start; gap: 12px; position: relative; z-index: 8;">' +
-                (urlPortada ? '<img src="' + urlPortada + '" style="width: 44px !important; height: 60px !important; min-width: 44px !important; border-radius: 8px !important; object-fit: cover !important; border: 1px solid #ffffff !important; box-shadow: none !important; margin-top: -22px !important; background: #0f172a !important; flex-shrink: 0 !important;" />' : '') +
+                (urlPortada ? '<img src="' + urlPortada + '" style="width: 44px !important; height: 60px !important; min-width: 44px !important; border-radius: 8px !important; object-fit: cover !important; border: none !important; box-shadow: none !important; margin-top: -22px !important; background: #0f172a !important; flex-shrink: 0 !important;" />' : '') +
                 '<div style="flex: 1; min-width: 0; padding-top: 7px;">' +
                     '<div style="font-family: \'Playfair Display\', Georgia, serif; font-size: 0.95rem; font-weight: 800; color: #0f172a; line-height: 1.22; margin-bottom: ' + (norm.mensaje ? '2px' : '0px') + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">' + (norm.titulo || 'Tema') + '</div>' +
                     (norm.mensaje ? '<div style="font-size: 0.79rem; color: #475569; line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">' + norm.mensaje + '</div>' : '') +
@@ -101641,12 +102175,18 @@ window.CheckpointRPG = window.CheckpointRPG || {};
 
         const overlayHilo = document.createElement('div');
         overlayHilo.id = 'vistaDetalleTemaCompletaV412';
-        overlayHilo.style.cssText = 'position: fixed !important; inset: 0px !important; width: 100% !important; max-width: 450px !important; margin: 0 auto !important; height: 100% !important; background: #ffffff !important; z-index: 2147483647 !important; display: flex !important; flex-direction: column !important; overflow-y: auto !important; font-family: "Outfit", sans-serif !important; animation: entradaPaginaNuevoTemaV414 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;';
+        overlayHilo.style.cssText = 'position: fixed !important; inset: 0px !important; width: 100% !important; max-width: 450px !important; margin: 0 auto !important; height: 100% !important; background: #ffffff !important; z-index: 2147483647 !important; display: flex !important; flex-direction: column !important; overflow-y: auto !important; font-family: "Outfit", sans-serif !important;';
 
         const cerrarHilo = function() {
             window._refrescarComentariosEnModalAbiertoV435 = null;
-            overlayHilo.style.setProperty('animation', 'salidaPaginaNuevoTemaV414 0.22s cubic-bezier(0.32, 0.72, 0, 1) forwards', 'important');
-            setTimeout(function() { if (overlayHilo.parentNode) overlayHilo.remove(); }, 220);
+            if (window.CheckpointNavV990 && typeof window.CheckpointNavV990.animarYCerrarOverlay === 'function') {
+                window.CheckpointNavV990.animarYCerrarOverlay(overlayHilo, function() {
+                    if (overlayHilo.parentNode) overlayHilo.remove();
+                });
+            } else {
+                overlayHilo.style.setProperty('animation', 'salidaPaginaNuevoTemaV414 0.22s cubic-bezier(0.32, 0.72, 0, 1) forwards', 'important');
+                setTimeout(function() { if (overlayHilo.parentNode) overlayHilo.remove(); }, 220);
+            }
         };
 
         const pintarComentarios = function() {
@@ -101723,7 +102263,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                     '<div id="dropdownMenu3PuntosHiloV415" class="cp-menu-gris-v941" style="display: none; position: absolute; top: 42px; right: 0; min-width: 195px; background: #ffffff; border: 1px solid #f1f5f9; border-radius: 16px; box-shadow: 0 14px 34px rgba(15,23,42,0.14); padding: 6px; z-index: 60;">' +
                         (!esMio ? '<div role="button" data-cp-item-v942="normal" data-accion-menu-hilo="seguir" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #334155;"><span class="material-symbols-rounded" id="iconoMenuSeguirTemaV429" style="font-size: 18px; color: #475569;">' + (siguiendo ? 'bookmark_added' : 'bookmark_add') + '</span><span id="textoMenuSeguirTemaV429">' + (siguiendo ? 'Dejar de seguir tema' : 'Seguir tema') + '</span></div>' : '') +
                         '<div role="button" data-cp-item-v942="normal" data-accion-menu-hilo="juego" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #334155;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">sports_esports</span><span>Ir al juego</span></div>' +
-                        '<div role="button" data-cp-item-v942="normal" data-accion-menu-hilo="comunidad" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #334155;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">forum</span><span>Ir a la comunidad</span></div>' +
+                        '<div role="button" data-cp-item-v942="normal" data-accion-menu-hilo="comunidad" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #334155;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">forum</span><span>Ir a temas</span></div>' +
                         '<div role="button" data-cp-item-v942="normal" data-accion-menu-hilo="compartir" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 700; color: #334155;"><span class="material-symbols-rounded" style="font-size: 18px; color: #475569;">share</span><span>Compartir</span></div>' +
                         (esMio ? '<div style="height: 1px; background: #f1f5f9; margin: 4px 6px;"></div><div role="button" data-cp-borrar-v941="1" data-accion-menu-hilo="borrar" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 11px; cursor: pointer; font-size: 0.80rem; font-weight: 800; color: #dc2626;"><span class="material-symbols-rounded" style="font-size: 18px; color: #dc2626;">delete</span><span>Borrar</span></div>' : '') +
                     '</div>' +
@@ -101744,7 +102284,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             '</div>' +
             '<div style="padding: 0 18px 115px 18px; flex: 1; box-sizing: border-box;">' +
                 '<div style="display: flex; align-items: flex-start; gap: 14px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9; position: relative; z-index: 12;">' +
-                    (portadaUrl ? '<img id="imgPortadaIrJuegoHiloV430" src="' + portadaUrl + '" title="Ir al juego" style="width: 50px !important; height: 68px !important; min-width: 50px !important; border-radius: 10px !important; object-fit: cover !important; border: 1px solid #ffffff !important; box-shadow: none !important; margin-top: -28px !important; background: #0f172a !important; flex-shrink: 0 !important; cursor: pointer !important;" />' : '') +
+                    (portadaUrl ? '<img id="imgPortadaIrJuegoHiloV430" src="' + portadaUrl + '" title="Ir al juego" style="width: 50px !important; height: 68px !important; min-width: 50px !important; border-radius: 10px !important; object-fit: cover !important; border: none !important; box-shadow: none !important; margin-top: -28px !important; background: #0f172a !important; flex-shrink: 0 !important; cursor: pointer !important;" />' : '') +
                     '<div style="flex: 1; min-width: 0; padding-top: 10px;">' +
                         (temaObj.mensaje ? '<div style="font-size: 0.87rem; color: #334155; line-height: 1.5; white-space: pre-wrap;">' + temaObj.mensaje + '</div>' : '<div style="font-size: 0.82rem; color: #94a3b8; font-style: italic;">Hilo abierto en la comunidad</div>') +
                     '</div>' +
@@ -101974,6 +102514,9 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         btnEnv.onclick = enviarResp;
         inpCom.onkeydown = function(e) { if (e.key === 'Enter') enviarResp(); };
         document.body.appendChild(overlayHilo);
+        if (typeof window.sincronizarAvisosLimitesComunidadV920 === 'function') {
+            window.sincronizarAvisosLimitesComunidadV920();
+        }
     };
     window.abrirTemaEnVisorCheckpointV5 = function(idJuego, idTema) {
         return window.abrirVistaDetalleTemaComunidadV412(idTema);
@@ -102525,7 +103068,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         document.head.appendChild(stLista);
     }
 
-    // Limpiador activo de sombras en portadas de juegos (elimina cualquier box-shadow inline en imágenes y sus contenedores)
+    // Limpiador activo de sombras en portadas de juegos (elimina cualquier box-shadow inline y el borde blanco en Temas)
     const quitarSombrasDePortadasJuegosEnDOMV446 = function() {
         const selectores = [
             '#modalVistaListaCheckpointV47 img',
@@ -102543,7 +103086,8 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             if (im.style.filter !== 'none') im.style.setProperty('filter', 'none', 'important');
             const esAvatar = (im.style.borderRadius === '50%' || (im.offsetWidth > 0 && im.offsetWidth <= 26));
             if (!esAvatar && im.offsetHeight > 36 && im.offsetWidth < 160) {
-                im.style.setProperty('border', '1px solid #ffffff', 'important');
+                const esTemaOCom = Boolean(im.closest('.card-tema-item-v412, #vistaDetalleTemaCompletaV412, #comunidadJuegoOverlay'));
+                im.style.setProperty('border', esTemaOCom ? 'none' : '1px solid #ffffff', 'important');
                 if (im.parentElement && im.parentElement.offsetWidth > 0 && im.parentElement.offsetWidth <= 130) {
                     im.parentElement.style.setProperty('box-shadow', 'none', 'important');
                     im.parentElement.style.setProperty('filter', 'none', 'important');
@@ -121514,7 +122058,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
         if (el.classList && (el.classList.contains('hidden') || el.classList.contains('cp-bloqueo-reapertura-v1008'))) return false;
         const cs = window.getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility !== 'visible') return false;
-        if (parseFloat(cs.opacity) < 0.05 && !el.classList.contains('cp-pagina-entrar-v999')) return false;
+        if (parseFloat(cs.opacity) < 0.05 && !el.classList.contains('cp-pagina-entrar-v999') && (!cs.animationName || cs.animationName === 'none')) return false;
         if (cs.pointerEvents === 'none' && !el.classList.contains('cp-subpag-salir-prep-v1009')) return false;
         if (el.offsetWidth < 200 || el.offsetHeight < 220) return false;
         return true;
@@ -121570,7 +122114,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
     const limpiarEstilosZoomAntiguos = function(el) {
         if (!el || !el.style) return;
         ['transform', 'transform-origin', 'transition', 'border-radius', 'clip-path', 'animation'].forEach(function(prop) {
-            if (el.style.getPropertyValue(prop)) el.style.removeProperty(prop);
+            el.style.removeProperty(prop);
         });
     };
 
