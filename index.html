@@ -34776,19 +34776,66 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
     }
     hdr.removeAttribute('style');
 
-    if (hdr.dataset.cabCopaV761 !== '1') {
-        hdr.dataset.cabCopaV761 = '1';
+    ['estilosCopaCabeceraActV1030', 'estilosCopaCabeceraActV1032', 'estilosCopaCabeceraActV1033'].forEach(function(idOld) {
+        const oldSt = document.getElementById(idOld);
+        if (oldSt) oldSt.remove();
+    });
+    const stCopa = document.createElement('style');
+    stCopa.id = 'estilosCopaCabeceraActV1033';
+    stCopa.textContent =
+        '@keyframes cpCopaSaltoVivoV1033 {' +
+            '0%, 26%, 100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }' +
+            '34% { transform: translate3d(0, 1.2px, 0) scale(1.09, 0.90) rotate(0deg); }' +
+            '46% { transform: translate3d(0, -4.5px, 0) scale(0.95, 1.10) rotate(-14deg); }' +
+            '57% { transform: translate3d(0, -3.5px, 0) scale(1.06, 1.04) rotate(13deg); }' +
+            '68% { transform: translate3d(0, -1.5px, 0) scale(1.02, 1.02) rotate(-8deg); }' +
+            '78% { transform: translate3d(0, 0.8px, 0) scale(1.05, 0.94) rotate(4deg); }' +
+            '86% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }' +
+        '}' +
+        '@keyframes cpCopaRayosV1033 {' +
+            '0%, 38%, 76%, 100% { opacity: 0; transform: scale(0.5); }' +
+            '48%, 62% { opacity: 0.9; transform: scale(1.08); }' +
+        '}' +
+        '#activityPanel #cabeceraTopCentradaActividadV760 #btnCopaRankingGlobalActV760 {' +
+            'animation: none !important; color: #2c2826 !important; overflow: visible !important;' +
+        '}' +
+        'html.cp-dark-mode:root body #activityPanel #cabeceraTopCentradaActividadV760 #btnCopaRankingGlobalActV760 {' +
+            'color: #f4f4f6 !important;' +
+        '}' +
+        '#activityPanel #cabeceraTopCentradaActividadV760 #btnCopaRankingGlobalActV760 .cp-copa-simple-anim-v1033 {' +
+            'display: inline-flex !important; align-items: center !important; justify-content: center !important; ' +
+            'transform-origin: center 80% !important; ' +
+            'animation: cpCopaSaltoVivoV1033 2.2s cubic-bezier(0.34, 1.4, 0.64, 1) infinite !important; ' +
+            'will-change: transform;' +
+        '}' +
+        '#activityPanel #cabeceraTopCentradaActividadV760 #btnCopaRankingGlobalActV760 .cp-copa-rayos-v1033 {' +
+            'transform-box: view-box; transform-origin: 12px 6px; ' +
+            'animation: cpCopaRayosV1033 2.2s ease-out infinite !important;' +
+        '}' +
+        '#activityPanel #cabeceraTopCentradaActividadV760 #btnCopaRankingGlobalActV760 svg {' +
+            'stroke: currentColor !important; fill: none !important; filter: none !important; overflow: visible !important;' +
+        '}';
+    document.head.appendChild(stCopa);
+
+    if (hdr.dataset.cabCopaV761 !== '4') {
+        hdr.dataset.cabCopaV761 = '4';
         hdr.innerHTML =
             '<h1>ACTIVIDAD</h1>' +
-            '<button type="button" id="btnCopaRankingGlobalActV760" title="Ranking global" onclick="window.abrirModalRankingGlobalActividadV760(event)">' +
-                '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2c2826" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" style="display:block;">' +
-                    '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>' +
-                    '<path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>' +
-                    '<path d="M4 22h16"/>' +
-                    '<path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>' +
-                    '<path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>' +
-                    '<path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>' +
-                '</svg>' +
+            '<button type="button" id="btnCopaRankingGlobalActV760" data-cp-dm-skip="1" title="Ranking global" onclick="window.abrirModalRankingGlobalActividadV760(event)">' +
+                '<span class="cp-copa-simple-anim-v1033">' +
+                    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:block; overflow:visible;">' +
+                        '<g class="cp-copa-rayos-v1033" stroke-width="1.6">' +
+                            '<line x1="12" y1="-1.5" x2="12" y2="0.6"/>' +
+                            '<line x1="3.4" y1="0.2" x2="4.9" y2="1.7"/>' +
+                            '<line x1="20.6" y1="0.2" x2="19.1" y2="1.7"/>' +
+                        '</g>' +
+                        '<path d="M6 6H4.2a2 2 0 0 0 0 4H6"/>' +
+                        '<path d="M18 6h1.8a2 2 0 0 1 0 4H18"/>' +
+                        '<path d="M18 4H6v6a6 6 0 0 0 12 0V4Z"/>' +
+                        '<path d="M12 16v4.5"/>' +
+                        '<path d="M8 20.5h8"/>' +
+                    '</svg>' +
+                '</span>' +
             '</button>';
     }
 
@@ -34869,40 +34916,29 @@ setTimeout(function() {
 
 window.abrirModalActividadConTransicionV761 = function(modalEl) {
     if (!modalEl) return;
-    if (modalEl._timerCerrarActV1028) {
-        clearTimeout(modalEl._timerCerrarActV1028);
-        modalEl._timerCerrarActV1028 = null;
+    modalEl.style.setProperty('background', 'var(--cp-bg, #faf8f5)', 'important');
+    modalEl.style.setProperty('color', 'var(--cp-text, #111827)', 'important');
+    modalEl.style.setProperty('z-index', '9500', 'important');
+    modalEl.style.setProperty('flex-direction', 'column', 'important');
+    modalEl.style.setProperty('overflow', 'hidden', 'important');
+    modalEl.style.setProperty('font-family', '"Outfit", sans-serif', 'important');
+    modalEl.style.setProperty('box-shadow', '-14px 0 34px rgba(15, 23, 42, 0.16)', 'important');
+
+    if (typeof window.cpAbrirSlideGpuV1029 === 'function') {
+        window.cpAbrirSlideGpuV1029(modalEl);
+    } else {
+        modalEl.style.setProperty('display', 'flex', 'important');
     }
-    const wrap = document.querySelector('.app-wrapper');
-    const refRect = (wrap && wrap.getBoundingClientRect().width >= 260) ? wrap.getBoundingClientRect() : null;
-    const anchoObj = refRect ? Math.round(refRect.width) : Math.min(window.innerWidth, 450);
-    const izqObj = refRect ? Math.round(refRect.left) : Math.max(0, Math.round((window.innerWidth - anchoObj) / 2));
-
-    modalEl.classList.remove('hidden', 'modal-pagina-home-v733', 'abierto-v733', 'cp-act-modal-out-v1028', 'cp-act-modal-in-v1028');
-    modalEl.style.cssText =
-        'position: fixed !important; top: 0 !important; bottom: 0 !important; left: ' + izqObj + 'px !important; ' +
-        'width: ' + anchoObj + 'px !important; max-width: 100vw !important; height: 100vh !important; ' +
-        'background: var(--cp-bg, #faf8f5) !important; color: var(--cp-text, #111827) !important; ' +
-        'z-index: 9500 !important; display: flex !important; flex-direction: column !important; ' +
-        'font-family: "Outfit", sans-serif !important; box-sizing: border-box !important; overflow: hidden !important; ' +
-        'box-shadow: -14px 0 34px rgba(15, 23, 42, 0.16) !important; opacity: 1 !important;';
-
-    void modalEl.offsetWidth;
-    modalEl.classList.add('cp-act-modal-in-v1028');
 };
 
 window.cerrarModalActividadAnimadoV760 = function(idModal) {
     const m = document.getElementById(idModal);
     if (!m) return;
-    if (m._timerCerrarActV1028) clearTimeout(m._timerCerrarActV1028);
-    m.classList.remove('cp-act-modal-in-v1028', 'abierto-v733');
-    void m.offsetWidth;
-    m.classList.add('cp-act-modal-out-v1028');
-    m._timerCerrarActV1028 = setTimeout(function() {
-        m._timerCerrarActV1028 = null;
-        m.classList.remove('cp-act-modal-out-v1028');
+    if (typeof window.cpCerrarSlideGpuV1029 === 'function') {
+        window.cpCerrarSlideGpuV1029(m);
+    } else {
         m.style.setProperty('display', 'none', 'important');
-    }, 220);
+    }
 };
 
 window.abrirPerfilDesdeModalActividadV760 = function(uid, nombre, idModalOrigen, ev) {
@@ -35048,11 +35084,11 @@ window.abrirModalRankingGlobalActividadV760 = function(ev) {
         };
 
         const bannerSalonHtml =
-            '<div style="display: flex; align-items: center; gap: 12px; padding: 13px 15px; margin-bottom: 14px; border-radius: 18px; background: linear-gradient(135deg, rgba(251,191,36,0.14) 0%, rgba(244,114,182,0.10) 100%); border: 1px solid rgba(251,191,36,0.28); text-align: left;">' +
+            '<div style="display: flex; align-items: center; gap: 12px; padding: 2px 2px 14px 2px; margin-bottom: 4px; background: transparent; border: none; box-shadow: none; text-align: left;">' +
                 '<div class="cp-rank-copa-hero-v1028" style="flex-shrink: 0;">' + svgCopaHero + '</div>' +
                 '<div style="min-width: 0; flex: 1;">' +
-                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.84rem; font-weight: 800; letter-spacing: 0.8px; color: var(--cp-text, #1c1917);">SALÓN DE LEYENDAS</div>' +
-                    '<div style="font-size: 0.71rem; color: var(--cp-text-muted, #78716c); line-height: 1.35; margin-top: 2px;">Los jugadores con más nivel, clase y reconocimiento de toda la comunidad.</div>' +
+                    '<div style="font-family: \'Cinzel\', serif; font-size: 0.88rem; font-weight: 800; letter-spacing: 0.9px; color: var(--cp-text, #1c1917);">SALÓN DE LEYENDAS</div>' +
+                    '<div style="font-size: 0.72rem; color: var(--cp-text-muted, #78716c); line-height: 1.38; margin-top: 2px;">Los jugadores con más nivel, clase y reconocimiento de toda la comunidad.</div>' +
                 '</div>' +
             '</div>';
 
@@ -50874,7 +50910,7 @@ window.irABuscadorGlobalDeUsuariosDesdeFollowV26 = function() {
             'font-size: 0.68rem; font-weight: 600; opacity: 0.72;' +
         '}' +
         '#modalSeguidoresYSiguiendoV20 #rayaTabsFollowV1028 {' +
-            'position: absolute; left: 0; bottom: -1px; width: 50%; height: 2px; ' +
+            'position: absolute; left: 0; bottom: -1px; width: 50%; height: 1px !important; min-height: 1px !important; max-height: 1px !important; ' +
             'background: var(--cp-tab-active, #2c2826); border-radius: 999px; pointer-events: none; ' +
             'transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;' +
         '}' +
@@ -50895,6 +50931,15 @@ window.cambiarTabModalSeguidoresV20 = function(nuevaTab) {
     window.renderizarInteriorModalSeguidoresV20(dir);
 };
 
+window.cerrarModalSeguidoresYSiguiendoV20 = function() {
+    const modal = document.getElementById('modalSeguidoresYSiguiendoV20');
+    if (typeof window.cpCerrarSlideGpuV1029 === 'function') {
+        window.cpCerrarSlideGpuV1029(modal);
+    } else {
+        window.cerrarElementoConTransicionV27(modal);
+    }
+};
+
 window.abrirModalSeguidoresOSiguiendoV20 = function(uidUsuario, pestanaInicial) {
     const yo = window.obtenerDatosMiUsuarioActual();
     const uidTarget = String(uidUsuario || yo.uid || '').trim();
@@ -50911,30 +50956,21 @@ window.abrirModalSeguidoresOSiguiendoV20 = function(uidUsuario, pestanaInicial) 
         document.body.appendChild(modal);
     }
 
-    // Cancelar cualquier cierre pendiente y limpiar .hidden / estilos residuales para poder reabrir siempre
-    if (modal._timerCerrarV27) {
-        clearTimeout(modal._timerCerrarV27);
-        modal._timerCerrarV27 = null;
-    }
-    if (modal.dataset) delete modal.dataset.cerrandoV682;
-    modal.classList.remove('hidden', 'cp-follow-abrir-v1028');
     modal.dataset.uidRenderV1028 = '';
-
-    const wrap = document.querySelector('.app-wrapper');
-    const refRect = (wrap && wrap.getBoundingClientRect().width >= 260) ? wrap.getBoundingClientRect() : null;
-    const anchoObj = refRect ? Math.round(refRect.width) : Math.min(window.innerWidth, 450);
-    const izqObj = refRect ? Math.round(refRect.left) : Math.max(0, Math.round((window.innerWidth - anchoObj) / 2));
-
-    modal.style.cssText =
-        'position: fixed !important; top: 0 !important; bottom: 0 !important; left: ' + izqObj + 'px !important; ' +
-        'width: ' + anchoObj + 'px !important; max-width: 100vw !important; height: 100vh !important; ' +
-        'background: var(--cp-bg, #faf8f5) !important; color: var(--cp-text, #111827) !important; ' +
-        'z-index: 2147483646 !important; display: flex !important; flex-direction: column !important; ' +
-        'opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; overflow: hidden !important; box-sizing: border-box !important;';
+    modal.style.setProperty('z-index', '2147483646', 'important');
+    modal.style.setProperty('background', 'var(--cp-bg, #faf8f5)', 'important');
+    modal.style.setProperty('color', 'var(--cp-text, #111827)', 'important');
+    modal.style.setProperty('overflow', 'hidden', 'important');
+    modal.style.setProperty('flex-direction', 'column', 'important');
 
     window.renderizarInteriorModalSeguidoresV20('');
-    void modal.offsetWidth;
-    modal.classList.add('cp-follow-abrir-v1028');
+
+    if (typeof window.cpAbrirSlideGpuV1029 === 'function') {
+        window.cpAbrirSlideGpuV1029(modal);
+    } else {
+        modal.classList.remove('hidden');
+        modal.style.setProperty('display', 'flex', 'important');
+    }
 };
 
 window.renderizarInteriorModalSeguidoresV20 = function(dirAnim) {
@@ -95969,9 +96005,9 @@ window.CheckpointRPG = window.CheckpointRPG || {};
                 '100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.1) rotate(var(--rot)); opacity: 0; }' +
             '}' +
             '#paginaTablonMisionesRPG {' +
-                'position: fixed !important; top: 0 !important; left: 50% !important; transform: translateX(-50%) !important; ' +
-                'width: 100% !important; max-width: 450px !important; height: 100vh !important; ' +
-                'background: #faf8f5 !important; z-index: 2147483645 !important; ' +
+                'position: fixed !important; top: 0 !important; left: 0; ' +
+                'width: 100% !important; max-width: 450px !important; height: 100dvh !important; ' +
+                'background: #faf8f5 !important; z-index: 2147483646 !important; ' +
                 'display: none; flex-direction: column !important; overflow: hidden !important; ' +
                 'font-family: "Outfit", sans-serif !important; box-sizing: border-box !important;' +
             '}' +
@@ -97128,43 +97164,149 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         return h + 'h ' + m + 'm ' + s + 's';
     };
 
-    (function inyectarEstilosSlide60fpsRpgV1028() {
-        const prev = document.getElementById('estilosSlide60fpsRpgV1028');
-        if (prev) prev.remove();
+    (function inyectarEstilosSlide60fpsGlobalV1034() {
+        ['estilosSlide60fpsRpgV1028', 'estilosSlide60fpsGlobalV1029', 'estilosSlide60fpsGlobalV1031', 'estilosSlide60fpsGlobalV1034'].forEach(function(idOld) {
+            const el = document.getElementById(idOld);
+            if (el) el.remove();
+        });
         const st = document.createElement('style');
-        st.id = 'estilosSlide60fpsRpgV1028';
+        st.id = 'estilosSlide60fpsGlobalV1034';
         st.textContent =
-            '@keyframes cpRpgSlideInDerV1028 { 0% { transform: translate3d(100%, 0, 0); } 100% { transform: translate3d(0, 0, 0); } }' +
-            '@keyframes cpRpgSlideOutDerV1028 { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(100%, 0, 0); } }' +
-            '#paginaTablonMisionesRPG.cp-rpg-slide-in-v1028, #paginaCompletaLogrosRPG.cp-rpg-slide-in-v1028 {' +
-                'animation: cpRpgSlideInDerV1028 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important; ' +
-                'will-change: transform !important; backface-visibility: hidden !important; contain: layout style paint !important;' +
+            '#paginaTablonMisionesRPG, #paginaCompletaLogrosRPG, #modalDetalleProgresionRPGV213, ' +
+            '#paginaEditarPerfilDedicadaV251, #modalSeguidoresYSiguiendoV20, #modalRankingGlobalActV760, #modalMasActivosMesV760 {' +
+                'animation: none !important; will-change: transform !important; ' +
+                'backface-visibility: hidden !important; -webkit-backface-visibility: hidden !important; ' +
+                'contain: layout style paint !important;' +
             '}' +
-            '#paginaTablonMisionesRPG.cp-rpg-slide-out-v1028, #paginaCompletaLogrosRPG.cp-rpg-slide-out-v1028 {' +
-                'animation: cpRpgSlideOutDerV1028 0.22s cubic-bezier(0.4, 0, 1, 1) both !important; ' +
-                'will-change: transform !important; backface-visibility: hidden !important; pointer-events: none !important;' +
+            /* Evitar parpadeo interior: estas vistas ya deslizan enteras, sus tarjetas internas no deben re-animar desde opacity: 0 */
+            '#paginaTablonMisionesRPG .anim-item-pastel-rpg, ' +
+            '#paginaCompletaLogrosRPG .anim-item-pastel-rpg, ' +
+            '#modalDetalleProgresionRPGV213 .anim-item-pastel-rpg, ' +
+            '#paginaEditarPerfilDedicadaV251 .anim-cambio-subtab-perfil-v245 {' +
+                'animation: none !important; opacity: 1 !important; transform: none !important;' +
             '}' +
-            /* Pausar animaciones internas de SVGs y tarjetas durante los 280ms del deslizamiento para 60fps constantes */
-            '.cp-pausa-hijos-slide-v1028 *, .cp-pausa-hijos-slide-v1028 *::before, .cp-pausa-hijos-slide-v1028 *::after {' +
+            /* Rasterizar solo los logros y contratos visibles en pantalla */
+            '#paginaCompletaLogrosRPG main > *, #paginaCompletaLogrosRPG main > div > *, ' +
+            '#paginaTablonMisionesRPG main > * {' +
+                'content-visibility: auto; contain-intrinsic-size: auto 84px;' +
+            '}' +
+            /* Durante los 260ms de deslizamiento: pausar solo animaciones de fondo y blur de la barra inferior (sin tocar el contenido de la pantalla entrante) */
+            'body.cp-animando-pagina-v1034 #profilePanel *, ' +
+            'body.cp-animando-pagina-v1034 #activityPanel *, ' +
+            'body.cp-animando-pagina-v1034 #explorePanel *, ' +
+            'body.cp-animando-pagina-v1034 #dashboardPanel * {' +
                 'animation-play-state: paused !important;' +
             '}' +
-            '.cp-pausa-hijos-slide-v1028 .anim-item-pastel-rpg {' +
-                'animation: none !important; opacity: 1 !important;' +
+            'body.cp-animando-pagina-v1034 #globalBottomNav {' +
+                'backdrop-filter: none !important; -webkit-backdrop-filter: none !important;' +
             '}';
         document.head.appendChild(st);
     })();
 
-    const aplicarGeometriaSlideRpgV1028 = function(el) {
+    window.cpAplicarGeometriaSlideGpuV1029 = function(el) {
+        if (!el) return;
         const wrap = document.querySelector('.app-wrapper');
         const r = (wrap && wrap.getBoundingClientRect().width >= 260) ? wrap.getBoundingClientRect() : null;
         const w = r ? Math.round(r.width) : Math.min(window.innerWidth, 450);
         const l = r ? Math.round(r.left) : Math.max(0, Math.round((window.innerWidth - w) / 2));
+        el.style.setProperty('position', 'fixed', 'important');
+        el.style.setProperty('top', '0px', 'important');
+        el.style.setProperty('bottom', '0px', 'important');
         el.style.setProperty('left', l + 'px', 'important');
         el.style.setProperty('right', 'auto', 'important');
         el.style.setProperty('margin', '0px', 'important');
         el.style.setProperty('width', w + 'px', 'important');
         el.style.setProperty('max-width', w + 'px', 'important');
-        el.style.setProperty('transform', 'none', 'important');
+        el.style.setProperty('height', '100dvh', 'important');
+    };
+
+    const activarPausaFondoSlideV1034 = function(ms) {
+        document.body.classList.add('cp-animando-pagina-v1034');
+        if (window._timerPausaFondoV1034) clearTimeout(window._timerPausaFondoV1034);
+        window._timerPausaFondoV1034 = setTimeout(function() {
+            window._timerPausaFondoV1034 = null;
+            document.body.classList.remove('cp-animando-pagina-v1034');
+        }, ms || 290);
+    };
+
+    window.cpAbrirSlideGpuV1029 = function(el, onListo) {
+        if (!el) return;
+        if (el._timerSlideV1029) { clearTimeout(el._timerSlideV1029); el._timerSlideV1029 = null; }
+        if (el._timerCerrarV27) { clearTimeout(el._timerCerrarV27); el._timerCerrarV27 = null; }
+        if (el._timerCerrarActV1028) { clearTimeout(el._timerCerrarActV1028); el._timerCerrarActV1028 = null; }
+
+        const tok = (el._slideTokV1029 || 0) + 1;
+        el._slideTokV1029 = tok;
+        el.dataset.cpSlideAbiertoV1029 = '1';
+        if (el.dataset) delete el.dataset.cerrandoV682;
+
+        el.classList.remove('hidden', 'anim-abrir-vista-v765', 'cp-rpg-slide-in-v1028', 'cp-rpg-slide-out-v1028', 'cp-act-modal-in-v1028', 'cp-act-modal-out-v1028', 'cp-follow-abrir-v1028');
+        activarPausaFondoSlideV1034(310);
+
+        // 1) Situar ya montada fuera de pantalla (derecha) con inline !important (gana a cualquier CSS previo)
+        window.cpAplicarGeometriaSlideGpuV1029(el);
+        el.style.setProperty('display', 'flex', 'important');
+        el.style.setProperty('visibility', 'visible', 'important');
+        el.style.setProperty('opacity', '1', 'important');
+        el.style.setProperty('pointer-events', 'auto', 'important');
+        el.style.setProperty('transition', 'none', 'important');
+        el.style.setProperty('transform', 'translate3d(100%, 0, 0)', 'important');
+
+        // 2) Doble rAF: el navegador termina layout y textura GPU offscreen antes del fotograma 0 del slide
+        requestAnimationFrame(function() {
+            if (el._slideTokV1029 !== tok) return;
+            void el.offsetWidth;
+            requestAnimationFrame(function() {
+                if (el._slideTokV1029 !== tok) return;
+                el.style.setProperty('transition', 'transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+                el.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
+                el._timerSlideV1029 = setTimeout(function() {
+                    if (el._slideTokV1029 !== tok) return;
+                    el._timerSlideV1029 = null;
+                    el.style.setProperty('transition', 'none', 'important');
+                    document.body.classList.remove('cp-animando-pagina-v1034');
+                    if (typeof onListo === 'function') onListo();
+                }, 280);
+            });
+        });
+    };
+
+    window.cpCerrarSlideGpuV1029 = function(el, onFin) {
+        if (!el) { if (typeof onFin === 'function') onFin(); return; }
+        if (el._timerSlideV1029) { clearTimeout(el._timerSlideV1029); el._timerSlideV1029 = null; }
+
+        const tok = (el._slideTokV1029 || 0) + 1;
+        el._slideTokV1029 = tok;
+        el.dataset.cpSlideAbiertoV1029 = '0';
+
+        if (window.getComputedStyle(el).display === 'none') {
+            if (typeof onFin === 'function') onFin();
+            return;
+        }
+
+        if (el.dataset) el.dataset.cerrandoV682 = '1';
+        activarPausaFondoSlideV1034(260);
+        el.style.setProperty('pointer-events', 'none', 'important');
+        el.style.setProperty('opacity', '1', 'important');
+        el.style.setProperty('transition', 'none', 'important');
+        el.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
+        void el.offsetWidth;
+
+        requestAnimationFrame(function() {
+            if (el._slideTokV1029 !== tok) return;
+            el.style.setProperty('transition', 'transform 0.22s cubic-bezier(0.32, 0.72, 0, 1)', 'important');
+            el.style.setProperty('transform', 'translate3d(100%, 0, 0)', 'important');
+            el._timerSlideV1029 = setTimeout(function() {
+                if (el._slideTokV1029 !== tok) return;
+                el._timerSlideV1029 = null;
+                if (el.dataset) delete el.dataset.cerrandoV682;
+                document.body.classList.remove('cp-animando-pagina-v1034');
+                el.style.setProperty('display', 'none', 'important');
+                el.style.setProperty('transition', 'none', 'important');
+                el.style.removeProperty('pointer-events');
+                if (typeof onFin === 'function') onFin();
+            }, 235);
+        });
     };
 
     RPG.abrirTablonMisiones = function(pestanaOpcional) {
@@ -97182,26 +97324,21 @@ window.CheckpointRPG = window.CheckpointRPG || {};
         } else if (pagina.parentElement !== document.body) {
             document.body.appendChild(pagina);
         }
-        if (pagina._timerCerrarSlideV1028) { clearTimeout(pagina._timerCerrarSlideV1028); pagina._timerCerrarSlideV1028 = null; }
-        if (pagina.dataset) delete pagina.dataset.cerrandoV682;
 
-        // Pintar una sola vez antes del slide con animaciones hijas pausadas -> 60 fps reales
-        pagina.classList.remove('hidden', 'anim-abrir-vista-v765', 'cp-rpg-slide-out-v1028', 'cp-rpg-slide-in-v1028');
-        pagina.classList.add('cp-pausa-hijos-slide-v1028', 'cp-tablon-sin-reanim');
-        aplicarGeometriaSlideRpgV1028(pagina);
-        pagina.style.setProperty('display', 'flex', 'important');
-        pagina.style.setProperty('visibility', 'visible', 'important');
-        pagina.style.setProperty('opacity', '1', 'important');
-        pagina.style.setProperty('pointer-events', 'auto', 'important');
+        const yaAbierta = (pagina.dataset.cpSlideAbiertoV1029 === '1' && window.getComputedStyle(pagina).display !== 'none');
         pagina._tsAnimV765 = Date.now();
+        pagina.style.setProperty('z-index', '2147483646', 'important');
+        pagina.classList.add('cp-tablon-sin-reanim');
 
+        if (!yaAbierta) {
+            // Renderizar fuera de pantalla antes de deslizar (0 parpadeo posterior)
+            pagina.style.setProperty('transition', 'none', 'important');
+            pagina.style.setProperty('transform', 'translate3d(100%, 0, 0)', 'important');
+        }
         RPG.renderizarTablonMisiones();
-
-        void pagina.offsetWidth;
-        pagina.classList.add('cp-rpg-slide-in-v1028');
-        setTimeout(function() {
-            pagina.classList.remove('cp-pausa-hijos-slide-v1028', 'cp-rpg-slide-in-v1028');
-        }, 300);
+        if (!yaAbierta) {
+            window.cpAbrirSlideGpuV1029(pagina);
+        }
 
         if (RPG._intervalRelojTablon) clearInterval(RPG._intervalRelojTablon);
         RPG._intervalRelojTablon = setInterval(function() {
@@ -97217,69 +97354,147 @@ window.CheckpointRPG = window.CheckpointRPG || {};
     RPG.cerrarTablonMisiones = function() {
         const pagina = document.getElementById('paginaTablonMisionesRPG');
         if (RPG._intervalRelojTablon) clearInterval(RPG._intervalRelojTablon);
-        if (!pagina || window.getComputedStyle(pagina).display === 'none') return;
-
-        if (pagina._timerCerrarSlideV1028) clearTimeout(pagina._timerCerrarSlideV1028);
-        pagina.classList.remove('cp-rpg-slide-in-v1028');
-        pagina.classList.add('cp-pausa-hijos-slide-v1028', 'cp-rpg-slide-out-v1028');
-        pagina._timerCerrarSlideV1028 = setTimeout(function() {
-            pagina._timerCerrarSlideV1028 = null;
-            pagina.classList.remove('cp-rpg-slide-out-v1028', 'cp-pausa-hijos-slide-v1028');
-            pagina.style.setProperty('display', 'none', 'important');
+        window.cpCerrarSlideGpuV1029(pagina, function() {
             RPG.renderizarTarjetasProgresionEnPerfilDOM();
-        }, 220);
+            if (typeof RPG.actualizarIndicadorMisionesEnPerfil === 'function') RPG.actualizarIndicadorMisionesEnPerfil();
+        });
     };
 
-    // Enlazar la misma animación 60fps en apertura y cierre de Logros (#paginaCompletaLogrosRPG)
-    (function enlazarAnimacion60fpsLogrosV1028() {
+    // Conectar Logros, Mi Personaje y Editar Perfil al mismo motor GPU 60fps (render siempre ANTES del slide = 0 parpadeo)
+    (function enlazarSlideGpuTodasLasVistasV1034() {
         const conectar = function() {
-            if (typeof RPG.abrirPaginaCompletaLogros === 'function' && !RPG.abrirPaginaCompletaLogros._anim60V1028) {
+            // 1. LOGROS
+            if (typeof RPG.abrirPaginaCompletaLogros === 'function' && !RPG.abrirPaginaCompletaLogros._gpuV1034) {
                 const _origLog = RPG.abrirPaginaCompletaLogros;
                 const _wrapLog = function() {
                     const pagAntes = document.getElementById('paginaCompletaLogrosRPG');
-                    const estabaOculta = !pagAntes || pagAntes.classList.contains('hidden') || window.getComputedStyle(pagAntes).display === 'none';
-
+                    const estabaCerrada = !pagAntes || pagAntes.classList.contains('hidden') || window.getComputedStyle(pagAntes).display === 'none' || pagAntes.dataset.cpSlideAbiertoV1029 !== '1';
+                    if (pagAntes && estabaCerrada) {
+                        pagAntes.style.setProperty('transition', 'none', 'important');
+                        pagAntes.style.setProperty('transform', 'translate3d(100%, 0, 0)', 'important');
+                    }
                     const res = _origLog.apply(this, arguments);
                     const pag = document.getElementById('paginaCompletaLogrosRPG');
-                    if (pag && estabaOculta) {
-                        if (pag._timerCerrarSlideV1028) { clearTimeout(pag._timerCerrarSlideV1028); pag._timerCerrarSlideV1028 = null; }
-                        pag.classList.remove('hidden', 'anim-abrir-vista-v765', 'cp-rpg-slide-out-v1028', 'cp-rpg-slide-in-v1028');
-                        pag.classList.add('cp-pausa-hijos-slide-v1028');
-                        aplicarGeometriaSlideRpgV1028(pag);
-                        void pag.offsetWidth;
-                        pag.classList.add('cp-rpg-slide-in-v1028');
-                        setTimeout(function() {
-                            pag.classList.remove('cp-pausa-hijos-slide-v1028', 'cp-rpg-slide-in-v1028');
-                        }, 300);
+                    if (pag) {
+                        if (estabaCerrada) {
+                            window.cpAbrirSlideGpuV1029(pag);
+                        } else {
+                            window.cpAplicarGeometriaSlideGpuV1029(pag);
+                            pag.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
+                        }
                     }
                     return res;
                 };
-                _wrapLog._anim60V1028 = true;
+                _wrapLog._gpuV1034 = true;
                 RPG.abrirPaginaCompletaLogros = _wrapLog;
             }
-            if (typeof RPG.cerrarPaginaCompletaLogros === 'function' && !RPG.cerrarPaginaCompletaLogros._anim60V1028) {
+            if (typeof RPG.cerrarPaginaCompletaLogros === 'function' && !RPG.cerrarPaginaCompletaLogros._gpuV1034) {
                 const _origCerrarLog = RPG.cerrarPaginaCompletaLogros;
                 const _wrapCerrarLog = function() {
                     const pag = document.getElementById('paginaCompletaLogrosRPG');
-                    if (!pag || window.getComputedStyle(pag).display === 'none') {
-                        return _origCerrarLog.apply(this, arguments);
-                    }
-                    if (pag._timerCerrarSlideV1028) clearTimeout(pag._timerCerrarSlideV1028);
-                    pag.classList.remove('cp-rpg-slide-in-v1028');
-                    pag.classList.add('cp-pausa-hijos-slide-v1028', 'cp-rpg-slide-out-v1028');
-                    pag._timerCerrarSlideV1028 = setTimeout(function() {
-                        pag._timerCerrarSlideV1028 = null;
-                        pag.classList.remove('cp-rpg-slide-out-v1028', 'cp-pausa-hijos-slide-v1028');
-                        _origCerrarLog.apply(RPG, arguments);
-                    }, 220);
+                    window.cpCerrarSlideGpuV1029(pag, function() {
+                        try { _origCerrarLog.apply(RPG, arguments); } catch (e) {}
+                    });
                 };
-                _wrapCerrarLog._anim60V1028 = true;
+                _wrapCerrarLog._gpuV1034 = true;
                 RPG.cerrarPaginaCompletaLogros = _wrapCerrarLog;
             }
+
+            // 2. MI PERSONAJE
+            if (typeof RPG.abrirModalProgresionDetallada === 'function' && !RPG.abrirModalProgresionDetallada._gpuV1034) {
+                const _origPers = RPG.abrirModalProgresionDetallada;
+                const _wrapPers = function() {
+                    const pagAntes = document.getElementById('modalDetalleProgresionRPGV213');
+                    const estabaCerrada = !pagAntes || pagAntes.classList.contains('hidden') || window.getComputedStyle(pagAntes).display === 'none' || pagAntes.dataset.cpSlideAbiertoV1029 !== '1';
+                    if (pagAntes && estabaCerrada) {
+                        pagAntes.style.setProperty('transition', 'none', 'important');
+                        pagAntes.style.setProperty('transform', 'translate3d(100%, 0, 0)', 'important');
+                    }
+                    const res = _origPers.apply(this, arguments);
+                    const pag = document.getElementById('modalDetalleProgresionRPGV213');
+                    if (pag) {
+                        if (estabaCerrada) {
+                            window.cpAbrirSlideGpuV1029(pag);
+                        } else {
+                            window.cpAplicarGeometriaSlideGpuV1029(pag);
+                            pag.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
+                        }
+                    }
+                    return res;
+                };
+                _wrapPers._gpuV1034 = true;
+                RPG.abrirModalProgresionDetallada = _wrapPers;
+            }
+            if (typeof RPG.cerrarPaginaProgresionDetallada === 'function' && !RPG.cerrarPaginaProgresionDetallada._gpuV1034) {
+                const _origCerrarPers = RPG.cerrarPaginaProgresionDetallada;
+                const _wrapCerrarPers = function() {
+                    const pag = document.getElementById('modalDetalleProgresionRPGV213');
+                    window.cpCerrarSlideGpuV1029(pag, function() {
+                        try { _origCerrarPers.apply(RPG, arguments); } catch (e) {}
+                    });
+                };
+                _wrapCerrarPers._gpuV1034 = true;
+                RPG.cerrarPaginaProgresionDetallada = _wrapCerrarPers;
+            }
+
+            // 3. EDITAR PERFIL
+            if (typeof window.abrirPaginaEditarPerfilDedicadaV251 === 'function' && !window.abrirPaginaEditarPerfilDedicadaV251._gpuV1034) {
+                const _origEd = window.abrirPaginaEditarPerfilDedicadaV251;
+                const _wrapEd = function() {
+                    const pagAntes = document.getElementById('paginaEditarPerfilDedicadaV251');
+                    const estabaCerrada = !pagAntes || pagAntes.classList.contains('hidden') || window.getComputedStyle(pagAntes).display === 'none' || pagAntes.dataset.cpSlideAbiertoV1029 !== '1';
+                    if (pagAntes && estabaCerrada) {
+                        pagAntes.style.setProperty('transition', 'none', 'important');
+                        pagAntes.style.setProperty('transform', 'translate3d(100%, 0, 0)', 'important');
+                    }
+                    const res = _origEd.apply(this, arguments);
+                    const pag = document.getElementById('paginaEditarPerfilDedicadaV251');
+                    if (pag) {
+                        const shell = pag.querySelector('.anim-cambio-subtab-perfil-v245');
+                        if (shell) shell.classList.remove('anim-cambio-subtab-perfil-v245');
+                        if (estabaCerrada) {
+                            window.cpAbrirSlideGpuV1029(pag);
+                        } else {
+                            window.cpAplicarGeometriaSlideGpuV1029(pag);
+                            pag.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
+                        }
+                    }
+                    return res;
+                };
+                _wrapEd._gpuV1034 = true;
+                window.abrirPaginaEditarPerfilDedicadaV251 = _wrapEd;
+            }
+            if (typeof window.cerrarPaginaEditarPerfilDedicadaV251 === 'function' && !window.cerrarPaginaEditarPerfilDedicadaV251._gpuV1034) {
+                const _origCerrarEd = window.cerrarPaginaEditarPerfilDedicadaV251;
+                const _wrapCerrarEd = function() {
+                    const pag = document.getElementById('paginaEditarPerfilDedicadaV251');
+                    window.cpCerrarSlideGpuV1029(pag, function() {
+                        try { _origCerrarEd.apply(window, arguments); } catch (e) {}
+                    });
+                };
+                _wrapCerrarEd._gpuV1034 = true;
+                window.cerrarPaginaEditarPerfilDedicadaV251 = _wrapCerrarEd;
+            }
         };
+
         conectar();
-        setTimeout(conectar, 300);
-        setTimeout(conectar, 1200);
+        setTimeout(conectar, 350);
+        setTimeout(conectar, 1400);
+
+        if (!window._hookBackLogrosGpuV1029) {
+            window._hookBackLogrosGpuV1029 = true;
+            document.addEventListener('click', function(ev) {
+                const btn = ev.target && ev.target.closest ? ev.target.closest('#paginaCompletaLogrosRPG header button') : null;
+                if (!btn) return;
+                if (/arrow_back/i.test(btn.textContent || '')) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    ev.stopImmediatePropagation();
+                    const pag = document.getElementById('paginaCompletaLogrosRPG');
+                    window.cpCerrarSlideGpuV1029(pag);
+                }
+            }, true);
+        }
     })();
 
     RPG.cambiarPestanaTablonMisiones = function(nuevaTab) {
@@ -103141,68 +103356,7 @@ window.CheckpointRPG = window.CheckpointRPG || {};
             }
         };
 
-        // Re-entrada sin bloqueo al Tablón de Misiones
-        RPG.abrirTablonMisiones = function(pestanaOpcional) {
-            if (pestanaOpcional && ['diarias', 'expediciones', 'pregunta'].indexOf(pestanaOpcional) !== -1) {
-                RPG._tabActivaTablonMisiones = pestanaOpcional;
-            } else if (['diarias', 'expediciones', 'pregunta'].indexOf(RPG._tabActivaTablonMisiones) === -1) {
-                RPG._tabActivaTablonMisiones = 'diarias';
-            }
-
-            if (typeof RPG.sincronizarProgresoContratosSemanalesYMensuales === 'function') {
-                RPG.sincronizarProgresoContratosSemanalesYMensuales();
-            }
-
-            let pagina = document.getElementById('paginaTablonMisionesRPG');
-            if (!pagina) {
-                pagina = document.createElement('div');
-                pagina.id = 'paginaTablonMisionesRPG';
-                document.body.appendChild(pagina);
-            } else if (pagina.parentElement !== document.body) {
-                document.body.appendChild(pagina);
-            }
-
-            pagina.classList.remove('hidden', 'anim-abrir-vista-v765');
-            pagina.style.removeProperty('display');
-            pagina.style.removeProperty('opacity');
-            pagina.style.setProperty('display', 'flex', 'important');
-            pagina.style.setProperty('visibility', 'visible', 'important');
-            pagina.style.setProperty('pointer-events', 'auto', 'important');
-            pagina.style.setProperty('z-index', '2147483646', 'important');
-            pagina._tsAnimV765 = Date.now();
-            void pagina.offsetWidth;
-            pagina.classList.add('anim-abrir-vista-v765');
-
-            RPG.renderizarTablonMisiones();
-
-            if (RPG._intervalRelojTablon) clearInterval(RPG._intervalRelojTablon);
-            RPG._intervalRelojTablon = setInterval(function() {
-                const elReloj = document.getElementById('relojRenovacionTablonRPG');
-                if (!elReloj || window.getComputedStyle(pagina).display === 'none') {
-                    clearInterval(RPG._intervalRelojTablon);
-                    return;
-                }
-                elReloj.textContent = RPG.obtenerTextoCuentaAtrasMedianoche();
-            }, 1000);
-        };
-
-        RPG.cerrarTablonMisiones = function() {
-            const pagina = document.getElementById('paginaTablonMisionesRPG');
-            if (pagina) {
-                pagina.style.removeProperty('display');
-                pagina.style.setProperty('display', 'none', 'important');
-            }
-            if (RPG._intervalRelojTablon) {
-                clearInterval(RPG._intervalRelojTablon);
-                RPG._intervalRelojTablon = null;
-            }
-            if (typeof RPG.renderizarTarjetasProgresionEnPerfilDOM === 'function') {
-                RPG.renderizarTarjetasProgresionEnPerfilDOM();
-            }
-            if (typeof RPG.actualizarIndicadorMisionesEnPerfil === 'function') {
-                RPG.actualizarIndicadorMisionesEnPerfil();
-            }
-        };
+        // Misiones gestionado por el motor GPU 60fps (cpAbrirSlideGpuV1029 / cpCerrarSlideGpuV1029)
 
         document.addEventListener('click', function(ev) {
             const t = ev.target;
@@ -115552,8 +115706,8 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
         { id: 'modalSocialHomeV736',                fn: function() { if (window.cerrarModalConTransicionHomeV733) window.cerrarModalConTransicionHomeV733('modalSocialHomeV736'); else ocultarElV682('modalSocialHomeV736'); } },
         { id: 'modalFeelsEstacionalExplorarV737',   fn: function() { if (window.cerrarModalConTransicionHomeV733) window.cerrarModalConTransicionHomeV733('modalFeelsEstacionalExplorarV737'); else ocultarElV682('modalFeelsEstacionalExplorarV737'); } },
         { id: 'modalExplorarAmpliadoV748',          fn: function() { ocultarElV682('modalExplorarAmpliadoV748'); } },
-        { id: 'modalRankingGlobalActV760',          fn: function() { ocultarElV682('modalRankingGlobalActV760'); } },
-        { id: 'modalMasActivosMesV760',             fn: function() { ocultarElV682('modalMasActivosMesV760'); } },
+        { id: 'modalRankingGlobalActV760',          fn: function() { if (window.cerrarModalActividadAnimadoV760) window.cerrarModalActividadAnimadoV760('modalRankingGlobalActV760'); else ocultarElV682('modalRankingGlobalActV760'); } },
+        { id: 'modalMasActivosMesV760',             fn: function() { if (window.cerrarModalActividadAnimadoV760) window.cerrarModalActividadAnimadoV760('modalMasActivosMesV760'); else ocultarElV682('modalMasActivosMesV760'); } },
         { id: 'visorMultimediaFullV64',             fn: function() { ocultarElV682('visorMultimediaFullV64'); } },
         { id: 'menuFlotanteOpcionesListaV48',       fn: function() { const e = document.getElementById('menuFlotanteOpcionesListaV48'); if (e) e.remove(); } },
         { id: 'menuFlotanteOpcionesTemaV48',        fn: function() { const e = document.getElementById('menuFlotanteOpcionesTemaV48'); if (e) e.remove(); } },
@@ -115582,11 +115736,11 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
         { id: 'crearListaOverlay',                  fn: function() { ocultarElV682('crearListaOverlay'); } },
         { id: 'modalTarjetaJugadorPublicoV20',      fn: function() { if (window.cerrarModalTarjetaJugadorPublicoV20) window.cerrarModalTarjetaJugadorPublicoV20(); ocultarElV682('modalTarjetaJugadorPublicoV20'); } },
         { id: 'playerCardOverlay',                  fn: function() { if (window.closePlayerCardPopup) window.closePlayerCardPopup(); ocultarElV682('playerCardOverlay'); } },
-        { id: 'modalDetalleProgresionRPGV213',      fn: function() { ocultarElV682('modalDetalleProgresionRPGV213'); } },
-        { id: 'paginaTablonMisionesRPG',            fn: function() { if (window.CheckpointRPG && window.CheckpointRPG.cerrarTablonMisiones) window.CheckpointRPG.cerrarTablonMisiones(); ocultarElV682('paginaTablonMisionesRPG'); } },
-        { id: 'paginaCompletaLogrosRPG',            fn: function() { if (window.CheckpointRPG && window.CheckpointRPG.cerrarPaginaCompletaLogros) window.CheckpointRPG.cerrarPaginaCompletaLogros(); ocultarElV682('paginaCompletaLogrosRPG'); } },
-        { id: 'paginaEditarPerfilDedicadaV251',     fn: function() { if (window.cerrarPaginaEditarPerfilDedicadaV251) window.cerrarPaginaEditarPerfilDedicadaV251(); ocultarElV682('paginaEditarPerfilDedicadaV251'); } },
-        { id: 'modalSeguidoresYSiguiendoV20',       fn: function() { if (window.cerrarModalSeguidoresYSiguiendoV20) window.cerrarModalSeguidoresYSiguiendoV20(); ocultarElV682('modalSeguidoresYSiguiendoV20'); } },
+        { id: 'modalDetalleProgresionRPGV213',      fn: function() { if (window.CheckpointRPG && window.CheckpointRPG.cerrarPaginaProgresionDetallada) window.CheckpointRPG.cerrarPaginaProgresionDetallada(); else ocultarElV682('modalDetalleProgresionRPGV213'); } },
+        { id: 'paginaTablonMisionesRPG',            fn: function() { if (window.CheckpointRPG && window.CheckpointRPG.cerrarTablonMisiones) window.CheckpointRPG.cerrarTablonMisiones(); else ocultarElV682('paginaTablonMisionesRPG'); } },
+        { id: 'paginaCompletaLogrosRPG',            fn: function() { if (window.CheckpointRPG && window.CheckpointRPG.cerrarPaginaCompletaLogros) window.CheckpointRPG.cerrarPaginaCompletaLogros(); else ocultarElV682('paginaCompletaLogrosRPG'); } },
+        { id: 'paginaEditarPerfilDedicadaV251',     fn: function() { if (window.cerrarPaginaEditarPerfilDedicadaV251) window.cerrarPaginaEditarPerfilDedicadaV251(); else ocultarElV682('paginaEditarPerfilDedicadaV251'); } },
+        { id: 'modalSeguidoresYSiguiendoV20',       fn: function() { if (window.cerrarModalSeguidoresYSiguiendoV20) window.cerrarModalSeguidoresYSiguiendoV20(); else ocultarElV682('modalSeguidoresYSiguiendoV20'); } },
         { id: 'logoutModalOverlay',                 fn: function() { if (window.closeLogoutModal) window.closeLogoutModal(); ocultarElV682('logoutModalOverlay'); } },
         { id: 'usernameModalOverlay',               fn: function() { if (window.closeUsernameModal) window.closeUsernameModal(); ocultarElV682('usernameModalOverlay'); } },
         { id: 'emailModalOverlay',                  fn: function() { if (window.closeEmailModal) window.closeEmailModal(); ocultarElV682('emailModalOverlay'); } },
@@ -118652,8 +118806,7 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
             'vistaDetalleTemaCompletaV412', 'modalVistaTemaCheckpointV5', 'comunidadJuegoOverlay',
             'sagaJuegoOverlay', 'modalCrearTemaComunidad', 'modalDetalleResenaGrandeV13',
             'modalTodasLasResenasJuegoV309', 'modalEscribirResenaNuevoV69',
-            'modalPerfilPublicoUsuarioV19', 'modalPerfilPublicoUnificadoV131',
-            'paginaTablonMisionesRPG', 'paginaCompletaLogrosRPG'
+            'modalPerfilPublicoUsuarioV19', 'modalPerfilPublicoUnificadoV131'
         ]);
 
         const esVistaVis = function(el) {
