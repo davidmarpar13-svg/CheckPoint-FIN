@@ -16227,48 +16227,62 @@ document.addEventListener('DOMContentLoaded', function() {
                 height: 28px !important;
                 min-height: 28px !important;
                 max-height: 28px !important;
-                border-radius: 999px !important;
-                transition: background-color 0.12s ease, color 0.12s ease !important;
-            }
-            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip:not(.activo) {
-                width: 28px !important;
                 min-width: 28px !important;
-                max-width: 28px !important;
-                padding: 0 !important;
-                gap: 0 !important;
-                font-size: 0 !important;
-                line-height: 0 !important;
+                width: auto !important;
+                max-width: none !important;
+                padding: 0 7px !important;
+                gap: 0px !important;
+                border-radius: 999px !important;
                 overflow: hidden !important;
                 background: rgba(15, 23, 42, 0.04) !important;
                 box-shadow: none !important;
-            }
-            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip:not(.activo) > :not(svg),
-            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip:not(.activo) .cp-v748-cnt {
-                display: none !important;
-            }
-            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip:not(.activo) > svg {
-                width: 14px !important;
-                height: 14px !important;
-                margin: 0 !important;
-            }
-            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip.activo {
-                width: auto !important;
-                min-width: 0 !important;
-                max-width: none !important;
-                padding: 0 10px !important;
-                gap: 4px !important;
                 font-size: 0.64rem !important;
                 line-height: 1 !important;
+                transition: padding 0.24s cubic-bezier(0.22, 1, 0.36, 1), gap 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.20s ease, box-shadow 0.20s ease, color 0.18s ease !important;
+            }
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip > svg {
+                width: 14px !important;
+                height: 14px !important;
+                flex-shrink: 0 !important;
+                margin: 0 !important;
+            }
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip > span:not(.cp-v748-cnt) {
+                display: inline-block !important;
+                max-width: 0px !important;
+                opacity: 0 !important;
+                overflow: hidden !important;
+                white-space: nowrap !important;
+                transform: translate3d(-5px, 0, 0) !important;
+                transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            }
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip > .cp-v748-cnt {
+                display: inline-block !important;
+                max-width: 0px !important;
+                opacity: 0 !important;
+                margin-left: 0px !important;
+                overflow: hidden !important;
+                white-space: nowrap !important;
+                transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, margin-left 0.20s ease !important;
+            }
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip.activo {
+                padding: 0 9px !important;
+                gap: 4px !important;
                 background: #ffffff !important;
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
                 box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
             }
-            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip.activo > svg {
-                width: 13px !important;
-                height: 13px !important;
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip.activo > span:not(.cp-v748-cnt) {
+                max-width: 82px !important;
+                opacity: 1 !important;
+                transform: translate3d(0, 0, 0) !important;
             }
-            html.cp-dark-mode body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip:not(.activo) {
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip.activo > .cp-v748-cnt {
+                max-width: 28px !important;
+                opacity: 0.76 !important;
+                margin-left: 1px !important;
+            }
+            html.cp-dark-mode body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip {
                 background: rgba(255, 255, 255, 0.06) !important;
             }
             html.cp-dark-mode body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip.activo {
@@ -16277,6 +16291,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 -webkit-backdrop-filter: none !important;
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
             }
+            html body #profilePanel #realCollection {
+                transition: opacity 0.14s ease !important;
+            }
+            html body #profilePanel #realCollection.cp-col-cambiando-v1049 {
+                opacity: 0.35 !important;
+                pointer-events: none !important;
+            }
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol:not(.cp-modo-wish) > [data-grp="mis"] { display: inline-flex !important; }
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol:not(.cp-modo-wish) > [data-grp="wish"] { display: none !important; }
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol.cp-modo-wish > [data-grp="mis"] { display: none !important; }
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol.cp-modo-wish > [data-grp="wish"] { display: inline-flex !important; }
 /* Cero animaciones de fade/opacidad internas + pausa de GPU del carrusel durante el cambio */
             html body #profilePanel #profileTabContent .anim-cambio-subtab-perfil-v245,
             html body #profilePanel #profileTabContent .animate-fade-up,
@@ -16599,23 +16624,67 @@ document.addEventListener('DOMContentLoaded', function() {
                     var prof = document.getElementById('profilePanel');
                     var perfilVisible = Boolean(prof && !prof.classList.contains('hidden') && prof.style.display !== 'none');
 
+                    var sincronizarChipsModoColWishV1050 = function(esWishModo, claveSub) {
+                        var chipsEl = document.getElementById('cpV759ChipsCol');
+                        if (!chipsEl) return;
+                        chipsEl.scrollLeft = 0;
+                        chipsEl.classList.toggle('cp-modo-wish', Boolean(esWishModo));
+                        chipsEl.querySelectorAll('.cp-v759-chip').forEach(function(c) {
+                            c.style.removeProperty('display');
+                            var grpC = c.getAttribute('data-grp');
+                            var soyAct = esWishModo
+                                ? (grpC === 'wish' && c.getAttribute('data-sub') === claveSub)
+                                : (grpC === 'mis' && c.getAttribute('data-modo') === claveSub);
+                            c.classList.toggle('activo', soyAct);
+                        });
+                    };
+
+                    window.obtenerFirmaDatosChipsV1050 = function() {
+                        var inpB = document.getElementById('cpV752InputBusc');
+                        var stF = (window._filtrosPerfilV965 && window._filtrosPerfilV965.coleccion) || { plat: 'Todos', gen: 'todos' };
+                        var col = window.miColeccionActiva || {};
+                        var favCnt = 0, termCnt = 0;
+                        Object.keys(col).forEach(function(k) {
+                            var it = col[k];
+                            if (!it || typeof it !== 'object') return;
+                            if (it.favorito === true) favCnt++;
+                            if (/^(terminado|platinado|completado)$/i.test(String(it.estado || '').trim())) termCnt++;
+                        });
+                        var jugSig = Object.keys(window._mapaJugandoAhoraV365 || {}).map(function(k) {
+                            var r = window._mapaJugandoAhoraV365[k];
+                            return k + ':' + (r ? r.modo : '');
+                        }).sort().join(',');
+                        return Object.keys(col).length + '|' + favCnt + '|' + termCnt + '|' +
+                               Object.keys(window._wishlistJuegosMapV461 || {}).length + '|' +
+                               Object.keys(window.misAvisosEstreno || {}).length + '|' +
+                               jugSig + '|' + ((inpB && inpB.value) || '') + '|' + stF.plat + ':' + stF.gen;
+                    };
+
                     if (!window._hookInvalidarCacheColWishV1045) {
                         window._hookInvalidarCacheColWishV1045 = true;
                         document.addEventListener('click', function(evC) {
-                            if (evC.target && evC.target.closest && evC.target.closest('#cpV759ChipsCol, .cp-panel-filtro-perfil-v965, #cpV752BtnCerrarBusc, #realCollection button')) {
-                                window._cacheColWishDomV1045 = {};
-                                window._sigColWishRenderV1045 = '';
+                            if (evC.target && evC.target.closest && evC.target.closest('.cp-panel-filtro-perfil-v965, #cpV752BtnCerrarBusc, #realCollection button')) {
+                                if (typeof window.invalidarCacheChipsColV1048 === 'function') window.invalidarCacheChipsColV1048();
                             }
                         }, true);
                         document.addEventListener('input', function(evI) {
                             if (evI.target && evI.target.id === 'cpV752InputBusc') {
-                                window._cacheColWishDomV1045 = {};
-                                window._sigColWishRenderV1045 = '';
+                                if (typeof window.invalidarCacheChipsColV1048 === 'function') window.invalidarCacheChipsColV1048();
                             }
                         }, true);
                     }
 
-                    // Cancelar cualquier carga pendiente de una pestaña por la que acabas de pasar rápido
+                    // Cancelar cualquier carga pendiente de pestaña o chip anterior
+                    var estabaCargandoAntes = Boolean(window._cargandoChunksColV1048 || window._tChipColV1047 || window._tCargaDiferidaTabV1046);
+                    if (typeof window.cancelarCargaProgresivaColV1048 === 'function') {
+                        window.cancelarCargaProgresivaColV1048();
+                    }
+                    if (window._tChipColV1047) {
+                        clearTimeout(window._tChipColV1047);
+                        window._tChipColV1047 = null;
+                    }
+                    window._seqChipColV1047 = (window._seqChipColV1047 || 0) + 1;
+
                     window._seqTabPerfilV1046 = (window._seqTabPerfilV1046 || 0) + 1;
                     var miSeq = window._seqTabPerfilV1046;
                     if (window._tCargaDiferidaTabV1046) {
@@ -16624,6 +16693,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                     var loaderPrev = document.getElementById('cpLoaderTabPerfilV1046');
                     if (loaderPrev) loaderPrev.remove();
+                    var rcLimpiar = document.getElementById('realCollection');
+                    if (rcLimpiar) rcLimpiar.classList.remove('cp-col-cambiando-v1049');
 
                     var tabPrev = window._tabPerfilActualV1046 || 'coleccion';
                     var idxPrev = ORDEN_TABS_PERFIL_V1046.indexOf(tabPrev);
@@ -16633,7 +16704,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     var targetBtn = btnEl || document.getElementById(MAPA_BTN_TAB_V1046[tabName] || '');
                     var esColOWish = (tabName === 'coleccion' || tabName === 'wishlist');
 
-                    // Pausar animaciones del carrusel superior solo mientras dura la transición
                     if (perfilVisible) {
                         document.body.classList.add('cp-perfil-animando-tab-v1046');
                         clearTimeout(window._tPausaGpuPerfilV1046);
@@ -16675,88 +16745,82 @@ document.addEventListener('DOMContentLoaded', function() {
                     // === COLECCIÓN Y WISHLIST ===
                     if (esColOWish) {
                         var esWish = (tabName === 'wishlist');
-                        var modoDest = esWish ? 'wishlist' : 'coleccion';
+                        var subWishAct = window._subtabInternaWishlistV464 || 'todo';
+                        var modoColAct = window._subcategoriaMisJuegosActivaV472 || 'todos';
+                        if (modoColAct === 'wishlist') modoColAct = 'todos';
+
+                        var claveDest = esWish ? ('wish_' + subWishAct) : ('mis_' + modoColAct);
+                        var modoInternoDest = esWish ? 'wishlist' : modoColAct;
+
+                        // Cambiar los chips en el frame 0 sin mezclar nunca Colección con Wishlist
+                        window._subtabColeccionActivaV365 = modoInternoDest;
+                        window._chipAnimandoHastaV1049 = Date.now() + 230;
+                        sincronizarChipsModoColWishV1050(esWish, esWish ? subWishAct : modoColAct);
+
                         var realCol = document.getElementById('realCollection');
-                        var chipsEl = document.getElementById('cpV759ChipsCol');
-                        var inpBusc = document.getElementById('cpV752InputBusc');
-                        var stFiltC = (window._filtrosPerfilV965 && window._filtrosPerfilV965.coleccion) || { plat: 'Todos', gen: 'todos' };
-                        var sigEstado =
-                            Object.keys(window.miColeccionActiva || {}).length + '|' +
-                            Object.keys(window._wishlistJuegosMapV461 || {}).length + '|' +
-                            Object.keys(window.misAvisosEstreno || {}).length + '|' +
-                            Object.keys(window._mapaJugandoAhoraV365 || {}).length + '|' +
-                            ((inpBusc && inpBusc.value) || '') + '|' + stFiltC.plat + ':' + stFiltC.gen;
+                        if (!realCol) return;
 
-                        window._cacheColWishDomV1045 = window._cacheColWishDomV1045 || {};
-                        var modoPrev = (window._subtabColeccionActivaV365 === 'wishlist') ? 'wishlist' : 'coleccion';
-                        var yaPintadoMismoModo = Boolean(
-                            modoPrev === modoDest &&
-                            realCol && realCol.children.length > 0 &&
+                        var sigEstado = window.obtenerFirmaDatosChipsV1050();
+                        window._cacheChipsColV1048 = window._cacheChipsColV1048 || {};
+
+                        var clavePintada = realCol.dataset.clavePintadaV1049 || '';
+                        var yaPintadoMismo = Boolean(
+                            clavePintada === claveDest &&
+                            realCol.children.length > 0 &&
                             !realCol.querySelector('.cp-loader-tab-v1046') &&
-                            window._sigColWishRenderV1045 === sigEstado
+                            window._sigUltimoRenderColV1050 === sigEstado
                         );
+                        if (yaPintadoMismo) return;
 
-                        if (yaPintadoMismoModo) return;
-
-                        // Guardar DOM ya decodificado del modo saliente
-                        if (modoPrev !== modoDest && realCol && realCol.children.length > 0 && !realCol.querySelector('.cp-loader-tab-v1046') && window._sigColWishRenderV1045 === sigEstado) {
-                            var fragGPrev = document.createDocumentFragment();
-                            while (realCol.firstChild) fragGPrev.appendChild(realCol.firstChild);
-                            var fragCPrev = null;
-                            var todosChipsJuntos = Boolean(chipsEl && chipsEl.querySelector('#cpV759ChipTodos') && chipsEl.querySelector('#cpV759ChipWTodo'));
-                            if (chipsEl && !todosChipsJuntos && chipsEl.children.length > 0) {
-                                fragCPrev = document.createDocumentFragment();
-                                while (chipsEl.firstChild) fragCPrev.appendChild(chipsEl.firstChild);
-                            }
-                            window._cacheColWishDomV1045[modoPrev] = {
-                                gridFrag: fragGPrev,
-                                chipsFrag: fragCPrev,
-                                sig: sigEstado,
-                                subtabVal: window._subtabColeccionActivaV365 || 'todos'
-                            };
+                        if (clavePintada && clavePintada !== claveDest && !estabaCargandoAntes &&
+                            realCol.children.length > 0 && !realCol.querySelector('.cp-loader-tab-v1046')) {
+                            var fragSaliente = document.createDocumentFragment();
+                            while (realCol.firstChild) fragSaliente.appendChild(realCol.firstChild);
+                            window._cacheChipsColV1048[clavePintada] = { frag: fragSaliente, sig: sigEstado };
                         }
 
-                        var hit = window._cacheColWishDomV1045[modoDest];
-                        if (hit && hit.sig === sigEstado && hit.gridFrag && hit.gridFrag.childNodes.length > 0 && realCol) {
-                            // Caché DOM listo: entra al instante en 0 ms sin bloquear la animación
+                        var hit = window._cacheChipsColV1048[claveDest];
+                        if (hit && hit.sig === sigEstado && hit.frag && hit.frag.childNodes.length > 0) {
+                            delete window._cacheChipsColV1048[claveDest];
                             realCol.textContent = '';
-                            realCol.appendChild(hit.gridFrag);
-                            if (chipsEl) {
-                                if (hit.chipsFrag && hit.chipsFrag.childNodes.length > 0) {
-                                    chipsEl.textContent = '';
-                                    chipsEl.appendChild(hit.chipsFrag);
-                                } else {
-                                    ['cpV759ChipTodos', 'cpV759ChipFavs', 'cpV759ChipJug', 'cpV759ChipPaus', 'cpV759ChipTerm'].forEach(function(idC) {
-                                        var elC = document.getElementById(idC);
-                                        if (elC) elC.style.display = esWish ? 'none' : '';
-                                    });
-                                    ['cpV759ChipWTodo', 'cpV759ChipWPend', 'cpV759ChipWEst'].forEach(function(idW) {
-                                        var elW = document.getElementById(idW);
-                                        if (elW) elW.style.display = esWish ? '' : 'none';
-                                    });
-                                }
-                            }
-                            window._subtabColeccionActivaV365 = esWish ? 'wishlist' : (hit.subtabVal || 'todos');
-                            window._sigColWishRenderV1045 = sigEstado;
-                            delete window._cacheColWishDomV1045[modoDest];
+                            realCol.appendChild(hit.frag);
+                            realCol.dataset.clavePintadaV1049 = claveDest;
+                            window._sigUltimoRenderColV1050 = sigEstado;
                             return;
                         }
 
-                        // No está en caché: mostrar spinner ligero durante el deslizamiento y cargar en Fase 2
-                        if (realCol && perfilVisible) {
+                        realCol.dataset.clavePintadaV1049 = '';
+                        if (perfilVisible) {
                             realCol.innerHTML = '<div class="cp-loader-tab-v1046"><span></span></div>';
                         }
 
+                        var miChipSeqTab = window._seqChipColV1047 || 0;
                         var cargarColOWishFase2 = function() {
-                            if (miSeq !== window._seqTabPerfilV1046) return;
+                            if (miSeq !== window._seqTabPerfilV1046 || miChipSeqTab !== (window._seqChipColV1047 || 0)) return;
                             window._ultimoTapRealSubtabV937 = Date.now();
-                            if (typeof window.activarSubpestanaColeccionUnificadaV366 === 'function') {
-                                window.activarSubpestanaColeccionUnificadaV366(esWish ? 'wishlist' : 'todos');
-                            } else {
-                                window._subtabColeccionActivaV365 = esWish ? 'wishlist' : 'todos';
-                                if (typeof window.pintarColeccionPerfil === 'function') window.pintarColeccionPerfil();
+                            window._desdeChipRapidoV1048 = true;
+                            try {
+                                window._subtabColeccionActivaV365 = modoInternoDest;
+                                if (esWish) {
+                                    window._subtabInternaWishlistV464 = subWishAct;
+                                    if (typeof window.renderizarVistaWishlistEnColeccionV461 === 'function') {
+                                        window.renderizarVistaWishlistEnColeccionV461(true);
+                                    }
+                                } else {
+                                    window._subcategoriaMisJuegosActivaV472 = modoColAct;
+                                    if (typeof window.activarSubpestanaColeccionUnificadaV366 === 'function') {
+                                        window.activarSubpestanaColeccionUnificadaV366(modoColAct);
+                                    } else if (typeof window.pintarColeccionPerfil === 'function') {
+                                        window.pintarColeccionPerfil();
+                                    }
+                                }
+                                if (!window._cargandoChunksColV1048) {
+                                    realCol.dataset.clavePintadaV1049 = claveDest;
+                                }
+                                window._sigUltimoRenderColV1050 = window.obtenerFirmaDatosChipsV1050();
+                            } finally {
+                                window._desdeChipRapidoV1048 = false;
                             }
-                            window._sigColWishRenderV1045 = sigEstado;
                             if (typeof window.actualizarContadoresSubpestanasYChipsV748 === 'function') {
                                 setTimeout(window.actualizarContadoresSubpestanasYChipsV748, 80);
                             }
@@ -16765,7 +16829,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (!perfilVisible) {
                             cargarColOWishFase2();
                         } else {
-                            window._tCargaDiferidaTabV1046 = setTimeout(cargarColOWishFase2, 195);
+                            window._tCargaDiferidaTabV1046 = setTimeout(cargarColOWishFase2, 185);
                         }
                         return;
                     }
@@ -16820,7 +16884,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 setTimeout(engancharToggleProfileTabWishlistV1042, 1500);
                 setTimeout(engancharToggleProfileTabWishlistV1042, 2600);
             });
-// Motor progresivo de carga por tandas (6 portadas por frame) para que los botones nunca se atasquen
+function obtenerClaveActualColV1049() {
+                var m = window._subtabColeccionActivaV365 || 'todos';
+                if (m === 'wishlist') return 'wish_' + (window._subtabInternaWishlistV464 || 'todo');
+                return 'mis_' + m;
+            }
+
             window.cancelarCargaProgresivaColV1048 = function() {
                 window._seqChunkGridV1048 = (window._seqChunkGridV1048 || 0) + 1;
                 if (window._rafChunkColV1048) {
@@ -16834,19 +16903,23 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!gridEl) return;
                 window.cancelarCargaProgresivaColV1048();
 
+                var realCol = document.getElementById('realCollection');
+                var claveEsperada = obtenerClaveActualColV1049();
                 var lista = Array.isArray(tarjetasHtmlArr) ? tarjetasHtmlArr : [];
+
                 if (lista.length <= 6) {
                     gridEl.innerHTML = lista.join('');
+                    if (realCol) realCol.dataset.clavePintadaV1049 = claveEsperada;
                     if (typeof onFinish === 'function') onFinish();
                     return;
                 }
 
+                if (realCol) realCol.dataset.clavePintadaV1049 = '';
                 var miChunkSeq = ++window._seqChunkGridV1048;
                 var miChipSeq = window._seqChipColV1047 || 0;
                 var miTabSeq = window._seqTabPerfilV1046 || 0;
                 window._cargandoChunksColV1048 = true;
 
-                // Primera tanda inmediata (las portadas visibles arriba)
                 gridEl.innerHTML = lista.slice(0, 6).join('');
                 var idx = 6;
 
@@ -16871,6 +16944,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     } else {
                         window._rafChunkColV1048 = 0;
                         window._cargandoChunksColV1048 = false;
+                        if (realCol) realCol.dataset.clavePintadaV1049 = claveEsperada;
                         if (typeof onFinish === 'function') onFinish();
                     }
                 };
@@ -16878,17 +16952,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 window._rafChunkColV1048 = requestAnimationFrame(pintarSiguienteTanda);
             };
 
-            // Cambio instantáneo de botones en Colección y Wishlist (cambia el botón al 100% libre y carga detrás sin bloquear)
+            // FASE 1 (0 ms): abrir el botón al instante con animación fluida | FASE 2 (240 ms): cargar el contenido
             if (!window._hookChips2FasesV1047) {
                 window._hookChips2FasesV1047 = true;
                 window._seqChipColV1047 = 0;
                 window._tChipColV1047 = null;
+                window._chipAnimandoHastaV1049 = 0;
                 window._cacheChipsColV1048 = {};
 
                 window.invalidarCacheChipsColV1048 = function() {
                     window._cacheChipsColV1048 = {};
                     window._cacheColWishDomV1045 = {};
                     window._sigColWishRenderV1045 = '';
+                    var rc = document.getElementById('realCollection');
+                    if (rc) rc.dataset.clavePintadaV1049 = '';
                 };
 
                 var obtenerFirmaDatosChipsV1048 = function() {
@@ -16904,7 +16981,6 @@ document.addEventListener('DOMContentLoaded', function() {
                            jugSig + '|' + ((inpB && inpB.value) || '') + '|' + stF.plat + ':' + stF.gen;
                 };
 
-                // Al pulsar Play (en Pausados) o Terminado (en Jugando), limpiar caché y actualizar contadores
                 var engancharAccionTarjetaEstadoV1048 = function() {
                     if (typeof window.accionBotonTarjetaJugandoAhoraV365 === 'function' && !window.accionBotonTarjetaJugandoAhoraV365._hookV1048) {
                         var origAcc = window.accionBotonTarjetaJugandoAhoraV365;
@@ -16933,65 +17009,52 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
                     if (btn.classList.contains('activo')) return;
 
-                    var barraChips = document.getElementById('cpV759ChipsCol');
-                    var prevBtn = barraChips ? barraChips.querySelector('.cp-v759-chip.activo') : null;
                     var grp = btn.getAttribute('data-grp') || 'mis';
-                    var claveDest = (grp === 'wish') ? ('wish_' + (btn.getAttribute('data-sub') || 'todo')) : ('mis_' + (btn.getAttribute('data-modo') || 'todos'));
-                    var clavePrev = prevBtn
-                        ? ((prevBtn.getAttribute('data-grp') === 'wish') ? ('wish_' + (prevBtn.getAttribute('data-sub') || 'todo')) : ('mis_' + (prevBtn.getAttribute('data-modo') || 'todos')))
-                        : '';
+                    var modoM = btn.getAttribute('data-modo') || 'todos';
+                    var subW = btn.getAttribute('data-sub') || 'todo';
+                    var claveDest = (grp === 'wish') ? ('wish_' + subW) : ('mis_' + modoM);
 
-                    // Cancelar cualquier carga anterior en curso (permite pasar de botón a botón sin trabarse)
-                    var estabaCargandoPrev = Boolean(window._cargandoChunksColV1048 || window._tChipColV1047);
+                    // 1. Cancelar cualquier carga anterior (de chip o de pestaña) y bloquear scripts externos durante la apertura
+                    var estabaCargandoPrev = Boolean(window._cargandoChunksColV1048 || window._tChipColV1047 || window._tCargaDiferidaTabV1046);
                     window.cancelarCargaProgresivaColV1048();
                     if (window._tChipColV1047) {
                         clearTimeout(window._tChipColV1047);
                         window._tChipColV1047 = null;
                     }
+                    if (window._tCargaDiferidaTabV1046) {
+                        clearTimeout(window._tCargaDiferidaTabV1046);
+                        window._tCargaDiferidaTabV1046 = null;
+                    }
                     var miSeqChip = ++window._seqChipColV1047;
                     var seqTabInicio = window._seqTabPerfilV1046 || 0;
-                    var sigNow = obtenerFirmaDatosChipsV1048();
+                    window._chipAnimandoHastaV1049 = Date.now() + 260;
 
-                    // Guardar en caché el botón anterior solo si ya había terminado de cargar por completo
-                    var realCol = document.getElementById('realCollection');
-                    if (clavePrev && clavePrev !== claveDest && !estabaCargandoPrev && realCol && realCol.children.length > 0 && !realCol.querySelector('.cp-loader-tab-v1046')) {
-                        var fragPrev = document.createDocumentFragment();
-                        while (realCol.firstChild) fragPrev.appendChild(realCol.firstChild);
-                        window._cacheChipsColV1048[clavePrev] = { frag: fragPrev, sig: sigNow };
+                    // 2. Actualizar estado en memoria al instante (respetando el grupo del botón pulsado)
+                    if (grp === 'wish') {
+                        window._subtabColeccionActivaV365 = 'wishlist';
+                        window._subtabInternaWishlistV464 = subW;
+                    } else {
+                        window._subcategoriaMisJuegosActivaV472 = modoM;
+                        window._subtabColeccionActivaV365 = modoM;
                     }
 
-                    // FASE 1 (0 ms): cambiar SOLO el botón visualmente (sin bloquear nada)
+                    // 3. FASE 1 (0 ms): animar SOLO la apertura del botón del grupo activo
+                    var barraChips = document.getElementById('cpV759ChipsCol');
                     if (barraChips) {
                         barraChips.scrollLeft = 0;
+                        barraChips.classList.toggle('cp-modo-wish', grp === 'wish');
                         barraChips.querySelectorAll('.cp-v759-chip').forEach(function(c) {
+                            c.style.removeProperty('display');
                             c.classList.toggle('activo', c === btn);
                         });
                     }
 
-                    // Si ya está en caché, montarlo en el siguiente frame (< 0.5 ms) sin esperar
-                    var hit = window._cacheChipsColV1048[claveDest];
-                    if (hit && hit.sig === sigNow && hit.frag && hit.frag.childNodes.length > 0 && realCol) {
-                        delete window._cacheChipsColV1048[claveDest];
-                        requestAnimationFrame(function() {
-                            if (miSeqChip !== window._seqChipColV1047) return;
-                            if (grp === 'wish') {
-                                window._subtabInternaWishlistV464 = btn.getAttribute('data-sub') || 'todo';
-                            } else {
-                                var mHit = btn.getAttribute('data-modo') || 'todos';
-                                window._subcategoriaMisJuegosActivaV472 = mHit;
-                                window._subtabColeccionActivaV365 = mHit;
-                            }
-                            realCol.textContent = '';
-                            realCol.appendChild(hit.frag);
-                        });
-                        return;
-                    }
-
-                    // No estaba en caché: mostrar spinner ligero y arrancar carga progresiva tras 85 ms
+                    var realCol = document.getElementById('realCollection');
                     if (realCol) {
-                        realCol.innerHTML = '<div class="cp-loader-tab-v1046"><span></span></div>';
+                        realCol.classList.add('cp-col-cambiando-v1049');
                     }
 
+                    // 4. FASE 2 (240 ms, cuando el botón ya terminó de abrirse): cargar o restaurar del caché
                     window._tChipColV1047 = setTimeout(function() {
                         window._tChipColV1047 = null;
                         if (miSeqChip !== window._seqChipColV1047) return;
@@ -17000,25 +17063,64 @@ document.addEventListener('DOMContentLoaded', function() {
                         var tabCol = document.getElementById('tab-coleccion');
                         if (!tabCol || tabCol.classList.contains('hidden') || tabCol.style.display === 'none') return;
 
-                        window._ultimoTapRealSubtabV937 = Date.now();
-                        window._desdeChipRapidoV1048 = true;
-                        try {
-                            if (grp === 'wish') {
-                                var subW = btn.getAttribute('data-sub') || 'todo';
-                                if (typeof window.cambiarSubpestanaInternaWishlistV464 === 'function') {
-                                    window.cambiarSubpestanaInternaWishlistV464(subW);
-                                }
-                            } else {
-                                var modoM = btn.getAttribute('data-modo') || 'todos';
-                                window._subcategoriaMisJuegosActivaV472 = modoM;
-                                if (typeof window.activarSubpestanaColeccionUnificadaV366 === 'function') {
-                                    window.activarSubpestanaColeccionUnificadaV366(modoM);
-                                }
-                            }
-                        } finally {
-                            window._desdeChipRapidoV1048 = false;
+                        var rc = document.getElementById('realCollection');
+                        if (!rc) return;
+
+                        var sigNow = (typeof window.obtenerFirmaDatosChipsV1050 === 'function')
+                            ? window.obtenerFirmaDatosChipsV1050()
+                            : obtenerFirmaDatosChipsV1048();
+                        var clavePintadaAntes = rc.dataset.clavePintadaV1049 || '';
+
+                        if (clavePintadaAntes && clavePintadaAntes !== claveDest && !estabaCargandoPrev &&
+                            rc.children.length > 0 && !rc.querySelector('.cp-loader-tab-v1046')) {
+                            var fragPrev = document.createDocumentFragment();
+                            while (rc.firstChild) fragPrev.appendChild(rc.firstChild);
+                            window._cacheChipsColV1048[clavePintadaAntes] = { frag: fragPrev, sig: sigNow };
                         }
-                    }, 85);
+
+                        var hit = window._cacheChipsColV1048[claveDest];
+                        if (hit && hit.sig === sigNow && hit.frag && hit.frag.childNodes.length > 0) {
+                            delete window._cacheChipsColV1048[claveDest];
+                            rc.textContent = '';
+                            rc.appendChild(hit.frag);
+                            rc.dataset.clavePintadaV1049 = claveDest;
+                            window._sigUltimoRenderColV1050 = sigNow;
+                            rc.classList.remove('cp-col-cambiando-v1049');
+                            return;
+                        }
+
+                        rc.dataset.clavePintadaV1049 = '';
+                        rc.innerHTML = '<div class="cp-loader-tab-v1046"><span></span></div>';
+                        rc.classList.remove('cp-col-cambiando-v1049');
+
+                        requestAnimationFrame(function() {
+                            if (miSeqChip !== window._seqChipColV1047) return;
+                            if ((window._seqTabPerfilV1046 || 0) !== seqTabInicio) return;
+
+                            window._ultimoTapRealSubtabV937 = Date.now();
+                            window._desdeChipRapidoV1048 = true;
+                            try {
+                                if (grp === 'wish') {
+                                    window._subtabColeccionActivaV365 = 'wishlist';
+                                    window._subtabInternaWishlistV464 = subW;
+                                    if (typeof window.renderizarVistaWishlistEnColeccionV461 === 'function') {
+                                        window.renderizarVistaWishlistEnColeccionV461(true);
+                                    }
+                                } else {
+                                    window._subcategoriaMisJuegosActivaV472 = modoM;
+                                    if (typeof window.activarSubpestanaColeccionUnificadaV366 === 'function') {
+                                        window.activarSubpestanaColeccionUnificadaV366(modoM);
+                                    }
+                                }
+                                if (!window._cargandoChunksColV1048) {
+                                    rc.dataset.clavePintadaV1049 = claveDest;
+                                }
+                                window._sigUltimoRenderColV1050 = sigNow;
+                            } finally {
+                                window._desdeChipRapidoV1048 = false;
+                            }
+                        });
+                    }, 240);
                 }, true);
             }
             // =========================================================================
@@ -19931,7 +20033,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
 
                         var modoAct = window._subtabColeccionActivaV365 || 'todos';
-                        if (modoAct === 'wishlist' || modoAct === 'favoritos' || modoAct === 'jugando') {
+                        if (modoAct === 'wishlist' || modoAct === 'favoritos' || (modoAct === 'jugando' || modoAct === 'pausados')) {
                             var grid = document.querySelector('#realCollection > div');
                             if (grid) {
                                 Array.from(grid.children).forEach(function(card) {
@@ -20023,13 +20125,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 chipsBar.classList.toggle('cp-oculto', lupaAbierta);
+                chipsBar.classList.toggle('cp-modo-wish', esWishlist);
                 var subW = window._subtabInternaWishlistV464 || 'todo';
                 chipsBar.querySelectorAll('[data-grp="mis"]').forEach(function(chBtn) {
-                    chBtn.style.setProperty('display', esWishlist ? 'none' : 'inline-flex', 'important');
+                    chBtn.style.removeProperty('display');
                     chBtn.classList.toggle('activo', !esWishlist && chBtn.getAttribute('data-modo') === modoTop);
                 });
                 chipsBar.querySelectorAll('[data-grp="wish"]').forEach(function(chBtn) {
-                    chBtn.style.setProperty('display', esWishlist ? 'inline-flex' : 'none', 'important');
+                    chBtn.style.removeProperty('display');
                     chBtn.classList.toggle('activo', esWishlist && chBtn.getAttribute('data-sub') === subW);
                 });
             };
@@ -20115,7 +20218,7 @@ document.addEventListener('DOMContentLoaded', function() {
             window.programarNormalizacionSubtabsV750 = programarNormalizacionSubtabsV750;
 
             window.normalizarSubtabsPerfilV744 = function() {
-                if (window._normSubV745EnCurso) return;
+                if (window._normSubV745EnCurso || Date.now() < (window._chipAnimandoHastaV1049 || 0)) return;
                 window._normSubV745EnCurso = true;
                 try {
                     var prof = document.getElementById('profilePanel');
@@ -109692,7 +109795,7 @@ if (!window._estabilizadorSubpestanasColeccionV440) {
             window.renderizarVistaWishlistEnColeccionV461(true);
         } else if (modoAct === 'favoritos') {
             window.renderizarVistaFavoritosClasificadosV461(true);
-        } else if (modoAct === 'jugando' || modoAct === 'pausados') && typeof window.renderizarVistaJugandoAhoraEnColeccionV365 === 'function') {
+        } else if (modoAct === 'jugando' && typeof window.renderizarVistaJugandoAhoraEnColeccionV365 === 'function') {
             window.renderizarVistaJugandoAhoraEnColeccionV365();
         } else if (typeof window.pintarColeccionPerfil === 'function') {
             window.pintarColeccionPerfil();
@@ -111014,7 +111117,7 @@ var icDel = document.getElementById('gdIconsContainer');
         return res;
     };
 
-   window.renderizarVistaJugandoAhoraEnColeccionV365 = function() {
+    window.renderizarVistaJugandoAhoraEnColeccionV365 = function() {
         var gridCol = document.getElementById('realCollection');
         if (!gridCol) return;
         gridCol.style.setProperty('display', 'block', 'important');
