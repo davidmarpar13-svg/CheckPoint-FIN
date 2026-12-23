@@ -11321,19 +11321,22 @@ document.addEventListener('DOMContentLoaded', function() {
           if (typeof window.sincronizarRayaMainTabsV762 === 'function') window.sincronizarRayaMainTabsV762(targetBtn, false);
 
           if (esCompras) {
-            window.renderizarSeccionComprasPerfilV971(true);
+            window.renderizarSeccionComprasPerfilV971(false);
             hidratarOfertasParaPerfilSiFaltanV971();
           } else {
             var miUidNow = getMiUid();
             if (miUidNow && window._diariosUidCargadoV900 !== miUidNow) {
               window.cargarDiariosGlobalesV900(miUidNow);
             } else {
-              window.renderizarSeccionDiariosPerfilV900(true);
+              window.renderizarSeccionDiariosPerfilV900(false);
             }
           }
-          requestAnimationFrame(function() {
-            if (typeof window.normalizarSubtabsPerfilV744 === 'function') window.normalizarSubtabsPerfilV744();
-          });
+          if (panelAct && !panelAct.dataset.subNormV1045) {
+            panelAct.dataset.subNormV1045 = '1';
+            requestAnimationFrame(function() {
+              if (typeof window.normalizarSubtabsPerfilV744 === 'function') window.normalizarSubtabsPerfilV744();
+            });
+          }
           return;
         }
 
@@ -14621,27 +14624,27 @@ document.addEventListener('DOMContentLoaded', function() {
 </style>
 <style id="estilosSwipePersonajeYPerfilV937">
     @keyframes cpSwipeEntrarDerV937 {
-        0%   { opacity: 0.35; transform: translate3d(28px, 0, 0); }
-        100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        0%   { transform: translate3d(22px, 0, 0); }
+        100% { transform: translate3d(0, 0, 0); }
     }
     @keyframes cpSwipeEntrarIzqV937 {
-        0%   { opacity: 0.35; transform: translate3d(-28px, 0, 0); }
-        100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        0%   { transform: translate3d(-22px, 0, 0); }
+        100% { transform: translate3d(0, 0, 0); }
     }
     html body #profilePanel {
         overflow-x: hidden !important;
     }
     html body #profilePanel #profileTabContent {
         overflow-x: hidden !important;
-        will-change: transform;
+        contain: layout style !important;
     }
     html body #profilePanel #profileTabContent.cp-swipe-der-v937,
     html body #modalDetalleProgresionRPGV213 main.cp-swipe-der-v937 {
-        animation: cpSwipeEntrarDerV937 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+        animation: cpSwipeEntrarDerV937 0.18s cubic-bezier(0.22, 1, 0.36, 1) both !important;
     }
     html body #profilePanel #profileTabContent.cp-swipe-izq-v937,
     html body #modalDetalleProgresionRPGV213 main.cp-swipe-izq-v937 {
-        animation: cpSwipeEntrarIzqV937 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+        animation: cpSwipeEntrarIzqV937 0.18s cubic-bezier(0.22, 1, 0.36, 1) both !important;
     }
 </style>
 
@@ -14661,12 +14664,15 @@ document.addEventListener('DOMContentLoaded', function() {
         const cls = (dir === 'izq') ? 'cp-swipe-izq-v937' : 'cp-swipe-der-v937';
         if (el._tSwipeAnimV937) clearTimeout(el._tSwipeAnimV937);
         el.classList.remove('cp-swipe-der-v937', 'cp-swipe-izq-v937');
-        void el.offsetWidth;
-        el.classList.add(cls);
-        el._tSwipeAnimV937 = setTimeout(function() {
-            el.classList.remove('cp-swipe-der-v937', 'cp-swipe-izq-v937');
-            el._tSwipeAnimV937 = null;
-        }, 260);
+        requestAnimationFrame(function() {
+            el.style.willChange = 'transform';
+            el.classList.add(cls);
+            el._tSwipeAnimV937 = setTimeout(function() {
+                el.classList.remove('cp-swipe-der-v937', 'cp-swipe-izq-v937');
+                el.style.willChange = '';
+                el._tSwipeAnimV937 = null;
+            }, 200);
+        });
     };
 
     // =========================================================================
@@ -14979,7 +14985,9 @@ document.addEventListener('DOMContentLoaded', function() {
             t0: Date.now(),
             eje: '',
             idx: obtenerIdxTabPerfilActivaV937(),
-            tabContent: tabContent
+            tabContent: tabContent,
+            rafId: 0,
+            txPendiente: 0
         };
     }, { capture: true, passive: true });
 
@@ -14992,15 +15000,18 @@ document.addEventListener('DOMContentLoaded', function() {
         gPerf.lastX = x;
 
         if (!gPerf.eje) {
-            if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-            if (Math.abs(dy) * 1.15 >= Math.abs(dx)) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            // Más tolerante con el gesto diagonal del pulgar; evita que pull-to-refresh lo robe
+            if (Math.abs(dy) > Math.abs(dx) * 1.25) {
                 gPerf = null;
                 window._swipeHorizontalPerfilActivoV937 = false;
                 return;
             }
             gPerf.eje = 'h';
             window._swipeHorizontalPerfilActivoV937 = true;
+            window._dedoEnPantallaV695 = true;
             gPerf.tabContent.classList.remove('cp-swipe-der-v937', 'cp-swipe-izq-v937');
+            gPerf.tabContent.style.setProperty('will-change', 'transform', 'important');
             gPerf.tabContent.style.setProperty('transition', 'none', 'important');
         }
 
@@ -15011,8 +15022,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const haciaSig = dx < 0;
             const hayDestino = haciaSig ? (gPerf.idx < TABS_PERFIL_GRANDES.length - 1) : (gPerf.idx > 0);
-            const tx = Math.max(-72, Math.min(72, Math.round(dx * (hayDestino ? 0.30 : 0.12))));
-            gPerf.tabContent.style.setProperty('transform', 'translate3d(' + tx + 'px, 0, 0)', 'important');
+            const factor = hayDestino ? 0.58 : 0.16;
+            gPerf.txPendiente = Math.max(-145, Math.min(145, Math.round(dx * factor)));
+
+            if (!gPerf.rafId) {
+                gPerf.rafId = requestAnimationFrame(function() {
+                    if (!gPerf) return;
+                    gPerf.rafId = 0;
+                    gPerf.tabContent.style.setProperty('transform', 'translate3d(' + gPerf.txPendiente + 'px, 0, 0)', 'important');
+                });
+            }
         }
     }, { capture: true, passive: false });
 
@@ -15020,11 +15039,15 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!gPerf) return;
         const g = gPerf;
         gPerf = null;
+        if (g.rafId) cancelAnimationFrame(g.rafId);
+
         const eraHoriz = (g.eje === 'h');
         window._swipeHorizontalPerfilActivoV937 = false;
+        window._dedoEnPantallaV695 = false;
+        window._ultimoScrollTsV695 = Date.now();
         if (!eraHoriz) return;
 
-        window._bloqueoSubtabPorSwipePerfilHastaV937 = Date.now() + 450;
+        window._bloqueoSubtabPorSwipePerfilHastaV937 = Date.now() + 360;
         if (ev) {
             ev.stopPropagation();
             if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
@@ -15032,36 +15055,46 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const dx = g.lastX - g.startX;
         const dt = Math.max(1, Date.now() - g.t0);
-        const valido = Math.abs(dx) >= 44 || (Math.abs(dx) >= 22 && dt < 240);
+        const valido = Math.abs(dx) >= 30 || (Math.abs(dx) >= 16 && dt < 260);
         const nuevoIdx = g.idx + (dx < 0 ? 1 : -1);
 
-        if (Math.abs(dx) > 12) bloquearClickPersHasta = Date.now() + 260;
+        if (Math.abs(dx) > 10) bloquearClickPersHasta = Date.now() + 240;
 
         if (valido && nuevoIdx >= 0 && nuevoIdx < TABS_PERFIL_GRANDES.length) {
-            g.tabContent.style.removeProperty('transition');
-            g.tabContent.style.removeProperty('transform');
-
             const dest = TABS_PERFIL_GRANDES[nuevoIdx];
             const btnDest = document.getElementById(dest.btnId);
+            const desdeX = dx < 0 ? 44 : -44;
+
             if (typeof window.toggleProfileTab === 'function') {
-                window.toggleProfileTab(dest.id, btnDest);
+                window._enSwipeCambioTabV1046 = true;
+                try { window.toggleProfileTab(dest.id, btnDest); }
+                finally { window._enSwipeCambioTabV1046 = false; }
             }
-            if (dest.id === 'coleccion' && typeof window.pintarColeccionPerfil === 'function') {
-                window.pintarColeccionPerfil();
-            }
-            if (btnDest && typeof window.sincronizarRayaMainTabsV762 === 'function') {
-                window.sincronizarRayaMainTabsV762(btnDest, false);
-            }
-            animarEntradaHorizontal(g.tabContent, dx < 0 ? 'der' : 'izq');
+
+            // Continuar el movimiento sin saltar a 0px: entra desde el lado contrario en GPU pura
+            g.tabContent.style.setProperty('transition', 'none', 'important');
+            g.tabContent.style.setProperty('transform', 'translate3d(' + desdeX + 'px, 0, 0)', 'important');
+            requestAnimationFrame(function() {
+                g.tabContent.style.setProperty('transition', 'transform 0.19s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+                g.tabContent.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
+                clearTimeout(g.tabContent._tFinSwipeV1045);
+                g.tabContent._tFinSwipeV1045 = setTimeout(function() {
+                    g.tabContent.style.removeProperty('transition');
+                    g.tabContent.style.removeProperty('transform');
+                    g.tabContent.style.removeProperty('will-change');
+                }, 200);
+            });
             return;
         }
 
-        g.tabContent.style.setProperty('transition', 'transform 0.20s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+        g.tabContent.style.setProperty('transition', 'transform 0.17s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
         g.tabContent.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
-        setTimeout(function() {
+        clearTimeout(g.tabContent._tFinSwipeV1045);
+        g.tabContent._tFinSwipeV1045 = setTimeout(function() {
             g.tabContent.style.removeProperty('transition');
             g.tabContent.style.removeProperty('transform');
-        }, 210);
+            g.tabContent.style.removeProperty('will-change');
+        }, 180);
     };
 
     window.addEventListener('touchend', finSwipePerfil, { capture: true, passive: true });
@@ -15529,13 +15562,26 @@ document.addEventListener('DOMContentLoaded', function() {
         const tabCont = document.getElementById('profileTabContent');
         if (tabCont && !tabCont._obsFiltrosPerfilV965 && typeof MutationObserver !== 'undefined') {
             tabCont._obsFiltrosPerfilV965 = true;
-            let rafFilt = null;
+            let timerFilt = null;
             new MutationObserver(function() {
-                if (enSyncFiltrosPerfilV965 || rafFilt) return;
-                rafFilt = requestAnimationFrame(function() {
-                    rafFilt = null;
-                    sincronizarTodosFiltrosPerfilV965();
-                });
+                if (enSyncFiltrosPerfilV965 || window._swipeHorizontalPerfilActivoV937) return;
+                if (timerFilt) clearTimeout(timerFilt);
+                timerFilt = setTimeout(function() {
+                    timerFilt = null;
+                    const prof = document.getElementById('profilePanel');
+                    if (!prof || prof.classList.contains('hidden')) return;
+                    const mapP = { coleccion: 'tab-coleccion', resenas: 'tab-resenasPerfil', diarios: 'tab-diarios', listas: 'tab-listas', temas: 'tab-temas', compras: 'tab-compras' };
+                    const tabAct = TABS_FILTRO_V965.find(function(k) {
+                        const pEl = document.getElementById(mapP[k]);
+                        return pEl && !pEl.classList.contains('hidden') && pEl.style.display !== 'none';
+                    });
+                    if (!tabAct) return;
+                    sincronizarUIFiltroTabPerfilV965(tabAct);
+                    const st = window._filtrosPerfilV965[tabAct];
+                    if (st && (st.plat !== 'Todos' || st.gen !== 'todos')) {
+                        window.aplicarFiltroTabPerfilV965(tabAct);
+                    }
+                }, 180);
             }).observe(tabCont, { childList: true, subtree: true });
         }
     };
@@ -16035,7 +16081,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         </style>
         <div id="cpV740MainTabsRow">
-            <button id="btnTabColeccion" title="Colección" aria-label="Colección" onclick="toggleProfileTab('coleccion', this); window.pintarColeccionPerfil();" class="stat-btn active-tab" style="outline: none;">
+            <button id="btnTabColeccion" title="Colección" aria-label="Colección" onclick="toggleProfileTab('coleccion', this)" class="stat-btn active-tab" style="outline: none;">
                 <div id="statCollection">0</div>
                 <svg class="cp-ico-tab-perfil-v1025" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="10.8" r="0.95" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.2" r="0.95" fill="currentColor" stroke="none"/></svg>
                 <b class="cp-lbl-tab-perfil-v1025">COLECCIÓN</b>
@@ -16090,14 +16136,24 @@ document.addEventListener('DOMContentLoaded', function() {
                 padding: 0 6px !important;
                 gap: 4px !important;
             }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow {
+                contain: layout style !important;
+            }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > button.stat-btn {
+                transition: color 0.14s ease !important;
+            }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > button.stat-btn .cp-lbl-tab-perfil-v1025 {
+                transition: opacity 0.14s ease !important;
+            }
             html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow #cpV762RayaMainTabs {
                 height: 1px !important;
                 min-height: 1px !important;
                 max-height: 1px !important;
                 border-radius: 0px !important;
+                transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), width 0.20s cubic-bezier(0.22, 1, 0.36, 1) !important;
             }
 
-            /* 2. Colección y Wishlist: 1 sola fila con chips a la izquierda + Filtro y Lupa fijos a la derecha */
+            /* 2. Colección y Wishlist: 1 sola fila fluida sin mask-image/blur y con Filtro a la izq + Lupa a la der */
             html body #profilePanel #cpV752BarraCol#cpV752BarraCol {
                 position: relative !important;
                 display: flex !important;
@@ -16125,8 +16181,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 overflow: hidden !important;
                 pointer-events: none !important;
             }
-            html body #profilePanel #cpV752BarraCol#cpV752BarraCol > .cp-btn-filtro-perfil-v965,
+            html body #profilePanel #cpV752BarraCol#cpV752BarraCol > .cp-btn-filtro-perfil-v965 {
+                order: 98 !important;
+                pointer-events: auto !important;
+                height: 34px !important;
+                min-height: 34px !important;
+                max-height: 34px !important;
+            }
             html body #profilePanel #cpV752BarraCol#cpV752BarraCol > #cpV752BtnLupa {
+                order: 99 !important;
                 pointer-events: auto !important;
                 height: 34px !important;
                 min-height: 34px !important;
@@ -16146,15 +16209,68 @@ document.addEventListener('DOMContentLoaded', function() {
             html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol {
                 position: relative !important;
                 z-index: 15 !important;
+                width: calc(100% - 62px) !important;
                 height: 36px !important;
                 min-height: 36px !important;
                 max-height: 36px !important;
-                margin: -36px 0 6px 0 !important;
-                padding: 4px 66px 5px 2px !important;
-                -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 78px), transparent calc(100% - 58px)) !important;
-                mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 78px), transparent calc(100% - 58px)) !important;
+                margin: -36px 62px 6px 0 !important;
+                padding: 4px 6px 5px 2px !important;
+                -webkit-overflow-scrolling: touch !important;
+                touch-action: pan-x !important;
+                animation: none !important;
+                -webkit-mask-image: none !important;
+                mask-image: none !important;
+                contain: layout style !important;
             }
-
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip.activo {
+                background: #ffffff !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+            }
+            html.cp-dark-mode body #profilePanel #cpV759ChipsCol#cpV759ChipsCol .cp-v759-chip.activo {
+                background: rgba(255, 255, 255, 0.14) !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+            }
+/* Cero animaciones de fade/opacidad internas + pausa de GPU del carrusel durante el cambio */
+            html body #profilePanel #profileTabContent .anim-cambio-subtab-perfil-v245,
+            html body #profilePanel #profileTabContent .animate-fade-up,
+            html body #profilePanel #realCollection,
+            html body #profilePanel #realCollection > div,
+            html body #profilePanel #realCollection > div > div {
+                animation: none !important;
+                opacity: 1 !important;
+            }
+            html body.cp-perfil-animando-tab-v1046 #carruselTarjetasPerfilV740 *,
+            html body.cp-perfil-animando-tab-v1046 .cp-v740-clase-ico-top {
+                animation-play-state: paused !important;
+            }
+            @keyframes cpSpinTabV1046 {
+                to { transform: rotate(360deg); }
+            }
+            .cp-loader-tab-v1046 {
+                width: 100% !important;
+                min-height: 150px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                box-sizing: border-box !important;
+            }
+            .cp-loader-tab-v1046 > span {
+                width: 22px !important;
+                height: 22px !important;
+                border-radius: 50% !important;
+                border: 2px solid rgba(44, 40, 38, 0.12) !important;
+                border-top-color: #2c2826 !important;
+                animation: cpSpinTabV1046 0.65s linear infinite !important;
+                display: block !important;
+            }
+            html.cp-dark-mode body .cp-loader-tab-v1046 > span {
+                border-color: rgba(255, 255, 255, 0.14) !important;
+                border-top-color: #f4f4f6 !important;
+            }
             /* 3. Quitar sub-pestañas de Guardados/Seguidos y la segunda raya en Reseñas, Partidas, Temas, Listas y Compras */
             html body #profilePanel .subnav-perfil-bar > .pildora-lat-v172:nth-of-type(2),
             html body #profilePanel .subnav-perfil-bar > .btn-subnav-pill:nth-of-type(2),
@@ -16382,48 +16498,274 @@ document.addEventListener('DOMContentLoaded', function() {
                 return btnWish;
             }
 
+            var ORDEN_TABS_PERFIL_V1046 = ['coleccion', 'wishlist', 'resenas', 'diarios', 'temas', 'listas', 'compras'];
+            var MAPA_PANEL_TAB_V1046 = {
+                coleccion: 'tab-coleccion',
+                wishlist:  'tab-coleccion',
+                resenas:   'tab-resenasPerfil',
+                diarios:   'tab-diarios',
+                temas:     'tab-temas',
+                listas:    'tab-listas',
+                compras:   'tab-compras'
+            };
+            var MAPA_BTN_TAB_V1046 = {
+                coleccion: 'btnTabColeccion',
+                wishlist:  'btnTabWishlist',
+                resenas:   'btnTabResenas',
+                diarios:   'btnTabDiarios',
+                temas:     'btnTabTemas',
+                listas:    'btnTabListas',
+                compras:   'btnTabCompras'
+            };
+            var MAPA_INNER_CONT_V1046 = {
+                resenas: 'perfilResenasContainer',
+                diarios: 'perfilDiariosContainerV900',
+                temas:   'perfilTemasContainer',
+                listas:  'perfilListasContainer',
+                compras: 'perfilComprasContainerV971'
+            };
+
+            function animarDeslizamientoTapPerfilV1046(tabContent, dir) {
+                if (!tabContent || !dir) return;
+                var desdeX = (dir === 'der') ? 26 : -26;
+                clearTimeout(tabContent._tTapSlideV1046);
+                tabContent.style.setProperty('will-change', 'transform', 'important');
+                tabContent.style.setProperty('transition', 'none', 'important');
+                tabContent.style.setProperty('transform', 'translate3d(' + desdeX + 'px, 0, 0)', 'important');
+                requestAnimationFrame(function() {
+                    tabContent.style.setProperty('transition', 'transform 0.17s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
+                    tabContent.style.setProperty('transform', 'translate3d(0, 0, 0)', 'important');
+                    tabContent._tTapSlideV1046 = setTimeout(function() {
+                        tabContent.style.removeProperty('transition');
+                        tabContent.style.removeProperty('transform');
+                        tabContent.style.removeProperty('will-change');
+                    }, 185);
+                });
+            }
+
             function engancharToggleProfileTabWishlistV1042() {
                 asegurarBotonWishlistEnBarraV1043();
                 if (typeof window.toggleProfileTab !== 'function' || window.toggleProfileTab._hookWishlistTopV1042) return;
                 var origToggle = window.toggleProfileTab;
+
                 var wrapToggle = function(tabName, btnEl) {
+                    var selfCtx = this;
+                    var argsOrig = arguments;
                     var btnCol = document.getElementById('btnTabColeccion');
                     var btnWish = asegurarBotonWishlistEnBarraV1043();
+                    var prof = document.getElementById('profilePanel');
+                    var perfilVisible = Boolean(prof && !prof.classList.contains('hidden') && prof.style.display !== 'none');
 
-                    if (tabName === 'wishlist' || tabName === 'coleccion') {
-                        var esWish = (tabName === 'wishlist');
-                        var targetBtn = esWish ? (btnWish || btnEl) : (btnCol || btnEl);
-                        var res = origToggle.call(this, 'coleccion', btnCol);
-
-                        var fila = document.getElementById('cpV740MainTabsRow');
-                        if (fila) {
-                            fila.querySelectorAll('.stat-btn').forEach(function(b) {
-                                b.classList.remove('active-tab', 'active', 'activo');
-                            });
-                        }
-                        if (targetBtn) targetBtn.classList.add('active-tab');
-
-                        window._ultimoTapRealSubtabV937 = Date.now();
-                        if (typeof window.activarSubpestanaColeccionUnificadaV366 === 'function') {
-                            window.activarSubpestanaColeccionUnificadaV366(esWish ? 'wishlist' : 'todos');
-                        } else {
-                            window._subtabColeccionActivaV365 = esWish ? 'wishlist' : 'todos';
-                            if (typeof window.pintarColeccionPerfil === 'function') window.pintarColeccionPerfil();
-                        }
-
-                        if (typeof window.sincronizarRayaMainTabsV762 === 'function') {
-                            window.sincronizarRayaMainTabsV762(targetBtn, false);
-                        }
-                        if (typeof window.actualizarContadoresSubpestanasYChipsV748 === 'function') {
-                            setTimeout(window.actualizarContadoresSubpestanasYChipsV748, 40);
-                        }
-                        return res;
+                    if (!window._hookInvalidarCacheColWishV1045) {
+                        window._hookInvalidarCacheColWishV1045 = true;
+                        document.addEventListener('click', function(evC) {
+                            if (evC.target && evC.target.closest && evC.target.closest('#cpV759ChipsCol, .cp-panel-filtro-perfil-v965, #cpV752BtnCerrarBusc, #realCollection button')) {
+                                window._cacheColWishDomV1045 = {};
+                                window._sigColWishRenderV1045 = '';
+                            }
+                        }, true);
+                        document.addEventListener('input', function(evI) {
+                            if (evI.target && evI.target.id === 'cpV752InputBusc') {
+                                window._cacheColWishDomV1045 = {};
+                                window._sigColWishRenderV1045 = '';
+                            }
+                        }, true);
                     }
 
+                    // Cancelar cualquier carga pendiente de una pestaña por la que acabas de pasar rápido
+                    window._seqTabPerfilV1046 = (window._seqTabPerfilV1046 || 0) + 1;
+                    var miSeq = window._seqTabPerfilV1046;
+                    if (window._tCargaDiferidaTabV1046) {
+                        clearTimeout(window._tCargaDiferidaTabV1046);
+                        window._tCargaDiferidaTabV1046 = null;
+                    }
+                    var loaderPrev = document.getElementById('cpLoaderTabPerfilV1046');
+                    if (loaderPrev) loaderPrev.remove();
+
+                    var tabPrev = window._tabPerfilActualV1046 || 'coleccion';
+                    var idxPrev = ORDEN_TABS_PERFIL_V1046.indexOf(tabPrev);
+                    var idxDest = ORDEN_TABS_PERFIL_V1046.indexOf(tabName);
+                    window._tabPerfilActualV1046 = tabName;
+
+                    var targetBtn = btnEl || document.getElementById(MAPA_BTN_TAB_V1046[tabName] || '');
+                    var esColOWish = (tabName === 'coleccion' || tabName === 'wishlist');
+
+                    // Pausar animaciones del carrusel superior solo mientras dura la transición
+                    if (perfilVisible) {
+                        document.body.classList.add('cp-perfil-animando-tab-v1046');
+                        clearTimeout(window._tPausaGpuPerfilV1046);
+                        window._tPausaGpuPerfilV1046 = setTimeout(function() {
+                            document.body.classList.remove('cp-perfil-animando-tab-v1046');
+                        }, 215);
+                    }
+
+                    // === FASE 1 (0 ms): actualizar barra superior, raya y visibilidad del contenedor ===
+                    var fila = document.getElementById('cpV740MainTabsRow');
+                    if (fila && targetBtn) {
+                        fila.querySelectorAll('.stat-btn').forEach(function(b) {
+                            b.classList.remove('active-tab', 'active', 'activo');
+                        });
+                        targetBtn.classList.add('active-tab');
+                        if (typeof window.sincronizarRayaMainTabsV762 === 'function') {
+                            window.sincronizarRayaMainTabsV762(targetBtn, !perfilVisible);
+                        }
+                    }
+
+                    var panelDestId = MAPA_PANEL_TAB_V1046[tabName] || '';
+                    ['tab-coleccion', 'tab-resenasPerfil', 'tab-diarios', 'tab-listas', 'tab-temas', 'tab-compras'].forEach(function(idT) {
+                        var elP = document.getElementById(idT);
+                        if (!elP) return;
+                        if (idT === panelDestId) {
+                            elP.classList.remove('hidden');
+                            elP.style.display = 'block';
+                        } else {
+                            elP.classList.add('hidden');
+                            elP.style.display = 'none';
+                        }
+                    });
+
+                    var tabContent = document.getElementById('profileTabContent');
+                    if (perfilVisible && !window._enSwipeCambioTabV1046 && tabPrev !== tabName && idxPrev !== -1 && idxDest !== -1) {
+                        animarDeslizamientoTapPerfilV1046(tabContent, idxDest > idxPrev ? 'der' : 'izq');
+                    }
+
+                    // === COLECCIÓN Y WISHLIST ===
+                    if (esColOWish) {
+                        var esWish = (tabName === 'wishlist');
+                        var modoDest = esWish ? 'wishlist' : 'coleccion';
+                        var realCol = document.getElementById('realCollection');
+                        var chipsEl = document.getElementById('cpV759ChipsCol');
+                        var inpBusc = document.getElementById('cpV752InputBusc');
+                        var stFiltC = (window._filtrosPerfilV965 && window._filtrosPerfilV965.coleccion) || { plat: 'Todos', gen: 'todos' };
+                        var sigEstado =
+                            Object.keys(window.miColeccionActiva || {}).length + '|' +
+                            Object.keys(window._wishlistJuegosMapV461 || {}).length + '|' +
+                            Object.keys(window.misAvisosEstreno || {}).length + '|' +
+                            Object.keys(window._mapaJugandoAhoraV365 || {}).length + '|' +
+                            ((inpBusc && inpBusc.value) || '') + '|' + stFiltC.plat + ':' + stFiltC.gen;
+
+                        window._cacheColWishDomV1045 = window._cacheColWishDomV1045 || {};
+                        var modoPrev = (window._subtabColeccionActivaV365 === 'wishlist') ? 'wishlist' : 'coleccion';
+                        var yaPintadoMismoModo = Boolean(
+                            modoPrev === modoDest &&
+                            realCol && realCol.children.length > 0 &&
+                            !realCol.querySelector('.cp-loader-tab-v1046') &&
+                            window._sigColWishRenderV1045 === sigEstado
+                        );
+
+                        if (yaPintadoMismoModo) return;
+
+                        // Guardar DOM ya decodificado del modo saliente
+                        if (modoPrev !== modoDest && realCol && realCol.children.length > 0 && !realCol.querySelector('.cp-loader-tab-v1046') && window._sigColWishRenderV1045 === sigEstado) {
+                            var fragGPrev = document.createDocumentFragment();
+                            while (realCol.firstChild) fragGPrev.appendChild(realCol.firstChild);
+                            var fragCPrev = null;
+                            var todosChipsJuntos = Boolean(chipsEl && chipsEl.querySelector('#cpV759ChipTodos') && chipsEl.querySelector('#cpV759ChipWTodo'));
+                            if (chipsEl && !todosChipsJuntos && chipsEl.children.length > 0) {
+                                fragCPrev = document.createDocumentFragment();
+                                while (chipsEl.firstChild) fragCPrev.appendChild(chipsEl.firstChild);
+                            }
+                            window._cacheColWishDomV1045[modoPrev] = {
+                                gridFrag: fragGPrev,
+                                chipsFrag: fragCPrev,
+                                sig: sigEstado,
+                                subtabVal: window._subtabColeccionActivaV365 || 'todos'
+                            };
+                        }
+
+                        var hit = window._cacheColWishDomV1045[modoDest];
+                        if (hit && hit.sig === sigEstado && hit.gridFrag && hit.gridFrag.childNodes.length > 0 && realCol) {
+                            // Caché DOM listo: entra al instante en 0 ms sin bloquear la animación
+                            realCol.textContent = '';
+                            realCol.appendChild(hit.gridFrag);
+                            if (chipsEl) {
+                                if (hit.chipsFrag && hit.chipsFrag.childNodes.length > 0) {
+                                    chipsEl.textContent = '';
+                                    chipsEl.appendChild(hit.chipsFrag);
+                                } else {
+                                    ['cpV759ChipTodos', 'cpV759ChipFavs', 'cpV759ChipJug', 'cpV759ChipTerm'].forEach(function(idC) {
+                                        var elC = document.getElementById(idC);
+                                        if (elC) elC.style.display = esWish ? 'none' : '';
+                                    });
+                                    ['cpV759ChipWTodo', 'cpV759ChipWPend', 'cpV759ChipWEst'].forEach(function(idW) {
+                                        var elW = document.getElementById(idW);
+                                        if (elW) elW.style.display = esWish ? '' : 'none';
+                                    });
+                                }
+                            }
+                            window._subtabColeccionActivaV365 = esWish ? 'wishlist' : (hit.subtabVal || 'todos');
+                            window._sigColWishRenderV1045 = sigEstado;
+                            delete window._cacheColWishDomV1045[modoDest];
+                            return;
+                        }
+
+                        // No está en caché: mostrar spinner ligero durante el deslizamiento y cargar en Fase 2
+                        if (realCol && perfilVisible) {
+                            realCol.innerHTML = '<div class="cp-loader-tab-v1046"><span></span></div>';
+                        }
+
+                        var cargarColOWishFase2 = function() {
+                            if (miSeq !== window._seqTabPerfilV1046) return;
+                            window._ultimoTapRealSubtabV937 = Date.now();
+                            if (typeof window.activarSubpestanaColeccionUnificadaV366 === 'function') {
+                                window.activarSubpestanaColeccionUnificadaV366(esWish ? 'wishlist' : 'todos');
+                            } else {
+                                window._subtabColeccionActivaV365 = esWish ? 'wishlist' : 'todos';
+                                if (typeof window.pintarColeccionPerfil === 'function') window.pintarColeccionPerfil();
+                            }
+                            window._sigColWishRenderV1045 = sigEstado;
+                            if (typeof window.actualizarContadoresSubpestanasYChipsV748 === 'function') {
+                                setTimeout(window.actualizarContadoresSubpestanasYChipsV748, 80);
+                            }
+                        };
+
+                        if (!perfilVisible) {
+                            cargarColOWishFase2();
+                        } else {
+                            window._tCargaDiferidaTabV1046 = setTimeout(cargarColOWishFase2, 195);
+                        }
+                        return;
+                    }
+
+                    // === RESEÑAS, PARTIDAS, TEMAS, LISTAS, COMPRAS ===
                     if (btnWish) btnWish.classList.remove('active-tab', 'active', 'activo');
-                    forzarSoloMiosEnPerfilV1042(tabName);
-                    return origToggle.apply(this, arguments);
+
+                    var panelDestEl = document.getElementById(panelDestId);
+                    var innerId = MAPA_INNER_CONT_V1046[tabName];
+                    var innerEl = innerId ? document.getElementById(innerId) : null;
+                    var yaTieneContenido = Boolean(
+                        panelDestEl && (
+                            (innerEl && innerEl.children.length > 0) ||
+                            (!innerEl && panelDestEl.children.length > 1)
+                        )
+                    );
+
+                    // Si aún no tiene tarjetas pintadas, poner spinner ligero mientras acaba la animación
+                    if (perfilVisible && !yaTieneContenido && tabContent) {
+                        var spDiv = document.createElement('div');
+                        spDiv.id = 'cpLoaderTabPerfilV1046';
+                        spDiv.className = 'cp-loader-tab-v1046';
+                        spDiv.innerHTML = '<span></span>';
+                        tabContent.appendChild(spDiv);
+                    }
+
+                    var cargarSeccionFase2 = function() {
+                        if (miSeq !== window._seqTabPerfilV1046) return;
+                        var spRem = document.getElementById('cpLoaderTabPerfilV1046');
+                        if (spRem) spRem.remove();
+                        forzarSoloMiosEnPerfilV1042(tabName);
+                        origToggle.apply(selfCtx, argsOrig);
+                        if (btnWish) btnWish.classList.remove('active-tab', 'active', 'activo');
+                    };
+
+                    if (!perfilVisible) {
+                        cargarSeccionFase2();
+                    } else {
+                        // FASE 2: esperar a que acabe el deslizamiento (195 ms) antes de renderizar
+                        window._tCargaDiferidaTabV1046 = setTimeout(cargarSeccionFase2, 195);
+                    }
                 };
+
                 wrapToggle._hookWishlistTopV1042 = true;
                 window.toggleProfileTab = wrapToggle;
             }
@@ -18915,13 +19257,9 @@ document.addEventListener('DOMContentLoaded', function() {
             window.sincronizarRayaMainTabsV762 = function(btnObjetivo, sinAnim) {
                 var fila = document.getElementById('cpV740MainTabsRow');
                 if (!fila) return;
-                var recalcular = function(sinTrans) {
-                    var act = btnObjetivo || fila.querySelector('.stat-btn.active-tab, .stat-btn.active, .stat-btn.activo') || fila.querySelector('.stat-btn');
-                    if (act) window.moverRayaOrganicaV762(fila, '#cpV762RayaMainTabs', act, Boolean(sinTrans));
-                };
-                recalcular(Boolean(sinAnim));
-                setTimeout(function() { recalcular(false); }, 150);
-                setTimeout(function() { recalcular(false); }, 310);
+                var act = btnObjetivo || fila.querySelector('.stat-btn.active-tab, .stat-btn.active, .stat-btn.activo') || fila.querySelector('.stat-btn');
+                if (!act) return;
+                window.moverRayaOrganicaV762(fila, '#cpV762RayaMainTabs', act, Boolean(sinAnim));
             };
 
             // Afinar automáticamente a 1px cualquier raya de pestañas en Explorar, Actividad, Inicio y Notificaciones
@@ -51018,8 +51356,8 @@ if (typeof window.toggleProfileTab === 'function' && !window._hookToggleTabSinSa
     const _origToggleTabV48 = window.toggleProfileTab;
     window.toggleProfileTab = function(tabName, btnElement) {
         const res = _origToggleTabV48.apply(this, arguments);
-        window.actualizarContadorYPintarResenasPerfilV17();
-        window.renderizarTemasEnPerfilYComunidadV47();
+        if (tabName === 'resenas') window.actualizarContadorYPintarResenasPerfilV17();
+        else if (tabName === 'temas') window.renderizarTemasEnPerfilYComunidadV47();
         return res;
     };
 }
@@ -86761,6 +87099,7 @@ window.pintarResenasPerfil(true);
 
 // Posiciona y desliza suavemente la línea negra inferior en las 4 pestañas del Perfil (Colección, Reseñas, Listas y Temas)
 window.actualizarRayaDeslizanteSubpestanasPerfilV245 = function() {
+    if (window._swipeHorizontalPerfilActivoV937 || document.body.classList.contains('cp-perfil-animando-tab-v1046')) return;
     document.querySelectorAll('#profilePanel .raya-deslizante-subtab-v245').forEach(function(r) { r.remove(); });
     if (typeof window.normalizarSubtabsPerfilV744 === 'function') {
         window.normalizarSubtabsPerfilV744();
