@@ -11718,6 +11718,7 @@ document.addEventListener('DOMContentLoaded', function() {
   window.asegurarBarraBusqDebajoExplorarV906 = function() {
     var exp = document.getElementById('explorePanel');
     if (!exp) return;
+    if (exp.classList.contains('modo-busqueda-activo-v640') || document.body.classList.contains('quiz-explorar-activo-v325')) return;
 
     var fila = document.getElementById('cpFilaBusqYQuizExplorarV1021');
     if (!fila) {
@@ -11783,6 +11784,9 @@ document.addEventListener('DOMContentLoaded', function() {
       fila.style.removeProperty('opacity');
       fila.style.removeProperty('visibility');
       bar.style.removeProperty('display');
+      if (typeof window.renderizarBarraCategoriasExplorarV710 === 'function') {
+        window.renderizarBarraCategoriasExplorarV710();
+      }
     }
   };
 
@@ -32847,7 +32851,7 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
         exp.classList.toggle('cat-social-activa-v710', esSocial);
         exp.classList.toggle('cat-juegos-activa-v739', !esSocial);
 
-        const contAbajo = document.getElementById('seccionesSocialesExplorarAbajoV694');
+       const contAbajo = document.getElementById('seccionesSocialesExplorarAbajoV694');
         const loadingEl = document.getElementById('exploreLoadingMore');
         if (!enQuiz && !enBusq) {
             if (esSocial) {
@@ -32855,7 +32859,8 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
                 if (loadingEl) loadingEl.style.setProperty('display', 'none', 'important');
                 if (contAbajo) contAbajo.style.setProperty('display', 'flex', 'important');
             } else {
-                grid.style.setProperty('display', 'grid', 'important');
+                grid.style.setProperty('display', 'flex', 'important');
+                grid.style.setProperty('flex-direction', 'column', 'important');
                 if (contAbajo) {
                     contAbajo.style.setProperty('display', 'none', 'important');
                     contAbajo.innerHTML = '';
@@ -32905,6 +32910,10 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
             barra.style.setProperty('display', 'none', 'important');
             return;
         }
+        barra.removeAttribute('data-ocultar-en-busqueda-v640');
+        barra.removeAttribute('data-oculto-inline-v640');
+        barra.style.removeProperty('opacity');
+        barra.style.removeProperty('visibility');
         barra.style.setProperty('display', 'flex', 'important');
         barra.style.setProperty('justify-content', 'space-between', 'important');
         barra.style.setProperty('align-items', 'center', 'important');
@@ -33753,10 +33762,18 @@ window.abrirJuegoDesdeFeelsV1028 = function(idJ, nomJ, elCard) {
         const enBusq = exp.classList.contains('modo-busqueda-activo-v640');
 
         const h1Act = document.querySelector('#cabeceraTopCentradaExplorarV266 h1');
+        const barraCatCheck = document.getElementById('barraCatUnicaV745');
+        const barraCatVisible = Boolean(
+            barraCatCheck &&
+            !barraCatCheck.hasAttribute('data-oculto-inline-v640') &&
+            window.getComputedStyle(barraCatCheck).display !== 'none' &&
+            window.getComputedStyle(barraCatCheck).visibility !== 'hidden' &&
+            parseFloat(window.getComputedStyle(barraCatCheck).opacity || '1') > 0.5
+        );
         if (!enQuiz && !enBusq &&
             h1Act && h1Act.textContent === 'EXPLORAR' &&
             document.getElementById('tarjetaMomentoActualExpV738') &&
-            document.getElementById('barraCatUnicaV745') &&
+            barraCatVisible &&
             document.getElementById('cabeceraParaTiAmigosV747') &&
             document.getElementById('btnIconoFiltroHomeV735_explorar_feed') &&
             document.getElementById('drawerFiltrosHomeV735_explorar_feed') &&
@@ -38820,7 +38837,7 @@ window.cerrarDetalleLista = function() {
             'display: none !important;' +
         '}' +
         'html body:not(.quiz-explorar-activo-v325) #explorePanel:not(.modo-busqueda-activo-v640):not(.cat-social-activa-v710) #exploreForYouGrid:not([style*="display: none"]) {' +
-            'display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 12px !important;' +
+            'display: flex !important; flex-direction: column !important; gap: 16px !important;' +
         '}' +
         'html body.quiz-explorar-activo-v325 #explorePanel #bloqueBuscadorHibridoExplorarV640, ' +
         'html body.quiz-explorar-activo-v325 #explorePanel #contenedorResultadosBuscadorHibridoV640, ' +
@@ -39029,17 +39046,33 @@ window.conectarCajaBusquedaAnimadaV268 = function(contenedorCaja, inputEl) {
                 'display: ' + (tieneTexto ? 'none' : 'inline-flex') + '; align-items: center; justify-content: center; ' +
                 'width: 24px; height: 24px; padding: 0; margin: 0 2px 0 0; background: transparent !important; border: none !important; flex-shrink: 0; pointer-events: none; ' +
                 (animarCambioTab ? 'animation: entradaBadgeBuscadorV268 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;' : '');
-            badgeCat.innerHTML = '<span class="material-symbols-rounded" style="font-size: 19px !important; color: #9ca3af !important;">' + info.icono + '</span>';
+            if (badgeCat.dataset.iconoActualV1038 !== info.icono) {
+                badgeCat.dataset.iconoActualV1038 = info.icono;
+                badgeCat.innerHTML = '<span class="material-symbols-rounded" style="font-size: 19px !important; color: #9ca3af !important;">' + info.icono + '</span>';
+            }
         }
         if (btnClear) btnClear.style.display = tieneTexto ? 'inline-flex' : 'none';
     };
 
     if (!inputEl._hookEventosAnimadosV268) {
         inputEl._hookEventosAnimadosV268 = true;
+        let ultimoInputTsV1038 = 0;
+        let ultimoTapFueraTsV1038 = 0;
+
+        document.addEventListener('pointerdown', function(ev) {
+            if (!ev.target || !ev.target.closest || !ev.target.closest('#bloqueBuscadorHibridoExplorarV640')) {
+                ultimoTapFueraTsV1038 = Date.now();
+            }
+        }, true);
+
         inputEl.addEventListener('input', function() {
+            ultimoInputTsV1038 = Date.now();
+            const exp = document.getElementById('explorePanel');
             const val = (inputEl.value || '').trim();
             if (val.length > 0) {
-                window.abrirModoBusquedaEnExplorarV640(false);
+                if (exp && !exp.classList.contains('modo-busqueda-activo-v640')) {
+                    window.abrirModoBusquedaEnExplorarV640(false);
+                }
             } else if (typeof window.renderizarResultadosSeccionBuscadorLupaV124 === 'function') {
                 window.renderizarResultadosSeccionBuscadorLupaV124(true);
                 setTimeout(function() { if (!(inputEl.value || '').trim()) window.renderizarResultadosSeccionBuscadorLupaV124(true); }, 90);
@@ -39048,8 +39081,26 @@ window.conectarCajaBusquedaAnimadaV268 = function(contenedorCaja, inputEl) {
             window.sincronizarEstadoVisualCajaBusquedaV268(false);
         });
         inputEl.addEventListener('focus', function() {
-            window.abrirModoBusquedaEnExplorarV640(false);
+            const exp = document.getElementById('explorePanel');
+            if (exp && !exp.classList.contains('modo-busqueda-activo-v640')) {
+                window.abrirModoBusquedaEnExplorarV640(false);
+            }
             window.sincronizarEstadoVisualCajaBusquedaV268(false);
+        });
+        inputEl.addEventListener('blur', function() {
+            const exp = document.getElementById('explorePanel');
+            const ahora = Date.now();
+            if (exp && exp.classList.contains('modo-busqueda-activo-v640') &&
+                (ahora - ultimoInputTsV1038) < 420 &&
+                (ahora - ultimoTapFueraTsV1038) > 350) {
+                setTimeout(function() {
+                    if (exp.classList.contains('modo-busqueda-activo-v640') &&
+                        document.activeElement !== inputEl &&
+                        (Date.now() - ultimoTapFueraTsV1038) > 350) {
+                        try { inputEl.focus({ preventScroll: true }); } catch (e) { inputEl.focus(); }
+                    }
+                }, 0);
+            }
         });
     }
 
@@ -39855,31 +39906,38 @@ window.restaurarVistaNormalExplorarV877 = function() {
         const prevDisp = el.getAttribute('data-prev-disp-v640') || '';
         const prevPrio = el.getAttribute('data-prev-prio-v640') || '';
         if (el.id === 'exploreForYouGrid') {
-            el.style.setProperty('display', 'grid');
-            el.style.setProperty('grid-template-columns', 'repeat(3, 1fr)');
-            el.style.setProperty('gap', '12px');
+            el.style.setProperty('display', 'flex', 'important');
+            el.style.setProperty('flex-direction', 'column', 'important');
+            el.style.setProperty('gap', '16px', 'important');
         } else if (prevDisp && prevDisp !== 'none') {
             el.style.setProperty('display', prevDisp, prevPrio);
         } else {
             el.style.removeProperty('display');
         }
+        el.style.removeProperty('opacity');
+        el.style.removeProperty('visibility');
         el.removeAttribute('data-ocultar-en-busqueda-v640');
         el.removeAttribute('data-oculto-inline-v640');
         el.removeAttribute('data-prev-disp-v640');
         el.removeAttribute('data-prev-prio-v640');
     });
 
-    // Asegurar que ningún contenedor base de Explorar quede atascado en display:none tras salir de Quiz o Búsqueda
     const catAct = window._categoriaActivaExplorarV710 || 'juegos';
-    ['barraCatUnicaV745', 'cabeceraProxUnicaV744', 'carruselMasEsperadosExplorarV765', 'cabeceraParaTiAmigosV747', 'exploreForYouGrid', 'seccionesSocialesExplorarAbajoV694'].forEach(function(idEl) {
+    ['cpFilaBusqYQuizExplorarV1021', 'barraCatUnicaV745', 'cabeceraProxUnicaV744', 'carruselMasEsperadosExplorarV765', 'cabeceraParaTiAmigosV747', 'exploreForYouGrid', 'seccionesSocialesExplorarAbajoV694'].forEach(function(idEl) {
         const n = document.getElementById(idEl);
         if (!n) return;
+        n.removeAttribute('data-ocultar-en-busqueda-v640');
+        n.removeAttribute('data-oculto-inline-v640');
+        n.style.removeProperty('opacity');
+        n.style.removeProperty('visibility');
         if (idEl === 'exploreForYouGrid') {
             if (catAct === 'juegos') {
-                n.style.setProperty('display', 'grid');
-                n.style.setProperty('grid-template-columns', 'repeat(3, 1fr)');
-                n.style.setProperty('gap', '12px');
+                n.style.setProperty('display', 'flex', 'important');
+                n.style.setProperty('flex-direction', 'column', 'important');
+                n.style.setProperty('gap', '16px', 'important');
             }
+        } else if (idEl === 'barraCatUnicaV745') {
+            n.style.setProperty('display', 'flex', 'important');
         } else if (n.style.display === 'none') {
             n.style.removeProperty('display');
         }
@@ -39890,6 +39948,9 @@ window.restaurarVistaNormalExplorarV877 = function() {
 
     window.ocultarTituloDuplicadoParaTiExplorarV879();
 
+    if (typeof window.renderizarBarraCategoriasExplorarV710 === 'function') {
+        try { window.renderizarBarraCategoriasExplorarV710(); } catch (e) {}
+    }
     if (typeof window.seleccionarCatExplorarV745 === 'function') {
         try { window.seleccionarCatExplorarV745(catAct); } catch (e) {}
     } else if (typeof window.seleccionarCategoriaExplorarV710 === 'function') {
@@ -39904,7 +39965,18 @@ window.abrirModoBusquedaEnExplorarV640 = function(forzarFocus) {
     const explorePanel = document.getElementById('explorePanel');
     if (!explorePanel) return;
 
-    // Si el Quiz estaba abierto, cerrarlo primero limpiamente
+    // Si ya estamos en modo búsqueda, JAMÁS mover nodos del DOM (evita que se cierre el teclado al escribir)
+    const yaActivo = explorePanel.classList.contains('modo-busqueda-activo-v640');
+    if (yaActivo) {
+        if (forzarFocus) {
+            const inpYa = document.getElementById('mainSearchInput');
+            if (inpYa && document.activeElement !== inpYa) {
+                setTimeout(function() { inpYa.focus(); }, 20);
+            }
+        }
+        return;
+    }
+
     if (window.estaQuizExplorarAbiertoV878()) {
         window.cerrarQuizSiEstaAbiertoV877(false);
     }
@@ -39921,7 +39993,6 @@ window.abrirModoBusquedaEnExplorarV640 = function(forzarFocus) {
         if (!el || el.id === 'bloqueBuscadorHibridoExplorarV640' || el.id === 'contenedorResultadosBuscadorHibridoV640') return;
         if (el.closest && (el.closest('#bloqueBuscadorHibridoExplorarV640') || el.closest('#contenedorResultadosBuscadorHibridoV640'))) return;
         if (el.getAttribute('data-oculto-inline-v640') !== '1') {
-            // No tocar elementos que YA estaban ocultos (evita resucitar el antiguo título "PARA TI")
             const dispInline = el.style.getPropertyValue('display') || '';
             const dispComp = window.getComputedStyle(el).display;
             if (dispInline === 'none' || dispComp === 'none') return;
@@ -39938,8 +40009,13 @@ window.abrirModoBusquedaEnExplorarV640 = function(forzarFocus) {
     const bloqueBusq = document.getElementById('bloqueBuscadorHibridoExplorarV640');
     const contResBusq = document.getElementById('contenedorResultadosBuscadorHibridoV640');
     const hdrExpTop = document.getElementById('cabeceraTopCentradaExplorarV266');
-    if (bloqueBusq && hdrExpTop && hdrExpTop.parentElement && hdrExpTop.nextElementSibling !== bloqueBusq) {
-        hdrExpTop.insertAdjacentElement('afterend', bloqueBusq);
+    const filaTopExp = document.getElementById('cpFilaBusqYQuizExplorarV1021');
+    const anclaBusq = (filaTopExp && hdrExpTop && filaTopExp.parentElement === hdrExpTop.parentElement) ? filaTopExp : hdrExpTop;
+
+    // Anclar detrás de la fila superior (oculta por CSS al buscar) para que nadie se pelee por el hueco tras EXPLORAR
+    const inpCheck = document.getElementById('mainSearchInput');
+    if (bloqueBusq && anclaBusq && anclaBusq.parentElement && anclaBusq.nextElementSibling !== bloqueBusq && document.activeElement !== inpCheck) {
+        anclaBusq.insertAdjacentElement('afterend', bloqueBusq);
     }
     if (bloqueBusq && contResBusq && bloqueBusq.parentElement && bloqueBusq.nextElementSibling !== contResBusq) {
         bloqueBusq.insertAdjacentElement('afterend', contResBusq);
@@ -39976,7 +40052,7 @@ window.abrirModoBusquedaEnExplorarV640 = function(forzarFocus) {
             if (anc.style.display === 'none') anc.style.removeProperty('display');
             let prevAnc = anc.previousElementSibling;
             while (prevAnc) {
-                if (!esBarraPlataformas(prevAnc)) prevAnc.setAttribute('data-header-explorar-v641', '1');
+                if (!esBarraPlataformas(prevAnc) && prevAnc.id !== 'cpFilaBusqYQuizExplorarV1021') prevAnc.setAttribute('data-header-explorar-v641', '1');
                 else ocultarElementoExplorar(prevAnc);
                 prevAnc = prevAnc.previousElementSibling;
             }
@@ -39985,7 +40061,7 @@ window.abrirModoBusquedaEnExplorarV640 = function(forzarFocus) {
 
         let prev = bloqueBusq.previousElementSibling;
         while (prev) {
-            if (!esBarraPlataformas(prev)) prev.setAttribute('data-header-explorar-v641', '1');
+            if (!esBarraPlataformas(prev) && prev.id !== 'cpFilaBusqYQuizExplorarV1021') prev.setAttribute('data-header-explorar-v641', '1');
             else ocultarElementoExplorar(prev);
             prev = prev.previousElementSibling;
         }
@@ -40001,7 +40077,6 @@ window.abrirModoBusquedaEnExplorarV640 = function(forzarFocus) {
         if (esBarraPlataformas(el)) ocultarElementoExplorar(el);
     });
 
-    const yaActivo = explorePanel.classList.contains('modo-busqueda-activo-v640');
     explorePanel.classList.add('modo-busqueda-activo-v640');
 
     const btnAct = document.querySelector('#barraPestanasLupa > button.activa-lupa, #barraPestanasLupa > button.active, #barraPestanasLupa > button');
@@ -40009,7 +40084,7 @@ window.abrirModoBusquedaEnExplorarV640 = function(forzarFocus) {
         requestAnimationFrame(function() { window.moverSliderPestanaLupa(btnAct); });
         setTimeout(function() { window.moverSliderPestanaLupa(btnAct); }, 160);
     }
-    if (!yaActivo && typeof window.renderizarResultadosSeccionBuscadorLupaV124 === 'function') {
+    if (typeof window.renderizarResultadosSeccionBuscadorLupaV124 === 'function') {
         window.renderizarResultadosSeccionBuscadorLupaV124(true);
     }
     if (forzarFocus) {
@@ -40033,14 +40108,16 @@ window.cerrarModoBusquedaEnExplorarV640 = function(paraQuiz) {
             const prevDisp = el.getAttribute('data-prev-disp-v640') || '';
             const prevPrio = el.getAttribute('data-prev-prio-v640') || '';
             if (el.id === 'exploreForYouGrid') {
-                el.style.setProperty('display', 'grid');
-                el.style.setProperty('grid-template-columns', 'repeat(3, 1fr)');
-                el.style.setProperty('gap', '12px');
+                el.style.setProperty('display', 'flex', 'important');
+                el.style.setProperty('flex-direction', 'column', 'important');
+                el.style.setProperty('gap', '16px', 'important');
             } else if (prevDisp && prevDisp !== 'none') {
                 el.style.setProperty('display', prevDisp, prevPrio);
             } else {
                 el.style.removeProperty('display');
             }
+            el.style.removeProperty('opacity');
+            el.style.removeProperty('visibility');
             el.removeAttribute('data-ocultar-en-busqueda-v640');
             el.removeAttribute('data-oculto-inline-v640');
             el.removeAttribute('data-prev-disp-v640');
@@ -118140,6 +118217,21 @@ const _appWrapBaseV654 = document.querySelector('.app-wrapper');
             'aspect-ratio: 3 / 4 !important; border-radius: 12px !important; overflow: hidden !important; ' +
             'flex-shrink: 0 !important; cursor: pointer !important; background: #1e293b !important; ' +
             'box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important; box-sizing: border-box !important;' +
+        '}' +
+        'html body #explorePanel #carruselMasEsperadosExplorarV765 .card-portada-carrusel-v765 {' +
+            'width: 134px !important; min-width: 134px !important; max-width: 134px !important; border-radius: 14px !important;' +
+        '}' +
+        'html body #explorePanel:not(.modo-busqueda-activo-v640) #barraCatUnicaV745 {' +
+            'display: flex !important; opacity: 1 !important; visibility: visible !important;' +
+        '}' +
+        'html body.quiz-explorar-activo-v325 #explorePanel #barraCatUnicaV745 {' +
+            'display: none !important;' +
+        '}' +
+        'html body #explorePanel:not(.modo-busqueda-activo-v640) #bloqueBuscadorHibridoExplorarV640 {' +
+            'display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important;' +
+        '}' +
+        'html body #explorePanel #exploreForYouGrid:has(.cp-parati-card-v1015, .cp-parati-skeleton-v1015) {' +
+            'display: flex !important; flex-direction: column !important; grid-template-columns: minmax(0, 1fr) !important;' +
         '}' +
         '.card-portada-carrusel-v765 img { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; }' +
         '.badge-fecha-portada-v765 {' +
