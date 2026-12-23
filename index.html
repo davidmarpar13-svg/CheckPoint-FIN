@@ -8301,76 +8301,15 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }, 1400);
 
-    var colaDiferidaDmV1056 = [];
-    var setColaDmV1056 = new Set();
-    var rafFlushDmV1056 = 0;
-
-    function encolarNodoDmV1056(nodo) {
-      if (!nodo || nodo.nodeType !== 1 || setColaDmV1056.has(nodo)) return;
-      setColaDmV1056.add(nodo);
-      colaDiferidaDmV1056.push(nodo);
-      if (!rafFlushDmV1056) {
-        rafFlushDmV1056 = requestAnimationFrame(vaciarColaDiferidaDmV1056);
-      }
-    }
-
-    function descomponerYEncolarDmV1058(raiz) {
-      if (!raiz || raiz.nodeType !== 1 || estaExcluidoRapido(raiz)) return;
-      var hijos = raiz.children;
-      if (!hijos || hijos.length === 0) {
-        encolarNodoDmV1056(raiz);
-        return;
-      }
-      var esModalGrande = Boolean(
-        raiz.id === 'paginaTablonMisionesRPG' ||
-        raiz.id === 'paginaCompletaLogrosRPG' ||
-        raiz.id === 'modalDetalleProgresionRPGV213' ||
-        hijos.length > 8
-      );
-      if (!esModalGrande) {
-        encolarNodoDmV1056(raiz);
-        return;
-      }
-      // Oscurecer la caja principal en 0 ms y repartir las tarjetas internas en micro-tandas de 4 ms
-      forzarBg(raiz, BASE_HEX, true);
-      for (var c = 0; c < hijos.length; c++) {
-        var ch = hijos[c];
-        if (!ch || ch.nodeType !== 1 || TAGS_OMITIR_OBS[ch.tagName] || estaExcluidoRapido(ch)) continue;
-        if (ch.children && ch.children.length > 6) {
-          forzarBg(ch, BASE_HEX, true);
-          for (var g = 0; g < ch.children.length; g++) {
-            encolarNodoDmV1056(ch.children[g]);
-          }
-        } else {
-          encolarNodoDmV1056(ch);
-        }
-      }
-    }
-
-    function vaciarColaDiferidaDmV1056() {
-      rafFlushDmV1056 = 0;
-      if (!esModoOscuro() || colaDiferidaDmV1056.length === 0) {
-        colaDiferidaDmV1056.length = 0;
-        setColaDmV1056.clear();
-        return;
-      }
-      var inicio = performance.now();
-      var lote = [];
-      // Máximo 4 nodos o 4 ms por frame para no congelar nunca ninguna animación
-      while (colaDiferidaDmV1056.length > 0 && lote.length < 4 && (performance.now() - inicio) < 4) {
-        var nd = colaDiferidaDmV1056.shift();
-        setColaDmV1056.delete(nd);
-        if (nd && nd.isConnected && !estaExcluidoRapido(nd)) lote.push(nd);
-      }
-      if (lote.length > 0) procesarNodosNuevosAntesDePintar(lote);
-      if (colaDiferidaDmV1056.length > 0) {
-        rafFlushDmV1056 = requestAnimationFrame(vaciarColaDiferidaDmV1056);
-      }
-    }
+   var estilosYaCompiladosDmV1059 = new WeakSet();
+    Array.from(document.querySelectorAll('style')).forEach(function(stEl) {
+      estilosYaCompiladosDmV1059.add(stEl);
+    });
 
     new MutationObserver(function(muts) {
       var hayStyleNuevo = false;
       var oscuro = esModoOscuro();
+      var nuevos = [];
       var vistos = new Set();
 
       for (var i = 0; i < muts.length; i++) {
@@ -8378,8 +8317,11 @@ document.addEventListener('DOMContentLoaded', function() {
         for (var j = 0; j < added.length; j++) {
           var n = added[j];
           if (!n || n.nodeType !== 1) continue;
-          if (n.tagName === 'STYLE' && n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss') {
-            hayStyleNuevo = true;
+          if (n.tagName === 'STYLE') {
+            if (n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss' && !estilosYaCompiladosDmV1059.has(n)) {
+              estilosYaCompiladosDmV1059.add(n);
+              hayStyleNuevo = true;
+            }
             continue;
           }
           if (!oscuro || TAGS_OMITIR_OBS[n.tagName] || vistos.has(n) || estaExcluidoRapido(n)) continue;
@@ -8394,15 +8336,18 @@ document.addEventListener('DOMContentLoaded', function() {
             continue;
           }
           vistos.add(n);
-          descomponerYEncolarDmV1058(n);
+          nuevos.push(n);
         }
+      }
+
+      // Procesar una sola vez en el microtask (antes del primer frame) para que la animación corra 100% libre en GPU
+      if (nuevos.length) {
+        procesarNodosNuevosAntesDePintar(nuevos);
       }
 
       if (oscuro && hayStyleNuevo && !compilandoCss) {
         clearTimeout(recompileTimer);
-        recompileTimer = setTimeout(function() {
-          ejecutarCuandoLibreDmV1056('recomp_css', function() { compilarCssUnaVez(false); }, 120);
-        }, 1400);
+        recompileTimer = setTimeout(function() { compilarCssUnaVez(false); }, 1800);
       }
     }).observe(document.body, { childList: true, subtree: true });
 
@@ -8412,11 +8357,10 @@ document.addEventListener('DOMContentLoaded', function() {
         var added = muts[i].addedNodes;
         for (var j = 0; j < added.length; j++) {
           var n = added[j];
-          if (n && n.tagName === 'STYLE' && n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss') {
+          if (n && n.tagName === 'STYLE' && n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss' && !estilosYaCompiladosDmV1059.has(n)) {
+            estilosYaCompiladosDmV1059.add(n);
             clearTimeout(recompileTimer);
-            recompileTimer = setTimeout(function() {
-              ejecutarCuandoLibreDmV1056('recomp_css', function() { compilarCssUnaVez(false); }, 120);
-            }, 1400);
+            recompileTimer = setTimeout(function() { compilarCssUnaVez(false); }, 1800);
             return;
           }
         }
@@ -21371,68 +21315,69 @@ function obtenerClaveActualColV1049() {
     </script>
     <!-- MOTOR GENÉRICO DE FLUIDEZ GLOBAL (PESTAÑAS, VENTANAS Y MODO OSCURO - V1054) -->
     <style id="estilosMotorFluidezGlobalV1054">
-        /* Pausar animaciones decorativas durante cualquier transición */
-        html body.cp-ui-transicion-v1054 #carruselTarjetasPerfilV740 *,
-        html body.cp-ui-transicion-v1054 .cp-v740-clase-ico-top,
-        html body.cp-ui-transicion-v1054 .bg-kenburns-feels-v741,
-        html body.cp-ui-transicion-v1054 .hoja-cayendo-v744,
-        html body.cp-ui-transicion-v1054 .cp-pers-orb-a,
-        html body.cp-ui-transicion-v1054 .cp-pers-orb-b,
-        html body.cp-ui-transicion-v1054 .cp-pers-orb-c {
-            animation-play-state: paused !important;
-        }
-
-        /* Aislar repintado en paneles y ventanas a pantalla completa */
+        /* Aislar repintado únicamente en los 5 paneles principales (nunca en los modales que se deslizan) */
         #dashboardPanel,
         #explorePanel,
         #activityPanel,
         #notificationsPanel,
-        #profilePanel,
-        #paginaTablonMisionesRPG,
-        #paginaCompletaLogrosRPG,
-        #modalDetalleProgresionRPGV213,
-        #sideMenuBox,
-        #modalGuardadosUnificadosV1042 {
+        #profilePanel {
             contain: layout style !important;
         }
 
-        /* Fondo sólido inmediato y sin fade semitransparente/blur pesado en Misiones, Logros y Personaje */
+        /* Aceleración GPU limpia en Misiones, Logros y Personaje sin tocar su animación nativa ni content-visibility */
+        #paginaTablonMisionesRPG,
+        #paginaCompletaLogrosRPG,
+        #modalDetalleProgresionRPGV213 {
+            will-change: transform;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
         html.cp-dark-mode body #paginaTablonMisionesRPG,
         html.cp-dark-mode body #paginaCompletaLogrosRPG,
         html.cp-dark-mode body #modalDetalleProgresionRPGV213 {
-            background: #16171d !important;
             background-color: #16171d !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
-        }
-        html.cp-dark-mode body #paginaTablonMisionesRPG *,
-        html.cp-dark-mode body #paginaCompletaLogrosRPG *,
-        html.cp-dark-mode body #modalDetalleProgresionRPGV213 * {
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-        }
-
-        /* No pintar tarjetas fuera de pantalla dentro de Logros y Misiones (elimina el tirón al abrir) */
-        #paginaTablonMisionesRPG main > div,
-        #paginaCompletaLogrosRPG main > div,
-        #paginaCompletaLogrosRPG [data-logro-card],
-        #paginaTablonMisionesRPG .anim-item-pastel-rpg,
-        #paginaCompletaLogrosRPG .anim-item-pastel-rpg {
-            content-visibility: auto;
-            contain-intrinsic-size: auto 94px;
-            animation: none !important;
-            opacity: 1 !important;
-        }
-
-        /* En Modo Oscuro, aliviar blurs pesados durante la transición */
-        html.cp-dark-mode body.cp-ui-transicion-v1054 #globalBottomNav,
-        html.cp-dark-mode body.cp-ui-transicion-v1054 #sideMenuOverlay,
-        html.cp-dark-mode body.cp-ui-transicion-v1054 .cp-sheet-carrusel-v818 {
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
         }
     </style>
+
+    <script id="scriptMotorFluidezGlobalV1054">
+    (function inicializarMotorFluidezGlobalV1054() {
+        if (window._motorFluidezGlobalV1054) return;
+        window._motorFluidezGlobalV1054 = true;
+
+        // No tocar clases en document.body al pulsar botones (evita recalcular todo #cpDarkModeAutoCss)
+        window.activarVentanaFluidaV1054 = function() {};
+
+        // Optimizar switchPanel para Perfil: mostrar el panel en el frame 0 y pintar colección después si faltaba
+        var engancharSwitchPanelFluidoV1054 = function() {
+            if (typeof window.switchPanel !== 'function' || window.switchPanel._fluidoV1054) return;
+            var origSwitch = window.switchPanel;
+
+            var wrapSwitch = function(panelId) {
+                var res = origSwitch.apply(this, arguments);
+                if (panelId === 'profilePanel') {
+                    var realCol = document.getElementById('realCollection');
+                    var faltaPintar = Boolean(realCol && realCol.children.length === 0);
+                    if (faltaPintar && typeof window.pintarColeccionPerfil === 'function') {
+                        setTimeout(function() {
+                            requestAnimationFrame(function() {
+                                window.pintarColeccionPerfil();
+                            });
+                        }, 90);
+                    }
+                }
+                return res;
+            };
+            wrapSwitch._fluidoV1054 = true;
+            window.switchPanel = wrapSwitch;
+        };
+
+        engancharSwitchPanelFluidoV1054();
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(engancharSwitchPanelFluidoV1054, 400);
+            setTimeout(engancharSwitchPanelFluidoV1054, 1600);
+        });
+    })();
+    </script>
 </div>
 
 <!-- POPUP DE LOGROS / VITRINA (Árbol de Progresión Oculto) -->
