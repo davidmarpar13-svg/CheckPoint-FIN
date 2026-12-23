@@ -12772,7 +12772,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </style>
 </head>
 <body>
-<!-- ARRANQUE DIRECTO EN HOME SIN FLASH DE LOGIN (V1052) -->
+<!-- ARRANQUE DIRECTO EN HOME SIN SALTO DE TIPOGRAFÍA NI DOBLE IMAGEN (V1057) -->
     <style id="estilosSplashAutoBootV1051">
         html.cp-auto-boot-v1051 #authBackground,
         html.cp-auto-boot-v1051 #authOverlay,
@@ -12797,7 +12797,6 @@ document.addEventListener('DOMContentLoaded', function() {
             background: #faf8f5 !important;
             color: #2c2826 !important;
             opacity: 1 !important;
-            transition: opacity 0.18s ease !important;
             pointer-events: all !important;
             overflow: hidden !important;
             font-family: 'Outfit', sans-serif !important;
@@ -12805,9 +12804,13 @@ document.addEventListener('DOMContentLoaded', function() {
         html.cp-auto-boot-v1051 #cpSplashAutoLoginV1051#cpSplashAutoLoginV1051 {
             display: flex !important;
         }
-        #cpSplashAutoLoginV1051#cpSplashAutoLoginV1051.cp-splash-saliendo-v1051 {
+
+        /* No pintar textos en fuentes del sistema: aparecen solo cuando Cinzel y Outfit están listas */
+        #cpSplashAutoLoginV1051 .cp-boot-txt-v1057 {
             opacity: 0 !important;
-            pointer-events: none !important;
+        }
+        html.cp-boot-fonts-ok-v1057 #cpSplashAutoLoginV1051 .cp-boot-txt-v1057 {
+            opacity: 1 !important;
         }
 
         .cp-home-boot-shell-v1052 {
@@ -12819,7 +12822,7 @@ document.addEventListener('DOMContentLoaded', function() {
             color: #2c2826 !important;
             display: flex !important;
             flex-direction: column !important;
-            padding: 16px 16px 86px 16px !important;
+            padding: 10px 14px 86px 14px !important;
             box-sizing: border-box !important;
             overflow: hidden !important;
         }
@@ -12828,15 +12831,16 @@ document.addEventListener('DOMContentLoaded', function() {
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
-            height: 30px !important;
-            margin-bottom: 14px !important;
+            height: 36px !important;
+            margin-bottom: 10px !important;
             flex-shrink: 0 !important;
         }
         .cp-home-boot-title-v1052 {
-            font-family: 'Cinzel', Georgia, serif !important;
-            font-size: 1.05rem !important;
-            font-weight: 600 !important;
-            letter-spacing: 2.2px !important;
+            font-family: 'Cinzel', serif !important;
+            font-size: 1.12rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 3px !important;
+            line-height: 1 !important;
             color: inherit !important;
         }
         .cp-home-boot-menu-v1052 {
@@ -12844,16 +12848,16 @@ document.addEventListener('DOMContentLoaded', function() {
             right: 2px !important;
             top: 50% !important;
             transform: translateY(-50%) !important;
-            opacity: 0.65 !important;
+            opacity: 0.72 !important;
             display: flex !important;
         }
         .cp-home-boot-tabs-v1052 {
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
-            height: 36px !important;
+            height: 38px !important;
             border-bottom: 1px solid rgba(44, 40, 38, 0.08) !important;
-            margin-bottom: 18px !important;
+            margin-bottom: 16px !important;
             flex-shrink: 0 !important;
         }
         .cp-home-boot-tab-act-v1052 {
@@ -12863,9 +12867,9 @@ document.addEventListener('DOMContentLoaded', function() {
             align-items: center !important;
             gap: 5px !important;
             padding: 0 6px !important;
-            font-size: 0.68rem !important;
+            font-size: 0.67rem !important;
             font-weight: 600 !important;
-            letter-spacing: 0.8px !important;
+            letter-spacing: 0.75px !important;
             color: inherit !important;
         }
         .cp-home-boot-tab-act-v1052::after {
@@ -12888,15 +12892,21 @@ document.addEventListener('DOMContentLoaded', function() {
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
-            font-size: 0.72rem !important;
+            font-size: 0.75rem !important;
             font-weight: 700 !important;
-            letter-spacing: 0.9px !important;
-            margin: 2px 2px 10px 2px !important;
+            letter-spacing: 0.75px !important;
+            margin: 0 2px 10px 2px !important;
             color: inherit !important;
+        }
+        .cp-home-boot-sec-right-v1052 {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            color: #78716c !important;
         }
         .cp-home-boot-hero-v1052 {
             width: 100% !important;
-            height: 158px !important;
+            height: 196px !important;
             border-radius: 18px !important;
             background: rgba(44, 40, 38, 0.035) !important;
             display: flex !important;
@@ -12907,7 +12917,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         .cp-home-boot-row-v1052 {
             width: 100% !important;
-            height: 126px !important;
+            height: 158px !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -12927,10 +12937,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         .cp-home-boot-nav-v1052 {
             position: absolute !important;
-            left: 16px !important;
-            right: 16px !important;
+            left: 14px !important;
+            right: 14px !important;
             bottom: 14px !important;
-            height: 54px !important;
+            height: 56px !important;
             border-radius: 999px !important;
             background: rgba(255, 255, 255, 0.94) !important;
             box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09) !important;
@@ -12941,9 +12951,12 @@ document.addEventListener('DOMContentLoaded', function() {
             box-sizing: border-box !important;
             color: #9ca3af !important;
         }
+        .cp-home-boot-nav-home-v1057 {
+            color: #1c1917 !important;
+        }
         .cp-home-boot-av-v1052 {
-            width: 24px !important;
-            height: 24px !important;
+            width: 25px !important;
+            height: 25px !important;
             border-radius: 50% !important;
             object-fit: cover !important;
             border: 1.5px solid rgba(44, 40, 38, 0.22) !important;
@@ -12971,46 +12984,66 @@ document.addEventListener('DOMContentLoaded', function() {
             background: rgba(29, 32, 43, 0.94) !important;
             box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36) !important;
         }
+        html.cp-dark-mode .cp-home-boot-nav-home-v1057,
+        html.cp-splash-dark-v1051 .cp-home-boot-nav-home-v1057 {
+            color: #ffffff !important;
+        }
+        html.cp-dark-mode .cp-home-boot-av-v1052,
+        html.cp-splash-dark-v1051 .cp-home-boot-av-v1052 {
+            border-color: rgba(255, 255, 255, 0.28) !important;
+        }
     </style>
 
     <div id="cpSplashAutoLoginV1051" data-cp-dm-skip="1" aria-hidden="true">
         <div class="cp-home-boot-shell-v1052">
             <div class="cp-home-boot-topbar-v1052">
-                <div class="cp-home-boot-title-v1052">CHECKPOINT</div>
+                <div class="cp-home-boot-title-v1052 cp-boot-txt-v1057">CHECKPOINT</div>
                 <div class="cp-home-boot-menu-v1052">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
                 </div>
             </div>
 
             <div class="cp-home-boot-tabs-v1052">
                 <div class="cp-home-boot-tab-act-v1052">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="10.8" r="0.95" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.2" r="0.95" fill="currentColor" stroke="none"/></svg>
-                    <span>JUEGOS</span>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="10.8" r="0.95" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.2" r="0.95" fill="currentColor" stroke="none"/></svg>
+                    <span class="cp-boot-txt-v1057">JUEGOS</span>
                 </div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M12 20h9"/></svg></div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M12 20h9"/></svg></div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
             </div>
 
-            <div class="cp-home-boot-sec-hdr-v1052"><span>POPULARES DEL MES</span><span style="opacity:0.45;">›</span></div>
+            <div class="cp-home-boot-sec-hdr-v1052">
+                <span class="cp-boot-txt-v1057">POPULARES DEL MES</span>
+                <span class="cp-home-boot-sec-right-v1052"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+            </div>
             <div class="cp-home-boot-hero-v1052"><div class="cp-splash-spin-v1051"></div></div>
 
-            <div class="cp-home-boot-sec-hdr-v1052"><span>PRÓXIMAMENTE</span><span style="opacity:0.45;">›</span></div>
+            <div class="cp-home-boot-sec-hdr-v1052">
+                <span class="cp-boot-txt-v1057">PRÓXIMAMENTE</span>
+                <span class="cp-home-boot-sec-right-v1052">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </span>
+            </div>
             <div class="cp-home-boot-row-v1052"><div class="cp-splash-spin-v1051"></div></div>
 
-            <div class="cp-home-boot-sec-hdr-v1052"><span>ÚLTIMOS ESTRENOS</span><span style="opacity:0.45;">›</span></div>
+            <div class="cp-home-boot-sec-hdr-v1052">
+                <span class="cp-boot-txt-v1057">ÚLTIMOS ESTRENOS</span>
+                <span class="cp-home-boot-sec-right-v1052"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+            </div>
             <div class="cp-home-boot-row-v1052"><div class="cp-splash-spin-v1051"></div></div>
 
             <div class="cp-home-boot-nav-v1052">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#1c1917;"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 6 12 9 4 15 20 18 12 22 12"/></svg>
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <svg class="cp-home-boot-nav-home-v1057" width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 6 12 9 4 15 20 18 12 22 12"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 <span style="display:inline-flex;align-items:center;justify-content:center;">
                     <img id="cpBootNavAvImgV1052" class="cp-home-boot-av-v1052" src="" alt="">
-                    <svg id="cpBootNavAvSvgV1052" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <svg id="cpBootNavAvSvgV1052" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 </span>
             </div>
         </div>
@@ -13020,6 +13053,24 @@ document.addEventListener('DOMContentLoaded', function() {
     (function() {
         var KEY_SESION = 'cp_sesion_iniciada_v1051';
         var KEY_AVATAR = 'cp_avatar_boot_v1052';
+
+        function revelarTextosConFuentes() {
+            document.documentElement.classList.add('cp-boot-fonts-ok-v1057');
+        }
+        try {
+            if (document.fonts && document.fonts.check &&
+                document.fonts.check('700 16px Cinzel') &&
+                document.fonts.check('700 12px Outfit')) {
+                revelarTextosConFuentes();
+            } else if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(revelarTextosConFuentes);
+                setTimeout(revelarTextosConFuentes, 420);
+            } else {
+                revelarTextosConFuentes();
+            }
+        } catch (e) {
+            revelarTextosConFuentes();
+        }
 
         function tieneSesionGuardada() {
             try {
@@ -13086,6 +13137,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } catch (e) {}
         };
 
+        // Corte limpio en 1 solo frame (sin fade superpuesto que genere doble texto)
         var ocultarSplash = function(hayUsuario) {
             if (timerSinUsuario) {
                 clearTimeout(timerSinUsuario);
@@ -13101,17 +13153,10 @@ document.addEventListener('DOMContentLoaded', function() {
             if (splashCerrado) return;
             splashCerrado = true;
 
-            var sp = document.getElementById('cpSplashAutoLoginV1051');
-            if (sp) sp.style.setProperty('display', 'flex', 'important');
-            document.documentElement.classList.remove('cp-auto-boot-v1051', 'cp-splash-dark-v1051');
-            if (!sp) return;
-
             requestAnimationFrame(function() {
-                sp.classList.add('cp-splash-saliendo-v1051');
-                setTimeout(function() {
-                    sp.style.setProperty('display', 'none', 'important');
-                    sp.classList.remove('cp-splash-saliendo-v1051');
-                }, 190);
+                document.documentElement.classList.remove('cp-auto-boot-v1051', 'cp-splash-dark-v1051');
+                var sp = document.getElementById('cpSplashAutoLoginV1051');
+                if (sp) sp.style.setProperty('display', 'none', 'important');
             });
         };
 
@@ -13191,7 +13236,6 @@ document.addEventListener('DOMContentLoaded', function() {
                                 try { localStorage.setItem(KEY_SESION, '1'); } catch (e) {}
                                 intentarCerrarSiAppLista();
                             } else if (enAutoBoot && !splashCerrado && !timerSinUsuario) {
-                                // Esperar 3,5 s antes de rendirse por si Firebase aún está restaurando la sesión
                                 timerSinUsuario = setTimeout(function() {
                                     timerSinUsuario = null;
                                     if (!intentarCerrarSiAppLista()) {
@@ -21421,8 +21465,7 @@ function obtenerClaveActualColV1049() {
             -webkit-backdrop-filter: none !important;
         }
     </style>
-
-    <script id="scriptMotorFluidezGlobalV1054">
+   <script id="scriptMotorFluidezGlobalV1054">
     (function inicializarMotorFluidezGlobalV1054() {
         if (window._motorFluidezGlobalV1054) return;
         window._motorFluidezGlobalV1054 = true;
@@ -21437,54 +21480,17 @@ function obtenerClaveActualColV1049() {
             }, Number(ms) || 240);
         };
 
-        // 1. Pausar animaciones de fondo automáticamente al tocar cualquier botón que abra ventana o cambie vista
+        // Pausar animaciones decorativas de fondo al tocar botones (excepto el interruptor de Tema Oscuro)
         document.addEventListener('pointerdown', function(ev) {
-            var btn = ev.target && ev.target.closest
-                ? ev.target.closest('button, .nav-item, .stat-btn, .menu-item, .cp-v740-icon-btn, .cp-v741-card, [onclick]')
+            var t = ev.target;
+            if (t && t.closest && t.closest('#btnToggleDarkModeAjustes, [onclick*="toggleTemaOscuroCheckpoint"]')) return;
+            var btn = t && t.closest
+                ? t.closest('button, .nav-item, .stat-btn, .menu-item, .cp-v740-icon-btn, .cp-v741-card, [onclick]')
                 : null;
             if (btn) window.activarVentanaFluidaV1054(260);
         }, { capture: true, passive: true });
 
-        // 2. Diferir el reescaneo pesado de Modo Oscuro para que NUNCA bloquee el frame de apertura de una pestaña o modal
-        var engancharModoOscuroLigeroV1054 = function() {
-            if (typeof window.aplicarTemaOscuroCheckpoint === 'function' && !window.aplicarTemaOscuroCheckpoint._asyncV1054) {
-                var origDark = window.aplicarTemaOscuroCheckpoint;
-                var tDark = null;
-                var ultimoArgsDark = null;
-
-                var wrapDark = function() {
-                    ultimoArgsDark = arguments;
-                    // Si el usuario acaba de pulsar el interruptor manual de Tema Oscuro, aplicarlo al instante
-                    if (window._cambioManualTemaV1054) {
-                        window._cambioManualTemaV1054 = false;
-                        return origDark.apply(this, ultimoArgsDark);
-                    }
-                    // Si lo dispara un cambio de pestaña o ventana, diferirlo a después de que se pinte la pantalla
-                    if (tDark) clearTimeout(tDark);
-                    tDark = setTimeout(function() {
-                        tDark = null;
-                        if (!document.documentElement.classList.contains('cp-dark-mode')) return;
-                        requestAnimationFrame(function() {
-                            origDark.apply(window, ultimoArgsDark);
-                        });
-                    }, 180);
-                };
-                wrapDark._asyncV1054 = true;
-                window.aplicarTemaOscuroCheckpoint = wrapDark;
-            }
-
-            if (typeof window.toggleTemaOscuroCheckpoint === 'function' && !window.toggleTemaOscuroCheckpoint._hookManualV1054) {
-                var origToggleDark = window.toggleTemaOscuroCheckpoint;
-                var wrapToggleDark = function() {
-                    window._cambioManualTemaV1054 = true;
-                    return origToggleDark.apply(this, arguments);
-                };
-                wrapToggleDark._hookManualV1054 = true;
-                window.toggleTemaOscuroCheckpoint = wrapToggleDark;
-            }
-        };
-
-        // 3. Optimizar switchPanel para Perfil: mostrar el panel en el frame 0 y refrescar datos en segundo plano
+        // Optimizar switchPanel para Perfil: mostrar el panel en el frame 0 y pintar colección después si faltaba
         var engancharSwitchPanelFluidoV1054 = function() {
             if (typeof window.switchPanel !== 'function' || window.switchPanel._fluidoV1054) return;
             var origSwitch = window.switchPanel;
@@ -21510,17 +21516,10 @@ function obtenerClaveActualColV1049() {
             window.switchPanel = wrapSwitch;
         };
 
-        engancharModoOscuroLigeroV1054();
         engancharSwitchPanelFluidoV1054();
         document.addEventListener('DOMContentLoaded', function() {
-            setTimeout(function() {
-                engancharModoOscuroLigeroV1054();
-                engancharSwitchPanelFluidoV1054();
-            }, 400);
-            setTimeout(function() {
-                engancharModoOscuroLigeroV1054();
-                engancharSwitchPanelFluidoV1054();
-            }, 1600);
+            setTimeout(engancharSwitchPanelFluidoV1054, 400);
+            setTimeout(engancharSwitchPanelFluidoV1054, 1600);
         });
     })();
     </script>
