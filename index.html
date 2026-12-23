@@ -14848,6 +14848,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // =========================================================================
     const TABS_PERFIL_GRANDES = [
         { id: 'coleccion', btnId: 'btnTabColeccion', panelId: 'tab-coleccion' },
+        { id: 'wishlist',  btnId: 'btnTabWishlist',  panelId: 'tab-coleccion' },
         { id: 'resenas',   btnId: 'btnTabResenas',   panelId: 'tab-resenasPerfil' },
         { id: 'diarios',   btnId: 'btnTabDiarios',   panelId: 'tab-diarios' },
         { id: 'temas',     btnId: 'btnTabTemas',     panelId: 'tab-temas' },
@@ -14946,7 +14947,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         for (let j = 0; j < TABS_PERFIL_GRANDES.length; j++) {
             const p = document.getElementById(TABS_PERFIL_GRANDES[j].panelId);
-            if (esVisible(p)) return j;
+            if (esVisible(p)) {
+                if (TABS_PERFIL_GRANDES[j].id === 'coleccion' && window._subtabColeccionActivaV365 === 'wishlist') return 1;
+                return j;
+            }
         }
         return 0;
     };
@@ -16062,7 +16066,638 @@ document.addEventListener('DOMContentLoaded', function() {
                 <b class="cp-lbl-tab-perfil-v1025">COMPRAS</b>
             </button>
         </div>
+<!-- REORGANIZACIÓN DE PESTAÑAS + WISHLIST ARRIBA + PANTALLA DE GUARDADOS EN AJUSTES (V1042) -->
+        <style id="estilosPerfilSinSubtabsYGuardadosV1042">
+            /* 1. Orden y visibilidad blindada para las 7 pestañas principales del Perfil */
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > #btnTabColeccion { order: 1 !important; }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > #btnTabWishlist {
+                order: 2 !important;
+                display: inline-flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+            }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > #btnTabResenas   { order: 3 !important; }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > #btnTabDiarios   { order: 4 !important; }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > #btnTabTemas     { order: 5 !important; }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > #btnTabListas    { order: 6 !important; }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > #btnTabCompras   { order: 7 !important; }
 
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > button.stat-btn {
+                padding: 0 5px !important;
+            }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow > button.stat-btn:is(.active-tab, .active, .activo) {
+                padding: 0 6px !important;
+                gap: 4px !important;
+            }
+            html body #profilePanel #cpV740MainTabsRow#cpV740MainTabsRow #cpV762RayaMainTabs {
+                height: 1px !important;
+                min-height: 1px !important;
+                max-height: 1px !important;
+                border-radius: 0px !important;
+            }
+
+            /* 2. Colección y Wishlist: 1 sola fila con chips a la izquierda + Filtro y Lupa fijos a la derecha */
+            html body #profilePanel #cpV752BarraCol#cpV752BarraCol {
+                position: relative !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                gap: 2px !important;
+                width: 100% !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                max-height: 36px !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border-bottom: 1px solid transparent !important;
+                background: transparent !important;
+                pointer-events: none !important;
+                z-index: 25 !important;
+            }
+            html body #profilePanel #cpV752BarraCol#cpV752BarraCol > #cpV752BtnMisJuegos,
+            html body #profilePanel #cpV752BarraCol#cpV752BarraCol > #cpV752BtnWishlist,
+            html body #profilePanel #cpV752BarraCol#cpV752BarraCol > #cpV762RayaCol {
+                display: none !important;
+                visibility: hidden !important;
+                width: 0 !important;
+                height: 0 !important;
+                overflow: hidden !important;
+                pointer-events: none !important;
+            }
+            html body #profilePanel #cpV752BarraCol#cpV752BarraCol > .cp-btn-filtro-perfil-v965,
+            html body #profilePanel #cpV752BarraCol#cpV752BarraCol > #cpV752BtnLupa {
+                pointer-events: auto !important;
+                height: 34px !important;
+                min-height: 34px !important;
+                max-height: 34px !important;
+            }
+            html body #profilePanel #cpV752BarraCol#cpV752BarraCol.cp-busc-abierto,
+            html body #profilePanel #cpV752BarraCol#cpV752BarraCol.cp-filtro-abierto-v965 {
+                pointer-events: auto !important;
+                background: #faf8f5 !important;
+                border-bottom-color: rgba(15, 23, 42, 0.22) !important;
+            }
+            html.cp-dark-mode body #profilePanel #cpV752BarraCol#cpV752BarraCol.cp-busc-abierto,
+            html.cp-dark-mode body #profilePanel #cpV752BarraCol#cpV752BarraCol.cp-filtro-abierto-v965 {
+                background: #16171d !important;
+                border-bottom-color: rgba(244, 244, 246, 0.26) !important;
+            }
+            html body #profilePanel #cpV759ChipsCol#cpV759ChipsCol {
+                position: relative !important;
+                z-index: 15 !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                max-height: 36px !important;
+                margin: -36px 0 6px 0 !important;
+                padding: 4px 66px 5px 2px !important;
+                -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 78px), transparent calc(100% - 58px)) !important;
+                mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 78px), transparent calc(100% - 58px)) !important;
+            }
+
+            /* 3. Quitar sub-pestañas de Guardados/Seguidos y la segunda raya en Reseñas, Partidas, Temas, Listas y Compras */
+            html body #profilePanel .subnav-perfil-bar > .pildora-lat-v172:nth-of-type(2),
+            html body #profilePanel .subnav-perfil-bar > .btn-subnav-pill:nth-of-type(2),
+            html body #profilePanel div:has(> .pildora-lat-v172) > .pildora-lat-v172:nth-of-type(2),
+            html body #profilePanel [id^="btnSubDer_"],
+            html body #profilePanel .cp-v762-raya-sub {
+                display: none !important;
+                visibility: hidden !important;
+                width: 0 !important;
+                height: 0 !important;
+                overflow: hidden !important;
+                pointer-events: none !important;
+            }
+            html body #profilePanel .subnav-perfil-bar,
+            html body #profilePanel div:has(> .pildora-lat-v172) {
+                border-bottom-color: transparent !important;
+                margin-bottom: 6px !important;
+            }
+            html body #profilePanel .subnav-perfil-bar:is(.cp-subbusc-abierto, .cp-diarios-busc-abierto, .cp-compras-busc-abierto, .cp-filtro-abierto-v965),
+            html body #profilePanel div:has(> .pildora-lat-v172):is(.cp-subbusc-abierto, .cp-diarios-busc-abierto, .cp-compras-busc-abierto, .cp-filtro-abierto-v965) {
+                border-bottom-color: rgba(15, 23, 42, 0.24) !important;
+            }
+            html.cp-dark-mode body #profilePanel .subnav-perfil-bar:is(.cp-subbusc-abierto, .cp-diarios-busc-abierto, .cp-compras-busc-abierto, .cp-filtro-abierto-v965),
+            html.cp-dark-mode body #profilePanel div:has(> .pildora-lat-v172):is(.cp-subbusc-abierto, .cp-diarios-busc-abierto, .cp-compras-busc-abierto, .cp-filtro-abierto-v965) {
+                border-bottom-color: rgba(244, 244, 246, 0.28) !important;
+            }
+            html body #profilePanel .subnav-perfil-bar > .pildora-lat-v172:first-of-type,
+            html body #profilePanel .subnav-perfil-bar > .btn-subnav-pill:first-of-type,
+            html body #profilePanel div:has(> .pildora-lat-v172) > .pildora-lat-v172:first-of-type {
+                justify-content: flex-start !important;
+                padding-left: 2px !important;
+                color: #8a837d !important;
+                font-weight: 500 !important;
+                pointer-events: none !important;
+                cursor: default !important;
+            }
+            html.cp-dark-mode body #profilePanel .subnav-perfil-bar > .pildora-lat-v172:first-of-type,
+            html.cp-dark-mode body #profilePanel .subnav-perfil-bar > .btn-subnav-pill:first-of-type {
+                color: #9ca3af !important;
+            }
+
+            /* 4. Pantalla unificada de GUARDADOS (accesible desde la tuerca) */
+            html body.cp-guardados-abierto-v1042 #globalBottomNav {
+                display: none !important;
+            }
+            @keyframes cpGuardadosInV1042 {
+                0%   { opacity: 0; transform: translate3d(28px, 0, 0); }
+                100% { opacity: 1; transform: translate3d(0, 0, 0); }
+            }
+            #modalGuardadosUnificadosV1042 {
+                position: fixed !important;
+                inset: 0 !important;
+                z-index: 999990 !important;
+                display: flex !important;
+                justify-content: center !important;
+                background: rgba(15, 17, 22, 0.35) !important;
+                font-family: 'Outfit', sans-serif !important;
+            }
+            .cp-guardados-shell-v1042 {
+                width: 100% !important;
+                max-width: 450px !important;
+                height: 100% !important;
+                background: #faf8f5 !important;
+                color: #2c2826 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
+                animation: cpGuardadosInV1042 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+            }
+            html.cp-dark-mode body .cp-guardados-shell-v1042 {
+                background: #16171d !important;
+                color: #f4f4f6 !important;
+            }
+            .cp-guardados-hdr-v1042 {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                padding: 14px 16px 10px 16px !important;
+                flex-shrink: 0 !important;
+            }
+            .cp-guardados-back-v1042 {
+                width: 34px !important;
+                height: 34px !important;
+                border-radius: 50% !important;
+                border: none !important;
+                background: transparent !important;
+                color: inherit !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                cursor: pointer !important;
+                padding: 0 !important;
+            }
+            .cp-guardados-chips-v1042 {
+                display: flex !important;
+                align-items: center !important;
+                gap: 6px !important;
+                padding: 2px 16px 12px 16px !important;
+                overflow-x: auto !important;
+                scrollbar-width: none !important;
+                flex-shrink: 0 !important;
+                border-bottom: 1px solid rgba(44, 40, 38, 0.08) !important;
+            }
+            html.cp-dark-mode body .cp-guardados-chips-v1042 {
+                border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+            }
+            .cp-guardados-chips-v1042::-webkit-scrollbar { display: none !important; }
+            .cp-guardados-chip-v1042 {
+                flex: 0 0 auto !important;
+                height: 29px !important;
+                padding: 0 11px !important;
+                border-radius: 999px !important;
+                border: none !important;
+                outline: none !important;
+                background: rgba(15, 23, 42, 0.045) !important;
+                color: #78716c !important;
+                font-family: 'Outfit', sans-serif !important;
+                font-size: 0.70rem !important;
+                font-weight: 500 !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 5px !important;
+                white-space: nowrap !important;
+                cursor: pointer !important;
+                transition: background 0.18s ease, color 0.18s ease !important;
+            }
+            .cp-guardados-chip-v1042.activo {
+                background: #2c2826 !important;
+                color: #ffffff !important;
+                font-weight: 600 !important;
+            }
+            html.cp-dark-mode body .cp-guardados-chip-v1042 {
+                background: rgba(255, 255, 255, 0.07) !important;
+                color: #9ca3af !important;
+            }
+            html.cp-dark-mode body .cp-guardados-chip-v1042.activo {
+                background: #f4f4f6 !important;
+                color: #16171d !important;
+            }
+            .cp-guardados-chip-cnt-v1042 {
+                font-size: 0.62rem !important;
+                opacity: 0.72 !important;
+                font-variant-numeric: tabular-nums !important;
+            }
+            .cp-guardados-body-v1042 {
+                flex: 1 1 auto !important;
+                overflow-y: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+                padding: 14px 16px 42px 16px !important;
+                box-sizing: border-box !important;
+            }
+            .cp-guardados-sec-tit-v1042 {
+                font-family: 'Outfit', sans-serif !important;
+                font-size: 0.67rem !important;
+                font-weight: 700 !important;
+                letter-spacing: 1px !important;
+                text-transform: uppercase !important;
+                color: #8a837d !important;
+                margin: 14px 0 8px 2px !important;
+            }
+            .cp-guardados-sec-tit-v1042:first-child {
+                margin-top: 2px !important;
+            }
+        </style>
+
+        <script id="scriptPerfilWishlistYGuardadosV1042">
+        (function inicializarPerfilWishlistYGuardadosV1042() {
+            if (window._perfilWishlistYGuardadosV1042) return;
+            window._perfilWishlistYGuardadosV1042 = true;
+
+            function forzarSoloMiosEnPerfilV1042(tabName) {
+                if (tabName === 'diarios') {
+                    window._subtabDiariosPerfilV900 = 'mis';
+                    var bDI = document.getElementById('btnSubIzq_diarios_V172');
+                    var bDD = document.getElementById('btnSubDer_diarios_V172');
+                    if (bDI) bDI.classList.add('activo');
+                    if (bDD) bDD.classList.remove('activo');
+                } else if (tabName === 'compras') {
+                    window._subtabComprasPerfilV971 = 'mis';
+                    var bCI = document.getElementById('btnSubIzq_compras_V172');
+                    var bCD = document.getElementById('btnSubDer_compras_V172');
+                    if (bCI) bCI.classList.add('activo');
+                    if (bCD) bCD.classList.remove('activo');
+                } else if (tabName === 'resenas' || tabName === 'listas' || tabName === 'temas') {
+                    if (tabName === 'temas') window._subTabTemasPerfilActualV50 = 'mios';
+                    if (window._estadoPestanasPerfilV172 && window._estadoPestanasPerfilV172[tabName]) {
+                        window._estadoPestanasPerfilV172[tabName].subtab = 'mis';
+                    }
+                }
+            }
+
+            function asegurarBotonWishlistEnBarraV1043() {
+                var fila = document.getElementById('cpV740MainTabsRow');
+                var btnCol = document.getElementById('btnTabColeccion');
+                if (!fila || !btnCol) return null;
+
+                var btnWish = document.getElementById('btnTabWishlist');
+                if (!btnWish) {
+                    btnWish = document.createElement('button');
+                    btnWish.type = 'button';
+                    btnWish.id = 'btnTabWishlist';
+                    btnWish.title = 'Wishlist';
+                    btnWish.setAttribute('aria-label', 'Wishlist');
+                    btnWish.className = 'stat-btn';
+                    btnWish.style.outline = 'none';
+                    btnWish.innerHTML =
+                        '<div id="statWishlist">0</div>' +
+                        '<svg class="cp-ico-tab-perfil-v1025" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+                        '<b class="cp-lbl-tab-perfil-v1025">WISHLIST</b>';
+                    btnCol.insertAdjacentElement('afterend', btnWish);
+                } else if (btnWish.parentElement !== fila || btnCol.nextElementSibling !== btnWish) {
+                    btnCol.insertAdjacentElement('afterend', btnWish);
+                }
+
+                btnWish.classList.remove('hidden');
+                btnWish.style.removeProperty('display');
+                btnWish.style.removeProperty('visibility');
+                btnWish.style.removeProperty('opacity');
+                btnWish.onclick = function() {
+                    if (typeof window.toggleProfileTab === 'function') {
+                        window.toggleProfileTab('wishlist', btnWish);
+                    }
+                };
+                return btnWish;
+            }
+
+            function engancharToggleProfileTabWishlistV1042() {
+                asegurarBotonWishlistEnBarraV1043();
+                if (typeof window.toggleProfileTab !== 'function' || window.toggleProfileTab._hookWishlistTopV1042) return;
+                var origToggle = window.toggleProfileTab;
+                var wrapToggle = function(tabName, btnEl) {
+                    var btnCol = document.getElementById('btnTabColeccion');
+                    var btnWish = asegurarBotonWishlistEnBarraV1043();
+
+                    if (tabName === 'wishlist' || tabName === 'coleccion') {
+                        var esWish = (tabName === 'wishlist');
+                        var targetBtn = esWish ? (btnWish || btnEl) : (btnCol || btnEl);
+                        var res = origToggle.call(this, 'coleccion', btnCol);
+
+                        var fila = document.getElementById('cpV740MainTabsRow');
+                        if (fila) {
+                            fila.querySelectorAll('.stat-btn').forEach(function(b) {
+                                b.classList.remove('active-tab', 'active', 'activo');
+                            });
+                        }
+                        if (targetBtn) targetBtn.classList.add('active-tab');
+
+                        window._ultimoTapRealSubtabV937 = Date.now();
+                        if (typeof window.activarSubpestanaColeccionUnificadaV366 === 'function') {
+                            window.activarSubpestanaColeccionUnificadaV366(esWish ? 'wishlist' : 'todos');
+                        } else {
+                            window._subtabColeccionActivaV365 = esWish ? 'wishlist' : 'todos';
+                            if (typeof window.pintarColeccionPerfil === 'function') window.pintarColeccionPerfil();
+                        }
+
+                        if (typeof window.sincronizarRayaMainTabsV762 === 'function') {
+                            window.sincronizarRayaMainTabsV762(targetBtn, false);
+                        }
+                        if (typeof window.actualizarContadoresSubpestanasYChipsV748 === 'function') {
+                            setTimeout(window.actualizarContadoresSubpestanasYChipsV748, 40);
+                        }
+                        return res;
+                    }
+
+                    if (btnWish) btnWish.classList.remove('active-tab', 'active', 'activo');
+                    forzarSoloMiosEnPerfilV1042(tabName);
+                    return origToggle.apply(this, arguments);
+                };
+                wrapToggle._hookWishlistTopV1042 = true;
+                window.toggleProfileTab = wrapToggle;
+            }
+
+            engancharToggleProfileTabWishlistV1042();
+            document.addEventListener('DOMContentLoaded', function() {
+                asegurarBotonWishlistEnBarraV1043();
+                setTimeout(engancharToggleProfileTabWishlistV1042, 450);
+                setTimeout(engancharToggleProfileTabWishlistV1042, 1500);
+                setTimeout(engancharToggleProfileTabWishlistV1042, 2600);
+            });
+
+            // =========================================================================
+            // PANTALLA UNIFICADA DE GUARDADOS (RESEÑAS · PARTIDAS · TEMAS · LISTAS · COMPRAS)
+            // =========================================================================
+            window._filtroGuardadosUnificadosV1042 = 'todo';
+
+            function recolectarGuardadosUnificadosV1042() {
+                var miUid = (typeof window.obtenerMiUidSeguroV186 === 'function')
+                    ? String(window.obtenerMiUidSeguroV186() || '').trim()
+                    : ((typeof auth !== 'undefined' && auth && auth.currentUser) ? String(auth.currentUser.uid).trim() : '');
+
+                // 1. Reseñas guardadas
+                var mapaRes = (typeof window.obtenerMapaResenasGuardadasV219 === 'function')
+                    ? (window.obtenerMapaResenasGuardadasV219() || {})
+                    : {};
+                var resenas = Object.values(mapaRes).filter(function(r) {
+                    if (!r || !r.idJuego || r.borrada) return false;
+                    if (typeof window.esAutorMiPropioUsuarioV186 === 'function' && window.esAutorMiPropioUsuarioV186(r.autorUid, r.autorNombre)) return false;
+                    return true;
+                }).sort(function(a, b) {
+                    return (Number(b._guardadoTimestamp || b.fecha) || 0) - (Number(a._guardadoTimestamp || a.fecha) || 0);
+                });
+
+                // 2. Partidas guardadas
+                var setDiarios = window._diariosGuardadosIdsV900 instanceof Set ? window._diariosGuardadosIdsV900 : new Set();
+                var partidas = Object.values(window._diariosGlobalMapV900 || {}).filter(function(d) {
+                    return d && !d.borrado && Array.isArray(d.entradas) && d.entradas.length > 0 && setDiarios.has(d.id);
+                }).sort(function(a, b) {
+                    return (Number(b.ultimaActualizacion || b.fechaCreacion) || 0) - (Number(a.ultimaActualizacion || a.fechaCreacion) || 0);
+                });
+
+                // 3. Temas guardados / seguidos
+                var mapaTemasGuard = new Map();
+                var agregarTemaGuard = function(t) {
+                    if (!t || !t.id || t.borrado || !t.titulo) return;
+                    if (typeof window.esTemaDelUsuarioActivo === 'function' && window.esTemaDelUsuarioActivo(t)) return;
+                    if (typeof window.esAutorMiPropioUsuarioV186 === 'function' && window.esAutorMiPropioUsuarioV186(t.autorUid || t.uid, t.autorNombre || t.autor)) return;
+                    mapaTemasGuard.set(String(t.id), t);
+                };
+                if (typeof window.obtenerTodosLosTemasConNombreDeJuego === 'function') {
+                    try { (window.obtenerTodosLosTemasConNombreDeJuego('seguidos') || []).forEach(agregarTemaGuard); } catch (e) {}
+                }
+                Object.values(window.misTemasSeguidosMap || {}).forEach(agregarTemaGuard);
+                var mapaGlobalTemas = Object.assign({}, window.temasActivosGlobalMap || {}, window._mapaTemasComunidadV412 || {});
+                Object.keys(window._mapaIdsTemasSeguidosV429 || {}).forEach(function(idT) {
+                    if (window._mapaIdsTemasSeguidosV429[idT] && mapaGlobalTemas[idT]) agregarTemaGuard(mapaGlobalTemas[idT]);
+                });
+                var temas = Array.from(mapaTemasGuard.values()).sort(function(a, b) {
+                    return (Number(b.fecha || b.timestamp) || 0) - (Number(a.fecha || a.timestamp) || 0);
+                });
+
+                // 4. Listas guardadas / seguidas
+                var mapaListasGuard = new Map();
+                var agregarListaGuard = function(idL, lRaw) {
+                    var idStr = String(idL || (lRaw && lRaw.id) || '').trim();
+                    if (!idStr || idStr === '_foro_temas_backup_') return;
+                    var lObj = (lRaw && typeof lRaw === 'object' && lRaw.titulo)
+                        ? lRaw
+                        : ((window.catalogoGlobalListas && window.catalogoGlobalListas[idStr]) || null);
+                    if (!lObj || !lObj.titulo || lObj.borrada || lObj.esBackupTemasForo) return;
+                    if (typeof window.esAutorMiPropioUsuarioV186 === 'function' && window.esAutorMiPropioUsuarioV186(lObj.autorUid || lObj.uid, lObj.autorNombre || lObj.creador)) return;
+                    mapaListasGuard.set(idStr, Object.assign({ id: idStr }, lObj));
+                };
+                Object.entries(window.misListasSeguidas || {}).forEach(function(par) { agregarListaGuard(par[0], par[1]); });
+                Object.keys(window.listasSeguidasMap || {}).forEach(function(idL) { if (window.listasSeguidasMap[idL]) agregarListaGuard(idL, null); });
+                var listas = Array.from(mapaListasGuard.values()).sort(function(a, b) {
+                    return (Number(b.fechaCreacion || b.fecha) || 0) - (Number(a.fechaCreacion || a.fecha) || 0);
+                });
+
+                // 5. Compras / Ofertas guardadas
+                var todasOfMap = {};
+                Object.values(window._ofertasPorJuegoActividadV875 || {}).forEach(function(arr) {
+                    if (!Array.isArray(arr)) return;
+                    arr.forEach(function(of) { if (of && of.id && !of.retiradaPorFalsa) todasOfMap[String(of.id)] = of; });
+                });
+                var compras = Object.values(window._ofertasGuardadasMapV971 || {}).filter(function(of) {
+                    return of && of.id && (!miUid || String(of.autorUid || '') !== miUid);
+                }).map(function(of) {
+                    return todasOfMap[String(of.id)] ? Object.assign({}, of, todasOfMap[String(of.id)]) : of;
+                }).sort(function(a, b) {
+                    return (Number(b.fechaGuardado || b.fecha) || 0) - (Number(a.fechaGuardado || a.fecha) || 0);
+                });
+
+                return {
+                    resenas: resenas,
+                    partidas: partidas,
+                    temas: temas,
+                    listas: listas,
+                    compras: compras,
+                    total: resenas.length + partidas.length + temas.length + listas.length + compras.length
+                };
+            }
+
+            window.cerrarPaginaGuardadosUnificadaV1042 = function() {
+                document.body.classList.remove('cp-guardados-abierto-v1042');
+                var mod = document.getElementById('modalGuardadosUnificadosV1042');
+                if (mod) mod.remove();
+            };
+
+            window.renderizarContenidoGuardadosV1042 = function() {
+                var mod = document.getElementById('modalGuardadosUnificadosV1042');
+                if (!mod) return;
+
+                var datos = recolectarGuardadosUnificadosV1042();
+                var filt = window._filtroGuardadosUnificadosV1042 || 'todo';
+
+                var chipsWrap = mod.querySelector('#cpGuardadosChipsV1042');
+                if (chipsWrap) {
+                    var tabs = [
+                        { id: 'todo',     label: 'Todo',     cnt: datos.total },
+                        { id: 'resenas',  label: 'Reseñas',  cnt: datos.resenas.length },
+                        { id: 'partidas', label: 'Partidas', cnt: datos.partidas.length },
+                        { id: 'temas',    label: 'Temas',    cnt: datos.temas.length },
+                        { id: 'listas',   label: 'Listas',   cnt: datos.listas.length },
+                        { id: 'compras',  label: 'Compras',  cnt: datos.compras.length }
+                    ];
+                    chipsWrap.innerHTML = tabs.map(function(t) {
+                        return '<button type="button" class="cp-guardados-chip-v1042' + (filt === t.id ? ' activo' : '') + '" onclick="window._filtroGuardadosUnificadosV1042=\'' + t.id + '\'; window.renderizarContenidoGuardadosV1042();">' +
+                            '<span>' + t.label + '</span>' +
+                            '<span class="cp-guardados-chip-cnt-v1042">' + t.cnt + '</span>' +
+                        '</button>';
+                    }).join('');
+                }
+
+                var body = mod.querySelector('#cpGuardadosBodyV1042');
+                if (!body) return;
+
+                var htmlBloques = [];
+                var mostrarTit = (filt === 'todo');
+
+                var renderListaFn = (typeof window.generarHTMLTarjetaListaCompletaV148 === 'function')
+                    ? window.generarHTMLTarjetaListaCompletaV148
+                    : (typeof window.generarHTMLTarjetaListaUnificadaV64 === 'function' ? window.generarHTMLTarjetaListaUnificadaV64 : null);
+
+                if ((filt === 'todo' || filt === 'resenas') && datos.resenas.length > 0 && typeof window.generarHTMLTarjetaResenaConNotaDerechaV148 === 'function') {
+                    htmlBloques.push(
+                        (mostrarTit ? '<div class="cp-guardados-sec-tit-v1042">Reseñas guardadas</div>' : '') +
+                        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                            datos.resenas.map(window.generarHTMLTarjetaResenaConNotaDerechaV148).join('') +
+                        '</div>'
+                    );
+                }
+                if ((filt === 'todo' || filt === 'partidas') && datos.partidas.length > 0 && typeof window.generarHTMLTarjetaLibroDiarioV900 === 'function') {
+                    htmlBloques.push(
+                        (mostrarTit ? '<div class="cp-guardados-sec-tit-v1042">Partidas guardadas</div>' : '') +
+                        '<div class="cp-book-grid-v900">' +
+                            datos.partidas.map(function(d) { return window.generarHTMLTarjetaLibroDiarioV900(d); }).join('') +
+                        '</div>'
+                    );
+                }
+                if ((filt === 'todo' || filt === 'temas') && datos.temas.length > 0 && typeof window.generarHTMLTarjetaTemaVisualV72 === 'function') {
+                    htmlBloques.push(
+                        (mostrarTit ? '<div class="cp-guardados-sec-tit-v1042">Temas guardados</div>' : '') +
+                        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                            datos.temas.map(window.generarHTMLTarjetaTemaVisualV72).join('') +
+                        '</div>'
+                    );
+                }
+                if ((filt === 'todo' || filt === 'listas') && datos.listas.length > 0 && renderListaFn) {
+                    htmlBloques.push(
+                        (mostrarTit ? '<div class="cp-guardados-sec-tit-v1042">Listas guardadas</div>' : '') +
+                        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                            datos.listas.map(renderListaFn).join('') +
+                        '</div>'
+                    );
+                }
+                if ((filt === 'todo' || filt === 'compras') && datos.compras.length > 0 && typeof window.generarHTMLTarjetaOfertaExplorarV1022 === 'function') {
+                    htmlBloques.push(
+                        (mostrarTit ? '<div class="cp-guardados-sec-tit-v1042">Compras guardadas</div>' : '') +
+                        '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                            datos.compras.map(window.generarHTMLTarjetaOfertaExplorarV1022).join('') +
+                        '</div>'
+                    );
+                }
+
+                if (htmlBloques.length === 0) {
+                    var nombresCat = {
+                        todo: 'Nada guardado todavía',
+                        resenas: 'Sin reseñas guardadas',
+                        partidas: 'Sin partidas guardadas',
+                        temas: 'Sin temas guardados',
+                        listas: 'Sin listas guardadas',
+                        compras: 'Sin compras guardadas'
+                    };
+                    body.innerHTML =
+                        '<div style="text-align:center;padding:56px 22px;font-family:\'Outfit\',sans-serif;">' +
+                            '<span class="material-symbols-rounded" style="font-size:42px;color:#cbd5e1;display:block;margin-bottom:10px;">bookmark_border</span>' +
+                            '<div style="font-size:0.94rem;font-weight:700;margin-bottom:5px;">' + (nombresCat[filt] || 'Nada guardado todavía') + '</div>' +
+                            '<div style="font-size:0.78rem;color:#94a3b8;line-height:1.45;max-width:265px;margin:0 auto;">' +
+                                'Guarda reseñas, partidas, temas, listas u ofertas de otros jugadores desde su menú ⋮ para tenerlos siempre a mano aquí.' +
+                            '</div>' +
+                        '</div>';
+                    return;
+                }
+
+                body.innerHTML = htmlBloques.join('');
+            };
+
+            window.abrirPaginaGuardadosUnificadaV1042 = function(filtroInicial) {
+                window._filtroGuardadosUnificadosV1042 = filtroInicial || 'todo';
+                var prev = document.getElementById('modalGuardadosUnificadosV1042');
+                if (prev) prev.remove();
+
+                document.body.classList.add('cp-guardados-abierto-v1042');
+                var ov = document.createElement('div');
+                ov.id = 'modalGuardadosUnificadosV1042';
+                ov.setAttribute('data-cp-dm-skip', '1');
+                ov.innerHTML =
+                    '<div class="cp-guardados-shell-v1042">' +
+                        '<div class="cp-guardados-hdr-v1042">' +
+                            '<button type="button" class="cp-guardados-back-v1042" onclick="window.cerrarPaginaGuardadosUnificadaV1042()" aria-label="Volver">' +
+                                '<span class="material-symbols-rounded" style="font-size:22px;">arrow_back</span>' +
+                            '</button>' +
+                            '<h1 style="margin:0;font-family:\'Cinzel\',serif;font-size:0.98rem;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;">GUARDADOS</h1>' +
+                            '<div style="width:34px;"></div>' +
+                        '</div>' +
+                        '<div id="cpGuardadosChipsV1042" class="cp-guardados-chips-v1042"></div>' +
+                        '<div id="cpGuardadosBodyV1042" class="cp-guardados-body-v1042"></div>' +
+                    '</div>';
+                document.body.appendChild(ov);
+
+                window.renderizarContenidoGuardadosV1042();
+
+                var promesas = [];
+                if (typeof window.hidratarGuardadosDesdeFirebaseV248 === 'function') {
+                    promesas.push(Promise.resolve(window.hidratarGuardadosDesdeFirebaseV248(false)).catch(function() {}));
+                }
+                if (typeof window.cargarOfertasGuardadasUsuarioV971 === 'function') {
+                    promesas.push(Promise.resolve(window.cargarOfertasGuardadasUsuarioV971()).catch(function() {}));
+                }
+                if (typeof window.asegurarOfertasHidratadasExplorarV1022 === 'function') {
+                    promesas.push(Promise.resolve(window.asegurarOfertasHidratadasExplorarV1022()).catch(function() {}));
+                }
+                if (promesas.length > 0) {
+                    Promise.all(promesas).then(function() {
+                        if (document.getElementById('modalGuardadosUnificadosV1042')) {
+                            window.renderizarContenidoGuardadosV1042();
+                        }
+                    });
+                }
+            };
+
+            // Refrescar automáticamente la vista de Guardados si quitas algún elemento desde dentro
+            ['persistirGuardadosEnFirebaseV248', 'toggleGuardarDiarioV900', 'toggleSeguirTemaActual'].forEach(function(fnNom) {
+                var enlazarRefresco = function() {
+                    if (typeof window[fnNom] === 'function' && !window[fnNom]._hookGuardadosV1042) {
+                        var origFn = window[fnNom];
+                        var wrapFn = async function() {
+                            var r = await origFn.apply(this, arguments);
+                            if (document.getElementById('modalGuardadosUnificadosV1042')) {
+                                window.renderizarContenidoGuardadosV1042();
+                            }
+                            return r;
+                        };
+                        wrapFn._hookGuardadosV1042 = true;
+                        window[fnNom] = wrapFn;
+                    }
+                };
+                enlazarRefresco();
+                setTimeout(enlazarRefresco, 1400);
+            });
+        })();
+        </script>
         <!-- MOTOR DE SINCRONIZACIÓN V743 -->
         <script>
         (function() {
@@ -19758,6 +20393,14 @@ document.addEventListener('DOMContentLoaded', function() {
         <!-- Opciones del Menú (Con scroll interno) -->
         <div style="flex: 1; overflow-y: auto; padding: 10px 0;">
             
+
+            <!-- BIBLIOTECA -->
+            <div class="menu-section-title">Biblioteca</div>
+            <div class="menu-item" id="btnMenuAjustesGuardadosV1042" onclick="closeSideMenu(); if(typeof window.abrirPaginaGuardadosUnificadaV1042==='function') window.abrirPaginaGuardadosUnificadaV1042('todo');">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                Guardados
+                <svg class="menu-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
 
             <!-- CUENTA -->
             <div class="menu-section-title">Mi Cuenta</div>
