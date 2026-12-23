@@ -34781,12 +34781,16 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
     stCopa.textContent =
         ':root { --cp-hdr-col-v1039: #2c2826; }' +
         'html.cp-dark-mode:root { --cp-hdr-col-v1039: #f4f4f6; }' +
-        /* CHECKPOINT (Home): misma estructura y menú que antes, solo tipografía Cinzel bold */
+        /* CHECKPOINT (Home): título y 3 rayitas centrados en el mismo eje vertical */
         'html body #dashboardPanel .dashboard-top-bar {' +
+            'position: relative !important; display: flex !important; align-items: center !important; ' +
+            'justify-content: center !important; padding-top: 12px !important; padding-bottom: 12px !important; ' +
+            'min-height: 36px !important; line-height: 1 !important; box-sizing: border-box !important; ' +
             'font-family: "Cinzel", serif !important; font-size: 1.06rem !important; ' +
             'font-weight: 800 !important; letter-spacing: 2px !important; text-transform: uppercase !important;' +
         '}' +
         'html body #dashboardPanel .dashboard-top-bar > :is(h1, h2, h3, p, span):not(.material-symbols-rounded):not([onclick]) {' +
+            'margin: 0 !important; padding: 0 !important; line-height: 1 !important; ' +
             'font-family: "Cinzel", serif !important; font-size: 1.06rem !important; ' +
             'font-weight: 800 !important; letter-spacing: 2px !important; text-transform: uppercase !important;' +
         '}' +
@@ -34908,20 +34912,41 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
         titEl.style.setProperty('-webkit-text-fill-color', 'var(--cp-hdr-col-v1039)', 'important');
         titEl.style.setProperty('white-space', 'nowrap', 'important');
 
-        // Caja de cabecera idéntica (32px de alto)
+        // Medir el centro vertical real de CHECKPOINT mientras #dashboardPanel está visible
+        const dashRef = document.getElementById('dashboardPanel');
+        const topHomeRef = dashRef && dashRef.querySelector('.dashboard-top-bar');
+        if (dashRef && topHomeRef && !dashRef.classList.contains('hidden') && dashRef.scrollTop <= 1) {
+            const rD = dashRef.getBoundingClientRect();
+            const rT = topHomeRef.getBoundingClientRect();
+            if (rD.height > 100 && rT.height > 0) {
+                const centroCP = Math.round((rT.top + rT.height / 2) - rD.top);
+                if (centroCP >= 8 && centroCP <= 48) {
+                    window._centroYCheckpointV1040 = centroCP;
+                }
+            }
+        }
+
+        const altoCont = 20;
+        const targetCentroY = (typeof window._centroYCheckpointV1040 === 'number')
+            ? window._centroYCheckpointV1040
+            : 21;
+        const targetTopCont = Math.max(0, Math.round(targetCentroY - (altoCont / 2)));
+
+        // Caja compacta (20px) alineada al mismo nivel superior que CHECKPOINT
         cont.style.setProperty('position', 'relative', 'important');
         cont.style.setProperty('display', 'flex', 'important');
         cont.style.setProperty('align-items', 'center', 'important');
         cont.style.setProperty('justify-content', 'center', 'important');
         cont.style.setProperty('gap', '10px', 'important');
         cont.style.setProperty('width', '100%', 'important');
-        cont.style.setProperty('height', '32px', 'important');
-        cont.style.setProperty('min-height', '32px', 'important');
-        cont.style.setProperty('max-height', '32px', 'important');
+        cont.style.setProperty('height', altoCont + 'px', 'important');
+        cont.style.setProperty('min-height', altoCont + 'px', 'important');
+        cont.style.setProperty('max-height', altoCont + 'px', 'important');
         cont.style.setProperty('margin-top', '0px', 'important');
-        cont.style.setProperty('margin-bottom', '8px', 'important');
+        cont.style.setProperty('margin-bottom', '14px', 'important');
         cont.style.setProperty('padding-top', '0px', 'important');
         cont.style.setProperty('padding-bottom', '0px', 'important');
+        cont.style.setProperty('overflow', 'visible', 'important');
         cont.style.setProperty('box-sizing', 'border-box', 'important');
 
         if (esHome) {
@@ -34931,7 +34956,7 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
         }
 
         if (panel) {
-            panel.style.setProperty('padding-top', '14px', 'important');
+            panel.style.setProperty('padding-top', targetTopCont + 'px', 'important');
             let anc = cont.parentElement;
             while (anc && anc !== panel && anc !== document.body) {
                 anc.style.setProperty('margin-top', '0px', 'important');
@@ -34943,13 +34968,13 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
             cont.style.setProperty('padding-left', padH, 'important');
             cont.style.setProperty('padding-right', padH, 'important');
 
-            // Clavar exactamente a 14px del borde superior en las 3 pantallas
+            // Clavar exactamente al mismo eje vertical que CHECKPOINT
             if (!panel.classList.contains('hidden') && panel.scrollTop <= 1) {
                 const rP = panel.getBoundingClientRect();
                 const rC = cont.getBoundingClientRect();
                 if (rP.height > 100 && rC.height > 0) {
-                    const diff = Math.round(rC.top - rP.top) - 14;
-                    if (diff !== 0 && Math.abs(diff) <= 48) {
+                    const diff = Math.round(rC.top - rP.top) - targetTopCont;
+                    if (diff !== 0 && Math.abs(diff) <= 60) {
                         cont.style.setProperty('margin-top', (-diff) + 'px', 'important');
                     }
                 }
@@ -34958,6 +34983,58 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
     };
 
     window.aplicarFloriturasCabecerasGlobalesV1036 = function() {
+        // 1. CHECKPOINT (Home): alinear verticalmente el título y el botón de las 3 rayitas
+        const dashHome = document.getElementById('dashboardPanel');
+        const topHome = dashHome && dashHome.querySelector('.dashboard-top-bar');
+        if (topHome) {
+            topHome.style.setProperty('position', 'relative', 'important');
+            topHome.style.setProperty('display', 'flex', 'important');
+            topHome.style.setProperty('align-items', 'center', 'important');
+            topHome.style.setProperty('justify-content', 'center', 'important');
+            topHome.style.setProperty('padding-top', '12px', 'important');
+            topHome.style.setProperty('padding-bottom', '12px', 'important');
+            topHome.style.setProperty('line-height', '1', 'important');
+
+            const esBtnMenu = function(el) {
+                if (!el || /CHECKPOINT/i.test((el.textContent || '').trim())) return false;
+                return el.tagName === 'BUTTON' || el.hasAttribute('onclick') || el.getAttribute('role') === 'button' ||
+                       Boolean(el.querySelector('svg, .material-symbols-rounded')) ||
+                       /menu|tresrayas/i.test((el.id || '') + ' ' + (el.className || ''));
+            };
+
+            const btnEnBarra = Array.from(topHome.querySelectorAll('button, [onclick], [role="button"], [id*="menu" i], [id*="tresRayas" i], [class*="menu" i]')).find(esBtnMenu);
+            if (btnEnBarra) {
+                btnEnBarra.style.setProperty('position', 'absolute', 'important');
+                btnEnBarra.style.setProperty('top', '50%', 'important');
+                btnEnBarra.style.setProperty('bottom', 'auto', 'important');
+                btnEnBarra.style.setProperty('transform', 'translateY(-50%)', 'important');
+                btnEnBarra.style.setProperty('margin-top', '0px', 'important');
+                btnEnBarra.style.setProperty('margin-bottom', '0px', 'important');
+                btnEnBarra.style.setProperty('display', 'inline-flex', 'important');
+                btnEnBarra.style.setProperty('align-items', 'center', 'important');
+                btnEnBarra.style.setProperty('justify-content', 'center', 'important');
+                btnEnBarra.style.setProperty('line-height', '1', 'important');
+                const ico = btnEnBarra.querySelector('svg, .material-symbols-rounded');
+                if (ico) {
+                    ico.style.setProperty('display', 'block', 'important');
+                    ico.style.setProperty('margin', '0px', 'important');
+                }
+            } else if (topHome.parentElement) {
+                const btnHermano = Array.from(topHome.parentElement.children).find(function(el) {
+                    return el !== topHome && esBtnMenu(el) && el.offsetTop < 80;
+                });
+                if (btnHermano && topHome.offsetHeight > 0) {
+                    const centroY = Math.round(topHome.offsetTop + topHome.offsetHeight / 2);
+                    btnHermano.style.setProperty('top', centroY + 'px', 'important');
+                    btnHermano.style.setProperty('bottom', 'auto', 'important');
+                    btnHermano.style.setProperty('transform', 'translateY(-50%)', 'important');
+                    btnHermano.style.setProperty('margin-top', '0px', 'important');
+                    btnHermano.style.setProperty('display', 'inline-flex', 'important');
+                    btnHermano.style.setProperty('align-items', 'center', 'important');
+                    btnHermano.style.setProperty('justify-content', 'center', 'important');
+                }
+            }
+        }
 
         // 2. ACTIVIDAD
         const pAct = document.getElementById('activityPanel');
