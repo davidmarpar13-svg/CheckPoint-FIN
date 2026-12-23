@@ -28474,6 +28474,7 @@ window.cargarContenidoTabAmigosExplorarV707 = async function(forzarRecarga) {
         };
 
         const misIdsPropios = new Set();
+        const misTitulosPropios = new Set();
         const sagasMias = {};
         const gensMios = {};
         const devsMios = new Set();
@@ -28482,10 +28483,11 @@ window.cargarContenidoTabAmigosExplorarV707 = async function(forzarRecarga) {
         Object.entries(window.miColeccionActiva || {}).forEach(function(par) {
             const idC = String(par[0]).trim();
             const it = par[1];
-            if (!it || typeof it !== 'object') return;
+            if (!it || typeof it !== 'object' || it.borrada === true) return;
             const estL = String(it.estado || '').trim().toLowerCase();
-            if (it.enWishlist === true || estL === 'wishlist' || estL === 'avisos') return;
-            misIdsPropios.add(idC);
+            if (it.enWishlist === true || it.poseido === false || estL === 'wishlist' || estL === 'avisos') return;
+            if (idC) misIdsPropios.add(idC);
+            if (it.id) misIdsPropios.add(String(it.id).trim());
             const peso = (it.favorito === true || idsFavsMios.has(idC)) ? 2.2 : 1;
             const jFull = Object.assign(
                 {},
@@ -28493,6 +28495,8 @@ window.cargarContenidoTabAmigosExplorarV707 = async function(forzarRecarga) {
                 (window.juegosCargados && (window.juegosCargados[idC] || window.juegosCargados[Number(idC)])) || {},
                 it
             );
+            const nomPropio = normTxt(jFull.nombre || jFull.name || it.nombre || it.name || '');
+            if (nomPropio) misTitulosPropios.add(nomPropio);
             const r = raizSaga(jFull.nombre || jFull.name || '');
             if (r && r.length >= 3) sagasMias[r] = (sagasMias[r] || 0) + peso;
             extraerGens(jFull).forEach(function(g) { gensMios[g] = (gensMios[g] || 0) + peso; });
@@ -28568,20 +28572,16 @@ window.cargarContenidoTabAmigosExplorarV707 = async function(forzarRecarga) {
             });
         });
 
-        const bucketNoTengo = [];
-        const bucketYaTengo = [];
+        const todosAmigos = [];
         mapaJuegosAmigos.forEach(function(entry) {
+            const titAm = normTxt((entry.juego && (entry.juego.nombre || entry.juego.name || entry.juego.titulo)) || '');
+            if (misIdsPropios.has(entry.id) || (titAm && misTitulosPropios.has(titAm))) return;
             if (!cumpleFiltros(entry.juego)) return;
-            // Jitter controlado para que al actualizar salga en otro orden manteniendo afinidad
             entry.score = puntuarAfinidadMia(entry.juego) + entry.bonusSocial + (Math.random() * 14);
-            if (misIdsPropios.has(entry.id)) bucketYaTengo.push(entry);
-            else bucketNoTengo.push(entry);
+            todosAmigos.push(entry);
         });
 
-        bucketNoTengo.sort(function(a, b) { return b.score - a.score; });
-        bucketYaTengo.sort(function(a, b) { return b.score - a.score; });
-
-        const todosAmigos = bucketNoTengo.concat(bucketYaTengo);
+        todosAmigos.sort(function(a, b) { return b.score - a.score; });
         window._paginacionJuegosAmigosV717 = {
             lista: todosAmigos,
             mostrados: 0,
@@ -28628,12 +28628,8 @@ window.cargarMasJuegosAmigosExplorarV717 = function(reemplazarContenido) {
                 '<span class="material-symbols-rounded" style="font-size: 28px; color: #f472b6; display: block; margin-bottom: 6px;">group</span>' +
                 '<div style="font-size: 0.88rem; font-weight: 800; color: inherit; margin-bottom: 5px;">Has llegado al final de Amigos</div>' +
                 '<div style="font-size: 0.76rem; opacity: 0.75; line-height: 1.48; max-width: 310px; margin: 0 auto;">' +
-                    'Ya has visto los <strong>' + nJ + (nJ === 1 ? ' juego' : ' juegos') + '</strong> de las colecciones de tus amigos. Sigue a más jugadores para descubrir mayor variedad o actualiza para verlos en otro orden.' +
+                    'Ya has visto los <strong>' + nJ + (nJ === 1 ? ' juego' : ' juegos') + '</strong> de las colecciones de tus amigos. Sigue a más jugadores para descubrir mayor variedad.' +
                 '</div>' +
-                '<button type="button" class="cp-parati-fin-btn-v1015" onclick="window.reordenarAmigosEditorialV1017(event)">' +
-                    '<span class="material-symbols-rounded" style="font-size: 16px; color: #f472b6;">shuffle</span>' +
-                    '<span>Mostrar en otro orden</span>' +
-                '</button>' +
             '</div>';
     };
 
@@ -31796,12 +31792,8 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
                     '<span class="material-symbols-rounded" style="font-size: 28px; color: #f472b6; display: block; margin-bottom: 6px;">auto_awesome</span>' +
                     '<div style="font-size: 0.88rem; font-weight: 800; color: inherit; margin-bottom: 5px;">Fin de tus recomendaciones</div>' +
                     '<div style="font-size: 0.76rem; opacity: 0.75; line-height: 1.48; max-width: 300px; margin: 0 auto;">' +
-                        'Con <strong>' + nCol + (nCol === 1 ? ' juego' : ' juegos') + '</strong> en tu catálogo no hay más variedad. Añade más juegos o actualiza para cambiar el orden.' +
+                        'Con <strong>' + nCol + (nCol === 1 ? ' juego' : ' juegos') + '</strong> en tu catálogo no hay más variedad. Añade más juegos para descubrir nuevas recomendaciones.' +
                     '</div>' +
-                    '<button type="button" class="cp-parati-fin-btn-v1015" onclick="window.reordenarParaTiEditorialV1015(event)">' +
-                        '<span class="material-symbols-rounded" style="font-size: 16px; color: #f472b6;">shuffle</span>' +
-                        '<span>Mostrar en otro orden</span>' +
-                    '</button>' +
                 '</div>';
         }
     };
@@ -32158,8 +32150,34 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
         }
 
         try {
+            if (!st.descartados || esInicial) st.descartados = new Set();
+
+            const propiosIds = new Set();
+            const propiosTits = new Set();
+            const propiosCovs = new Set();
+            Object.entries(window.miColeccionActiva || {}).forEach(function(par) {
+                const idC = String(par[0] || '').trim();
+                const it = par[1];
+                if (!it || typeof it !== 'object' || it.borrada === true) return;
+                const estL = String(it.estado || '').trim().toLowerCase();
+                if (it.enWishlist === true || it.poseido === false || estL === 'wishlist' || estL === 'avisos') return;
+                if (idC) propiosIds.add(idC);
+                if (it.id) propiosIds.add(String(it.id).trim());
+                const jRef = Object.assign(
+                    {},
+                    (window._bovedaJuegosIgdbV40 && (window._bovedaJuegosIgdbV40[idC] || window._bovedaJuegosIgdbV40[Number(idC)])) || {},
+                    (window.juegosCargados && (window.juegosCargados[idC] || window.juegosCargados[Number(idC)])) || {},
+                    it
+                );
+                const tP = normalizarClaveTituloV747(jRef.nombre || jRef.name || it.nombre || it.name || '');
+                if (tP) propiosTits.add(tP);
+                const cP = extraerHashCoverV747(resolverUrlPortadaNitidaV1015(jRef).hd);
+                if (cP) propiosCovs.add(cP);
+            });
+
             const cupoLote = Math.min(6, Math.max(1, (st.topeCatalogo || topeLocal) - st.ids.size));
-            const res = await pedirLoteServidorParaTiV1015(catData, Array.from(st.ids), cupoLote);
+            const excluirTodos = Array.from(new Set([].concat(Array.from(st.ids), Array.from(st.descartados), Array.from(propiosIds))));
+            const res = await pedirLoteServidorParaTiV1015(catData, excluirTodos, cupoLote);
             if (miReq !== st.reqId || String(window.pestanaActivaExplorar || 'parati').toLowerCase() !== 'parati') return;
 
             if (res && res.sinColeccion) {
@@ -32186,7 +32204,14 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
                 const titK = normalizarClaveTituloV747(g.name || g.nombre || '');
                 const urls = resolverUrlPortadaNitidaV1015(g);
                 const covK = extraerHashCoverV747(urls.hd);
-                if (!idS || !urls.hd || st.ids.has(idS) || (titK && st.titulos.has(titK)) || (covK && st.covers.has(covK))) continue;
+                if (!idS || !urls.hd) continue;
+
+                const yaLoTengo = propiosIds.has(idS) || (titK && propiosTits.has(titK)) || (covK && propiosCovs.has(covK));
+                if (yaLoTengo) {
+                    st.descartados.add(idS);
+                    continue;
+                }
+                if (st.ids.has(idS) || (titK && st.titulos.has(titK)) || (covK && st.covers.has(covK))) continue;
 
                 st.ids.add(idS);
                 if (titK) st.titulos.add(titK);
@@ -33248,142 +33273,206 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
     };
 
     window.construirMotivoUnicoFeelsV1027 = function(j, idxCard, usadosSet) {
-        const tradEtiqueta = function(raw) {
+        const idS = String((j && j.id) || '').trim();
+        const extraMem = (idS && (
+            (window.juegosCargados && (window.juegosCargados[idS] || window.juegosCargados[Number(idS)])) ||
+            (window._bovedaJuegosIgdbV40 && (window._bovedaJuegosIgdbV40[idS] || window._bovedaJuegosIgdbV40[Number(idS)]))
+        )) || {};
+        const juego = Object.assign({}, extraMem, j || {});
+
+        const limpiarTexto = function(s) {
+            return String(s || '')
+                .replace(/<[^>]+>/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        };
+
+        const descRaw = limpiarTexto(juego.sinopsis || juego.descripcion || juego.resumen || juego.summary || juego.storyline || '');
+
+        // 1. Si la descripción ya está en español, sacar un extracto natural de la primera frase
+        const esTextoEspanol = function(txt) {
+            if (!txt || txt.length < 30) return false;
+            const esHits = (txt.match(/\b(el|la|los|las|un|una|unos|unas|de|del|en|con|por|para|que|su|sus|como|más|pero|entre|donde|sobre|hacia|través|juego|aventura|historia|mundo|jugadores)\b/gi) || []).length;
+            const enHits = (txt.match(/\b(the|and|with|from|that|this|your|into|their|through|where|while|game|players|world|story|features|explore|journey|adventure)\b/gi) || []).length;
+            return esHits >= 3 && esHits > enHits * 1.4;
+        };
+
+        if (esTextoEspanol(descRaw)) {
+            let frase = descRaw.split(/(?<=[.!?])\s+/)[0] || descRaw;
+            if (frase.length < 36 && descRaw.length > frase.length + 10) {
+                frase = descRaw.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
+            }
+            if (frase.length > 108) {
+                frase = frase.slice(0, 105).replace(/\s+\S*$/, '').replace(/[,;:\-–—]+$/, '') + '…';
+            } else if (!/[.!?…]$/.test(frase)) {
+                frase += '.';
+            }
+            if (usadosSet) usadosSet.add(frase);
+            return frase;
+        }
+
+        // 2. Analizar PRIMERO la descripción real (summary + storyline) con límites de palabra estrictos (\b)
+        const textoDesc = limpiarTexto([juego.summary, juego.storyline, juego.sinopsis, juego.descripcion].filter(Boolean).join(' ')).toLowerCase();
+
+        const rasgos = [];
+        const vistos = new Set();
+        const meterRasgo = function(txt) {
+            if (!txt || vistos.has(txt)) return;
+            vistos.add(txt);
+            rasgos.push(txt);
+        };
+
+        const REGLAS_DESCRIPCION = [
+            // Mecánicas y subgéneros concretos en la descripción
+            { re: /\brun[- ]and[- ]gun\b/,                                           txt: 'acción run & gun' },
+            { re: /\bboss\s+(battle|fight|rush)s?\b|\bheavily\s+focused\s+on\s+boss/,txt: 'combates contra jefes' },
+            { re: /\b(1930s|cartoon|hand[- ]drawn|cel[- ]animat|classic\s+animat)/,  txt: 'estética de animación clásica' },
+            { re: /\b(real[- ]time\s+(battle|strategy|tactic|combat)s?|\brts\b)/,    txt: 'batallas en tiempo real' },
+            { re: /\b(empire[- ]building|build\s+an?\s+empire|grand\s+strategy|\b4x\b|conquer\s+the\s+world)/, txt: 'gestión de imperios' },
+            { re: /\bturn[- ]based\b/,                                               txt: 'combates por turnos' },
+            { re: /\bmetroidvania\b|\binterconnected\s+(world|map)\b/,               txt: 'exploración metroidvania' },
+            { re: /\b(roguelike|roguelite|procedurally\s+generated)\b/,              txt: 'partidas roguelike' },
+            { re: /\b(deck[- ]?build|card[- ]based|card\s+battl)\w*\b/,              txt: 'estrategia con cartas' },
+            { re: /\bsoulslike\b|\bunforgiving\s+combat\b/,                          txt: 'combates exigentes' },
+            { re: /\b(3d\s+platform|platformer|collect[- ]?a[- ]?thon|jump\s+and\s+run)\b/, txt: 'plataformas y exploración' },
+            { re: /\bpoint[- ]and[- ]click\b|\bgraphic\s+adventure\b/,               txt: 'aventura gráfica clásica' },
+            { re: /\bsurvival\s+horror\b|\bpsychological\s+horror\b/,                txt: 'terror y supervivencia' },
+            { re: /\b(open[- ]world|vast\s+world|expansive\s+world)\b/,              txt: 'exploración en mundo abierto' },
+            { re: /\b(stealth|infiltrat\w*|sneak\w*|assassin\w*)\b/,                 txt: 'sigilo e infiltración' },
+            { re: /\b(hack[- ]and[- ]slash|beat[- ]'em[- ]up|fast[- ]paced\s+combat)\b/, txt: 'combate cuerpo a cuerpo' },
+            { re: /\b(first[- ]person\s+shooter|third[- ]person\s+shooter|\bfps\b|shoot[- ]'em[- ]up)\b/, txt: 'acción y disparos' },
+            { re: /\b(detective|investigat\w*|solve\s+(the\s+)?(murder|crime|mystery)|murder\s+mystery)\b/, txt: 'investigación y misterio' },
+            { re: /\b(collection\s+of\s+\w*\s*(tales|stories)|family\s+history|family\s+secrets?|interactive\s+story|narrative[- ]driven|walking\s+simulator)\b/, txt: 'relato narrativo e historias familiares' },
+            { re: /\b(puzzle[- ]platform|puzzle\s+game|solve\s+puzzles|mind[- ]bending\s+puzzles|riddles)\b/, txt: 'puzles e ingenio' },
+            { re: /\b(farming|life\s+sim|cozy|relaxing|craft\w*\s+and\s+build|build\s+your\s+own\s+(town|village|farm))\b/, txt: 'gestión y vida tranquila' },
+            { re: /\b(co[- ]?op|cooperative|split[- ]screen|local\s+multiplayer|play\s+with\s+friends|party\s+game)\b/, txt: 'partidas cooperativas' },
+            { re: /\b(rhythm|musical|music[- ]based)\b/,                             txt: 'ritmo musical' },
+            { re: /\b(racing|kart|motorsport|championship\s+rac)\w*\b/,              txt: 'carreras y velocidad' },
+            { re: /\b(fighting\s+game|martial\s+arts|1v1\s+combat)\b/,               txt: 'lucha y duelos' },
+            // Ambientación y tono sacados del texto de la sinopsis
+            { re: /\b(christmas|santa\s+claus|holiday\s+season|winter\s+wonderland|snowy|blizzard)\b/, txt: 'ambientación invernal' },
+            { re: /\b(pixel\s+art|16[- ]bit|8[- ]bit|retro[- ]inspired|retro\s+style)\b/, txt: 'estética retro' },
+            { re: /\b(dark\s+fantasy|high\s+fantasy|epic\s+fantasy|magic\w*\s+(realm|kingdom|world)|dragons?)\b/, txt: 'fantasía épica' },
+            { re: /\b(cyberpunk|sci[- ]fi|science\s+fiction|outer\s+space|spaceship|galaxy|futuristic)\b/, txt: 'ciencia ficción' },
+            { re: /\b(post[- ]apocalyptic|wasteland|nuclear\s+fallout)\b/,           txt: 'mundo postapocalíptico' },
+            { re: /\b(rescue\s+\w+|save\s+\w+\s+from|evil\s+witch|kidnapped)\b/,     txt: 'aventura clásica de rescate' },
+            { re: /\b(humorous|comedy|witty|hilarious|quirky|satir\w*)\b/,           txt: 'toque de humor' },
+            { re: /\b(emotional|heartfelt|touching|poignant|memories|grief)\b/,      txt: 'historia emotiva' },
+            { re: /\b(horror|terrifying|nightmare|haunted\s+(house|mansion|hotel))\b/, txt: 'atmósfera inquietante' },
+            { re: /\b(role[- ]playing|\brpg\b|\bjrpg\b|level\s+up\s+your)\b/,        txt: 'progresión RPG' },
+            { re: /\b(strategy|tactical|command\s+armies|battlefield)\b/,            txt: 'estrategia y táctica' }
+        ];
+
+        REGLAS_DESCRIPCION.forEach(function(regla) {
+            if (textoDesc && regla.re.test(textoDesc)) {
+                meterRasgo(regla.txt);
+            }
+        });
+
+        // 3. Completar SOLO con géneros y temas principales de IGDB (nunca keywords sueltas)
+        const tradGeneroOTema = function(raw) {
             const l = String(raw || '').toLowerCase().trim();
-            if (!l) return '';
-            const exactos = {
-                'role-playing (rpg)': 'RPG',
-                'adventure': 'aventura',
-                'action': 'acción',
-                'fantasy': 'fantasía',
-                'science fiction': 'ciencia ficción',
-                'horror': 'terror',
-                'survival': 'supervivencia',
-                'thriller': 'suspense',
-                'mystery': 'misterio',
-                'comedy': 'humor',
-                'drama': 'historia emotiva',
-                'open world': 'mundo abierto',
-                'sandbox': 'libertad sandbox',
-                'party': 'espíritu party',
-                'kids': 'aire familiar',
-                'romance': 'romance',
-                'stealth': 'sigilo',
-                'historical': 'ambientación histórica',
+            const mapa = {
+                'role-playing (rpg)': 'rol RPG',
+                'adventure': 'aventura y exploración',
                 'platform': 'plataformas',
-                'puzzle': 'puzles ingeniosos',
-                'indie': 'sello indie',
+                'shooter': 'acción y disparos',
                 'strategy': 'estrategia',
+                'real time strategy (rts)': 'estrategia en tiempo real',
+                'turn-based strategy (tbs)': 'estrategia por turnos',
                 'tactical': 'combate táctico',
+                'puzzle': 'puzles e ingenio',
                 'simulator': 'simulación',
-                'shooter': 'acción shooter',
-                'fighting': 'combate cuerpo a cuerpo',
-                'racing': 'velocidad',
+                'indie': 'propuesta indie',
+                'fighting': 'lucha',
+                'racing': 'carreras',
                 'sport': 'deporte',
                 'arcade': 'ritmo arcade',
                 'music': 'ritmo musical',
                 'visual novel': 'novela visual',
                 'point-and-click': 'aventura gráfica',
-                'co-operative': 'modo cooperativo',
-                'split screen': 'pantalla dividida',
-                'multiplayer': 'multijugador',
-                'single player': 'campaña en solitario'
+                'hack and slash/beat \'em up': 'combate cuerpo a cuerpo',
+                'card & board game': 'cartas y tablero',
+                'action': 'acción',
+                'fantasy': 'fantasía',
+                'science fiction': 'ciencia ficción',
+                'drama': 'historia emotiva',
+                'mystery': 'misterio',
+                'comedy': 'humor',
+                'stealth': 'sigilo',
+                'historical': 'ambientación histórica',
+                'open world': 'mundo abierto',
+                'sandbox': 'libertad sandbox',
+                'survival': 'supervivencia',
+                'party': 'espíritu party',
+                'romance': 'romance',
+                'horror': 'terror'
             };
-            if (exactos[l]) return exactos[l];
-            if (/christmas|holiday|santa/.test(l)) return 'toque navideño';
-            if (/winter|snow|ice|frozen/.test(l)) return 'escenarios nevados';
-            if (/magic|wizard|spell|witch/.test(l)) return 'magia y hechizos';
-            if (/dragon/.test(l)) return 'dragones y leyendas';
-            if (/pirate|sailing|ocean|sea|island/.test(l)) return 'travesía marítima';
-            if (/ghost|haunted|undead|zombie|vampire/.test(l)) return 'tensión sobrenatural';
-            if (/detective|crime|investigation/.test(l)) return 'investigación detectivesca';
-            if (/retro|pixel|8-bit|16-bit/.test(l)) return 'estética retro';
-            if (/cozy|farming|craft|cooking|fishing|wholesome/.test(l)) return 'calma acogedora';
-            if (/time\s*travel/.test(l)) return 'viajes en el tiempo';
-            if (/friendship|companion|party-based/.test(l)) return 'compañeros memorables';
-            if (/atmospheric|exploration/.test(l)) return 'exploración atmosférica';
-            if (/anime|jrpg/.test(l)) return 'alma JRPG';
-            if (/cyberpunk|futuristic|space/.test(l)) return 'ambientación futurista';
-            if (/boss|dungeon|loot/.test(l)) return 'mazmorras y jefes';
-            if (/superhero|comic/.test(l)) return 'acción de cómic';
-            if (/nature|forest|animal/.test(l)) return 'naturaleza viva';
-            if (/turn-based/.test(l)) return 'combates por turnos';
-            if (/roguelike|roguelite/.test(l)) return 'partidas rejugables';
-            return '';
+            return mapa[l] || '';
         };
 
-        const rawTags = [].concat(
-            Array.isArray(j._igdbKeywords) ? j._igdbKeywords : [],
-            Array.isArray(j.keywords) ? j.keywords.map(function(x) { return (x && x.name) || x; }) : [],
-            Array.isArray(j._igdbThemes) ? j._igdbThemes : [],
-            Array.isArray(j.themes) ? j.themes.map(function(x) { return (x && x.name) || x; }) : [],
-            Array.isArray(j._igdbModes) ? j._igdbModes : [],
-            Array.isArray(j._igdbGenres) ? j._igdbGenres : [],
-            Array.isArray(j.genres) ? j.genres.map(function(x) { return (x && x.name) || x; }) : []
-        );
+        if (rasgos.length < 2) {
+            const generosYT = [].concat(
+                Array.isArray(juego._igdbGenres) ? juego._igdbGenres : [],
+                Array.isArray(juego.genres) ? juego.genres.map(function(x) { return (x && x.name) || x; }) : [],
+                typeof juego.generos === 'string' ? juego.generos.split(',') : (Array.isArray(juego.generos) ? juego.generos : []),
+                Array.isArray(juego._igdbThemes) ? juego._igdbThemes : [],
+                Array.isArray(juego.themes) ? juego.themes.map(function(x) { return (x && x.name) || x; }) : []
+            );
+            generosYT.forEach(function(g) {
+                if (rasgos.length >= 3) return;
+                const tr = tradGeneroOTema(g);
+                // Evitar meter "terror" si la descripción no sugiere nada de miedo/terror
+                if (tr === 'terror' && textoDesc && !/\b(horror|terror|scary|creepy|nightmare|monster|zombie|dead|haunt)/i.test(textoDesc)) {
+                    return;
+                }
+                if (tr) meterRasgo(tr);
+            });
+        }
 
-        const sumLow = String(j.summary || '').toLowerCase();
-        const extrasSinopsis = [];
-        if (/\b(christmas|holiday|eve)\b/.test(sumLow)) extrasSinopsis.push('ambientación navideña');
-        if (/\b(snow|winter|frozen|blizzard|ice)\b/.test(sumLow)) extrasSinopsis.push('paisajes helados');
-        if (/\b(magic|magical|spell|sorcer|kingdom|realm)\b/.test(sumLow)) extrasSinopsis.push('mundo mágico');
-        if (/\b(mystery|detective|murder|secret|investigat)\b/.test(sumLow)) extrasSinopsis.push('misterios por resolver');
-        if (/\b(co-?op|together|friends|team)\b/.test(sumLow)) extrasSinopsis.push('espíritu de equipo');
-        if (/\b(horror|nightmare|haunted|terror|darkness)\b/.test(sumLow)) extrasSinopsis.push('atmósfera inquietante');
-        if (/\b(island|ocean|sea|pirate|ship)\b/.test(sumLow)) extrasSinopsis.push('espíritu de expedición');
-        if (/\b(farm|village|town|peaceful|craft)\b/.test(sumLow)) extrasSinopsis.push('vida tranquila');
-        if (/\b(story|journey|quest|destiny|hero)\b/.test(sumLow)) extrasSinopsis.push('gran viaje narrativo');
-
-        const tagsTrad = [];
-        const vistosT = new Set();
-        const meterT = function(t) {
-            if (!t || vistosT.has(t)) return;
-            vistosT.add(t);
-            tagsTrad.push(t);
-        };
-        rawTags.forEach(function(r) { meterT(tradEtiqueta(r)); });
-        extrasSinopsis.forEach(meterT);
-
-        const t1 = tagsTrad[0] || 'aventura';
-        const t2 = tagsTrad[1] || '';
-        const t3 = tagsTrad[2] || '';
+        const r1 = rasgos[0] || 'aventura y exploración';
+        const r2 = rasgos[1] || '';
+        const r3 = rasgos[2] || '';
 
         const devTxt = (typeof window.obtenerPrimeraDesarrolladoraLimpiaV847 === 'function')
-            ? window.obtenerPrimeraDesarrolladoraLimpiaV847(j)
+            ? window.obtenerPrimeraDesarrolladoraLimpiaV847(juego)
             : '';
-        const tsRaw = Number(j.first_release_date || j.lanzamiento || 0);
+        const tsRaw = Number(juego.first_release_date || juego.lanzamiento || 0);
         const anio = tsRaw > 0 ? new Date(tsRaw < 10000000000 ? tsRaw * 1000 : tsRaw).getFullYear() : 0;
 
-        const variantes = [];
-        if (t2 && devTxt) {
-            variantes.push(devTxt + ' mezcla ' + t1 + ' y ' + t2 + '.');
-        }
-        if (t2) {
-            variantes.push('Combina ' + t1 + ' con ' + t2 + '.');
-            variantes.push('Brilla por su ' + t1 + ' y ' + t2 + '.');
-            variantes.push('Apuesta de hoy por ' + t1 + ' y ' + t2 + '.');
-            variantes.push('Equilibrio entre ' + t1 + ' y ' + t2 + '.');
-        }
-        if (t3) {
-            variantes.push('Une ' + t1 + ', ' + t2 + ' y ' + t3 + '.');
-        }
-        if (devTxt) {
-            variantes.push('Sello de ' + devTxt + ' con alma de ' + t1 + '.');
-        }
-        if (anio > 1980 && anio <= 2008) {
-            variantes.push('Clásico de ' + anio + ' con esencia de ' + t1 + (t2 ? (' y ' + t2) : '') + '.');
-        }
-        variantes.push('Elegido hoy por su enfoque en ' + t1 + '.');
-        variantes.push('Plan ideal de hoy si te apetece ' + t1 + '.');
+        const cap = function(s) { return s ? (s.charAt(0).toUpperCase() + s.slice(1)) : ''; };
+        const unirY = function(a, b) {
+            if (!b) return a;
+            return a + (/^[iíh]i?/i.test(b) && /^i|^hi/i.test(b) ? ' e ' : ' y ') + b;
+        };
 
-        let elegida = variantes[idxCard % variantes.length] || ('Destaca hoy por su ' + t1 + '.');
+        const variantes = [];
+        if (r2 && r3) {
+            variantes.push(cap(r1) + ' con ' + unirY(r2, r3) + '.');
+            variantes.push('Combina ' + r1 + ', ' + unirY(r2, r3) + '.');
+        }
+        if (r2) {
+            variantes.push('Combina ' + r1 + ' con ' + r2 + '.');
+            variantes.push(cap(r1) + ' con foco en ' + r2 + '.');
+            variantes.push('Propuesta de ' + unirY(r1, r2) + '.');
+            if (devTxt) variantes.push(devTxt + ' mezcla ' + unirY(r1, r2) + '.');
+            if (anio > 1980 && anio <= 2008) variantes.push('Clásico de ' + anio + ' de ' + unirY(r1, r2) + '.');
+        } else {
+            if (devTxt) variantes.push('Propuesta de ' + devTxt + ' centrada en ' + r1 + '.');
+            if (anio > 1980 && anio <= 2008) variantes.push('Clásico de ' + anio + ' centrado en ' + r1 + '.');
+            variantes.push('Destaca por su enfoque en ' + r1 + '.');
+            variantes.push('Recomendado hoy por su propuesta de ' + r1 + '.');
+        }
+
+        let elegida = variantes[idxCard % variantes.length] || (cap(r1) + '.');
         if (usadosSet && usadosSet.has(elegida)) {
             const libre = variantes.find(function(v) { return !usadosSet.has(v); });
-            elegida = libre || (elegida.replace(/\.$/, '') + (t2 ? (' (' + t2 + ').') : '.'));
+            elegida = libre || elegida;
         }
         if (usadosSet) usadosSet.add(elegida);
         return elegida;
     };
+        
 
     window.cargarFeelsDiarioServidorV1027 = function(feelId) {
         const fechaKey = obtenerClaveFechaHoyFeelsV1027();
