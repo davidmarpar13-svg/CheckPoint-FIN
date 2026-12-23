@@ -15153,6 +15153,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const obtenerBarraSubnavTabPerfilV965 = function(tabKey) {
         if (tabKey === 'coleccion') return document.getElementById('cpV752BarraCol');
+        if (tabKey === 'diarios') return document.getElementById('subNavDiariosPerfilWrap');
         if (tabKey === 'compras') return document.getElementById('subNavComprasPerfilWrap');
         const mapPanel = { resenas: 'tab-resenasPerfil', listas: 'tab-listas', temas: 'tab-temas' };
         const panel = document.getElementById(mapPanel[tabKey]);
@@ -15239,6 +15240,13 @@ document.addEventListener('DOMContentLoaded', function() {
         const st = window._filtrosPerfilV965[tabKey];
         if (!st) return;
         const hayFiltro = (st.plat !== 'Todos' || st.gen !== 'todos');
+
+        if (tabKey === 'diarios') {
+            if (typeof window.renderizarSeccionDiariosPerfilV900 === 'function') {
+                window.renderizarSeccionDiariosPerfilV900(true);
+            }
+            return;
+        }
 
         if (tabKey === 'compras') {
             if (typeof window.renderizarSeccionComprasPerfilV971 === 'function') {
