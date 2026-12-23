@@ -7850,7 +7850,14 @@ document.addEventListener('DOMContentLoaded', function() {
         cpOptFase1RendimientoV953: 1,
         cpEstilosPersonajeV930: 1,
         cpDiariosCoreStyleV900: 1,
-        estilosSplashCargaLoginV870: 1
+        estilosSplashCargaLoginV870: 1,
+        estilosSplashAutoBootV1051: 1,
+        estilosTabsAnimadasPerfilV1025: 1,
+        estilosPerfilSinSubtabsYGuardadosV1042: 1,
+        estilosNavInferior2FasesV1053: 1,
+        estilosMotorFluidezGlobalV1054: 1,
+        estilosSwipePersonajeYPerfilV937: 1,
+        estilosHeaderBotonesPerfilV938: 1
       };
       for (var s = 0; s < document.styleSheets.length; s++) {
         var sheet = document.styleSheets[s];
@@ -7892,15 +7899,64 @@ document.addEventListener('DOMContentLoaded', function() {
     window[nombre] = wrapped;
   }
 
+  function ejecutarCuandoLibreDmV1056(clave, fn, delayMs) {
+    window._timersDmFluidoV1056 = window._timersDmFluidoV1056 || {};
+    var mapa = window._timersDmFluidoV1056;
+    if (mapa[clave]) clearTimeout(mapa[clave]);
+
+    var lanzar = function() {
+      mapa[clave] = null;
+      if (!esModoOscuro()) return;
+      var enAnim = Boolean(
+        document.body && (
+          document.body.classList.contains('cp-ui-transicion-v1054') ||
+          document.body.classList.contains('cp-perfil-animando-tab-v1046') ||
+          document.body.classList.contains('cp-nav-animando-v1053')
+        ) ||
+        window._swipeHorizontalPerfilActivoV937 ||
+        window._cargandoChunksColV1048 ||
+        Date.now() < (window._chipAnimandoHastaV1049 || 0)
+      );
+      if (enAnim) {
+        mapa[clave] = setTimeout(lanzar, 120);
+        return;
+      }
+      requestAnimationFrame(function() {
+        if (!esModoOscuro()) return;
+        try { fn(); } catch (e) {}
+      });
+    };
+
+    mapa[clave] = setTimeout(lanzar, Number(delayMs) || 180);
+  }
+
+  function oscurecerContenedorSinBloquearV1056(el, clave, delayMs) {
+    if (!el || !esModoOscuro()) return;
+    // Paso instantáneo (< 0.05 ms): fondo base para que no haya pantallazo blanco
+    forzarBg(el, BASE_HEX, true);
+    // Paso diferido: escaneo profundo solo cuando termina la animación
+    ejecutarCuandoLibreDmV1056(clave || ('mod_' + (el.id || 'x')), function() {
+      if (el.isConnected && !el.classList.contains('hidden')) {
+        corregirInlineEn(el, false);
+      }
+    }, delayMs || 190);
+  }
+
   function engancharTodasLasFuncionesApp() {
     ['switchPanel', 'abrirExplorarHibridoDesdeNavV640', 'pintarColeccionPerfil'].forEach(function(fnName) {
       envolverFuncion(fnName, function(arg0) {
         if (!esModoOscuro()) return;
+        if (fnName === 'pintarColeccionPerfil' && (window._desdeChipRapidoV1048 || window._cargandoChunksColV1048)) return;
         sincronizarFondoBaseOscuro();
         var targetId = fnName === 'abrirExplorarHibridoDesdeNavV640' ? 'explorePanel' : (fnName === 'pintarColeccionPerfil' ? 'profilePanel' : arg0);
         var p = typeof targetId === 'string' ? document.getElementById(targetId) : null;
-        if (p && !IDS_EXCLUIDOS_DUROS.has(p.id)) {
-          blindarContenedorPrincipal(p);
+        if (!p || IDS_EXCLUIDOS_DUROS.has(p.id)) return;
+
+        // Solo blindar el panel padre al instante (cero recorrido del árbol)
+        blindarContenedorPrincipal(p);
+
+        ejecutarCuandoLibreDmV1056('panel_' + p.id, function() {
+          if (!p.isConnected || p.classList.contains('hidden')) return;
           if (p._cpDmEpoch !== dmPanelEpoch) {
             p._cpDmEpoch = dmPanelEpoch;
             colaPanelOculto.delete(p);
@@ -7916,7 +7972,7 @@ document.addEventListener('DOMContentLoaded', function() {
             registrarEscudo4StatTabs();
             oscurecerRayasYSubtabsPerfilAlInstante();
           }
-        }
+        }, 180);
       });
     });
 
@@ -7940,59 +7996,50 @@ document.addEventListener('DOMContentLoaded', function() {
       'renderizarSeccionTemasPerfilEstableV170'
     ].forEach(function(fnName) {
       envolverFuncion(fnName, function() {
-        if (esModoOscuro()) oscurecerRayasYSubtabsPerfilAlInstante();
+        if (!esModoOscuro()) return;
+        ejecutarCuandoLibreDmV1056('subtabs_perfil', oscurecerRayasYSubtabsPerfilAlInstante, 160);
       });
     });
 
     envolverFuncion('asegurarBotonesCabeceraComunidadV309', function() {
       if (!esModoOscuro()) return;
-      oscurecerComunidadAlInstante();
-      oscurecerListasJuegoAlInstante();
-      var sagaOv = document.getElementById('sagaJuegoOverlay');
-      if (sagaOv) oscurecerCabeceraInyectadaOverlay(sagaOv, 'button[data-flecha-unica-v322="1"]');
+      ejecutarCuandoLibreDmV1056('cab_com', function() {
+        oscurecerComunidadAlInstante();
+        oscurecerListasJuegoAlInstante();
+        var sagaOv = document.getElementById('sagaJuegoOverlay');
+        if (sagaOv) oscurecerCabeceraInyectadaOverlay(sagaOv, 'button[data-flecha-unica-v322="1"]');
+      }, 150);
     });
 
     envolverFuncion('repararModalListasDelJuegoV486', function() {
-      if (esModoOscuro()) oscurecerListasJuegoAlInstante();
+      if (esModoOscuro()) ejecutarCuandoLibreDmV1056('listas_j', oscurecerListasJuegoAlInstante, 150);
     });
 
     ['abrirPerfilPublicoDeOtroUsuarioV19', 'abrirPerfilPublicoUsuarioV19'].forEach(function(fnName) {
       envolverFuncion(fnName, function() {
         if (!esModoOscuro()) return;
-        requestAnimationFrame(oscurecerPerfilPublicoAlInstante);
-        setTimeout(oscurecerPerfilPublicoAlInstante, 140);
+        ejecutarCuandoLibreDmV1056('perf_pub', oscurecerPerfilPublicoAlInstante, 180);
       });
     });
 
     ['abrirListaEnVisorCheckpointV5', 'abrirDetalleLista', 'abrirModalVistaListaV47', 'abrirModalVistaListaCheckpointV47', 'openListDetail'].forEach(function(fnName) {
       envolverFuncion(fnName, function() {
         if (!esModoOscuro()) return;
-        requestAnimationFrame(oscurecerDetalleListaAlInstante);
-        setTimeout(oscurecerDetalleListaAlInstante, 120);
+        ejecutarCuandoLibreDmV1056('det_lista', oscurecerDetalleListaAlInstante, 180);
       });
     });
 
     envolverFuncion('abrirModalDetalleResenaGrandeV13', function() {
       if (!esModoOscuro()) return;
-      requestAnimationFrame(oscurecerDetalleResenaAlInstante);
-      setTimeout(oscurecerDetalleResenaAlInstante, 140);
-      setTimeout(oscurecerDetalleResenaAlInstante, 360);
+      ejecutarCuandoLibreDmV1056('det_resena', oscurecerDetalleResenaAlInstante, 180);
     });
 
     envolverFuncion('abrirModalConTransicionHomeV733', function(modal) {
-      if (esModoOscuro() && modal) {
-        forzarBg(modal, BASE_HEX, true);
-        corregirInlineEn(modal, false);
-      }
+      oscurecerContenedorSinBloquearV1056(modal, 'mod_home_tr', 190);
     });
 
     envolverFuncion('abrirCalendarioConFechaOpcionalV107', function() {
-      if (!esModoOscuro()) return;
-      var m = document.getElementById('modalPaginaSolaEstrenosV95');
-      if (m) {
-        forzarBg(m, BASE_HEX, true);
-        corregirInlineEn(m, false);
-      }
+      oscurecerContenedorSinBloquearV1056(document.getElementById('modalPaginaSolaEstrenosV95'), 'mod_cal', 190);
     });
 
     envolverFuncion('alternarOrdenCalendarioV201', function() {
@@ -8011,21 +8058,12 @@ document.addEventListener('DOMContentLoaded', function() {
     envolverFuncion('abrirPaginaJuegosPorDatoFichaTecnicaV107', function() {
       if (!esModoOscuro()) return;
       ['modalExplorarDatoFichaV107', 'modalExploradorPlatGenHomeV92'].forEach(function(idM) {
-        var m = document.getElementById(idM);
-        if (m) {
-          forzarBg(m, BASE_HEX, true);
-          corregirInlineEn(m, false);
-        }
+        oscurecerContenedorSinBloquearV1056(document.getElementById(idM), 'mod_' + idM, 190);
       });
     });
 
     envolverFuncion('abrirVistaDetalleTemaComunidadV412', function() {
-      if (!esModoOscuro()) return;
-      var ov = document.getElementById('vistaDetalleTemaCompletaV412');
-      if (ov) {
-        forzarBg(ov, BASE_HEX, true);
-        corregirInlineEn(ov, false);
-      }
+      oscurecerContenedorSinBloquearV1056(document.getElementById('vistaDetalleTemaCompletaV412'), 'mod_tema_det', 190);
     });
   }
 
@@ -8262,27 +8300,68 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('click', function(ev) {
       if (!esModoOscuro()) return;
       var t = ev.target;
-      if (t && t.closest && t.closest('#globalBottomNav')) return;
+      if (t && t.closest && t.closest('#globalBottomNav, #cpV740MainTabsRow, #cpV759ChipsCol')) return;
       var enPerfil = Boolean(t && t.closest && t.closest('#profilePanel'));
       if (clickTimerDm) clearTimeout(clickTimerDm);
       clickTimerDm = setTimeout(function() {
         clickTimerDm = null;
         if (!esModoOscuro()) return;
-        oscurecerModalesYDrawersAbiertos();
-        if (enPerfil) {
-          var prof = document.getElementById('profilePanel');
-          if (prof && !prof.classList.contains('hidden')) {
-            oscurecerRayasYSubtabsPerfilAlInstante();
+        ejecutarCuandoLibreDmV1056('click_modales', function() {
+          oscurecerModalesYDrawersAbiertos();
+          if (enPerfil) {
+            var prof = document.getElementById('profilePanel');
+            if (prof && !prof.classList.contains('hidden')) {
+              oscurecerRayasYSubtabsPerfilAlInstante();
+            }
           }
-        }
-      }, 65);
+        }, 120);
+      }, 150);
     }, false);
+
+    var colaDiferidaDmV1056 = new Set();
+    var timerFlushColaDmV1056 = null;
+
+    function vaciarColaDiferidaDmV1056() {
+      timerFlushColaDmV1056 = null;
+      if (!esModoOscuro() || colaDiferidaDmV1056.size === 0) {
+        colaDiferidaDmV1056.clear();
+        return;
+      }
+      var enTransicion = Boolean(
+        document.body && (
+          document.body.classList.contains('cp-ui-transicion-v1054') ||
+          document.body.classList.contains('cp-perfil-animando-tab-v1046') ||
+          document.body.classList.contains('cp-nav-animando-v1053')
+        ) ||
+        window._swipeHorizontalPerfilActivoV937 ||
+        window._cargandoChunksColV1048 ||
+        Date.now() < (window._chipAnimandoHastaV1049 || 0)
+      );
+      if (enTransicion) {
+        timerFlushColaDmV1056 = setTimeout(vaciarColaDiferidaDmV1056, 130);
+        return;
+      }
+      var lote = Array.from(colaDiferidaDmV1056).filter(function(n) { return n && n.isConnected; });
+      colaDiferidaDmV1056.clear();
+      if (lote.length) procesarNodosNuevosAntesDePintar(lote);
+    }
 
     new MutationObserver(function(muts) {
       var hayStyleNuevo = false;
       var oscuro = esModoOscuro();
       var nuevos = [];
       var vistos = new Set();
+
+      var enTransicionAhora = Boolean(
+        document.body && (
+          document.body.classList.contains('cp-ui-transicion-v1054') ||
+          document.body.classList.contains('cp-perfil-animando-tab-v1046') ||
+          document.body.classList.contains('cp-nav-animando-v1053')
+        ) ||
+        window._swipeHorizontalPerfilActivoV937 ||
+        window._cargandoChunksColV1048 ||
+        Date.now() < (window._chipAnimandoHastaV1049 || 0)
+      );
 
       for (var i = 0; i < muts.length; i++) {
         var added = muts[i].addedNodes;
@@ -8295,6 +8374,9 @@ document.addEventListener('DOMContentLoaded', function() {
           }
           if (!oscuro || TAGS_OMITIR_OBS[n.tagName] || vistos.has(n) || estaExcluidoRapido(n)) continue;
           if (n.parentNode && vistos.has(n.parentNode)) continue;
+          // Omitir portadas y barras del perfil que ya tienen modo oscuro CSS puro
+          if (n.closest && n.closest('#realCollection, #cpV759ChipsCol, #cpV740MainTabsRow, #globalBottomNav')) continue;
+
           var panelOculto = n.closest && n.closest('#dashboardPanel.hidden, #explorePanel.hidden, #activityPanel.hidden, #notificationsPanel.hidden, #profilePanel.hidden');
           if (panelOculto) {
             var setP = colaPanelOculto.get(panelOculto);
@@ -8308,12 +8390,21 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       if (nuevos.length) {
-        procesarNodosNuevosAntesDePintar(nuevos);
+        if (enTransicionAhora) {
+          for (var k = 0; k < nuevos.length; k++) colaDiferidaDmV1056.add(nuevos[k]);
+          if (!timerFlushColaDmV1056) {
+            timerFlushColaDmV1056 = setTimeout(vaciarColaDiferidaDmV1056, 170);
+          }
+        } else {
+          procesarNodosNuevosAntesDePintar(nuevos);
+        }
       }
 
       if (oscuro && hayStyleNuevo && !compilandoCss) {
         clearTimeout(recompileTimer);
-        recompileTimer = setTimeout(function() { compilarCssUnaVez(false); }, 700);
+        recompileTimer = setTimeout(function() {
+          ejecutarCuandoLibreDmV1056('recomp_css', function() { compilarCssUnaVez(false); }, 100);
+        }, 1200);
       }
     }).observe(document.body, { childList: true, subtree: true });
 
@@ -8325,7 +8416,9 @@ document.addEventListener('DOMContentLoaded', function() {
           var n = added[j];
           if (n && n.tagName === 'STYLE' && n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss') {
             clearTimeout(recompileTimer);
-            recompileTimer = setTimeout(function() { compilarCssUnaVez(false); }, 700);
+            recompileTimer = setTimeout(function() {
+              ejecutarCuandoLibreDmV1056('recomp_css', function() { compilarCssUnaVez(false); }, 100);
+            }, 1200);
             return;
           }
         }
@@ -20890,8 +20983,12 @@ function obtenerClaveActualColV1049() {
                     window.switchPanel = function(pid) {
                         var r = origSw.apply(this, arguments);
                         if (pid === 'profilePanel') {
-                            window.actualizarAnilloYPreviewPerfilV740();
-                            window.normalizarSubtabsPerfilV744();
+                            clearTimeout(window._tSyncPerfilV1055);
+                            window._tSyncPerfilV1055 = setTimeout(function() {
+                                window._tSyncPerfilV1055 = null;
+                                window.actualizarAnilloYPreviewPerfilV740();
+                                window.normalizarSubtabsPerfilV744();
+                            }, 70);
                         }
                         return r;
                     };
@@ -21186,6 +21283,17 @@ function obtenerClaveActualColV1049() {
         if (window._navInferior2FasesV1053) return;
         window._navInferior2FasesV1053 = true;
 
+        var PANELES_NAV_V1055 = ['dashboardPanel', 'activityPanel', 'explorePanel', 'searchPanel', 'notificationsPanel', 'profilePanel'];
+
+        function detectarPanelDestinoNavV1055(btn) {
+            if (!btn) return '';
+            var oc = String(btn.getAttribute('onclick') || '');
+            var m = oc.match(/switchPanel\s*\(\s*['"]([^'"]+)['"]/i);
+            if (m && m[1]) return m[1];
+            if (btn.id === 'navBtnPerfilV939') return 'profilePanel';
+            return '';
+        }
+
         window._seqNavInfV1053 = 0;
         window._tNavInfV1053 = null;
         window._replayingNavClickV1053 = false;
@@ -21201,15 +21309,12 @@ function obtenerClaveActualColV1049() {
             var nav = document.getElementById('globalBottomNav');
             if (!nav || !nav.contains(btn)) return;
 
-            // Si ya estás en ese botón y no hay ningún cambio pendiente, dejar pasar el clic normal
             if (btn.classList.contains('active') && !window._tNavInfV1053) {
                 btn.classList.remove('cp-nav-pop-v1053');
                 requestAnimationFrame(function() {
                     btn.classList.add('cp-nav-pop-v1053');
                     clearTimeout(btn._tPopNavV1053);
-                    btn._tPopNavV1053 = setTimeout(function() {
-                        btn.classList.remove('cp-nav-pop-v1053');
-                    }, 220);
+                    btn._tPopNavV1053 = setTimeout(function() { btn.classList.remove('cp-nav-pop-v1053'); }, 220);
                 });
                 return;
             }
@@ -21218,49 +21323,49 @@ function obtenerClaveActualColV1049() {
             ev.stopPropagation();
             if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
 
-            // Cancelar cualquier cambio o carga progresiva anterior que aún estuviera pendiente
-            if (window._tNavInfV1053) {
-                clearTimeout(window._tNavInfV1053);
-                window._tNavInfV1053 = null;
-            }
-            if (typeof window.cancelarCargaProgresivaColV1048 === 'function') {
-                window.cancelarCargaProgresivaColV1048();
-            }
-            if (window._tCargaDiferidaTabV1046) {
-                clearTimeout(window._tCargaDiferidaTabV1046);
-                window._tCargaDiferidaTabV1046 = null;
-            }
-            if (window._tChipColV1047) {
-                clearTimeout(window._tChipColV1047);
-                window._tChipColV1047 = null;
-            }
+            // Cancelar cualquier carga pendiente anterior
+            if (window._tNavInfV1053) { clearTimeout(window._tNavInfV1053); window._tNavInfV1053 = null; }
+            if (typeof window.cancelarCargaProgresivaColV1048 === 'function') window.cancelarCargaProgresivaColV1048();
+            if (window._tCargaDiferidaTabV1046) { clearTimeout(window._tCargaDiferidaTabV1046); window._tCargaDiferidaTabV1046 = null; }
+            if (window._tChipColV1047) { clearTimeout(window._tChipColV1047); window._tChipColV1047 = null; }
 
             var miSeq = ++window._seqNavInfV1053;
             var botonesNav = Array.from(nav.querySelectorAll('.nav-item, button, a'));
+            var panelDestId = detectarPanelDestinoNavV1055(btn);
 
-            // FASE 1 (0 ms): mover el estado activo y animar el botón al instante
+            // FASE 1 (0 ms): cambiar botón + mostrar la pantalla destino AL INSTANTE sin ejecutar cargas pesadas
             botonesNav.forEach(function(b) {
                 b.classList.toggle('active', b === btn);
                 if (b !== btn) b.classList.remove('cp-nav-pop-v1053');
             });
+
+            if (panelDestId) {
+                PANELES_NAV_V1055.forEach(function(idP) {
+                    var elP = document.getElementById(idP);
+                    if (!elP) return;
+                    if (idP === panelDestId) {
+                        elP.classList.remove('hidden');
+                        elP.style.display = 'block';
+                    } else {
+                        elP.classList.add('hidden');
+                        elP.style.display = 'none';
+                    }
+                });
+            }
 
             btn.classList.remove('cp-nav-pop-v1053');
             requestAnimationFrame(function() {
                 if (miSeq !== window._seqNavInfV1053) return;
                 btn.classList.add('cp-nav-pop-v1053');
                 clearTimeout(btn._tPopNavV1053);
-                btn._tPopNavV1053 = setTimeout(function() {
-                    btn.classList.remove('cp-nav-pop-v1053');
-                }, 220);
+                btn._tPopNavV1053 = setTimeout(function() { btn.classList.remove('cp-nav-pop-v1053'); }, 220);
             });
 
-            document.body.classList.add('cp-nav-animando-v1053');
-            clearTimeout(window._tPausaNavGpuV1053);
-            window._tPausaNavGpuV1053 = setTimeout(function() {
-                document.body.classList.remove('cp-nav-animando-v1053');
-            }, 220);
+            if (typeof window.activarVentanaFluidaV1054 === 'function') {
+                window.activarVentanaFluidaV1054(260);
+            }
 
-            // FASE 2 (135 ms): cargar el panel real solo si no has saltado ya a otro botón
+            // FASE 2 (siguiente frame libre): ejecutar la lógica interna y carga de datos detrás
             window._tNavInfV1053 = setTimeout(function() {
                 window._tNavInfV1053 = null;
                 if (miSeq !== window._seqNavInfV1053) return;
@@ -21277,7 +21382,7 @@ function obtenerClaveActualColV1049() {
                         });
                     }
                 }
-            }, 135);
+            }, 55);
         }, true);
     })();
     </script>
