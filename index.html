@@ -34857,6 +34857,14 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
         '}' +
         '#activityPanel #btnCopaRankingGlobalActV760 svg {' +
             'stroke: currentColor !important; fill: none !important; filter: none !important; overflow: visible !important;' +
+        '}' +
+        /* Raya fina de 1px en las pestañas principales del Perfil (Colección, Reseñas, etc.) */
+        'html body #profilePanel #cpV740MainTabsRow [id*="raya" i], ' +
+        'html body #profilePanel #cpV740MainTabsRow [id*="slider" i], ' +
+        'html body #profilePanel #cpV740MainTabsRow [class*="raya" i], ' +
+        'html body #profilePanel #cpV740MainTabsRow .stat-btn::after {' +
+            'height: 1px !important; min-height: 1px !important; max-height: 1px !important; ' +
+            'bottom: -1px !important; border-radius: 0px !important;' +
         '}';
     document.head.appendChild(stCopa);
 
@@ -35072,6 +35080,46 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
         }
     };
 
+    window.afinarRayaTabsPerfilV1041 = function() {
+        const fila = document.getElementById('cpV740MainTabsRow');
+        if (!fila) return;
+
+        Array.from(fila.children).forEach(function(ch) {
+            if (ch.tagName === 'BUTTON' || ch.classList.contains('stat-btn')) return;
+            if (ch.children.length > 0 || (ch.textContent || '').trim() !== '') return;
+            const cs = window.getComputedStyle(ch);
+            const h = ch.offsetHeight || parseFloat(cs.height) || 0;
+            if (cs.position === 'absolute' && h >= 1 && h <= 6) {
+                ch.style.setProperty('height', '1px', 'important');
+                ch.style.setProperty('min-height', '1px', 'important');
+                ch.style.setProperty('max-height', '1px', 'important');
+                ch.style.setProperty('border-radius', '0px', 'important');
+                ch.style.setProperty('bottom', '-1px', 'important');
+            }
+        });
+
+        fila.querySelectorAll('.stat-btn, button').forEach(function(btn) {
+            const bw = parseFloat(window.getComputedStyle(btn).borderBottomWidth || '0');
+            if (bw > 1.1) {
+                btn.style.setProperty('border-bottom-width', '1px', 'important');
+            }
+        });
+    };
+
+    const engancharRayaTabsPerfilV1041 = function() {
+        window.afinarRayaTabsPerfilV1041();
+        if (typeof window.sincronizarRayaMainTabsV762 === 'function' && !window.sincronizarRayaMainTabsV762._finaV1041) {
+            const _origRaya = window.sincronizarRayaMainTabsV762;
+            const _wrapRaya = function() {
+                const res = _origRaya.apply(this, arguments);
+                window.afinarRayaTabsPerfilV1041();
+                return res;
+            };
+            _wrapRaya._finaV1041 = true;
+            window.sincronizarRayaMainTabsV762 = _wrapRaya;
+        }
+    };
+
     if (!window._hookFloriturasGlobalesV1039) {
         window._hookFloriturasGlobalesV1039 = true;
         if (typeof window.switchPanel === 'function') {
@@ -35079,13 +35127,27 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
             window.switchPanel = function() {
                 const r = _origSwFl.apply(this, arguments);
                 window.aplicarFloriturasCabecerasGlobalesV1036();
-                requestAnimationFrame(window.aplicarFloriturasCabecerasGlobalesV1036);
-                setTimeout(window.aplicarFloriturasCabecerasGlobalesV1036, 90);
+                engancharRayaTabsPerfilV1041();
+                requestAnimationFrame(function() {
+                    window.aplicarFloriturasCabecerasGlobalesV1036();
+                    window.afinarRayaTabsPerfilV1041();
+                });
+                setTimeout(function() {
+                    window.aplicarFloriturasCabecerasGlobalesV1036();
+                    window.afinarRayaTabsPerfilV1041();
+                }, 90);
                 return r;
             };
         }
-        setTimeout(window.aplicarFloriturasCabecerasGlobalesV1036, 250);
-        setTimeout(window.aplicarFloriturasCabecerasGlobalesV1036, 1200);
+        engancharRayaTabsPerfilV1041();
+        setTimeout(function() {
+            window.aplicarFloriturasCabecerasGlobalesV1036();
+            engancharRayaTabsPerfilV1041();
+        }, 250);
+        setTimeout(function() {
+            window.aplicarFloriturasCabecerasGlobalesV1036();
+            engancharRayaTabsPerfilV1041();
+        }, 1200);
     }
 
     if (hdr.dataset.cabCopaV761 !== '7') {
