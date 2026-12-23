@@ -7857,7 +7857,12 @@ document.addEventListener('DOMContentLoaded', function() {
         estilosNavInferior2FasesV1053: 1,
         estilosMotorFluidezGlobalV1054: 1,
         estilosSwipePersonajeYPerfilV937: 1,
-        estilosHeaderBotonesPerfilV938: 1
+        estilosHeaderBotonesPerfilV938: 1,
+        estilosHojaFichaJuegoV855: 1,
+        estilosPopupSelectorEstadosV702: 1,
+        fixMargenCabeceraPerfilV934: 1,
+        estilosLoaderColeccionGlassV485: 1,
+        estilosAnimacionFluidaLupaFiltrosV479: 1
       };
       for (var s = 0; s < document.styleSheets.length; s++) {
         var sheet = document.styleSheets[s];
@@ -8296,72 +8301,77 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }, 1400);
 
-    var clickTimerDm = null;
-    document.addEventListener('click', function(ev) {
-      if (!esModoOscuro()) return;
-      var t = ev.target;
-      if (t && t.closest && t.closest('#globalBottomNav, #cpV740MainTabsRow, #cpV759ChipsCol')) return;
-      var enPerfil = Boolean(t && t.closest && t.closest('#profilePanel'));
-      if (clickTimerDm) clearTimeout(clickTimerDm);
-      clickTimerDm = setTimeout(function() {
-        clickTimerDm = null;
-        if (!esModoOscuro()) return;
-        ejecutarCuandoLibreDmV1056('click_modales', function() {
-          oscurecerModalesYDrawersAbiertos();
-          if (enPerfil) {
-            var prof = document.getElementById('profilePanel');
-            if (prof && !prof.classList.contains('hidden')) {
-              oscurecerRayasYSubtabsPerfilAlInstante();
-            }
-          }
-        }, 120);
-      }, 150);
-    }, false);
+    var colaDiferidaDmV1056 = [];
+    var setColaDmV1056 = new Set();
+    var rafFlushDmV1056 = 0;
 
-    var colaDiferidaDmV1056 = new Set();
-    var timerFlushColaDmV1056 = null;
+    function encolarNodoDmV1056(nodo) {
+      if (!nodo || nodo.nodeType !== 1 || setColaDmV1056.has(nodo)) return;
+      setColaDmV1056.add(nodo);
+      colaDiferidaDmV1056.push(nodo);
+      if (!rafFlushDmV1056) {
+        rafFlushDmV1056 = requestAnimationFrame(vaciarColaDiferidaDmV1056);
+      }
+    }
+
+    function descomponerYEncolarDmV1058(raiz) {
+      if (!raiz || raiz.nodeType !== 1 || estaExcluidoRapido(raiz)) return;
+      var hijos = raiz.children;
+      if (!hijos || hijos.length === 0) {
+        encolarNodoDmV1056(raiz);
+        return;
+      }
+      var esModalGrande = Boolean(
+        raiz.id === 'paginaTablonMisionesRPG' ||
+        raiz.id === 'paginaCompletaLogrosRPG' ||
+        raiz.id === 'modalDetalleProgresionRPGV213' ||
+        hijos.length > 8
+      );
+      if (!esModalGrande) {
+        encolarNodoDmV1056(raiz);
+        return;
+      }
+      // Oscurecer la caja principal en 0 ms y repartir las tarjetas internas en micro-tandas de 4 ms
+      forzarBg(raiz, BASE_HEX, true);
+      for (var c = 0; c < hijos.length; c++) {
+        var ch = hijos[c];
+        if (!ch || ch.nodeType !== 1 || TAGS_OMITIR_OBS[ch.tagName] || estaExcluidoRapido(ch)) continue;
+        if (ch.children && ch.children.length > 6) {
+          forzarBg(ch, BASE_HEX, true);
+          for (var g = 0; g < ch.children.length; g++) {
+            encolarNodoDmV1056(ch.children[g]);
+          }
+        } else {
+          encolarNodoDmV1056(ch);
+        }
+      }
+    }
 
     function vaciarColaDiferidaDmV1056() {
-      timerFlushColaDmV1056 = null;
-      if (!esModoOscuro() || colaDiferidaDmV1056.size === 0) {
-        colaDiferidaDmV1056.clear();
+      rafFlushDmV1056 = 0;
+      if (!esModoOscuro() || colaDiferidaDmV1056.length === 0) {
+        colaDiferidaDmV1056.length = 0;
+        setColaDmV1056.clear();
         return;
       }
-      var enTransicion = Boolean(
-        document.body && (
-          document.body.classList.contains('cp-ui-transicion-v1054') ||
-          document.body.classList.contains('cp-perfil-animando-tab-v1046') ||
-          document.body.classList.contains('cp-nav-animando-v1053')
-        ) ||
-        window._swipeHorizontalPerfilActivoV937 ||
-        window._cargandoChunksColV1048 ||
-        Date.now() < (window._chipAnimandoHastaV1049 || 0)
-      );
-      if (enTransicion) {
-        timerFlushColaDmV1056 = setTimeout(vaciarColaDiferidaDmV1056, 130);
-        return;
+      var inicio = performance.now();
+      var lote = [];
+      // Máximo 4 nodos o 4 ms por frame para no congelar nunca ninguna animación
+      while (colaDiferidaDmV1056.length > 0 && lote.length < 4 && (performance.now() - inicio) < 4) {
+        var nd = colaDiferidaDmV1056.shift();
+        setColaDmV1056.delete(nd);
+        if (nd && nd.isConnected && !estaExcluidoRapido(nd)) lote.push(nd);
       }
-      var lote = Array.from(colaDiferidaDmV1056).filter(function(n) { return n && n.isConnected; });
-      colaDiferidaDmV1056.clear();
-      if (lote.length) procesarNodosNuevosAntesDePintar(lote);
+      if (lote.length > 0) procesarNodosNuevosAntesDePintar(lote);
+      if (colaDiferidaDmV1056.length > 0) {
+        rafFlushDmV1056 = requestAnimationFrame(vaciarColaDiferidaDmV1056);
+      }
     }
 
     new MutationObserver(function(muts) {
       var hayStyleNuevo = false;
       var oscuro = esModoOscuro();
-      var nuevos = [];
       var vistos = new Set();
-
-      var enTransicionAhora = Boolean(
-        document.body && (
-          document.body.classList.contains('cp-ui-transicion-v1054') ||
-          document.body.classList.contains('cp-perfil-animando-tab-v1046') ||
-          document.body.classList.contains('cp-nav-animando-v1053')
-        ) ||
-        window._swipeHorizontalPerfilActivoV937 ||
-        window._cargandoChunksColV1048 ||
-        Date.now() < (window._chipAnimandoHastaV1049 || 0)
-      );
 
       for (var i = 0; i < muts.length; i++) {
         var added = muts[i].addedNodes;
@@ -8374,7 +8384,6 @@ document.addEventListener('DOMContentLoaded', function() {
           }
           if (!oscuro || TAGS_OMITIR_OBS[n.tagName] || vistos.has(n) || estaExcluidoRapido(n)) continue;
           if (n.parentNode && vistos.has(n.parentNode)) continue;
-          // Omitir portadas y barras del perfil que ya tienen modo oscuro CSS puro
           if (n.closest && n.closest('#realCollection, #cpV759ChipsCol, #cpV740MainTabsRow, #globalBottomNav')) continue;
 
           var panelOculto = n.closest && n.closest('#dashboardPanel.hidden, #explorePanel.hidden, #activityPanel.hidden, #notificationsPanel.hidden, #profilePanel.hidden');
@@ -8385,26 +8394,15 @@ document.addEventListener('DOMContentLoaded', function() {
             continue;
           }
           vistos.add(n);
-          nuevos.push(n);
-        }
-      }
-
-      if (nuevos.length) {
-        if (enTransicionAhora) {
-          for (var k = 0; k < nuevos.length; k++) colaDiferidaDmV1056.add(nuevos[k]);
-          if (!timerFlushColaDmV1056) {
-            timerFlushColaDmV1056 = setTimeout(vaciarColaDiferidaDmV1056, 170);
-          }
-        } else {
-          procesarNodosNuevosAntesDePintar(nuevos);
+          descomponerYEncolarDmV1058(n);
         }
       }
 
       if (oscuro && hayStyleNuevo && !compilandoCss) {
         clearTimeout(recompileTimer);
         recompileTimer = setTimeout(function() {
-          ejecutarCuandoLibreDmV1056('recomp_css', function() { compilarCssUnaVez(false); }, 100);
-        }, 1200);
+          ejecutarCuandoLibreDmV1056('recomp_css', function() { compilarCssUnaVez(false); }, 120);
+        }, 1400);
       }
     }).observe(document.body, { childList: true, subtree: true });
 
@@ -8417,8 +8415,8 @@ document.addEventListener('DOMContentLoaded', function() {
           if (n && n.tagName === 'STYLE' && n.id !== 'cpDarkModeStyle' && n.id !== 'cpDarkModeAutoCss') {
             clearTimeout(recompileTimer);
             recompileTimer = setTimeout(function() {
-              ejecutarCuandoLibreDmV1056('recomp_css', function() { compilarCssUnaVez(false); }, 100);
-            }, 1200);
+              ejecutarCuandoLibreDmV1056('recomp_css', function() { compilarCssUnaVez(false); }, 120);
+            }, 1400);
             return;
           }
         }
@@ -12772,8 +12770,16 @@ document.addEventListener('DOMContentLoaded', function() {
 </style>
 </head>
 <body>
-<!-- ARRANQUE DIRECTO EN HOME SIN SALTO DE TIPOGRAFÍA NI DOBLE IMAGEN (V1057) -->
+<!-- ARRANQUE DIRECTO EN HOME SIN SALTO DE LETRAS (V1058) -->
     <style id="estilosSplashAutoBootV1051">
+        /* Bloquear desde el milisegundo 0 la cursiva antigua en el título del Home */
+        html body #dashboardPanel .dashboard-top-bar {
+            font-family: 'Cinzel', serif !important;
+            font-style: normal !important;
+            font-weight: 600 !important;
+            letter-spacing: 3px !important;
+        }
+
         html.cp-auto-boot-v1051 #authBackground,
         html.cp-auto-boot-v1051 #authOverlay,
         html.cp-auto-boot-v1051 #topLogo,
@@ -12799,18 +12805,9 @@ document.addEventListener('DOMContentLoaded', function() {
             opacity: 1 !important;
             pointer-events: all !important;
             overflow: hidden !important;
-            font-family: 'Outfit', sans-serif !important;
         }
         html.cp-auto-boot-v1051 #cpSplashAutoLoginV1051#cpSplashAutoLoginV1051 {
             display: flex !important;
-        }
-
-        /* No pintar textos en fuentes del sistema: aparecen solo cuando Cinzel y Outfit están listas */
-        #cpSplashAutoLoginV1051 .cp-boot-txt-v1057 {
-            opacity: 0 !important;
-        }
-        html.cp-boot-fonts-ok-v1057 #cpSplashAutoLoginV1051 .cp-boot-txt-v1057 {
-            opacity: 1 !important;
         }
 
         .cp-home-boot-shell-v1052 {
@@ -12822,7 +12819,7 @@ document.addEventListener('DOMContentLoaded', function() {
             color: #2c2826 !important;
             display: flex !important;
             flex-direction: column !important;
-            padding: 10px 14px 86px 14px !important;
+            padding: 12px 14px 86px 14px !important;
             box-sizing: border-box !important;
             overflow: hidden !important;
         }
@@ -12832,97 +12829,62 @@ document.addEventListener('DOMContentLoaded', function() {
             align-items: center !important;
             justify-content: center !important;
             height: 36px !important;
-            margin-bottom: 10px !important;
+            margin-bottom: 12px !important;
             flex-shrink: 0 !important;
         }
-        .cp-home-boot-title-v1052 {
-            font-family: 'Cinzel', serif !important;
-            font-size: 1.12rem !important;
-            font-weight: 700 !important;
-            letter-spacing: 3px !important;
-            line-height: 1 !important;
-            color: inherit !important;
+        .cp-skel-pill-v1058 {
+            border-radius: 999px !important;
+            background: rgba(44, 40, 38, 0.08) !important;
         }
         .cp-home-boot-menu-v1052 {
             position: absolute !important;
             right: 2px !important;
             top: 50% !important;
             transform: translateY(-50%) !important;
-            opacity: 0.72 !important;
+            opacity: 0.45 !important;
             display: flex !important;
         }
         .cp-home-boot-tabs-v1052 {
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
-            height: 38px !important;
+            height: 36px !important;
             border-bottom: 1px solid rgba(44, 40, 38, 0.08) !important;
-            margin-bottom: 16px !important;
+            margin-bottom: 18px !important;
             flex-shrink: 0 !important;
-        }
-        .cp-home-boot-tab-act-v1052 {
-            position: relative !important;
-            height: 100% !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            gap: 5px !important;
             padding: 0 6px !important;
-            font-size: 0.67rem !important;
-            font-weight: 600 !important;
-            letter-spacing: 0.75px !important;
-            color: inherit !important;
-        }
-        .cp-home-boot-tab-act-v1052::after {
-            content: "" !important;
-            position: absolute !important;
-            left: 0 !important;
-            right: 0 !important;
-            bottom: -1px !important;
-            height: 1px !important;
-            background: currentColor !important;
-        }
-        .cp-home-boot-tab-ico-v1052 {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            padding: 0 7px !important;
-            color: #9ca3af !important;
         }
         .cp-home-boot-sec-hdr-v1052 {
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
-            font-size: 0.75rem !important;
-            font-weight: 700 !important;
-            letter-spacing: 0.75px !important;
-            margin: 0 2px 10px 2px !important;
-            color: inherit !important;
-        }
-        .cp-home-boot-sec-right-v1052 {
-            display: inline-flex !important;
-            align-items: center !important;
-            gap: 6px !important;
-            color: #78716c !important;
+            height: 16px !important;
+            margin: 0 2px 12px 2px !important;
+            flex-shrink: 0 !important;
         }
         .cp-home-boot-hero-v1052 {
             width: 100% !important;
             height: 196px !important;
             border-radius: 18px !important;
-            background: rgba(44, 40, 38, 0.035) !important;
+            background: rgba(44, 40, 38, 0.04) !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
-            margin-bottom: 22px !important;
+            margin-bottom: 24px !important;
             flex-shrink: 0 !important;
         }
-        .cp-home-boot-row-v1052 {
+        .cp-home-boot-grid3-v1058 {
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important;
+            gap: 10px !important;
             width: 100% !important;
-            height: 158px !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            margin-bottom: 22px !important;
+            margin-bottom: 24px !important;
             flex-shrink: 0 !important;
+        }
+        .cp-home-boot-card3-v1058 {
+            aspect-ratio: 3 / 4 !important;
+            border-radius: 14px !important;
+            background: rgba(44, 40, 38, 0.045) !important;
         }
         @keyframes cpSpinBootV1051 {
             to { transform: rotate(360deg); }
@@ -12951,9 +12913,7 @@ document.addEventListener('DOMContentLoaded', function() {
             box-sizing: border-box !important;
             color: #9ca3af !important;
         }
-        .cp-home-boot-nav-home-v1057 {
-            color: #1c1917 !important;
-        }
+        .cp-home-boot-nav-home-v1057 { color: #1c1917 !important; }
         .cp-home-boot-av-v1052 {
             width: 25px !important;
             height: 25px !important;
@@ -12971,13 +12931,19 @@ document.addEventListener('DOMContentLoaded', function() {
             background: #16171d !important;
             color: #f4f4f6 !important;
         }
+        html.cp-dark-mode .cp-skel-pill-v1058,
+        html.cp-splash-dark-v1051 .cp-skel-pill-v1058 {
+            background: rgba(255, 255, 255, 0.09) !important;
+        }
         html.cp-dark-mode .cp-home-boot-tabs-v1052,
         html.cp-splash-dark-v1051 .cp-home-boot-tabs-v1052 {
             border-bottom-color: rgba(255, 255, 255, 0.09) !important;
         }
         html.cp-dark-mode .cp-home-boot-hero-v1052,
-        html.cp-splash-dark-v1051 .cp-home-boot-hero-v1052 {
-            background: rgba(255, 255, 255, 0.045) !important;
+        html.cp-splash-dark-v1051 .cp-home-boot-hero-v1052,
+        html.cp-dark-mode .cp-home-boot-card3-v1058,
+        html.cp-splash-dark-v1051 .cp-home-boot-card3-v1058 {
+            background: rgba(255, 255, 255, 0.05) !important;
         }
         html.cp-dark-mode .cp-home-boot-nav-v1052,
         html.cp-splash-dark-v1051 .cp-home-boot-nav-v1052 {
@@ -12994,47 +12960,47 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     </style>
 
+    <!-- Esqueleto limpio sin texto falso: evita cualquier salto o cambio de tipografía -->
     <div id="cpSplashAutoLoginV1051" data-cp-dm-skip="1" aria-hidden="true">
         <div class="cp-home-boot-shell-v1052">
             <div class="cp-home-boot-topbar-v1052">
-                <div class="cp-home-boot-title-v1052 cp-boot-txt-v1057">CHECKPOINT</div>
+                <div class="cp-skel-pill-v1058" style="width:136px;height:14px;"></div>
                 <div class="cp-home-boot-menu-v1052">
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
                 </div>
             </div>
 
             <div class="cp-home-boot-tabs-v1052">
-                <div class="cp-home-boot-tab-act-v1052">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="10.8" r="0.95" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.2" r="0.95" fill="currentColor" stroke="none"/></svg>
-                    <span class="cp-boot-txt-v1057">JUEGOS</span>
-                </div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M12 20h9"/></svg></div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></div>
-                <div class="cp-home-boot-tab-ico-v1052"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+                <div class="cp-skel-pill-v1058" style="width:68px;height:12px;"></div>
+                <div class="cp-skel-pill-v1058" style="width:18px;height:12px;"></div>
+                <div class="cp-skel-pill-v1058" style="width:18px;height:12px;"></div>
+                <div class="cp-skel-pill-v1058" style="width:18px;height:12px;"></div>
+                <div class="cp-skel-pill-v1058" style="width:18px;height:12px;"></div>
+                <div class="cp-skel-pill-v1058" style="width:18px;height:12px;"></div>
             </div>
 
             <div class="cp-home-boot-sec-hdr-v1052">
-                <span class="cp-boot-txt-v1057">POPULARES DEL MES</span>
-                <span class="cp-home-boot-sec-right-v1052"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+                <div class="cp-skel-pill-v1058" style="width:138px;height:11px;"></div>
             </div>
             <div class="cp-home-boot-hero-v1052"><div class="cp-splash-spin-v1051"></div></div>
 
             <div class="cp-home-boot-sec-hdr-v1052">
-                <span class="cp-boot-txt-v1057">PRÓXIMAMENTE</span>
-                <span class="cp-home-boot-sec-right-v1052">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                </span>
+                <div class="cp-skel-pill-v1058" style="width:112px;height:11px;"></div>
             </div>
-            <div class="cp-home-boot-row-v1052"><div class="cp-splash-spin-v1051"></div></div>
+            <div class="cp-home-boot-grid3-v1058">
+                <div class="cp-home-boot-card3-v1058"></div>
+                <div class="cp-home-boot-card3-v1058"></div>
+                <div class="cp-home-boot-card3-v1058"></div>
+            </div>
 
             <div class="cp-home-boot-sec-hdr-v1052">
-                <span class="cp-boot-txt-v1057">ÚLTIMOS ESTRENOS</span>
-                <span class="cp-home-boot-sec-right-v1052"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+                <div class="cp-skel-pill-v1058" style="width:128px;height:11px;"></div>
             </div>
-            <div class="cp-home-boot-row-v1052"><div class="cp-splash-spin-v1051"></div></div>
+            <div class="cp-home-boot-grid3-v1058">
+                <div class="cp-home-boot-card3-v1058"></div>
+                <div class="cp-home-boot-card3-v1058"></div>
+                <div class="cp-home-boot-card3-v1058"></div>
+            </div>
 
             <div class="cp-home-boot-nav-v1052">
                 <svg class="cp-home-boot-nav-home-v1057" width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
@@ -13054,22 +13020,16 @@ document.addEventListener('DOMContentLoaded', function() {
         var KEY_SESION = 'cp_sesion_iniciada_v1051';
         var KEY_AVATAR = 'cp_avatar_boot_v1052';
 
-        function revelarTextosConFuentes() {
-            document.documentElement.classList.add('cp-boot-fonts-ok-v1057');
-        }
+        var fuentesListas = false;
         try {
-            if (document.fonts && document.fonts.check &&
-                document.fonts.check('700 16px Cinzel') &&
-                document.fonts.check('700 12px Outfit')) {
-                revelarTextosConFuentes();
-            } else if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(revelarTextosConFuentes);
-                setTimeout(revelarTextosConFuentes, 420);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(function() { fuentesListas = true; });
+                setTimeout(function() { fuentesListas = true; }, 1600);
             } else {
-                revelarTextosConFuentes();
+                fuentesListas = true;
             }
         } catch (e) {
-            revelarTextosConFuentes();
+            fuentesListas = true;
         }
 
         function tieneSesionGuardada() {
@@ -13126,23 +13086,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
         var splashCerrado = !enAutoBoot;
         var timerSinUsuario = null;
+        var tsPanelVisible = 0;
 
         var guardarAvatarActual = function() {
             try {
                 var avDom = document.getElementById('profileAvatarImg') || document.getElementById('navPerfilAvatarImgV939');
                 var src = avDom && avDom.getAttribute('src') ? String(avDom.getAttribute('src')).trim() : '';
-                if (src && src.indexOf('http') === 0) {
-                    localStorage.setItem(KEY_AVATAR, src);
-                }
+                if (src && src.indexOf('http') === 0) localStorage.setItem(KEY_AVATAR, src);
             } catch (e) {}
         };
 
-        // Corte limpio en 1 solo frame (sin fade superpuesto que genere doble texto)
         var ocultarSplash = function(hayUsuario) {
-            if (timerSinUsuario) {
-                clearTimeout(timerSinUsuario);
-                timerSinUsuario = null;
-            }
+            if (timerSinUsuario) { clearTimeout(timerSinUsuario); timerSinUsuario = null; }
             if (hayUsuario) {
                 try { localStorage.setItem(KEY_SESION, '1'); } catch (e) {}
                 guardarAvatarActual();
@@ -13173,19 +13128,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 var el = document.getElementById(ids[i]);
                 if (!el || el.classList.contains('hidden') || el.style.display === 'none') continue;
                 var cs = window.getComputedStyle(el);
-                if (cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetHeight > 50) {
-                    return true;
-                }
+                if (cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetHeight > 50) return true;
             }
             return false;
         };
 
-        var intentarCerrarSiAppLista = function() {
+        var homeListoSinSalto = function() {
             if (!panelAppYaVisible()) return false;
-            try { localStorage.setItem(KEY_SESION, '1'); } catch (e) {}
-            guardarAvatarActual();
-            ocultarSplash(true);
-            return true;
+            if (!tsPanelVisible) tsPanelVisible = Date.now();
+            var msDesdePanel = Date.now() - tsPanelVisible;
+            var dash = document.getElementById('dashboardPanel');
+            var topBar = dash ? dash.querySelector('.dashboard-top-bar') : null;
+            var sinCursiva = !topBar || window.getComputedStyle(topBar).fontStyle !== 'italic';
+            // Esperar a que las fuentes Cinzel/Outfit estén cargadas y el título ya no sea cursiva (máx 900 ms)
+            return (fuentesListas && sinCursiva && msDesdePanel >= 180) || msDesdePanel >= 900;
         };
 
         document.addEventListener('click', function(ev) {
@@ -13201,24 +13157,11 @@ document.addEventListener('DOMContentLoaded', function() {
             var authEnganchado = false;
             var intentos = 0;
 
-            var vigilarPanel = function(idEl) {
-                var nodo = document.getElementById(idEl);
-                if (!nodo || typeof MutationObserver === 'undefined') return;
-                new MutationObserver(function() {
-                    if (panelAppYaVisible()) {
-                        try { localStorage.setItem(KEY_SESION, '1'); } catch (e) {}
-                        guardarAvatarActual();
-                        ocultarSplash(true);
-                    }
-                }).observe(nodo, { attributes: true, attributeFilter: ['class', 'style'] });
-            };
-            vigilarPanel('dashboardPanel');
-            vigilarPanel('initialPanel');
-
             var timerBoot = setInterval(function() {
                 intentos++;
-                if (intentarCerrarSiAppLista()) {
+                if (homeListoSinSalto()) {
                     clearInterval(timerBoot);
+                    ocultarSplash(true);
                     setTimeout(guardarAvatarActual, 1200);
                     return;
                 }
@@ -13229,16 +13172,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         authEnganchado = true;
                         fbAuth.onAuthStateChanged(function(user) {
                             if (user && user.uid) {
-                                if (timerSinUsuario) {
-                                    clearTimeout(timerSinUsuario);
-                                    timerSinUsuario = null;
-                                }
+                                if (timerSinUsuario) { clearTimeout(timerSinUsuario); timerSinUsuario = null; }
                                 try { localStorage.setItem(KEY_SESION, '1'); } catch (e) {}
-                                intentarCerrarSiAppLista();
                             } else if (enAutoBoot && !splashCerrado && !timerSinUsuario) {
                                 timerSinUsuario = setTimeout(function() {
                                     timerSinUsuario = null;
-                                    if (!intentarCerrarSiAppLista()) {
+                                    if (!panelAppYaVisible()) {
                                         clearInterval(timerBoot);
                                         ocultarSplash(false);
                                     }
@@ -21432,7 +21371,7 @@ function obtenerClaveActualColV1049() {
     </script>
     <!-- MOTOR GENÉRICO DE FLUIDEZ GLOBAL (PESTAÑAS, VENTANAS Y MODO OSCURO - V1054) -->
     <style id="estilosMotorFluidezGlobalV1054">
-        /* Durante cualquier transición de pestaña o apertura de ventana, pausar animaciones decorativas de fondo */
+        /* Pausar animaciones decorativas durante cualquier transición */
         html body.cp-ui-transicion-v1054 #carruselTarjetasPerfilV740 *,
         html body.cp-ui-transicion-v1054 .cp-v740-clase-ico-top,
         html body.cp-ui-transicion-v1054 .bg-kenburns-feels-v741,
@@ -21443,7 +21382,7 @@ function obtenerClaveActualColV1049() {
             animation-play-state: paused !important;
         }
 
-        /* Aislar repintado en paneles principales y ventanas modales */
+        /* Aislar repintado en paneles y ventanas a pantalla completa */
         #dashboardPanel,
         #explorePanel,
         #activityPanel,
@@ -21457,7 +21396,36 @@ function obtenerClaveActualColV1049() {
             contain: layout style !important;
         }
 
-        /* En Modo Oscuro, aliviar blurs pesados durante la transición para mantener 60fps */
+        /* Fondo sólido inmediato y sin fade semitransparente/blur pesado en Misiones, Logros y Personaje */
+        html.cp-dark-mode body #paginaTablonMisionesRPG,
+        html.cp-dark-mode body #paginaCompletaLogrosRPG,
+        html.cp-dark-mode body #modalDetalleProgresionRPGV213 {
+            background: #16171d !important;
+            background-color: #16171d !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        html.cp-dark-mode body #paginaTablonMisionesRPG *,
+        html.cp-dark-mode body #paginaCompletaLogrosRPG *,
+        html.cp-dark-mode body #modalDetalleProgresionRPGV213 * {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        /* No pintar tarjetas fuera de pantalla dentro de Logros y Misiones (elimina el tirón al abrir) */
+        #paginaTablonMisionesRPG main > div,
+        #paginaCompletaLogrosRPG main > div,
+        #paginaCompletaLogrosRPG [data-logro-card],
+        #paginaTablonMisionesRPG .anim-item-pastel-rpg,
+        #paginaCompletaLogrosRPG .anim-item-pastel-rpg {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 94px;
+            animation: none !important;
+            opacity: 1 !important;
+        }
+
+        /* En Modo Oscuro, aliviar blurs pesados durante la transición */
         html.cp-dark-mode body.cp-ui-transicion-v1054 #globalBottomNav,
         html.cp-dark-mode body.cp-ui-transicion-v1054 #sideMenuOverlay,
         html.cp-dark-mode body.cp-ui-transicion-v1054 .cp-sheet-carrusel-v818 {
@@ -21465,64 +21433,6 @@ function obtenerClaveActualColV1049() {
             -webkit-backdrop-filter: none !important;
         }
     </style>
-   <script id="scriptMotorFluidezGlobalV1054">
-    (function inicializarMotorFluidezGlobalV1054() {
-        if (window._motorFluidezGlobalV1054) return;
-        window._motorFluidezGlobalV1054 = true;
-
-        var tPausaGlobal = null;
-        window.activarVentanaFluidaV1054 = function(ms) {
-            document.body.classList.add('cp-ui-transicion-v1054');
-            if (tPausaGlobal) clearTimeout(tPausaGlobal);
-            tPausaGlobal = setTimeout(function() {
-                tPausaGlobal = null;
-                document.body.classList.remove('cp-ui-transicion-v1054');
-            }, Number(ms) || 240);
-        };
-
-        // Pausar animaciones decorativas de fondo al tocar botones (excepto el interruptor de Tema Oscuro)
-        document.addEventListener('pointerdown', function(ev) {
-            var t = ev.target;
-            if (t && t.closest && t.closest('#btnToggleDarkModeAjustes, [onclick*="toggleTemaOscuroCheckpoint"]')) return;
-            var btn = t && t.closest
-                ? t.closest('button, .nav-item, .stat-btn, .menu-item, .cp-v740-icon-btn, .cp-v741-card, [onclick]')
-                : null;
-            if (btn) window.activarVentanaFluidaV1054(260);
-        }, { capture: true, passive: true });
-
-        // Optimizar switchPanel para Perfil: mostrar el panel en el frame 0 y pintar colección después si faltaba
-        var engancharSwitchPanelFluidoV1054 = function() {
-            if (typeof window.switchPanel !== 'function' || window.switchPanel._fluidoV1054) return;
-            var origSwitch = window.switchPanel;
-
-            var wrapSwitch = function(panelId) {
-                window.activarVentanaFluidaV1054(260);
-                var res = origSwitch.apply(this, arguments);
-
-                if (panelId === 'profilePanel') {
-                    var realCol = document.getElementById('realCollection');
-                    var faltaPintar = Boolean(realCol && realCol.children.length === 0);
-                    if (faltaPintar && typeof window.pintarColeccionPerfil === 'function') {
-                        setTimeout(function() {
-                            requestAnimationFrame(function() {
-                                window.pintarColeccionPerfil();
-                            });
-                        }, 90);
-                    }
-                }
-                return res;
-            };
-            wrapSwitch._fluidoV1054 = true;
-            window.switchPanel = wrapSwitch;
-        };
-
-        engancharSwitchPanelFluidoV1054();
-        document.addEventListener('DOMContentLoaded', function() {
-            setTimeout(engancharSwitchPanelFluidoV1054, 400);
-            setTimeout(engancharSwitchPanelFluidoV1054, 1600);
-        });
-    })();
-    </script>
 </div>
 
 <!-- POPUP DE LOGROS / VITRINA (Árbol de Progresión Oculto) -->
