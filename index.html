@@ -28625,10 +28625,10 @@ window.cargarMasJuegosAmigosExplorarV717 = function(reemplazarContenido) {
         const nJ = estado.lista.length;
         cent.innerHTML =
             '<div class="cp-parati-fin-v1015">' +
-                '<span class="material-symbols-rounded" style="font-size: 28px; color: #f472b6; display: block; margin-bottom: 6px;">group</span>' +
-                '<div style="font-size: 0.88rem; font-weight: 800; color: inherit; margin-bottom: 5px;">Has llegado al final de Amigos</div>' +
-                '<div style="font-size: 0.76rem; opacity: 0.75; line-height: 1.48; max-width: 310px; margin: 0 auto;">' +
-                    'Ya has visto los <strong>' + nJ + (nJ === 1 ? ' juego' : ' juegos') + '</strong> de las colecciones de tus amigos. Sigue a más jugadores para descubrir mayor variedad.' +
+                '<div style="font-size: 1.55rem; line-height: 1; margin-bottom: 7px;">🕵️‍♂️</div>' +
+                '<div style="font-size: 0.88rem; font-weight: 800; color: inherit; margin-bottom: 5px;">Has saqueado todo el botín de tu gremio</div>' +
+                '<div style="font-size: 0.76rem; opacity: 0.72; line-height: 1.48; max-width: 300px; margin: 0 auto;">' +
+                    'Ya has cotilleado los <strong>' + nJ + (nJ === 1 ? ' juego' : ' juegos') + '</strong> que tienen tus amigos y tú no. Recluta a más jugadores en tu lista de seguidos si quieres robarles nuevas ideas.' +
                 '</div>' +
             '</div>';
     };
@@ -30896,9 +30896,9 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
                 'box-sizing: border-box !important;' +
             '}' +
             'html body #explorePanel .cp-parati-fin-v1015 {' +
-                'width: 100% !important; padding: 22px 18px 26px 18px !important; margin: 6px 0 12px 0 !important; ' +
-                'border-radius: 18px !important; text-align: center !important; box-sizing: border-box !important; ' +
-                'background: rgba(44, 40, 38, 0.035) !important; border: 1px dashed rgba(44, 40, 38, 0.14) !important; ' +
+                'width: 100% !important; padding: 18px 14px 24px 14px !important; margin: 6px 0 12px 0 !important; ' +
+                'border-radius: 0 !important; text-align: center !important; box-sizing: border-box !important; ' +
+                'background: transparent !important; border: none !important; box-shadow: none !important; ' +
                 'color: #2c2826 !important; font-family: "Outfit", sans-serif !important; pointer-events: auto !important;' +
             '}' +
             'html body #explorePanel .cp-parati-fin-btn-v1015 {' +
@@ -30928,7 +30928,7 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
                 'background: #20222b !important; border-color: rgba(255, 255, 255, 0.07) !important;' +
             '}' +
             'html.cp-dark-mode:root body #explorePanel .cp-parati-fin-v1015 {' +
-                'background: rgba(255, 255, 255, 0.04) !important; border-color: rgba(255, 255, 255, 0.14) !important; color: #f4f4f6 !important;' +
+                'background: transparent !important; border: none !important; color: #f4f4f6 !important;' +
             '}' +
             'html.cp-dark-mode:root body #explorePanel .cp-parati-fin-btn-v1015 {' +
                 'background: #262934 !important; border-color: rgba(255, 255, 255, 0.14) !important; color: #f4f4f6 !important;' +
@@ -31789,10 +31789,10 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
             const nCol = st.tamanoColeccion || obtenerDatosCatalogoParaTiV1015().total;
             cent.innerHTML =
                 '<div class="cp-parati-fin-v1015">' +
-                    '<span class="material-symbols-rounded" style="font-size: 28px; color: #f472b6; display: block; margin-bottom: 6px;">auto_awesome</span>' +
-                    '<div style="font-size: 0.88rem; font-weight: 800; color: inherit; margin-bottom: 5px;">Fin de tus recomendaciones</div>' +
-                    '<div style="font-size: 0.76rem; opacity: 0.75; line-height: 1.48; max-width: 300px; margin: 0 auto;">' +
-                        'Con <strong>' + nCol + (nCol === 1 ? ' juego' : ' juegos') + '</strong> en tu catálogo no hay más variedad. Añade más juegos para descubrir nuevas recomendaciones.' +
+                    '<div style="font-size: 1.55rem; line-height: 1; margin-bottom: 7px;">👾</div>' +
+                    '<div style="font-size: 0.88rem; font-weight: 800; color: inherit; margin-bottom: 5px;">Has chocado contra el muro invisible</div>' +
+                    '<div style="font-size: 0.76rem; opacity: 0.72; line-height: 1.48; max-width: 300px; margin: 0 auto;">' +
+                        'Nuestro oráculo ha exprimido al máximo tus <strong>' + nCol + (nCol === 1 ? ' juego' : ' juegos') + '</strong> y se ha quedado sin maná. Añade más títulos a tu colección para desbloquear nuevas zonas del mapa.' +
                     '</div>' +
                 '</div>';
         }
