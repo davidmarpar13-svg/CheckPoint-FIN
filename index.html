@@ -27580,7 +27580,7 @@ window.repararLayoutExplorarV712 = function() {
         const navZ = nav ? parseInt(window.getComputedStyle(nav).zIndex, 10) : NaN;
         const zPanel = (!isNaN(navZ) && navZ > 20) ? Math.min(400, navZ - 1) : 400;
 
-        const GAP_SUPERIOR_OBJ = 12;
+        const GAP_SUPERIOR_OBJ = 14;
         exp.style.setProperty('display', 'block', 'important');
         exp.style.setProperty('flex-direction', 'column', 'important');
         exp.style.setProperty('position', 'fixed', 'important');
@@ -27655,18 +27655,8 @@ window.repararLayoutExplorarV712 = function() {
                 anc = anc.parentElement;
             }
 
-            // Ajuste fino al píxel cuando el panel está arriba del todo para clavar la altura de NOTIFICACIONES
-            if (exp.scrollTop === 0) {
-                const gapReal = Math.round(nodoTitExp.getBoundingClientRect().top - exp.getBoundingClientRect().top);
-                if (gapReal > GAP_SUPERIOR_OBJ + 2) {
-                    const exceso = gapReal - GAP_SUPERIOR_OBJ;
-                    const nuevoPadTop = Math.max(0, GAP_SUPERIOR_OBJ - exceso);
-                    exp.style.setProperty('padding', nuevoPadTop + 'px 16px 96px 16px', 'important');
-                    const sobra = exceso - (GAP_SUPERIOR_OBJ - nuevoPadTop);
-                    if (sobra > 0 && filaHeaderExp && filaHeaderExp !== exp) {
-                        filaHeaderExp.style.setProperty('margin-top', '-' + sobra + 'px', 'important');
-                    }
-                }
+            if (typeof window.aplicarFloriturasCabecerasGlobalesV1036 === 'function') {
+                window.aplicarFloriturasCabecerasGlobalesV1036();
             }
         }
 
@@ -32870,7 +32860,7 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
 
         let barra = document.getElementById('barraCatUnicaV745');
         if (!barra) {
-            barra = document.createElement('nav');
+            barra = document.createElement('div');
             barra.id = 'barraCatUnicaV745';
             const items = [
                 {
@@ -32910,10 +32900,13 @@ window.asegurarOfertasHidratadasExplorarV1022 = async function() {
             barra.style.setProperty('display', 'none', 'important');
             return;
         }
+        barra.classList.remove('hidden');
         barra.removeAttribute('data-ocultar-en-busqueda-v640');
         barra.removeAttribute('data-oculto-inline-v640');
         barra.style.removeProperty('opacity');
         barra.style.removeProperty('visibility');
+        barra.style.removeProperty('pointer-events');
+        barra.style.removeProperty('z-index');
         barra.style.setProperty('display', 'flex', 'important');
         barra.style.setProperty('justify-content', 'space-between', 'important');
         barra.style.setProperty('align-items', 'center', 'important');
@@ -33691,22 +33684,8 @@ window.abrirJuegoDesdeFeelsV1028 = function(idJ, nomJ, elCard) {
 
             exp.style.setProperty('padding-top', '14px', 'important');
             hdrTop.style.setProperty('margin-top', '0px', 'important');
-
-            const h1Tit = hdrTop.querySelector('h1');
-            if (h1Tit) {
-                const rExp = exp.getBoundingClientRect();
-                const rTit = h1Tit.getBoundingClientRect();
-                const gapReal = Math.round(rTit.top - rExp.top);
-                const GAP_OBJ = 16;
-                if (rExp.height > 100 && gapReal > GAP_OBJ + 2) {
-                    const exceso = gapReal - GAP_OBJ;
-                    const nuevoPad = Math.max(0, 14 - exceso);
-                    exp.style.setProperty('padding-top', nuevoPad + 'px', 'important');
-                    const sobra = exceso - (14 - nuevoPad);
-                    if (sobra > 0) {
-                        hdrTop.style.setProperty('margin-top', '-' + sobra + 'px', 'important');
-                    }
-                }
+            if (typeof window.aplicarFloriturasCabecerasGlobalesV1036 === 'function') {
+                window.aplicarFloriturasCabecerasGlobalesV1036();
             }
         }
 
@@ -34793,13 +34772,24 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
     }
     hdr.removeAttribute('style');
 
-    ['estilosCopaCabeceraActV1030', 'estilosCopaCabeceraActV1032', 'estilosCopaCabeceraActV1033', 'estilosCopaCabeceraActV1035', 'estilosCopaCabeceraActV1036'].forEach(function(idOld) {
+    ['estilosCopaCabeceraActV1030', 'estilosCopaCabeceraActV1032', 'estilosCopaCabeceraActV1033', 'estilosCopaCabeceraActV1035', 'estilosCopaCabeceraActV1036', 'estilosCabecerasUnificadasV1037', 'estilosCabecerasUnificadasV1039'].forEach(function(idOld) {
         const oldSt = document.getElementById(idOld);
         if (oldSt) oldSt.remove();
     });
     const stCopa = document.createElement('style');
-    stCopa.id = 'estilosCopaCabeceraActV1036';
+    stCopa.id = 'estilosCabecerasUnificadasV1039';
     stCopa.textContent =
+        ':root { --cp-hdr-col-v1039: #2c2826; }' +
+        'html.cp-dark-mode:root { --cp-hdr-col-v1039: #f4f4f6; }' +
+        /* CHECKPOINT (Home): misma estructura y menú que antes, solo tipografía Cinzel bold */
+        'html body #dashboardPanel .dashboard-top-bar {' +
+            'font-family: "Cinzel", serif !important; font-size: 1.06rem !important; ' +
+            'font-weight: 800 !important; letter-spacing: 2px !important; text-transform: uppercase !important;' +
+        '}' +
+        'html body #dashboardPanel .dashboard-top-bar > :is(h1, h2, h3, p, span):not(.material-symbols-rounded):not([onclick]) {' +
+            'font-family: "Cinzel", serif !important; font-size: 1.06rem !important; ' +
+            'font-weight: 800 !important; letter-spacing: 2px !important; text-transform: uppercase !important;' +
+        '}' +
         '@keyframes cpCopaSaltoVivoV1033 {' +
             '0%, 26%, 100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }' +
             '34% { transform: translate3d(0, 1.2px, 0) scale(1.09, 0.90) rotate(0deg); }' +
@@ -34813,20 +34803,11 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
             '0%, 38%, 76%, 100% { opacity: 0; transform: scale(0.5); }' +
             '48%, 62% { opacity: 0.9; transform: scale(1.08); }' +
         '}' +
-        /* Floritura estática compartida en ACTIVIDAD, EXPLORAR y NOTIFICACIONES */
-        'html body #activityPanel #cabeceraTopCentradaActividadV760, ' +
-        'html body #explorePanel #cabeceraTopCentradaExplorarV266, ' +
-        'html body #notificationsPanel .cp-hdr-con-floritura-v1036 {' +
-            'display: flex !important; align-items: center !important; justify-content: center !important; ' +
-            'gap: 10px !important; width: 100% !important; box-sizing: border-box !important;' +
-        '}' +
-        'html body #notificationsPanel .cp-hdr-con-floritura-v1036 {' +
-            'padding-left: 16px !important; padding-right: 16px !important;' +
-        '}' +
+        /* Floritura estática idéntica a ambos lados */
         '.cp-floritura-hdr-v1035 {' +
-            'flex: 1 1 auto !important; min-width: 18px !important; display: flex !important; ' +
-            'align-items: center !important; gap: 4px !important; pointer-events: none !important; ' +
-            'color: rgba(44, 40, 38, 0.28) !important;' +
+            'flex: 1 1 auto !important; min-width: 18px !important; height: 12px !important; ' +
+            'display: flex !important; align-items: center !important; gap: 4px !important; ' +
+            'pointer-events: none !important; color: rgba(44, 40, 38, 0.28) !important;' +
         '}' +
         'html.cp-dark-mode:root body .cp-floritura-hdr-v1035 {' +
             'color: rgba(244, 244, 246, 0.26) !important;' +
@@ -34888,8 +34869,9 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
             '<path d="M17 5 C13.5 5 12.5 8 9.5 8 C7.8 8 7.4 6.5 8.6 5.6" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>' +
         '</svg>';
 
-    const envolverTituloConFlorituraV1036 = function(cont, titEl) {
+    const normalizarCabeceraExactaV1039 = function(panel, cont, titEl, esHome) {
         if (!cont || !titEl) return;
+
         if (!cont.querySelector('.cp-floritura-hdr-v1035.izq')) {
             const izq = document.createElement('span');
             izq.className = 'cp-floritura-hdr-v1035 izq';
@@ -34904,18 +34886,100 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
             der.innerHTML = svgFlorDer + '<span class="cp-floritura-linea-v1035"></span>';
             titEl.insertAdjacentElement('afterend', der);
         }
-        titEl.style.setProperty('flex-shrink', '0', 'important');
+
+        // Tipografía exacta inline !important (vence a cualquier CSS previo en las 3 pantallas)
+        titEl.classList.add('cp-titulo-unificado-v1037');
+        titEl.style.setProperty('position', 'relative', 'important');
+        titEl.style.setProperty('display', 'inline-flex', 'important');
+        titEl.style.setProperty('align-items', 'center', 'important');
+        titEl.style.setProperty('justify-content', 'center', 'important');
+        titEl.style.setProperty('flex', '0 0 auto', 'important');
+        titEl.style.setProperty('width', 'auto', 'important');
+        titEl.style.setProperty('margin', '0px', 'important');
+        titEl.style.setProperty('padding', '0px', 'important');
+        titEl.style.setProperty('border', 'none', 'important');
+        titEl.style.setProperty('font-family', '"Cinzel", serif', 'important');
+        titEl.style.setProperty('font-size', esHome ? '1.06rem' : '0.98rem', 'important');
+        titEl.style.setProperty('font-weight', esHome ? '800' : '600', 'important');
+        titEl.style.setProperty('letter-spacing', esHome ? '2px' : '1.4px', 'important');
+        titEl.style.setProperty('line-height', '1', 'important');
+        titEl.style.setProperty('text-transform', 'uppercase', 'important');
+        titEl.style.setProperty('color', 'var(--cp-hdr-col-v1039)', 'important');
+        titEl.style.setProperty('-webkit-text-fill-color', 'var(--cp-hdr-col-v1039)', 'important');
+        titEl.style.setProperty('white-space', 'nowrap', 'important');
+
+        // Caja de cabecera idéntica (32px de alto)
+        cont.style.setProperty('position', 'relative', 'important');
+        cont.style.setProperty('display', 'flex', 'important');
+        cont.style.setProperty('align-items', 'center', 'important');
+        cont.style.setProperty('justify-content', 'center', 'important');
+        cont.style.setProperty('gap', '10px', 'important');
+        cont.style.setProperty('width', '100%', 'important');
+        cont.style.setProperty('height', '32px', 'important');
+        cont.style.setProperty('min-height', '32px', 'important');
+        cont.style.setProperty('max-height', '32px', 'important');
+        cont.style.setProperty('margin-top', '0px', 'important');
+        cont.style.setProperty('margin-bottom', '8px', 'important');
+        cont.style.setProperty('padding-top', '0px', 'important');
+        cont.style.setProperty('padding-bottom', '0px', 'important');
+        cont.style.setProperty('box-sizing', 'border-box', 'important');
+
+        if (esHome) {
+            cont.style.setProperty('padding-left', '0px', 'important');
+            cont.style.setProperty('padding-right', '36px', 'important');
+            return;
+        }
+
+        if (panel) {
+            panel.style.setProperty('padding-top', '14px', 'important');
+            let anc = cont.parentElement;
+            while (anc && anc !== panel && anc !== document.body) {
+                anc.style.setProperty('margin-top', '0px', 'important');
+                anc.style.setProperty('padding-top', '0px', 'important');
+                anc = anc.parentElement;
+            }
+            const padIzqPanel = parseFloat(window.getComputedStyle(panel).paddingLeft || '0') || 0;
+            const padH = padIzqPanel < 8 ? '16px' : '0px';
+            cont.style.setProperty('padding-left', padH, 'important');
+            cont.style.setProperty('padding-right', padH, 'important');
+
+            // Clavar exactamente a 14px del borde superior en las 3 pantallas
+            if (!panel.classList.contains('hidden') && panel.scrollTop <= 1) {
+                const rP = panel.getBoundingClientRect();
+                const rC = cont.getBoundingClientRect();
+                if (rP.height > 100 && rC.height > 0) {
+                    const diff = Math.round(rC.top - rP.top) - 14;
+                    if (diff !== 0 && Math.abs(diff) <= 48) {
+                        cont.style.setProperty('margin-top', (-diff) + 'px', 'important');
+                    }
+                }
+            }
+        }
     };
 
     window.aplicarFloriturasCabecerasGlobalesV1036 = function() {
-        // 1. EXPLORAR
+
+        // 2. ACTIVIDAD
+        const pAct = document.getElementById('activityPanel');
+        const hdrAct = document.getElementById('cabeceraTopCentradaActividadV760');
+        const h1ActNow = hdrAct && hdrAct.querySelector('h1');
+        if (pAct && hdrAct && h1ActNow) {
+            normalizarCabeceraExactaV1039(pAct, hdrAct, h1ActNow, false);
+        }
+
+        // 3. EXPLORAR
+        const pExp = document.getElementById('explorePanel');
         const hdrExp = document.getElementById('cabeceraTopCentradaExplorarV266');
         const h1Exp = hdrExp && hdrExp.querySelector('h1');
-        if (hdrExp && h1Exp) envolverTituloConFlorituraV1036(hdrExp, h1Exp);
+        if (pExp && hdrExp && h1Exp) {
+            normalizarCabeceraExactaV1039(pExp, hdrExp, h1Exp, false);
+        }
 
-        // 2. NOTIFICACIONES
+        // 4. NOTIFICACIONES
         const pNotif = document.getElementById('notificationsPanel');
-        const titNotif = pNotif && pNotif.querySelector('h1, h2');
+        const titNotif = pNotif && Array.from(pNotif.querySelectorAll('h1, h2')).find(function(el) {
+            return /NOTIFICACIONES/i.test((el.textContent || '').trim());
+        });
         if (pNotif && titNotif) {
             let contNotif = titNotif.parentElement;
             if (!contNotif || contNotif === pNotif) {
@@ -34927,17 +34991,19 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
             } else {
                 contNotif.classList.add('cp-hdr-con-floritura-v1036');
             }
-            envolverTituloConFlorituraV1036(contNotif, titNotif);
+            normalizarCabeceraExactaV1039(pNotif, contNotif, titNotif, false);
         }
     };
 
-    if (!window._hookFloriturasGlobalesV1036) {
-        window._hookFloriturasGlobalesV1036 = true;
+    if (!window._hookFloriturasGlobalesV1039) {
+        window._hookFloriturasGlobalesV1039 = true;
         if (typeof window.switchPanel === 'function') {
             const _origSwFl = window.switchPanel;
             window.switchPanel = function() {
                 const r = _origSwFl.apply(this, arguments);
+                window.aplicarFloriturasCabecerasGlobalesV1036();
                 requestAnimationFrame(window.aplicarFloriturasCabecerasGlobalesV1036);
+                setTimeout(window.aplicarFloriturasCabecerasGlobalesV1036, 90);
                 return r;
             };
         }
@@ -34945,12 +35011,9 @@ window.sincronizarCabeceraActividadConExplorarV760 = function() {
         setTimeout(window.aplicarFloriturasCabecerasGlobalesV1036, 1200);
     }
 
-    if (hdr.dataset.cabCopaV761 !== '5') {
-        hdr.dataset.cabCopaV761 = '5';
-        hdr.innerHTML =
-            '<span class="cp-floritura-hdr-v1035 izq" aria-hidden="true"><span class="cp-floritura-linea-v1035"></span>' + svgFlorIzq + '</span>' +
-            '<h1 style="flex-shrink:0;">ACTIVIDAD</h1>' +
-            '<span class="cp-floritura-hdr-v1035 der" aria-hidden="true">' + svgFlorDer + '<span class="cp-floritura-linea-v1035"></span></span>';
+    if (hdr.dataset.cabCopaV761 !== '7') {
+        hdr.dataset.cabCopaV761 = '7';
+        hdr.innerHTML = '<h1>ACTIVIDAD</h1>';
     }
     window.aplicarFloriturasCabecerasGlobalesV1036();
 
@@ -87790,8 +87853,7 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
                 '100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15); opacity: 0; }' +
             '}' +
             'html body.juego-abierto-sin-nav-v286 #globalBottomNav, ' +
-            'html body.juego-abierto-sin-nav-v286 .bottom-nav, ' +
-            'html body.juego-abierto-sin-nav-v286 nav {' +
+            'html body.juego-abierto-sin-nav-v286 .bottom-nav {' +
                 'display: none !important; opacity: 0 !important; visibility: hidden !important; ' +
                 'pointer-events: none !important; z-index: -1 !important;' +
             '}' +
@@ -89254,7 +89316,7 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
 
     const ocultarBarraInferior = function(ocultar) {
         document.body.classList.toggle('juego-abierto-sin-nav-v286', Boolean(ocultar));
-        const navs = document.querySelectorAll('#globalBottomNav, .bottom-nav, nav');
+        const navs = document.querySelectorAll('#globalBottomNav, .bottom-nav');
         navs.forEach(function(nav) {
             if (ocultar) {
                 nav.style.setProperty('display', 'none', 'important');
@@ -89796,6 +89858,16 @@ window.limpiarTarjetasBasuraEnDOM = function() {};
 
         if (typeof window.restaurarPerfilPublicoAlCerrarFichaJuegoV247 === 'function') {
             setTimeout(window.restaurarPerfilPublicoAlCerrarFichaJuegoV247, 20);
+        }
+
+        const expPanel = document.getElementById('explorePanel');
+        if (expPanel && !expPanel.classList.contains('hidden') && !expPanel.classList.contains('modo-busqueda-activo-v640') && !document.body.classList.contains('quiz-explorar-activo-v325')) {
+            if (typeof window.renderizarBarraCategoriasExplorarV710 === 'function') {
+                window.renderizarBarraCategoriasExplorarV710();
+            }
+            if (typeof window.posicionarRayaCategoriasExplorarV710 === 'function') {
+                requestAnimationFrame(window.posicionarRayaCategoriasExplorarV710);
+            }
         }
     };
 
