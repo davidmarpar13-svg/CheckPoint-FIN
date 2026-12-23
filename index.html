@@ -12679,6 +12679,452 @@ document.addEventListener('DOMContentLoaded', function() {
 </style>
 </head>
 <body>
+<!-- ARRANQUE DIRECTO EN HOME SIN FLASH DE LOGIN (V1052) -->
+    <style id="estilosSplashAutoBootV1051">
+        html.cp-auto-boot-v1051 #authBackground,
+        html.cp-auto-boot-v1051 #authOverlay,
+        html.cp-auto-boot-v1051 #topLogo,
+        html.cp-auto-boot-v1051 #heroText,
+        html.cp-auto-boot-v1051 #initialPanel,
+        html.cp-auto-boot-v1051 #loginPanel,
+        html.cp-auto-boot-v1051 #registerPanel,
+        html.cp-auto-boot-v1051 #globalBottomNav {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        #cpSplashAutoLoginV1051#cpSplashAutoLoginV1051 {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 2147483647 !important;
+            display: none !important;
+            justify-content: center !important;
+            background: #faf8f5 !important;
+            color: #2c2826 !important;
+            opacity: 1 !important;
+            transition: opacity 0.18s ease !important;
+            pointer-events: all !important;
+            overflow: hidden !important;
+            font-family: 'Outfit', sans-serif !important;
+        }
+        html.cp-auto-boot-v1051 #cpSplashAutoLoginV1051#cpSplashAutoLoginV1051 {
+            display: flex !important;
+        }
+        #cpSplashAutoLoginV1051#cpSplashAutoLoginV1051.cp-splash-saliendo-v1051 {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .cp-home-boot-shell-v1052 {
+            position: relative !important;
+            width: 100% !important;
+            max-width: 450px !important;
+            height: 100% !important;
+            background: #faf8f5 !important;
+            color: #2c2826 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 16px 16px 86px 16px !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+        }
+        .cp-home-boot-topbar-v1052 {
+            position: relative !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            height: 30px !important;
+            margin-bottom: 14px !important;
+            flex-shrink: 0 !important;
+        }
+        .cp-home-boot-title-v1052 {
+            font-family: 'Cinzel', Georgia, serif !important;
+            font-size: 1.05rem !important;
+            font-weight: 600 !important;
+            letter-spacing: 2.2px !important;
+            color: inherit !important;
+        }
+        .cp-home-boot-menu-v1052 {
+            position: absolute !important;
+            right: 2px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            opacity: 0.65 !important;
+            display: flex !important;
+        }
+        .cp-home-boot-tabs-v1052 {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            height: 36px !important;
+            border-bottom: 1px solid rgba(44, 40, 38, 0.08) !important;
+            margin-bottom: 18px !important;
+            flex-shrink: 0 !important;
+        }
+        .cp-home-boot-tab-act-v1052 {
+            position: relative !important;
+            height: 100% !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            padding: 0 6px !important;
+            font-size: 0.68rem !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.8px !important;
+            color: inherit !important;
+        }
+        .cp-home-boot-tab-act-v1052::after {
+            content: "" !important;
+            position: absolute !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: -1px !important;
+            height: 1px !important;
+            background: currentColor !important;
+        }
+        .cp-home-boot-tab-ico-v1052 {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 7px !important;
+            color: #9ca3af !important;
+        }
+        .cp-home-boot-sec-hdr-v1052 {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.9px !important;
+            margin: 2px 2px 10px 2px !important;
+            color: inherit !important;
+        }
+        .cp-home-boot-hero-v1052 {
+            width: 100% !important;
+            height: 158px !important;
+            border-radius: 18px !important;
+            background: rgba(44, 40, 38, 0.035) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-bottom: 22px !important;
+            flex-shrink: 0 !important;
+        }
+        .cp-home-boot-row-v1052 {
+            width: 100% !important;
+            height: 126px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-bottom: 22px !important;
+            flex-shrink: 0 !important;
+        }
+        @keyframes cpSpinBootV1051 {
+            to { transform: rotate(360deg); }
+        }
+        .cp-splash-spin-v1051 {
+            width: 24px !important;
+            height: 24px !important;
+            border-radius: 50% !important;
+            border: 2px solid rgba(244, 114, 182, 0.22) !important;
+            border-top-color: #f472b6 !important;
+            animation: cpSpinBootV1051 0.72s linear infinite !important;
+        }
+        .cp-home-boot-nav-v1052 {
+            position: absolute !important;
+            left: 16px !important;
+            right: 16px !important;
+            bottom: 14px !important;
+            height: 54px !important;
+            border-radius: 999px !important;
+            background: rgba(255, 255, 255, 0.94) !important;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-around !important;
+            padding: 0 8px !important;
+            box-sizing: border-box !important;
+            color: #9ca3af !important;
+        }
+        .cp-home-boot-av-v1052 {
+            width: 24px !important;
+            height: 24px !important;
+            border-radius: 50% !important;
+            object-fit: cover !important;
+            border: 1.5px solid rgba(44, 40, 38, 0.22) !important;
+            display: none;
+        }
+
+        /* Modo oscuro sin pantallazo blanco */
+        html.cp-dark-mode #cpSplashAutoLoginV1051#cpSplashAutoLoginV1051,
+        html.cp-splash-dark-v1051 #cpSplashAutoLoginV1051#cpSplashAutoLoginV1051,
+        html.cp-dark-mode .cp-home-boot-shell-v1052,
+        html.cp-splash-dark-v1051 .cp-home-boot-shell-v1052 {
+            background: #16171d !important;
+            color: #f4f4f6 !important;
+        }
+        html.cp-dark-mode .cp-home-boot-tabs-v1052,
+        html.cp-splash-dark-v1051 .cp-home-boot-tabs-v1052 {
+            border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+        }
+        html.cp-dark-mode .cp-home-boot-hero-v1052,
+        html.cp-splash-dark-v1051 .cp-home-boot-hero-v1052 {
+            background: rgba(255, 255, 255, 0.045) !important;
+        }
+        html.cp-dark-mode .cp-home-boot-nav-v1052,
+        html.cp-splash-dark-v1051 .cp-home-boot-nav-v1052 {
+            background: rgba(29, 32, 43, 0.94) !important;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36) !important;
+        }
+    </style>
+
+    <div id="cpSplashAutoLoginV1051" data-cp-dm-skip="1" aria-hidden="true">
+        <div class="cp-home-boot-shell-v1052">
+            <div class="cp-home-boot-topbar-v1052">
+                <div class="cp-home-boot-title-v1052">CHECKPOINT</div>
+                <div class="cp-home-boot-menu-v1052">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                </div>
+            </div>
+
+            <div class="cp-home-boot-tabs-v1052">
+                <div class="cp-home-boot-tab-act-v1052">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="10.8" r="0.95" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.2" r="0.95" fill="currentColor" stroke="none"/></svg>
+                    <span>JUEGOS</span>
+                </div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="M12 20h9"/></svg></div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg></div>
+                <div class="cp-home-boot-tab-ico-v1052"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+            </div>
+
+            <div class="cp-home-boot-sec-hdr-v1052"><span>POPULARES DEL MES</span><span style="opacity:0.45;">›</span></div>
+            <div class="cp-home-boot-hero-v1052"><div class="cp-splash-spin-v1051"></div></div>
+
+            <div class="cp-home-boot-sec-hdr-v1052"><span>PRÓXIMAMENTE</span><span style="opacity:0.45;">›</span></div>
+            <div class="cp-home-boot-row-v1052"><div class="cp-splash-spin-v1051"></div></div>
+
+            <div class="cp-home-boot-sec-hdr-v1052"><span>ÚLTIMOS ESTRENOS</span><span style="opacity:0.45;">›</span></div>
+            <div class="cp-home-boot-row-v1052"><div class="cp-splash-spin-v1051"></div></div>
+
+            <div class="cp-home-boot-nav-v1052">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#1c1917;"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 12 6 12 9 4 15 20 18 12 22 12"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span style="display:inline-flex;align-items:center;justify-content:center;">
+                    <img id="cpBootNavAvImgV1052" class="cp-home-boot-av-v1052" src="" alt="">
+                    <svg id="cpBootNavAvSvgV1052" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <script id="scriptSplashAutoBootV1051">
+    (function() {
+        var KEY_SESION = 'cp_sesion_iniciada_v1051';
+        var KEY_AVATAR = 'cp_avatar_boot_v1052';
+
+        function tieneSesionGuardada() {
+            try {
+                var flag = localStorage.getItem(KEY_SESION);
+                if (flag === '0') return false;
+                if (flag === '1') return true;
+                var uidPrev = String(localStorage.getItem('checkpoint_ultimo_uid_activo_v644') || '').trim();
+                if (uidPrev && uidPrev !== 'yo' && uidPrev !== 'anon') return true;
+                for (var i = 0; i < localStorage.length; i++) {
+                    var k = localStorage.key(i) || '';
+                    if ((k.indexOf('firebase:authUser:') === 0 ||
+                         k.indexOf('checkpoint_perfil_snap_v758_') === 0 ||
+                         k.indexOf('checkpoint_carrusel_cfg_v871_') === 0) &&
+                        localStorage.getItem(k)) {
+                        return true;
+                    }
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function detectarModoOscuroTemprano() {
+            try {
+                if (document.documentElement.classList.contains('cp-dark-mode')) return true;
+                for (var i = 0; i < localStorage.length; i++) {
+                    var k = localStorage.key(i) || '';
+                    if (/(dark|oscuro|tema)/i.test(k)) {
+                        var v = String(localStorage.getItem(k) || '').toLowerCase();
+                        if (v === '1' || v === 'true' || v === 'dark' || v === 'oscuro') return true;
+                    }
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        var enAutoBoot = tieneSesionGuardada();
+        if (enAutoBoot) {
+            document.documentElement.classList.add('cp-auto-boot-v1051');
+            if (detectarModoOscuroTemprano()) {
+                document.documentElement.classList.add('cp-splash-dark-v1051');
+            }
+            try {
+                var avUrl = localStorage.getItem(KEY_AVATAR) || '';
+                var imgBoot = document.getElementById('cpBootNavAvImgV1052');
+                var svgBoot = document.getElementById('cpBootNavAvSvgV1052');
+                if (avUrl && imgBoot && svgBoot) {
+                    imgBoot.src = avUrl;
+                    imgBoot.style.display = 'block';
+                    svgBoot.style.display = 'none';
+                }
+            } catch (e) {}
+        }
+
+        var splashCerrado = !enAutoBoot;
+        var timerSinUsuario = null;
+
+        var guardarAvatarActual = function() {
+            try {
+                var avDom = document.getElementById('profileAvatarImg') || document.getElementById('navPerfilAvatarImgV939');
+                var src = avDom && avDom.getAttribute('src') ? String(avDom.getAttribute('src')).trim() : '';
+                if (src && src.indexOf('http') === 0) {
+                    localStorage.setItem(KEY_AVATAR, src);
+                }
+            } catch (e) {}
+        };
+
+        var ocultarSplash = function(hayUsuario) {
+            if (timerSinUsuario) {
+                clearTimeout(timerSinUsuario);
+                timerSinUsuario = null;
+            }
+            if (hayUsuario) {
+                try { localStorage.setItem(KEY_SESION, '1'); } catch (e) {}
+                guardarAvatarActual();
+            } else {
+                try { localStorage.setItem(KEY_SESION, '0'); } catch (e) {}
+            }
+
+            if (splashCerrado) return;
+            splashCerrado = true;
+
+            var sp = document.getElementById('cpSplashAutoLoginV1051');
+            if (sp) sp.style.setProperty('display', 'flex', 'important');
+            document.documentElement.classList.remove('cp-auto-boot-v1051', 'cp-splash-dark-v1051');
+            if (!sp) return;
+
+            requestAnimationFrame(function() {
+                sp.classList.add('cp-splash-saliendo-v1051');
+                setTimeout(function() {
+                    sp.style.setProperty('display', 'none', 'important');
+                    sp.classList.remove('cp-splash-saliendo-v1051');
+                }, 190);
+            });
+        };
+
+        var loginYaOcultoPorLaApp = function() {
+            var init = document.getElementById('initialPanel');
+            if (!init) return true;
+            return init.classList.contains('hidden') || init.style.display === 'none';
+        };
+
+        var panelAppYaVisible = function() {
+            if (!loginYaOcultoPorLaApp()) return false;
+            var ids = ['dashboardPanel', 'explorePanel', 'activityPanel', 'notificationsPanel', 'profilePanel'];
+            for (var i = 0; i < ids.length; i++) {
+                var el = document.getElementById(ids[i]);
+                if (!el || el.classList.contains('hidden') || el.style.display === 'none') continue;
+                var cs = window.getComputedStyle(el);
+                if (cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetHeight > 50) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        var intentarCerrarSiAppLista = function() {
+            if (!panelAppYaVisible()) return false;
+            try { localStorage.setItem(KEY_SESION, '1'); } catch (e) {}
+            guardarAvatarActual();
+            ocultarSplash(true);
+            return true;
+        };
+
+        document.addEventListener('click', function(ev) {
+            var btn = ev.target && ev.target.closest ? ev.target.closest('[onclick*="confirmLogout"], [onclick*="ejecutarBorradoCuentaDefinitivo"]') : null;
+            if (!btn) return;
+            try {
+                localStorage.setItem(KEY_SESION, '0');
+                localStorage.removeItem(KEY_AVATAR);
+            } catch (e) {}
+        }, true);
+
+        var iniciarVigilanciaBoot = function() {
+            var authEnganchado = false;
+            var intentos = 0;
+
+            var vigilarPanel = function(idEl) {
+                var nodo = document.getElementById(idEl);
+                if (!nodo || typeof MutationObserver === 'undefined') return;
+                new MutationObserver(function() {
+                    if (panelAppYaVisible()) {
+                        try { localStorage.setItem(KEY_SESION, '1'); } catch (e) {}
+                        guardarAvatarActual();
+                        ocultarSplash(true);
+                    }
+                }).observe(nodo, { attributes: true, attributeFilter: ['class', 'style'] });
+            };
+            vigilarPanel('dashboardPanel');
+            vigilarPanel('initialPanel');
+
+            var timerBoot = setInterval(function() {
+                intentos++;
+                if (intentarCerrarSiAppLista()) {
+                    clearInterval(timerBoot);
+                    setTimeout(guardarAvatarActual, 1200);
+                    return;
+                }
+
+                if (!authEnganchado) {
+                    var fbAuth = (typeof auth !== 'undefined' && auth) ? auth : window.auth;
+                    if (fbAuth && typeof fbAuth.onAuthStateChanged === 'function') {
+                        authEnganchado = true;
+                        fbAuth.onAuthStateChanged(function(user) {
+                            if (user && user.uid) {
+                                if (timerSinUsuario) {
+                                    clearTimeout(timerSinUsuario);
+                                    timerSinUsuario = null;
+                                }
+                                try { localStorage.setItem(KEY_SESION, '1'); } catch (e) {}
+                                intentarCerrarSiAppLista();
+                            } else if (enAutoBoot && !splashCerrado && !timerSinUsuario) {
+                                // Esperar 3,5 s antes de rendirse por si Firebase aún está restaurando la sesión
+                                timerSinUsuario = setTimeout(function() {
+                                    timerSinUsuario = null;
+                                    if (!intentarCerrarSiAppLista()) {
+                                        clearInterval(timerBoot);
+                                        ocultarSplash(false);
+                                    }
+                                }, 3500);
+                            }
+                        });
+                    }
+                }
+
+                if (intentos > 140) {
+                    clearInterval(timerBoot);
+                    ocultarSplash(panelAppYaVisible());
+                }
+            }, 60);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', iniciarVigilanciaBoot);
+        } else {
+            iniciarVigilanciaBoot();
+        }
+    })();
+    </script>
 <!-- ========================================== -->
     <!-- CAJA 1: PANTALLA DE INICIO (CHECKPOINT)    -->
     <!-- ========================================== -->
@@ -20637,7 +21083,7 @@ function obtenerClaveActualColV1049() {
 
     <!-- 5. PERFIL (Con tu foto de usuario en vivo) -->
     <button id="navBtnPerfilV939" class="nav-item" style="flex: 1; display: flex; justify-content: center; align-items: center; background: transparent; border: none; height: 100%; cursor: pointer;"
-    onclick="document.querySelectorAll('#globalBottomNav .nav-item').forEach(b=>b.classList.remove('active')); this.classList.add('active'); window.switchPanel('profilePanel'); if(window.pintarColeccionPerfil) window.pintarColeccionPerfil();">
+    onclick="document.querySelectorAll('#globalBottomNav .nav-item').forEach(b=>b.classList.remove('active')); this.classList.add('active'); window.switchPanel('profilePanel');">
         <span id="navPerfilAvatarWrapV939" data-cp-dm-skip="1" style="display: none;">
             <img id="navPerfilAvatarImgV939" data-cp-dm-skip="1" src="" alt="Perfil">
         </span>
@@ -20702,6 +21148,275 @@ function obtenerClaveActualColV1049() {
             setTimeout(conectarObsAvatarNav, 3500);
         });
         setTimeout(conectarObsAvatarNav, 300);
+    })();
+    </script>
+    <style id="estilosNavInferior2FasesV1053">
+        @keyframes cpNavPopV1053 {
+            0%   { transform: scale(0.84); }
+            55%  { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+        #globalBottomNav .nav-item,
+        #globalBottomNav button {
+            touch-action: manipulation !important;
+            -webkit-tap-highlight-color: transparent !important;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease !important;
+        }
+        #globalBottomNav .nav-item svg,
+        #globalBottomNav .nav-item .material-symbols-rounded,
+        #globalBottomNav button svg,
+        #globalBottomNav button .material-symbols-rounded {
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.15s ease !important;
+            will-change: transform;
+        }
+        #globalBottomNav .cp-nav-pop-v1053 svg,
+        #globalBottomNav .cp-nav-pop-v1053 .material-symbols-rounded,
+        #globalBottomNav .cp-nav-pop-v1053 #navPerfilAvatarWrapV939 {
+            animation: cpNavPopV1053 0.21s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+        }
+        html body.cp-nav-animando-v1053 #carruselTarjetasPerfilV740 *,
+        html body.cp-nav-animando-v1053 .bg-kenburns-feels-v741,
+        html body.cp-nav-animando-v1053 .hoja-cayendo-v744 {
+            animation-play-state: paused !important;
+        }
+    </style>
+
+    <script id="scriptNavInferior2FasesV1053">
+    (function inicializarNavInferior2FasesV1053() {
+        if (window._navInferior2FasesV1053) return;
+        window._navInferior2FasesV1053 = true;
+
+        window._seqNavInfV1053 = 0;
+        window._tNavInfV1053 = null;
+        window._replayingNavClickV1053 = false;
+
+        document.addEventListener('click', function(ev) {
+            if (window._replayingNavClickV1053) return;
+
+            var btn = ev.target && ev.target.closest
+                ? ev.target.closest('#globalBottomNav .nav-item, #globalBottomNav button, #globalBottomNav a')
+                : null;
+            if (!btn) return;
+
+            var nav = document.getElementById('globalBottomNav');
+            if (!nav || !nav.contains(btn)) return;
+
+            // Si ya estás en ese botón y no hay ningún cambio pendiente, dejar pasar el clic normal
+            if (btn.classList.contains('active') && !window._tNavInfV1053) {
+                btn.classList.remove('cp-nav-pop-v1053');
+                requestAnimationFrame(function() {
+                    btn.classList.add('cp-nav-pop-v1053');
+                    clearTimeout(btn._tPopNavV1053);
+                    btn._tPopNavV1053 = setTimeout(function() {
+                        btn.classList.remove('cp-nav-pop-v1053');
+                    }, 220);
+                });
+                return;
+            }
+
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+
+            // Cancelar cualquier cambio o carga progresiva anterior que aún estuviera pendiente
+            if (window._tNavInfV1053) {
+                clearTimeout(window._tNavInfV1053);
+                window._tNavInfV1053 = null;
+            }
+            if (typeof window.cancelarCargaProgresivaColV1048 === 'function') {
+                window.cancelarCargaProgresivaColV1048();
+            }
+            if (window._tCargaDiferidaTabV1046) {
+                clearTimeout(window._tCargaDiferidaTabV1046);
+                window._tCargaDiferidaTabV1046 = null;
+            }
+            if (window._tChipColV1047) {
+                clearTimeout(window._tChipColV1047);
+                window._tChipColV1047 = null;
+            }
+
+            var miSeq = ++window._seqNavInfV1053;
+            var botonesNav = Array.from(nav.querySelectorAll('.nav-item, button, a'));
+
+            // FASE 1 (0 ms): mover el estado activo y animar el botón al instante
+            botonesNav.forEach(function(b) {
+                b.classList.toggle('active', b === btn);
+                if (b !== btn) b.classList.remove('cp-nav-pop-v1053');
+            });
+
+            btn.classList.remove('cp-nav-pop-v1053');
+            requestAnimationFrame(function() {
+                if (miSeq !== window._seqNavInfV1053) return;
+                btn.classList.add('cp-nav-pop-v1053');
+                clearTimeout(btn._tPopNavV1053);
+                btn._tPopNavV1053 = setTimeout(function() {
+                    btn.classList.remove('cp-nav-pop-v1053');
+                }, 220);
+            });
+
+            document.body.classList.add('cp-nav-animando-v1053');
+            clearTimeout(window._tPausaNavGpuV1053);
+            window._tPausaNavGpuV1053 = setTimeout(function() {
+                document.body.classList.remove('cp-nav-animando-v1053');
+            }, 220);
+
+            // FASE 2 (135 ms): cargar el panel real solo si no has saltado ya a otro botón
+            window._tNavInfV1053 = setTimeout(function() {
+                window._tNavInfV1053 = null;
+                if (miSeq !== window._seqNavInfV1053) return;
+
+                window._replayingNavClickV1053 = true;
+                try {
+                    btn.classList.remove('active');
+                    btn.click();
+                } finally {
+                    window._replayingNavClickV1053 = false;
+                    if (miSeq === window._seqNavInfV1053) {
+                        botonesNav.forEach(function(b) {
+                            b.classList.toggle('active', b === btn);
+                        });
+                    }
+                }
+            }, 135);
+        }, true);
+    })();
+    </script>
+    <!-- MOTOR GENÉRICO DE FLUIDEZ GLOBAL (PESTAÑAS, VENTANAS Y MODO OSCURO - V1054) -->
+    <style id="estilosMotorFluidezGlobalV1054">
+        /* Durante cualquier transición de pestaña o apertura de ventana, pausar animaciones decorativas de fondo */
+        html body.cp-ui-transicion-v1054 #carruselTarjetasPerfilV740 *,
+        html body.cp-ui-transicion-v1054 .cp-v740-clase-ico-top,
+        html body.cp-ui-transicion-v1054 .bg-kenburns-feels-v741,
+        html body.cp-ui-transicion-v1054 .hoja-cayendo-v744,
+        html body.cp-ui-transicion-v1054 .cp-pers-orb-a,
+        html body.cp-ui-transicion-v1054 .cp-pers-orb-b,
+        html body.cp-ui-transicion-v1054 .cp-pers-orb-c {
+            animation-play-state: paused !important;
+        }
+
+        /* Aislar repintado en paneles principales y ventanas modales */
+        #dashboardPanel,
+        #explorePanel,
+        #activityPanel,
+        #notificationsPanel,
+        #profilePanel,
+        #paginaTablonMisionesRPG,
+        #paginaCompletaLogrosRPG,
+        #modalDetalleProgresionRPGV213,
+        #sideMenuBox,
+        #modalGuardadosUnificadosV1042 {
+            contain: layout style !important;
+        }
+
+        /* En Modo Oscuro, aliviar blurs pesados durante la transición para mantener 60fps */
+        html.cp-dark-mode body.cp-ui-transicion-v1054 #globalBottomNav,
+        html.cp-dark-mode body.cp-ui-transicion-v1054 #sideMenuOverlay,
+        html.cp-dark-mode body.cp-ui-transicion-v1054 .cp-sheet-carrusel-v818 {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+    </style>
+
+    <script id="scriptMotorFluidezGlobalV1054">
+    (function inicializarMotorFluidezGlobalV1054() {
+        if (window._motorFluidezGlobalV1054) return;
+        window._motorFluidezGlobalV1054 = true;
+
+        var tPausaGlobal = null;
+        window.activarVentanaFluidaV1054 = function(ms) {
+            document.body.classList.add('cp-ui-transicion-v1054');
+            if (tPausaGlobal) clearTimeout(tPausaGlobal);
+            tPausaGlobal = setTimeout(function() {
+                tPausaGlobal = null;
+                document.body.classList.remove('cp-ui-transicion-v1054');
+            }, Number(ms) || 240);
+        };
+
+        // 1. Pausar animaciones de fondo automáticamente al tocar cualquier botón que abra ventana o cambie vista
+        document.addEventListener('pointerdown', function(ev) {
+            var btn = ev.target && ev.target.closest
+                ? ev.target.closest('button, .nav-item, .stat-btn, .menu-item, .cp-v740-icon-btn, .cp-v741-card, [onclick]')
+                : null;
+            if (btn) window.activarVentanaFluidaV1054(260);
+        }, { capture: true, passive: true });
+
+        // 2. Diferir el reescaneo pesado de Modo Oscuro para que NUNCA bloquee el frame de apertura de una pestaña o modal
+        var engancharModoOscuroLigeroV1054 = function() {
+            if (typeof window.aplicarTemaOscuroCheckpoint === 'function' && !window.aplicarTemaOscuroCheckpoint._asyncV1054) {
+                var origDark = window.aplicarTemaOscuroCheckpoint;
+                var tDark = null;
+                var ultimoArgsDark = null;
+
+                var wrapDark = function() {
+                    ultimoArgsDark = arguments;
+                    // Si el usuario acaba de pulsar el interruptor manual de Tema Oscuro, aplicarlo al instante
+                    if (window._cambioManualTemaV1054) {
+                        window._cambioManualTemaV1054 = false;
+                        return origDark.apply(this, ultimoArgsDark);
+                    }
+                    // Si lo dispara un cambio de pestaña o ventana, diferirlo a después de que se pinte la pantalla
+                    if (tDark) clearTimeout(tDark);
+                    tDark = setTimeout(function() {
+                        tDark = null;
+                        if (!document.documentElement.classList.contains('cp-dark-mode')) return;
+                        requestAnimationFrame(function() {
+                            origDark.apply(window, ultimoArgsDark);
+                        });
+                    }, 180);
+                };
+                wrapDark._asyncV1054 = true;
+                window.aplicarTemaOscuroCheckpoint = wrapDark;
+            }
+
+            if (typeof window.toggleTemaOscuroCheckpoint === 'function' && !window.toggleTemaOscuroCheckpoint._hookManualV1054) {
+                var origToggleDark = window.toggleTemaOscuroCheckpoint;
+                var wrapToggleDark = function() {
+                    window._cambioManualTemaV1054 = true;
+                    return origToggleDark.apply(this, arguments);
+                };
+                wrapToggleDark._hookManualV1054 = true;
+                window.toggleTemaOscuroCheckpoint = wrapToggleDark;
+            }
+        };
+
+        // 3. Optimizar switchPanel para Perfil: mostrar el panel en el frame 0 y refrescar datos en segundo plano
+        var engancharSwitchPanelFluidoV1054 = function() {
+            if (typeof window.switchPanel !== 'function' || window.switchPanel._fluidoV1054) return;
+            var origSwitch = window.switchPanel;
+
+            var wrapSwitch = function(panelId) {
+                window.activarVentanaFluidaV1054(260);
+                var res = origSwitch.apply(this, arguments);
+
+                if (panelId === 'profilePanel') {
+                    var realCol = document.getElementById('realCollection');
+                    var faltaPintar = Boolean(realCol && realCol.children.length === 0);
+                    if (faltaPintar && typeof window.pintarColeccionPerfil === 'function') {
+                        setTimeout(function() {
+                            requestAnimationFrame(function() {
+                                window.pintarColeccionPerfil();
+                            });
+                        }, 90);
+                    }
+                }
+                return res;
+            };
+            wrapSwitch._fluidoV1054 = true;
+            window.switchPanel = wrapSwitch;
+        };
+
+        engancharModoOscuroLigeroV1054();
+        engancharSwitchPanelFluidoV1054();
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                engancharModoOscuroLigeroV1054();
+                engancharSwitchPanelFluidoV1054();
+            }, 400);
+            setTimeout(function() {
+                engancharModoOscuroLigeroV1054();
+                engancharSwitchPanelFluidoV1054();
+            }, 1600);
+        });
     })();
     </script>
 </div>
