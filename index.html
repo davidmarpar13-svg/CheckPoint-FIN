@@ -6345,6 +6345,38 @@ document.addEventListener('DOMContentLoaded', function() {
   html.cp-dark-mode #notificationsPanel button:is(.activo, .activa, .active) {
     color: #ffffff !important;
   }
+
+  /* Logo de CHECKPOINT junto al título del Home (modo claro y modo oscuro) */
+  #cpBrandTitleGroupV1072 {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 9px !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
+  }
+  #cpBrandLogoHomeV1072 {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    letter-spacing: 0 !important;
+    transform: translateY(-1px) !important;
+    pointer-events: none !important;
+  }
+  #cpBrandLogoHomeV1072 .cp-brand-logo-img {
+    height: 26px !important;
+    width: auto !important;
+    max-width: 38px !important;
+    object-fit: contain !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  #cpBrandLogoHomeV1072 .cp-brand-logo-light { display: block !important; }
+  #cpBrandLogoHomeV1072 .cp-brand-logo-dark  { display: none !important; }
+  html.cp-dark-mode #cpBrandLogoHomeV1072 .cp-brand-logo-light { display: none !important; }
+  html.cp-dark-mode #cpBrandLogoHomeV1072 .cp-brand-logo-dark  { display: block !important; }
 </style>
 
 <script id="cpDarkModeScript">
@@ -6941,12 +6973,51 @@ document.addEventListener('DOMContentLoaded', function() {
     actualizarMetaThemeColor(guardadoOscuro);
   } catch (e) {}
 
+  function montarLogoEnTituloHomeV1072() {
+    var topBar = document.querySelector('#dashboardPanel .dashboard-top-bar');
+    if (!topBar || document.getElementById('cpBrandLogoHomeV1072')) return;
+
+    var LOGO_NEGRO_CLARO = 'https://firebasestorage.googleapis.com/v0/b/checkpoint-85fae.firebasestorage.app/o/Logo%20de%20la%20app%2FLogo%20trasparente%20negro.png?alt=media&token=876b83fd-8449-4a77-bb14-37a72b58f460';
+    var LOGO_BLANCO_OSCURO = 'https://firebasestorage.googleapis.com/v0/b/checkpoint-85fae.firebasestorage.app/o/Logo%20de%20la%20app%2FLogo%20trasparente%20blanco.png?alt=media&token=9076d8df-d043-4a76-a43c-76670f8a1a14';
+
+    var logoWrap = document.createElement('span');
+    logoWrap.id = 'cpBrandLogoHomeV1072';
+    logoWrap.setAttribute('data-cp-dm-skip', '1');
+    logoWrap.innerHTML =
+      '<img class="cp-brand-logo-img cp-brand-logo-light" src="' + LOGO_NEGRO_CLARO + '" alt="" decoding="async">' +
+      '<img class="cp-brand-logo-img cp-brand-logo-dark" src="' + LOGO_BLANCO_OSCURO + '" alt="" decoding="async">';
+
+    var walker = document.createTreeWalker(topBar, NodeFilter.SHOW_TEXT, null);
+    var textNode = null;
+    var cur;
+    while ((cur = walker.nextNode())) {
+      if (cur.parentElement && cur.parentElement.closest('button')) continue;
+      if (/checkpoint/i.test(cur.nodeValue || '')) {
+        textNode = cur;
+        break;
+      }
+    }
+
+    if (textNode && textNode.parentNode) {
+      var grupo = document.createElement('span');
+      grupo.id = 'cpBrandTitleGroupV1072';
+      grupo.setAttribute('data-cp-dm-skip', '1');
+      textNode.parentNode.insertBefore(grupo, textNode);
+      grupo.appendChild(logoWrap);
+      grupo.appendChild(textNode);
+    } else {
+      topBar.insertBefore(logoWrap, topBar.firstChild);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
+    montarLogoEnTituloHomeV1072();
     compilarCssUnaVez(true);
     ultimoModoSinc = esModoOscuro();
     if (ultimoModoSinc) oscurecerTodaLaAppDeGolpe();
 
     setTimeout(function() {
+      montarLogoEnTituloHomeV1072();
       compilarCssUnaVez(false);
       if (esModoOscuro()) oscurecerTodaLaAppDeGolpe();
     }, 1500);
